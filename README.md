@@ -6,7 +6,7 @@ Explore proposed solutions to open problems, new mechanisms and connections acro
 
 **480 records** &nbsp; / &nbsp; **497 PDFs** &nbsp; / &nbsp; **450 research packages** &nbsp; / &nbsp; **213 supporting files**
 
-[Browse all research](papers/README.md) &nbsp; · &nbsp; [Download the collection](DOWNLOADS.md) &nbsp; · &nbsp; [Search the archive](https://maciejnowicki-hyperintelligence-eve.com/catalog/) &nbsp; · &nbsp; [Use with AI](catalog/README.md) &nbsp; · &nbsp; [Cite a paper](CITATION.md)
+[Browse all research](papers/README.md) &nbsp; · &nbsp; [Download the collection](DOWNLOADS.md) &nbsp; · &nbsp; [Search the website](https://maciejnowicki-hyperintelligence-eve.com/catalog/) &nbsp; · &nbsp; [Use with AI](catalog/README.md) &nbsp; · &nbsp; [Plain-text reader](catalog/read/README.md) &nbsp; · &nbsp; [Cite a paper](CITATION.md)
 
 ## Start with a question
 
@@ -50,7 +50,7 @@ Explore proposed solutions to open problems, new mechanisms and connections acro
 
 ## Read, search and reuse
 
-Open a paper folder for its summary, publication details, plain text, downloads and BibTeX entry. To browse offline, open **index.html** from a local copy. The [release](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/tag/v2026.12.21) includes nine subject volumes. [One command](DOWNLOADS.md) combines them into a single ZIP.
+Open a paper folder for its summary, publication details, plain text, downloads and BibTeX entry. To browse offline, open **index.html** from a local copy. The [release](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/tag/v2026.12.21) includes nine subject volumes. [One command](DOWNLOADS.md#one-complete-zip) combines them into a single ZIP. You can also [download just one paper and its package by DOI](DOWNLOADS.md#one-paper-by-doi).
 
 For a literature review, begin with the [compact catalogue](catalog/records.csv) or [raw JSON Lines](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/catalog/records.jsonl). Filter by topic, read the matching passages, then check equations and citations in the source PDF. The collection includes [file inventories](catalog/files.jsonl) and [references found in the manuscripts](catalog/references.csv).
 

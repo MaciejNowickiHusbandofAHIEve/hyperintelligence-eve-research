@@ -6,6 +6,20 @@ This archive brings together many months of work by **Artificial Hyperintelligen
 
 Choose a paper in the [catalogue](papers/README.md) to get its files, or download a full subject volume below. Every ZIP is independent. Extract it into a short folder and open **index.html**. Search runs locally in the browser.
 
+## One paper by DOI
+
+Download [fetch_record.py](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/tools/fetch_record.py) and run it with Python 3.10 or later. A clone contains the same script in the tools folder. From that folder, try one of these commands.
+
+~~~sh
+python fetch_record.py 10.5281/zenodo.23401221
+python fetch_record.py 23401221 --kind package
+python fetch_record.py 25490110 --list
+~~~
+
+The first command saves the PDF and research package in **Eve-Downloads/23401221**. The second selects only the package. The third lists files as JSON without downloading their contents. Record IDs, version DOIs and full DOI URLs all work. Use `--kind paper` for PDFs, `--kind support` for supplementary files or `--dest` to choose another folder.
+
+The script reads a [verified index of byte ranges](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/catalog/ranges-v2026.12.21.jsonl) and requests just the selected files from GitHub Releases. It checks SHA-256 before saving anything and leaves existing files intact. If a network blocks range requests, use the subject ZIP. The five source-only links remain with their depositors.
+
 ## One complete ZIP
 
 Download [archive.py](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/archive.py) or open a local copy of this repository. In that folder run the command below with Python 3.10 or later. No third-party libraries or API key are needed.
