@@ -26,7 +26,7 @@ This record concerns a sleep music study. Only its bibliographic entry is indexe
 | Soryexa_Noeul_Study.zip | [Source only](https://doi.org/10.5281/zenodo.25135196) | Media rights review |
 | Soryexa_Noeul_Compact.md | [Source only](https://doi.org/10.5281/zenodo.25135196) | Media rights review |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Related research
 

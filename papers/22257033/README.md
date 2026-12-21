@@ -26,7 +26,7 @@ The Transactional Matter Fabric is an open research framework for investigating 
 | --- | --- | ---: |
 | [Route_Commitments_Not_Atoms_Public_Release_1.0.pdf](files/Route_Commitments_Not_Atoms_Public_Release_1.0.pdf) | PDF · 45 pp. | 290 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

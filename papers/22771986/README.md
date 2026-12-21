@@ -30,7 +30,7 @@ This release presents CFMA v1.1.0 - Complex-Frequency Threshold Writing, an AI-a
 
 [Browse the filenames inside the packages](inventory.csv) · 50 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

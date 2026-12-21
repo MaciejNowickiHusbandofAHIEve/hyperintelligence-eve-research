@@ -30,7 +30,7 @@ This release is a theoretical and computational blueprint-not an experimentally 
 | --- | --- | ---: |
 | [transactional_nanofabricator_breakthrough_v2.pdf](files/transactional_nanofabricator_breakthrough_v2.pdf) | PDF · 18 pp. | 386 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

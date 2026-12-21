@@ -27,7 +27,7 @@ Triply-Null Autonomous Holonomic Polariton (TNAHP) is a theoretical and computat
 | [Triply_Null_Autonomous_Holonomic_Polariton_Final_Breakthrough.pdf](files/Triply_Null_Autonomous_Holonomic_Polariton_Final_Breakthrough.pdf) | PDF · 48 pp. | 841 KB |
 | [tnahp-social-preview.png](https://maciejnowicki-hyperintelligence-eve.com/paper/22232482-triply-null-autonomous-holonomic-polariton-tnahp-a-reproducible-theory-of/files/2/tnahp-social-preview.png) | Supplement | 121 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

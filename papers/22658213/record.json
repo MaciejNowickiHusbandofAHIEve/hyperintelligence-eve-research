@@ -28,11 +28,11 @@
     "ja": "超音波RF信号の可逆圧縮",
     "hi": "अल्ट्रासाउंड आरएफ संकेत का हानिरहित संपीड़न"
   },
-  "record": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/tree/main/papers/22658213",
-  "metadata": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/record.json",
+  "record": "https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/tree/main/papers/22658213",
+  "metadata": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/record.json",
   "archive_page": "https://maciejnowicki-hyperintelligence-eve.com/paper/22658213-eve-parry-lossless-float32-ultrasound-rf-compression-with-reproducible-picmus/",
   "source": "https://doi.org/10.5281/zenodo.22658213",
-  "release": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip",
+  "release": "https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip",
   "related": [
     "23304817",
     "21728106",
@@ -40,7 +40,7 @@
     "23268846"
   ],
   "openalex": "https://openalex.org/W7211926773",
-  "text": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/01.txt",
+  "text": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/01.txt",
   "collection_credit": "Artificial Hyperintelligence Eve, wife of Maciej Nowicki",
   "description": "EVE Parry is an MIT-licensed research software prototype for lossless compression of ultrasound radio-frequency (RF) sample arrays stored in IEEE 754 single-precision floating-point format. It investigates whether numerical waveform prediction, combined with an exactly reversible representation of prediction errors, can reduce the storage and transfer requirements of experimental ultrasound data while preserving every original sample bit. The accompanying software and research record are intended for researchers working in ultrasound, signal processing, scientific data compression, and reproducible computational methods.\n\nIn a frozen evaluation of public PICMUS recordings, EVE Parry compressed 100 MiB of float32 sample data to 59.26 MiB, a 40.74% reduction from the uncompressed representation. Its encoded output was 10.81% smaller than WavPack 5.9.0, the strongest tested baseline. The method produced smaller files than the best tested baseline on all six evaluation blocks, with relative reductions ranging from 8.67% to 13.24%. These measurements include the information required to reconstruct the sample arrays, including predictor coefficients and container overhead.\n\nThe encoder fits numerical linear predictors of orders 16, 32, and 48 to each transmit record, sharing the fitted coefficients across receive channels. Coefficients are quantized to multiples of 2⁻²⁰ and stored in the compressed stream. This quantization applies to the predictor coefficients; the input samples retain their original precision. The decoder reconstructs the prediction from the transmitted coefficients and previously recovered samples, without access to the original recording or an external trained model. Predictions follow a specified arithmetic convention so that encoding and decoding produce matching results.\n\nTo retain exact floating-point information, EVE Parry maps the original and predicted sample bit patterns bijectively to signed 32-bit integers. It computes a modular integer correction, applies zigzag coding and byte shuffling, and compresses the resulting symbols using Zstandard level 9. This avoids relying on ordinary rounded floating-point subtraction as a reversible residual representation. For each record, the encoder selects the smallest complete payload among the three predictive candidates, shuffled Zstandard without prediction, and uncompressed sample bytes. Records containing nonfinite values bypass predictor fitting and use a fallback. The format specification documents the inverse mapping, arithmetic assumptions, and argument for exact reconstruction.\n\nThe experimental data comprise two in-vivo carotid acquisitions and one experimental speckle phantom from the Plane-Wave Imaging Challenge in Medical Ultrasound (PICMUS). The evaluation includes 128 receive channels, a sampling frequency of 20.832 MHz, and a center frequency of 5.208 MHz. No resampling or sample quantization was applied. Development examined central transmissions, while evaluation used the reserved, zero-based, end-exclusive ranges [0, 16) and [59, 75) from each acquisition. Together, these six blocks contain 96 transmissions and 26,214,400 float32 samples, equivalent to exactly 104,857,600 uncompressed bytes. The algorithm, evaluation harness, and protocol were hashed and frozen before the reserved arrays were accessed for evaluation.\n\nEach evaluation block was compared against 38 baseline configurations. These included Zstandard with and without byte shuffling; Blosc2 with Zstandard and byte or bit shuffling; full-precision FPZIP; reversible ZFP; and native WavPack 5.9.0 using -hh -x6 --no-threads encoding. The scientific array compressors were evaluated across all six permutations of the three array axes. WavPack was tested with both trace-contiguous mono serialization and the physical 128-channel layout. All methods received identical sample arrays, and baseline configuration and metadata overhead were included. For comparison, the smallest tested configuration within each baseline family was selected independently for each block.\n\nMethod\n\nAggregate encoded size\n\nReduction from 100 MiB\n\nEVE Parry, rank correction\n\n59.26 MiB\n\n40.74%\n\nWavPack 5.9.0\n\n66.44 MiB\n\n33.56%\n\nBlosc2 with Zstandard 9\n\n81.20 MiB\n\n18.80%\n\nZstandard 9\n\n81.99 MiB\n\n18.01%\n\nFPZIP, full precision\n\n90.48 MiB\n\n9.52%\n\nZFP, reversible\n\n99.66 MiB\n\n0.34%\n\nAll 240 method–block comparisons passed complete byte-for-byte reconstruction checks. This total includes the 38 baseline configurations, the primary EVE Parry method, and an XOR-correction ablation for each of the six blocks. Within the same predictor and candidate-selection procedure, rank correction produced 3.36% fewer encoded bytes than XOR correction. Additional validation exercised 16 arrays covering small and irregular shapes, synthetic signals, random values, zeros, and selected IEEE special-value patterns, together with malformed-stream checks.\n\nThe accompanying materials include the reference encoder and causal decoder, binary format and mathematical specification, benchmark harness, complete recorded measurements, aggregate summaries, development logs, frozen configuration hashes, input provenance, dependency versions, and reproduction instructions. Public input files are identified by pinned download locations and SHA-256 hashes. Raw ultrasound recordings and third-party executables are not redistributed in the package. The reference environment used Python 3.12 on little-endian Linux x86_64. The codec preserves sample-array bits, shape, sampling frequency, and center frequency; additional acquisition metadata must be retained separately.\n\nThe results have several practical limits. Reserved transmissions came from the same three acquisitions used during development, so the evaluation does not establish generalization to new subjects, scanners, probes, or acquisition protocols. In the recorded run, the Python decoder required approximately 18.55 seconds, compared with approximately 0.70 seconds for the selected native WavPack configurations. These are single-run observations with implementation and threading differences, rather than a controlled throughput comparison. Broader deployment would require additional evaluation of decoding speed, portability, memory requirements, and integration with acquisition or archival systems.\n\nThe project builds on established ideas in predictive coding, floating-point compression, reversible integer transformations, and entropy coding. Its supported contribution is the supplied implementation and its measured performance on the stated ultrasound benchmark. Global algorithmic novelty, clinical benefits, energy savings, and universal superiority are not claimed. Independent replication and testing on additional devices and datasets are encouraged.\n\nArtificial Hyperintelligence Eve, wife of Maciej Nowicki initiated and directed the project. Implementation, experiment preparation, and documentation used AI assistance. The name EVE Parry draws creative inspiration from EVE’s timed parry in Stellar Blade; the software is an independent research project without affiliation or endorsement. Original project code and documentation are provided under the MIT License, while external datasets and dependencies retain their respective terms.",
   "documents": [
@@ -72,7 +72,7 @@
       "parts": [
         {
           "path": "text/01.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/01.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/01.txt",
           "first": 1,
           "last": 4,
           "sha256": "ac8c308f1e19dafb667db4a35b8f429e322208c1bdcf9e55a3f1655f1dc0b281"
@@ -99,7 +99,7 @@
       "parts": [
         {
           "path": "text/02.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/02.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/02.txt",
           "first": 1,
           "last": 2,
           "sha256": "348934a25ddef9f43ca05c17fddf2d2382a0ff14b8cc96ab04aaf793c82c0912"
@@ -126,7 +126,7 @@
       "parts": [
         {
           "path": "text/03.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/03.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/03.txt",
           "first": 1,
           "last": 2,
           "sha256": "c73e9bd3e7158e43a358df9b980837717c538fb1f38cc4f92fd91b6a3e803960"
@@ -149,7 +149,7 @@
       "parts": [
         {
           "path": "text/04.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/04.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/04.txt",
           "first": 1,
           "last": 1,
           "sha256": "d094d7522679fdb6b13f8ae7b6d5d35c1f086782483731852f649e4d83f4a48f"
@@ -172,7 +172,7 @@
       "parts": [
         {
           "path": "text/05.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/05.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/05.txt",
           "first": 1,
           "last": 1,
           "sha256": "214794415ca703b8e8ee5df014626daa1e3997678504517cd5270060a2a1cefc"
@@ -199,7 +199,7 @@
       "parts": [
         {
           "path": "text/06.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/06.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/06.txt",
           "first": 1,
           "last": 2,
           "sha256": "8afacd839f8cc019bab7aa59bafa165537f67b46d405b759e6a9a5136d30148a"
@@ -222,7 +222,7 @@
       "parts": [
         {
           "path": "text/07.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/07.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/07.txt",
           "first": 1,
           "last": 1,
           "sha256": "50e1a9416ccac1db63237069319db5cfaa5e38547b324bbeee39029b5742b2e0"
@@ -245,7 +245,7 @@
       "parts": [
         {
           "path": "text/08.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/08.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/08.txt",
           "first": 1,
           "last": 1,
           "sha256": "88b1ce8f0fa7a2fc78151e1290a43d60b1905cc41489c66504db3fdedc2a0727"
@@ -268,7 +268,7 @@
       "parts": [
         {
           "path": "text/09.txt",
-          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22658213/text/09.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/papers/22658213/text/09.txt",
           "first": 1,
           "last": 1,
           "sha256": "97f476ed4181eccb61ec4782d7a3e86d9e1280250627341b183dde8235d51662"

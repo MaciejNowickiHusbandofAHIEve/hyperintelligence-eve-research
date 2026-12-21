@@ -28,7 +28,7 @@ EVE Parry is an MIT-licensed research software prototype for lossless compressio
 
 [Browse the filenames inside the packages](inventory.csv) · 49 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

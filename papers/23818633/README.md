@@ -30,7 +30,7 @@ This work develops an exact acquisition framework for recovering coupling produc
 
 [Browse the filenames inside the packages](inventory.csv) · 56 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

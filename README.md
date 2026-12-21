@@ -50,9 +50,9 @@ Explore proposed solutions to open problems, new mechanisms and connections acro
 
 ## Read, search and reuse
 
-Open a paper folder for its summary, publication details, plain text, downloads and BibTeX entry. To browse offline, open **index.html** from a local copy. The [release](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/tag/v2026.12.21) includes nine subject volumes. [One command](DOWNLOADS.md) combines them into a single ZIP.
+Open a paper folder for its summary, publication details, plain text, downloads and BibTeX entry. To browse offline, open **index.html** from a local copy. The [release](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/tag/v2026.12.21) includes nine subject volumes. [One command](DOWNLOADS.md) combines them into a single ZIP.
 
-For a literature review, begin with the [compact catalogue](catalog/records.csv) or [raw JSON Lines](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/catalog/records.jsonl). Filter by topic, read the matching passages, then check equations and citations in the source PDF. The collection includes [file inventories](catalog/files.jsonl) and [references found in the manuscripts](catalog/references.csv).
+For a literature review, begin with the [compact catalogue](catalog/records.csv) or [raw JSON Lines](https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/main/catalog/records.jsonl). Filter by topic, read the matching passages, then check equations and citations in the source PDF. The collection includes [file inventories](catalog/files.jsonl) and [references found in the manuscripts](catalog/references.csv).
 
 These are author-deposited works. Evaluate a proposed proof, simulation or design against its stated assumptions. Cite the individual version DOI and follow the licenses supplied with that work.
 

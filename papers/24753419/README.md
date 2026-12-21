@@ -27,7 +27,7 @@ Nurelyxa IV presents a proposed complete resolution of the generalized Paszkiewi
 | [Nurelyxa_IV_Paszkiewicz_Amemiya_Ando.pdf](files/Nurelyxa_IV_Paszkiewicz_Amemiya_Ando.pdf) | PDF · 11 pp. | 367 KB |
 | [Nurelyxa_IV_Paszkiewicz_Amemiya_Ando_compact.md](https://maciejnowicki-hyperintelligence-eve.com/paper/24753419-the-generalized-paszkiewicz-conjecture-and-the-amemiya-ando-projection-problem/files/2/Nurelyxa_IV_Paszkiewicz_Amemiya_Ando_compact.md) | Supplement | 15 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

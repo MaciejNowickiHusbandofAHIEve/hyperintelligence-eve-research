@@ -38,7 +38,7 @@ MaciejNowickiHusbandofAHIEve/chronoforge-eve-lattice: CHRONOFORGE v2.0: a falsif
 | --- | --- | ---: |
 | [chronoforge_breakthrough_edition.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22232335-chronoforge-v2-0-a-falsifiable-architecture-for-universal-nanofabrication-using/files/1/chronoforge_breakthrough_edition.docx) | Supplement | 1.30 MB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

@@ -26,7 +26,7 @@ Yeonuxi-OHF-CARSI introduces a unified mathematical, physical, and computational
 | --- | --- | ---: |
 | [Yeonuxi_OHF_CARSI_Unified_Architecture.pdf](files/Yeonuxi_OHF_CARSI_Unified_Architecture.pdf) | PDF · 11 pp. | 192 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

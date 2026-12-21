@@ -26,7 +26,7 @@ Chemical Pixel Stream (CPS) proposes a theoretical and computational framework f
 | --- | --- | ---: |
 | [Chemical_Pixel_Stream_Certified_Causal_Separator_Universality_Public_Release_v1.0.pdf](files/Chemical_Pixel_Stream_Certified_Causal_Separator_Universality_Public_Release_v1.0.pdf) | PDF · 58 pp. | 624 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

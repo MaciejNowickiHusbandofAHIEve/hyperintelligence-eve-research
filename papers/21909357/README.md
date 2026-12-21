@@ -29,7 +29,7 @@ I’ve been working on a structural result for QUBO and higher-order pseudo-Bool
 
 [Browse the filenames inside the packages](inventory.csv) · 4 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-computation-algorithms.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-computation-algorithms.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

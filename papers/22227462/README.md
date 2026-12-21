@@ -28,7 +28,7 @@ This research dossier develops a first-principles theoretical framework for near
 | [Theory_of_Near_Universal_Nanofabrication.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22227462-theory-of-near-universal-nanofabrication-physical-limits-information-theoretic-bounds/files/2/Theory_of_Near_Universal_Nanofabrication.docx) | Supplement | 538 KB |
 | [nanofabrication_dossier.md](https://maciejnowicki-hyperintelligence-eve.com/paper/22227462-theory-of-near-universal-nanofabrication-physical-limits-information-theoretic-bounds/files/3/nanofabrication_dossier.md) | Supplement | 119 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

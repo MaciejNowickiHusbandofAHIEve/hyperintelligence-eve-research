@@ -26,7 +26,7 @@ This research report and accompanying open repository present a physically bound
 | --- | --- | ---: |
 | [causal_thermodynamic_renormalization_nanofabrication.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22256439-causal-thermodynamic-renormalization-for-matter-compilation-an-architecture-for-thermo/files/1/causal_thermodynamic_renormalization_nanofabrication.docx) | Supplement | 102 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

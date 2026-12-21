@@ -26,7 +26,7 @@ Unreviewed theoretical-computer-science preprint. No physical hypercomputer, exp
 | --- | --- | ---: |
 | [The_Operational_Hypercomputation_Squeeze_Public_Release_1.0.pdf](files/The_Operational_Hypercomputation_Squeeze_Public_Release_1.0.pdf) | PDF · 50 pp. | 296 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-quantum-science.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-quantum-science.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

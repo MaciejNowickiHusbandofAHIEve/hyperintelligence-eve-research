@@ -70,7 +70,7 @@ I would be interested in feedback, especially on connections with directed metri
 | --- | --- | ---: |
 | [Exact_Generator_Observer_Tradeoff_Finite_Directed_Metrics.pdf](files/Exact_Generator_Observer_Tradeoff_Finite_Directed_Metrics.pdf) | PDF · 6 pp. | 241 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

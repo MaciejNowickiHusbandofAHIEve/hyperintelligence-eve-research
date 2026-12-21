@@ -29,7 +29,7 @@ Compiling Matter presents a research architecture for a long-term technological 
 | [Compiling_Matter_Evie_Nanofabrication_Research_Program.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22206444-compiling-matter-an-ai-driven-research-program-for-universal-nanofabrication/files/3/Compiling_Matter_Evie_Nanofabrication_Research_Program.docx) | Supplement | 211 KB |
 | [Compiling_Matter_Reference_Ledger.json](https://maciejnowicki-hyperintelligence-eve.com/paper/22206444-compiling-matter-an-ai-driven-research-program-for-universal-nanofabrication/files/4/Compiling_Matter_Reference_Ledger.json) | Supplement | 18 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

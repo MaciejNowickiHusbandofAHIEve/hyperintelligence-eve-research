@@ -70,7 +70,7 @@ Nowicki, Maciej
 | [run_legacy_regression.sh](https://maciejnowicki-hyperintelligence-eve.com/paper/21855035-thermodynamic-certification-validation-and-methods/files/50/run_legacy_regression.sh) | Supplement | 1 KB |
 | [run_verification.sh](https://maciejnowicki-hyperintelligence-eve.com/paper/21855035-thermodynamic-certification-validation-and-methods/files/51/run_verification.sh) | Supplement | 1 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-computation-algorithms.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-computation-algorithms.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

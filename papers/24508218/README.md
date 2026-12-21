@@ -52,7 +52,7 @@ mass transfer; odor adaptation; Pareto optimization
 | --- | --- | ---: |
 | [Anatomical_Optimization_of_Fragrance_Delivery.pdf](files/Anatomical_Optimization_of_Fragrance_Delivery.pdf) | PDF · 11 pp. | 334 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

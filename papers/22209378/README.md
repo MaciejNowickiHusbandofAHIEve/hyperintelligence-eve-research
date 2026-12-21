@@ -27,7 +27,7 @@ This research thesis investigates a fundamental question in nanotechnology and m
 | [Universal_Nanofabrication_Research_Thesis.pdf](files/Universal_Nanofabrication_Research_Thesis.pdf) | PDF · 40 pp. | 1.48 MB |
 | [Universal_Nanofabrication_Research_Thesis.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22209378-fault-tolerant-universal-nanofabrication-a-matter-instruction-set-error-correcting/files/2/Universal_Nanofabrication_Research_Thesis.docx) | Supplement | 555 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

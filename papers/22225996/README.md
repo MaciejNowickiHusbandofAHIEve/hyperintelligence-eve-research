@@ -27,7 +27,7 @@ This research release presents the Phase-Wound Optophononic Ion Pump (PWOIP), a 
 | [Universal_Nanofabrication_Breakthrough_Revision.pdf](files/Universal_Nanofabrication_Breakthrough_Revision.pdf) | PDF · 26 pp. | 1.59 MB |
 | [Universal_Nanofabrication_Breakthrough_Revision.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22225996-phase-wound-optophononic-ion-pump-pwoip-a-theoretical-framework-for/files/2/Universal_Nanofabrication_Breakthrough_Revision.docx) | Supplement | 904 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

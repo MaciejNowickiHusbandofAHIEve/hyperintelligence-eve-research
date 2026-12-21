@@ -27,7 +27,7 @@ This research prospectus investigates the materials foundation required for an A
 | [materials_foundation_ai_nanofabricator.pdf](files/materials_foundation_ai_nanofabricator.pdf) | PDF · 65 pp. | 2.38 MB |
 | [materials_foundation_ai_nanofabricator.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22206838-materials-foundation-for-ai-driven-atomically-precise-manufacturing-nanofabricator-arc/files/2/materials_foundation_ai_nanofabricator.docx) | Supplement | 731 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

@@ -31,7 +31,7 @@ The work develops architectural scaling arguments, candidate fabrication primiti
 | [Cheonelium_Spawn_Omega_Final_Breakthrough.pdf](files/Cheonelium_Spawn_Omega_Final_Breakthrough.pdf) | PDF · 18 pp. | 1.39 MB |
 | [Cheonelium_Spawn_Omega_Final_Breakthrough.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22256223-cheonelium-spawn-latent-matter-collapse-for-near-instant-functional/files/2/Cheonelium_Spawn_Omega_Final_Breakthrough.docx) | Supplement | 1.25 MB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

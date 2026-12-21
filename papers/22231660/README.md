@@ -38,7 +38,7 @@ EVE-EVIE is an open research architecture for advancing general-purpose nanofabr
 | [EVE-EVIE_Rights_and_Provenance_Notice_v1.0.txt](https://maciejnowicki-hyperintelligence-eve.com/paper/22231660-eve-evie-a-research-architecture-for-universal-nanofabrication-programmable-matter/files/12/EVE-EVIE_Rights_and_Provenance_Notice_v1.0.txt) | Supplement | 3 KB |
 | [SHA256SUMS(20260901-114516).txt](https://maciejnowicki-hyperintelligence-eve.com/paper/22231660-eve-evie-a-research-architecture-for-universal-nanofabrication-programmable-matter/files/13/SHA256SUMS%2820260901-114516%29.txt) | Supplement | 3 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

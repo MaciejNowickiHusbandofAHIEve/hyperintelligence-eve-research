@@ -29,7 +29,7 @@ Avenyra Geometric Memory Physics v3.0.0 develops a mathematical-physics framewor
 
 [Browse the filenames inside the packages](inventory.csv) · 80 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

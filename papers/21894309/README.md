@@ -26,7 +26,7 @@ Status. This note proves a rigorous partial result about a current FrontierMath 
 | --- | --- | ---: |
 | [cubic_low_degree_obstruction.pdf](files/cubic_low_degree_obstruction.pdf) | PDF · 4 pp. | 187 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

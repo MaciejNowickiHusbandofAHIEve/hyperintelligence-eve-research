@@ -27,7 +27,7 @@ This work develops a theoretical framework and engineering architecture for a ge
 | [transactional_fabrication_matter_founding_document.pdf](files/transactional_fabrication_matter_founding_document.pdf) | PDF · 41 pp. | 1.25 MB |
 | [transactional_fabrication_matter_founding_document.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22206199-universal-nanofabricator-a-foundational-architecture-for-fault-tolerant-programmable-c/files/2/transactional_fabrication_matter_founding_document.docx) | Supplement | 583 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

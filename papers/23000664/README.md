@@ -26,7 +26,7 @@ We develop a mathematical instrument built directly from four visual motifs supp
 | --- | --- | ---: |
 | [Cardano-Clocked Hypergraph Spectral Manifold.pdf](files/Cardano-Clocked%20Hypergraph%20Spectral%20Manifold.pdf) | PDF · 54 pp. | 2.71 MB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

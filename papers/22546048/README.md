@@ -26,7 +26,7 @@ This release investigates the Stability–Plasticity Dilemma as a fundamental re
 | --- | --- | ---: |
 | [EVE_Stability_Plasticity_Boundary_Public_Release_v1.0.pdf](files/EVE_Stability_Plasticity_Boundary_Public_Release_v1.0.pdf) | PDF · 61 pp. | 582 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

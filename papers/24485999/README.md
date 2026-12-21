@@ -26,7 +26,7 @@ Ioxhāel uses nested partitions to answer three questions in probability and met
 | --- | --- | ---: |
 | [Ioxhael_Ultrametric_Probability_Algebras.pdf](files/Ioxhael_Ultrametric_Probability_Algebras.pdf) | PDF · 37 pp. | 309 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

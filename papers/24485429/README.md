@@ -35,7 +35,7 @@ Kasteleyn’s bunkbed conjecture asks whether, in two identical layers of a grap
 | [Ioxelyn_Bunkbed_Counterexample.pdf](files/Ioxelyn_Bunkbed_Counterexample.pdf) | PDF · 6 pp. | 104 KB |
 | [ioxelyn_bunkbed_verify.py](https://maciejnowicki-hyperintelligence-eve.com/paper/24485429-ioxelyn-counterexamples-to-the-full-random-cluster-bunkbed-inequality-for/files/2/ioxelyn_bunkbed_verify.py) | Supplement | 10 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-mathematics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

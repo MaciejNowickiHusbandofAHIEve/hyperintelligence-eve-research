@@ -29,7 +29,7 @@ How well can a passive optical sensor distinguish a weak signal from parasitic c
 
 [Browse the filenames inside the packages](inventory.csv) · 18 recorded entries
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

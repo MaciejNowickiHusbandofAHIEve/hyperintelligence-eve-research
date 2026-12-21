@@ -27,7 +27,7 @@ This work develops a comprehensive, quantitative research program for advancing 
 | [Universal_Nanofabricator_Research_Program.pdf](files/Universal_Nanofabricator_Research_Program.pdf) | PDF · 102 pp. | 3.32 MB |
 | [Universal_Nanofabricator_Research_Program.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22227189-universal-nanofabrication-under-known-physics-a-quantitative-research-program-for/files/2/Universal_Nanofabricator_Research_Program.docx) | Supplement | 1.27 MB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

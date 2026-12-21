@@ -4,8 +4,8 @@ import argparse, hashlib, json, os, re, shutil, sys, time, unicodedata, urllib.r
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BASE = 'https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/'
-URL = 'https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/v2026.12.21/'
+BASE = 'https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/'
+URL = 'https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/v2026.12.21/'
 CAT = HERE/'catalog'
 
 def folded(text):

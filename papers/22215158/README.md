@@ -27,7 +27,7 @@ What is the shortest physically defensible path toward a universal nanofabricato
 | [Universal_Nanofabricator_Research_Path.pdf](files/Universal_Nanofabricator_Research_Path.pdf) | PDF · 72 pp. | 2.11 MB |
 | [Universal_Nanofabricator_Research_Path.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22215158-universal-nanofabrication-without-miracles-a-falsification-first-research-program-for/files/2/Universal_Nanofabricator_Research_Path.docx) | Supplement | 535 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

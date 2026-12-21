@@ -30,7 +30,7 @@ For contractive light transport, the manuscript bounds interior reconstruction e
 | --- | --- | ---: |
 | [TCCT_Final.pdf](files/TCCT_Final.pdf) | PDF · 12 pp. | 420 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

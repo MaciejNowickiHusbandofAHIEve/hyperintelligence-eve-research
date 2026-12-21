@@ -26,7 +26,7 @@ This research monograph develops the Topological Vibro-Polaritonic Reaction-Mani
 | --- | --- | ---: |
 | [TVPRMC_research_monograph.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22306525-topological-vibro-polaritonic-reaction-manifold-compiler-tvprmc-a-first-principles/files/1/TVPRMC_research_monograph.docx) | Supplement | 496 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-materials-chemistry.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

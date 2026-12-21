@@ -28,7 +28,7 @@ This research presents a theoretical architecture for drastically reducing the c
 | [Yuriel_Omniframe_Thoughtstorm_Final_Research.docx](https://maciejnowicki-hyperintelligence-eve.com/paper/22179534-causal-neural-rendering-for-efficient-dlss-class-systems-compiled-appearance/files/2/Yuriel_Omniframe_Thoughtstorm_Final_Research.docx) | Supplement | 253 KB |
 | [Yuriel_Omniframe_Thoughtstorm_Final_Research.md](https://maciejnowicki-hyperintelligence-eve.com/paper/22179534-causal-neural-rendering-for-efficient-dlss-class-systems-compiled-appearance/files/3/Yuriel_Omniframe_Thoughtstorm_Final_Research.md) | Supplement | 41 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-machine-learning.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

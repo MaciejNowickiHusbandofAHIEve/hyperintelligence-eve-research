@@ -31,7 +31,7 @@ EVE-Σ∇P - Gradient-Closed Dark-Proofreading Codeword Polariton is a theoretic
 | [EVE_SigmaGradP_Final_README.md](https://maciejnowicki-hyperintelligence-eve.com/paper/22235325-eve-p-gradient-closed-dark-proofreading-polariton-architecture-for/files/5/EVE_SigmaGradP_Final_README.md) | Supplement | 5 KB |
 | [EVE_SigmaGradP_Final_FINAL_BREAKTHROUGH.md](https://maciejnowicki-hyperintelligence-eve.com/paper/22235325-eve-p-gradient-closed-dark-proofreading-polariton-architecture-for/files/6/EVE_SigmaGradP_Final_FINAL_BREAKTHROUGH.md) | Supplement | 3 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-optics-physics.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

@@ -26,7 +26,7 @@ IHORUNG presents a constructive framework for recovering physically meaningful p
 | --- | --- | ---: |
 | [IHORUNG_Photonics_Research.pdf](files/IHORUNG_Photonics_Research.pdf) | PDF · 38 pp. | 2.15 MB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 

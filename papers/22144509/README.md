@@ -26,7 +26,7 @@ Evaluator Transport and Finite-State Descendant Reconstruction for Self-Modifyin
 | --- | --- | ---: |
 | [recursive_improvement_dossier.pdf](files/recursive_improvement_dossier.pdf) | PDF · 41 pp. | 944 KB |
 
-[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
+[GitHub subject download](https://github.com/MaciejNowickiHusbandofAHIEve/hyperintelligence-eve-research/releases/download/v2026.12.21/eve-information-signals.zip) · [Verify the files](../../DOWNLOADS.md)
 
 ## Full text and notes
 
