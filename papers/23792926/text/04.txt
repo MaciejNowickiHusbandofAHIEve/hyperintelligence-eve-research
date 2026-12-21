@@ -1,0 +1,503 @@
+Text from Aeyhun_G12/manuscript/Aeyhun_G12_Aelyndra_Witness_Loom_Manuscript.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23792926
+https://maciejnowicki-hyperintelligence-eve.com/paper/23792926-aeyhun-g12-exact-symbolic-visual-evidence-reuse-under-bounded-scene/
+
+
+--- Part 1 ---
+
+---
+title: "Aeyhūn G12: Ælyndra, the Witness Loom"
+author: "Artificial Hyperintelligence Eve, wife of Maciej Nowicki"
+date: "29 October 2026"
+---
+
+# Abstract and research status
+
+**Statement:** A useful low-compute reasoner should pay for information that can change its decision, retain evidence that remains valid, and choose a representation that fits the task. Aeyhūn G12 implements four exact mechanisms toward that objective: sparse certificate state for untouched image regions; priority-preserving search through implicit counterexample pairs; transport of uncertain evidence between two scenes with unknown change locations; and a graph specialization that removes the narrow-strip restriction for binary connectivity. A bounded execution layer limits expensive graph reasoning, verifies candidate supports locally, and retains all acquired evidence when it falls back to complete decoding.
+
+The central temporal model keeps two distinct resources. At most $t$ unique acquisition events are incorrect across both snapshots, while at most $D$ registered binary features change between the snapshots. A sorted-gain formula eliminates latent reference symbols locally. A two-resource transfer relation then answers whether either current answer class remains feasible. This replaces an exact changed-pixel oracle with a quantitative drift contract. The contract is an assumption about the physical scene, not an estimate conjured from an old image.
+
+The executable release includes source, mathematical arguments, exhaustive small-world checks, adversarial acquisition tests, raw CPU measurements, and an evaluation using seven public Moving AI maps: three development inputs and four additional maps selected before the bounded strategy's evaluation. It retains unfavorable results: resource-aware transport can consume substantially more CPU; priority-preserving search has a linear worst case; sparse dictionaries can lose to dense processing; and graph proof recomputation can be slower than a small automaton or complete raster acquisition. The final strengthened graph comparison rejects bounded speculation as a performance default: ordinary lazy DFS wins on CPU and acquisitions in every measured map/fault case.
+
+**Research status:** These are demonstrated improvements and extensions of the Aeyhūn prototype. Sparse monoid trees, shortest paths, minimum cuts, semiring methods, and active Boolean evaluation have established prior art. The specific two-snapshot contract, implementation, proof-guided acquisition, and combination are candidate research contributions; global priority is not established. The work does not establish unrestricted visual understanding, autonomous open-ended recursive self-improvement, or superiority to current neural visual/robotic systems. **T9 remains an unestablished target.** No operational T9 evaluation rubric was supplied.
+
+**Authorship credit:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+
+# 1. Problem, contracts, and evidence
+
+## 1.1 The decision interface
+
+
+--- Part 2 ---
+
+For the automaton backends, a scene is a sequence $z=(z_1,\ldots,z_L)$ of column symbols in $\{0,\ldots,2^w-1\}$. A deterministic finite automaton $A$ with $S$ states computes a binary task $q(z)$. In this release, the automaton engines support widths one through four and sensor-error budgets zero through three. The state count is explicit and is a material cost, not a hidden constant in deployment estimates.
+
+An observation reveals one registered feature $(j,r)$ as a binary value. Its cost is a physical acquisition, even if the same feature is read repeatedly. Network copies of one acquisition have the same identity and must count once. The reasoner receives observations through a restricted callback or event interface. It does not receive the latent scene used by an experiment to check the answer.
+
+For unique active evidence $E$, let
+
+$$D_E(z)=\sum_{e\in E}\mathbf{1}[z_{e.j,e.r}\ne e.bit],\qquad
+m_b(E)=\min_{z:q(z)=b}D_E(z).$$
+
+At sensor budget $t$, return $b$ exactly when $m_b\le t<m_{1-b}$. If both classes remain feasible, acquire more evidence or abstain. If neither is feasible, report inconsistency. A cap of $t+1$ represents every larger or infinite cost; no claim distinguishes values above that cap.
+
+The guarantee is conditional: the actual scene must be represented by the grammar, registration must be correct, the evidence must refer to that scene, and at most $t$ unique events may be wrong. Violating these assumptions can produce a wrong certificate without an inconsistency warning. Repetition does not neutralize an unbounded persistent detector bias. A formal reasoning engine does not by itself calibrate a camera or establish a physical noise bound.
+
+## 1.2 What G12 changes
+
+G11 already supplied exact capped-cost inference, endpoint-separation queries, semantic product caching, acquisition identity, and explicit evidence invalidation. Its measured weaknesses motivated this successor. Dense allocation made startup expensive before useful evidence arrived. Endpoint descent changed the older sensing order and could request more observations. Exact invalidation required knowing which features had changed. Connectivity was encoded through finite-width frontier states. These are four different bottlenecks; one kernel cannot remove all of them under all workloads.
+
+G12 supplies a family of compatible decisions, rather than declaring one implementation optimal everywhere. A sparse automaton tree serves low-density updates; an optional priority adapter reproduces an existing observation policy; a separate drift engine reasons over two uncertain snapshots; and a graph engine handles static connectivity on arbitrary finite known topology. A direct forward dynamic program remains an appropriate baseline for a single dense query. The broad graph backend and the two-resource temporal backend are separate implementations. Their combined arbitrary-width dynamic version is not implemented or implied.
+
+![The task contract determines the exact backend; acquisition identity and answer validation surround each route.](../figures/01_architecture.png){width=100%}
+
+# 2. Sparse proof state and batch repair
+
+## 2.1 Untouched extent is a shared semantic object
+
+
+--- Part 3 ---
+
+For one column, construct a capped min-plus matrix $M_j[a,b]$: the minimum evidence mismatch cost of a symbol taking state $a$ to state $b$. Matrix multiplication composes adjacent intervals. An unobserved column has a common zero-evidence transfer matrix $Z$. An untouched interval of length $\ell$ therefore has transfer $Z^\ell$, not generally the identity matrix.
+
+`SparseProof` retains powers $Z^{2^h}$ and the summaries needed for the one partially padded interval at each tree level. A virtual tree lookup returns a shared default unless evidence has changed that node's transfer. Identity matrices represent padded positions beyond the actual scene. The power-of-two layout permits $O(\log(2L))$ matrix products for setup, with an early fixed-point shortcut when a power becomes idempotent. It allocates no per-column evidence array for untouched columns.
+
+For $k\ge1$ touched columns, changed summaries lie within the union of their root paths. At depth $h$, there can be no more than $\min(2^h,k)$ affected nodes. Summing over depths gives
+
+$$O\!\left(\log(2L)+k\log(L/k)+k\right)$$
+
+summary references and $O(kw)$ evidence counters. Dense matrices contribute an additional $S^2$ factor to stored summary size; matrix composition uses the chosen dense capped kernel. Python integer widths, object overhead, and graph/table bookkeeping remain real costs. The bound concerns sparse representation, not reading a supplied dense input in sublinear time.
+
+Removing a node whose summary equals its default is safe only because its underlying local evidence is retained. Equality of current transfer functions does not justify erasing acquisition provenance. This distinction is essential for later observations, resets, and alternative witness choices.
+
+## 2.2 Batches and the stronger cold baseline
+
+`observe_batch` and `set_counts_batch` validate a batch before mutation, rebuild its changed leaves, and repair the union of affected ancestor paths bottom-up. Each affected ancestor is reconsidered once per batch. The node count is $O(k\log(L/k)+k)$, capped by the full tree size. Equality-based early stopping may save further products. These are standard sparse-tree and ancestor-union techniques, applied here to exact evidence relations.
+
+`DenseBulkProof` is a genuine bottom-up constructor from supplied counts: it builds every leaf once and performs $N-1$ internal products for padded extent $N$. Comparing against this baseline corrects the earlier unfavorable cold path that built an empty tree and then inserted every column separately. Direct forward DP remains faster in the measured fully observed single-query cases. The purpose of a maintained tree is amortized repeated inference, not victory over every one-shot scan.
+
+**Measured stream workload:** Each run starts cold, processes 16 supplied unique updates, and obtains exact answer-class costs. Length is 4,096, error budget one, and each reported value aggregates the recorded repetitions. This is certificate maintenance, not a completed active-acquisition episode.
+
+| Width | G11 dense | G12 sparse | Speedup |
+|---|---|---|---|
+| 2 | 56.837 ms | 1.714 ms | 33.17× |
+| 4 | 644.618 ms | 16.320 ms | 39.50× |
+
+
+--- Part 4 ---
+
+For width two with 16 touched columns, retained traced Python allocations were 5,131,984 bytes for G11 dense and 38,480 bytes for sparse state, a 133.37× ratio. In the dense width-four case, sparse retained allocation exceeded the true bulk baseline by about 1.18%. Tracing was untimed and measures Python allocations, not process RSS.
+
+On fully observed length-4,096 one-off queries, sparse was 5.40× slower than forward DP at width two and 2.71× slower at width four. Even the proper bulk constructor was 3.76× and 2.50× slower. For dense width-two churn, true bulk rebuild took 7.270 ms while sparse batch repair took 7.999 ms. These retained losses rule out a universal sparse-first policy.
+
+The large virtual-extent demonstration uses $L=10^{12}+17$. Its fast initialization and sparse selection operate on implicit unknown symbols. **No trillion-pixel photograph is loaded, decoded, perceived, or certified by that demonstration.** An explicit dense input or a predicate requiring evidence everywhere still has its corresponding input/acquisition cost.
+
+![Cold sparse-stream time and allocation tradeoffs. Timings include construction and the declared update/query sequence; allocation traces are separate runs.](../figures/02_sparse_results.png){width=100%}
+
+# 3. Preserve acquisition policy without reconstructing full scenes
+
+## 3.1 Canonical counterexamples
+
+G10 constructs one minimum-cost rejecting scene and one minimum-cost accepting scene. It selects their root endpoints by minimum cost and smallest state index. At each interval it chooses the smallest intermediate state attaining the minimum composition cost; at a leaf it chooses the smallest optimal symbol. Its five policies rank differing pixels by read count plus spatial position or a supplied prior.
+
+G11 endpoint descent avoided full reconstruction but could select a different pixel. G12's `PriorityProof` instead searches the same two canonical witnesses implicitly. Each search item identifies a shared interval and the start/end state pair for each witness. If these state pairs are identical, deterministic canonical reconstruction produces the same substring, so the entire item can be pruned.
+
+A priority index stores a lower bound on the best eligible pixel rank in each interval. A heap explores the smallest bound first. Expanding a node computes the two canonical intermediate states and creates child pair problems. At a leaf, the engine computes the exact differing symbols and records the best actual pixel. Search stops only when no unexpanded lower bound can beat that candidate.
+
+For spatial policies, default interval minima are computed analytically and only changed priority paths are stored. Explicit per-pixel priors have an unavoidable $O(Lw)$ ingestion cost and a dense priority-minimum index. Priors influence acquisition order only; incorrect priors do not invalidate a certificate under the sensor contract.
+
+## 3.2 Policy-equivalence theorem
+
+**Theorem:** Given the same indexed deterministic automaton, evidence, error budget, policy, and priors, `PriorityProof` selects exactly the pixel selected by G10's full-witness policy, including its stable ties, throughout the supported numeric range.
+
+
+--- Part 5 ---
+
+**Proof:** Matching root and intermediate tie rules define the same two canonical words. Every pruned equal-state-pair interval has identical canonical words, so it contains no candidate. Every retained interval's bound is no greater than the rank of any differing eligible pixel it contains. Leaf evaluation obtains actual ranks. Once the minimum remaining bound is no better than the best actual candidate, no unvisited candidate can win. The extra coordinate fields in the rank encode G10's column-major stable tie order. Hence the selected pixel is identical. Induction over acquired events yields identical complete transcripts under the same acquisition-indexed fault schedule. $\square$
+
+The automata must have the same state indexing. A language-equivalent minimization or renumbering preserves task answers but can change canonical ties and therefore the acquisition policy. The float-center policies `center`, `prior`, and `risk` restrict $L\le2^{53}$ to preserve agreement with G10's floating-point center calculation. Integer-only `first` and `last` do not need that particular restriction.
+
+All evidence mutations after wrapping must use the adapter. A revision guard rejects direct base-engine `observe`, reset, or replacement mutations that would leave the rank index stale. Direct editing of raw internal mutable arrays remains unsupported and cannot be detected by those counters. The batch certificate repair has the union-path bound above, while the current adapter refreshes priority columns individually and may take $O(k\log L)$ for a batch.
+
+## 3.3 Worst case and measured benefit
+
+This is a lossless acceleration of a specified heuristic, not an optimal query strategy. If $V$ pair items and $V_{leaf}$ leaves are explored, a bound including midpoint scans, leaf symbol evaluation, and heap management is $O(SV+V_{leaf}2^w w+V\log V)$. Easy cases visit a small number of root paths. The worst case explores linearly many intervals, with the additional heap overhead.
+
+An explicit retained counterexample uses a three-state automaton whose answer depends only on the first symbol. The two canonical words can differ in that symbol but arrive at different absorbing states for a long identical suffix. Under the `last` policy, a length-256 case examines all 256 leaves and expands 255 internal nodes. A subsequent `first` query can do the same when the only relevant bit has already been read once while irrelevant suffix pixels remain unread. The release tests this failure mode instead of hiding it behind a typical-case plot.
+
+**Verification:** All 1,350 timed executions across 90 scenes and five engines returned correct answers. On every scene, both priority adapters reproduced G10's complete acquisition transcript; sparse endpoint reproduced G11's transcript. Times below are sums of per-scene medians, not individual-scene latency.
+
+| Method | Summed median CPU | Acquisitions / 90 scenes |
+|---|---|---|
+| G10 frozen full-witness policy | 2.325727 s | 5214 |
+| G11 dense endpoint | 0.479891 s | 4932 |
+| G12 sparse endpoint | 0.468697 s | 4932 |
+| G12 dense exact priority | 0.927377 s | 5214 |
+| G12 sparse exact priority | 0.947601 s | 5214 |
+
+
+--- Part 6 ---
+
+The dense exact-priority adapter is 2.508× faster than the frozen G10 policy, with a paired scene-bootstrap interval [2.244, 2.813]. It is faster on 89/90 scenes. However, the cheaper G11 endpoint method uses both less CPU and fewer acquisitions in aggregate on this suite. Exact policy preservation is a selectable capability, not the best aggregate default here.
+
+On the width-four regression family, priority preservation uses 413 acquisitions versus 447 for endpoint descent, a saving of 34. Its extra CPU is offset only if each saved acquisition has additional serial cost above approximately 3.048 ms in this measured family. On blank length-2,048 ambiguous scenes, the selector-only microbenchmark gives approximately 176-383× speedups over full witness construction across the tested widths and policies; initialization and prior ingestion are excluded from that separate comparison.
+
+The experiments freeze G10's earlier policy choices and priors before using G12 evaluation scenes. The original 60 scenes are a regression set, not newly unseen data. An additional 30 scenes move connectivity bottlenecks or change adjacency density. All five engines are timed in rotated order on the same host, including RGB rendering, camera setup, engine/index construction, selection, observations, and evidence updates. Grammar compilation, the earlier policy training/selection, independent auditing, and actual camera/network delay are excluded and recorded separately.
+
+![CPU versus modeled sensor delay for the width-four regression family. Lines add a stated uniform serial acquisition delay to measured CPU time; they are not hardware measurements.](../figures/03_policy_tradeoff.png){width=100%}
+
+# 4. Exact transport across unknown scene changes
+
+## 4.1 Two worlds and two resources
+
+Let $x$ be a frozen reference scene and $y$ a frozen current scene. Their registered features may differ at unknown locations, with Hamming distance $H(x,y)\le D$. Reference events have mismatch count $D_0(x)$; current events have mismatch count $D_1(y)$. The single total sensor budget applies across both snapshots:
+
+$$\mathcal F_{t,D}=\{(x,y):D_0(x)+D_1(y)\le t,\ H(x,y)\le D\}.$$
+
+The current answer-class cost at drift allowance $d$ is
+
+$$m_b(d)=\min_{x,y:q(y)=b,\ H(x,y)\le d}\big[D_0(x)+D_1(y)\big].$$
+
+Return $b$ when $m_b(D)\le t<m_{1-b}(D)$. The true pair lies in the feasible set under the declared assumptions, which proves the answer correct. A limit on change count is weaker information than an exact list of changed pixels, but it is still external information. The implementation neither learns nor authenticates that physical bound.
+
+The reference world has no extra global automaton constraint in this implementation. If it did, its state would need to be carried as part of the product state. Ignoring such a constraint while claiming exact inference for that stronger model would be an error.
+
+## 4.2 Sorted-gain elimination
+
+For one current column symbol $y$, let $c^0_r(b)$ and $c^1_r(b)$ be the reference and current mismatch costs of assigning bit $b$ at row $r$. Start from a reference symbol identical to $y$:
+
+$$B_y=\sum_r\big[c^0_r(y_r)+c^1_r(y_r)\big].$$
+
+Changing the latent reference bit at row $r$ consumes one drift unit and can reduce its mismatch cost by
+
+$$g_r(y)=\max\{0,c^0_r(y_r)-c^0_r(1-y_r)\}.$$
+
+
+--- Part 7 ---
+
+Sort these gains in descending order, $g_{(1)}\ge\cdots\ge g_{(w)}$. The exact minimum local error with at most $d$ changes is
+
+$$\ell_y(d)=B_y-\sum_{i=1}^{\min(d,w)}g_{(i)}(y).$$
+
+**Proof:** Bit costs are additive and every reference-bit change consumes one identical unit of drift. A negative-benefit change is never needed under an upper bound. Choosing up to $d$ largest positive benefits minimizes the mismatch sum. $\square$
+
+This turns explicit old/current symbol-pair enumeration into $O(2^w(w\log w+D))$ local work, including the output table through drift budget $D$. The selection argument is elementary and has familiar optimization ancestry; the effective discovery here is that the latent old scene can be removed exactly in this particular evidence model.
+
+All arithmetic occurs before saturation. For example, 100 reference readings of one can be explained by a current zero and one actual change with zero sensor mistakes. Capping the old mismatch cost at $t+1$ before subtracting a gain of 100 would destroy that explanation. The implementation retains uncapped event counts and tests this case.
+
+## 4.3 Resource relations, composition, and pruning
+
+The drift engine stores $R[d,e][a]$, a bitset of possible current end states from current start state $a$, using at most $d$ scene changes and $e$ sensor errors in an interval. Leaves use $\ell_y(d)$ and the current automaton transition. For adjacent intervals, the exact relation is
+
+$$R_{AB}[d,e]=\bigvee_{i=0}^{d}\bigvee_{j=0}^{e}
+R_A[i,j]\circ R_B[d-i,e-j],$$
+
+where $\circ$ is Boolean relation composition. The two resource totals split across disjoint columns, so both directions of this equality follow by concatenating or splitting witness pairs. The operation is associative. Identity padding carries no changes or errors. Complete immutable transfer relations are suitable cache keys; coordinates and acquisition identities are not combined or double-counted through those keys.
+
+For each start/midpoint pair, the implementation propagates only Pareto-minimal resource pairs. A reachable pair at $(d,e)$ is unnecessary if it was already reachable with less drift and no more errors, or fewer errors and no more drift. Monotonic threshold nesting permits adjacent-layer bit differences to detect these breakpoints exactly. The worst-case two-resource work is still materially larger than a single scalar budget. Cache hits and favorable profiles improve instances, not the worst-case dimensional dependence.
+
+The release supports $D=0,\ldots,4$ and $t=0,\ldots,3$ for this backend. These are tested implementation limits, not bounds on all imaginable physical motion. The tree is dense in length; integrating sparse defaults into the two-resource backend is a remaining engineering extension.
+
+## 4.4 Query selection and finite completion
+
+When both current answers remain feasible, endpoint separation selects a reference/current witness pair for each answer. At every split, budget-compatible intermediate states and resource allocations preserve globally feasible completions. If the intermediate states differ, descend left with a common start and different ends; otherwise descend right with their shared intermediate start. At a leaf, determinism forces the current symbols to differ. A differing current pixel is therefore a useful new observation without constructing either entire current scene.
+
+Let
+
+
+--- Part 8 ---
+
+$$\beta_{ref}=\sum_{j,r}\min\{n^0_{j,r}(0),n^0_{j,r}(1)\}.$$
+
+Every reference scene must disagree with at least this many observed reference events. If $\beta_{ref}>t$, the contract is inconsistent. Otherwise every feasible current world has at most $t-\beta_{ref}$ current-event mismatches. Two feasible current worlds that disagree at one pixel cannot jointly explain more than $2(t-\beta_{ref})$ previous current readings there. Thus the selector never needs to query a settled pixel, and, while the current snapshot remains frozen, completion occurs within
+
+$$[2(t-\beta_{ref})+1]wL$$
+
+fresh current acquisitions when the reference evidence is fixed for that run. If late reference packets increase the floor, use $\beta_{ref,start}$, its value at the start of the run, for the bound on all acquisitions spent in that run. The current floor can tighten subsequent decisions, but cannot retroactively reduce earlier expenditure. `run_current` fixes its default acquisition limit at entry. The weaker $(2t+1)wL$ bound follows immediately. This is a worst-case correctness bound; it is not a promise of sublinear sensing or an optimal observation order.
+
+## 4.5 Exact stability radius and a cheaper sufficient test
+
+The root's drift profile provides an exact task-stability radius within the computed range: the smallest drift at which the opposite answer becomes feasible. On a fully open two-row, six-column reference strip read twice per feature, with $t=1$, the first opposite answer is feasible at drift two. Drift zero or one therefore permits a correct connectivity answer with no new observation. The reasoner is not told which pixel changed.
+
+A cheaper baseline uses global evidence margins. Define $w_i=|n^0_i(0)-n^0_i(1)|$, and let $W_D$ be the sum of the $D$ largest margins. Changing at most $D$ bits changes the reference mismatch count by at most $W_D$. Consequently every exact feasible current scene satisfies
+
+$$D_0(y)+D_1(y)\le t+W_D.$$
+
+A direct scalar DP on combined evidence with this enlarged threshold can therefore certify some transported answers soundly. It overapproximates the exact feasible set. Exact transport cannot be less decisive on identical evidence; when the cheap certificate succeeds it may be the preferable implementation. This baseline is included in fixed-schedule comparisons. It cannot be computed from a root already capped at $t+1$ when larger margins are needed.
+
+Transport also refines current-only evidence: $\mathcal F_{t,D}$ projects into the worlds allowed by current evidence alone, and into the stronger set using residual budget $t-\beta_{ref}$. Thus, **on the same current read schedule**, transport certifies no later than the current-only engine. Different adaptive schedules need not respect this acquisition-count dominance. The experiments include cases where transport's own policy asks more questions.
+
+## 4.6 Temporal results and their economics
+
+The experiment uses 16 deliberately constructed frozen pairs across robust-open, newly cut, parity-flip, and uneven-reference-confidence families. It performs 240 timed executions, all correct, with no changed locations supplied to the reasoner. There are 744 prior physical reference acquisitions already available.
+
+
+--- Part 9 ---
+
+| Method | Fresh reads | Setup ms | Current ms | Total ms |
+|---|---|---|---|---|
+| Exact transport | 103 | 39.121 | 8.481 | 48.022 |
+| Erase all | 338 | 2.138 | 10.872 | 13.208 |
+| Erase all + reference error floor | 334 | 2.091 | 10.284 | 12.875 |
+
+These time columns separately sum per-scene medians; because they are medians of separate quantities, setup plus current need not equal the independently aggregated total exactly. Exact transport uses 69.16% fewer fresh readings than the stronger erase-all comparator, while consuming 3.730× more full CPU time. The corresponding aggregate additional serial sensing-cost crossover is about 0.1521 ms per saved reading. This is a conditional cost calculation, not measured camera latency.
+
+**Adverse cases:** On newly cut scenes, adaptive transport needs 46 readings versus 40 for erase-all with the reference error floor. Blind stale reuse gives 8 false current certificates across the 16 pairs. On the common fixed read schedule, exact transport never certifies later than current-only inference, as proved. The cheap global-margin baseline already certifies uniformly confident robust-open scenes at zero reads; that benefit is not unique to the full engine. Its weakness is visible on the four uneven-confidence cases: exact transport certifies at zero new reads, while the cheap margin test needs 48, 55, 55, and 45 reads on the shared schedule. Those fixed-schedule counts must not be compared as if they were the different adaptive policies' counts.
+
+Reference acquisitions already existed in this experiment. Their count is reported, and their processing is charged to transport setup. If those reference readings had to be acquired solely for the current question, they would be extra sensing cost; no claim of savings then follows from the fresh-read comparison. Continuous motion during acquisition, uncertain registration, and arbitrary multi-epoch histories are outside the frozen-pair experiment.
+
+![Fresh acquisition savings and the corresponding CPU cost across the four designed temporal families. Both favorable and adverse families remain visible.](../figures/04_drift_results.png){width=100%}
+
+# 5. Broad connectivity through paths and cuts
+
+## 5.1 Eliminate the finite-width state bottleneck
+
+For an arbitrary finite undirected known graph, each vertex is an unknown open/closed site. The task asks whether an open path connects a source set to a sink set. Let $c_v(0),c_v(1)$ be unary mismatch costs. Define
+
+$$B=\sum_v\min(c_v(0),c_v(1)),\quad
+a_v=c_v(1)-\min(c_v(0),c_v(1)),\quad
+b_v=c_v(0)-\min(c_v(0),c_v(1)).$$
+
+Then the exact evidence costs are
+
+$$m_1=B+\min_{P:\,source\leadsto sink}\sum_{v\in P}a_v,$$
+
+$$m_0=B+\min_{C:\,source\text{-}sink\ vertex\ cut}\sum_{v\in C}b_v.$$
+
+**Proof:** Any connected assignment contains an open source-sink path, whose forced-open costs are at least the shortest-path expression. Conversely choose a minimum path, force it open, and minimize every other site's unary cost independently. Any disconnected assignment has a set of closed sites separating source and sink, producing the cut lower bound. Conversely force a minimum separating cut closed and minimize all other unary costs. Both bounds are attained. $\square$
+
+
+--- Part 10 ---
+
+The result is a task-specific reduction to classical graph optimization, not a new shortest-path or max-flow theorem. Its practical importance is that connectivity no longer needs a width-exponential frontier automaton. The graph topology is still explicit, known, and materialized. The final constructor preserves input edge order using hash-based deduplication and scans terminal membership, giving expected $O(V+E)$ setup under the usual hash-table assumption. An external adapter that sorts edges would add its own sorting cost. Arbitrary neural predicates, uncertain edges, motion planning with dynamics, and the coupled drift model do not inherit this reduction without a separate argument.
+
+## 5.2 Low-error specialization
+
+Vertex splitting converts site cuts into ordinary capacities. Source/sink topology arcs use the current infeasibility threshold, so a cut cheaper than that threshold cannot cut a virtual topology arc; boundary sites themselves may still be closed. If $B>t$, the transcript is immediately inconsistent. Otherwise flow stops after $t-B+1$ units, because further flow cannot change capped feasibility. With integer capacities, there are at most that many successful augmentations.
+
+For small thresholds the implementation uses distance buckets for vertex shortest paths; larger thresholds use heap Dijkstra. The common low-error regime costs $O((t+1)(V+E))$ per dirty proof refresh, including bounded-flow work, up to representation overhead. The fallback bound includes the usual shortest-path heap factor. Storage is $O(V+E)$. Evidence updates invalidate the proof; the next query recomputes it. This is not a fully dynamic max-flow implementation.
+
+When both answer classes are feasible, any chosen feasible path intersects any feasible separating cut. A site in their intersection is open in the path witness and closed in the cut witness. It can be queried under the same $2t$ previous-read argument. `GraphProof` also offers ranking over the full difference between the two unary-minimizing canonical completions. Neither policy is advertised as an optimal adaptive connectivity policy.
+
+## 5.3 Synthetic and public-map evaluation
+
+The narrow adaptive comparison includes the stronger G11 dense backend. Ratios here use aggregate elapsed times over 27 matched trials per width, representing nine scenes and three repetitions; they are not ratios of scene medians. Constructor, observations, proof refreshes, acquisition decisions, and RGB decoding are included. Prepared topology/grammar and synthetic RGB image construction are excluded consistently.
+
+| Width / L=32 | Graph speedup vs G11 dense | Graph mean reads | G11 mean reads |
+|---|---|---|---|
+| 2 | 0.336× | 35.11 | 32.33 |
+| 4 | 1.109× | 74.22 | 58.44 |
+
+Graph also loses on matched 128-event replay: 53.13 ms versus 4.21 ms at width two, and 145.45 ms versus 76.95 ms at width four. Its principal advance is task scope, not universal incremental speed.
+
+
+--- Part 11 ---
+
+For a 64×64 graph, the median constructor-plus-two-pass-RGB-batch-plus-one-proof time is 22.850 ms, with range 18.753-33.543 ms across nine trials. This includes 8,192 synthetic RGB readings and exactly one final proof refresh, not a proof after every reading. Peak traced allocation in the separate wide memory test is 5,525,380 bytes (about 5.27 MiB), excluding prepared topology input and process RSS. Actual 16×16 online episodes separately certify corridors, a central wall, and an IID scene in 32, 160, and 43 acquisitions, respectively.
+
+**External inputs:** Three preselected public 32×32 maps are tested under clean sensing and a corrupted first acquisition. All 54 runs, with three repetitions per condition/method, return correct answers. This is a custom hidden-site connectivity task on public data, not the official MAPF or pathfinding benchmark protocol.
+
+The strong baseline reconstructs the complete map using the shared error floor $\beta=\sum_v\min(n_{v,0},n_{v,1})$, settling a bit when $|n_{v,0}-n_{v,1}|>t-\beta$, and then performs one independent BFS. It uses 2,048 reads when clean and 1,026 when the first reading is wrong: detecting that contradiction consumes the one global error allowance. It does not receive the corruption schedule or latent map.
+
+| Method | Total reads / 6 cases | Sum of median CPU | CPU ratio vs full frame |
+|---|---|---|---|
+| Global-budget full frame + one BFS | 9222 | 0.008472 s | 1× |
+| Per-reading path/cut | 2583 | 6.444081 s | 760.6× |
+| Per-reading ranked difference | 3859 | 9.849870 s | 1162.6× |
+
+Per-reading path/cut reasoning saves 71.99% of acquisitions but spends 760.6× more CPU than this stronger full-frame baseline. Its per-case additional serial acquisition-cost crossover ranges from 0.0802 to 5.6954 ms. The earlier fixed-three-read baseline is retained only in explicitly historical files; it is not used for the headline comparison. This concrete CPU failure motivates the bounded policy in the next subsection.
+
+![The three preselected public map inputs. Dark cells are blocked; this release asks a custom four-neighbor hidden-site connectivity question on these maps.](../figures/05_public_maps.png){width=100%}
+
+The public-map protocol supplies latent occupancy only to the acquisition callback. The reasoner starts with the rectangular topology and no occupancy evidence. The known benchmark maps remain artificial grid environments, not camera photographs. A terrain parser treats trees as blocked, and rejects movement semantics it does not implement. One maze has an entirely blocked left boundary; it is retained and explicitly labeled as an easier boundary-blockage case. No post-result cropping or replacement improves its score.
+
+## 5.4 Bound expensive reasoning, then retain the evidence
+
+
+--- Part 12 ---
+
+The per-reading graph experiment exposes a decisive engineering failure: a correct active policy can spend vastly more on global proof refreshes than it saves in cheap acquisitions. `BoundedGraphProof` changes the execution policy. It requests at most $R$ full graph certificates over the object's entire lifetime, including resumed acquisition-limited calls. The release permits $0\le R\le8$. It uses each feasible path or cut as a candidate support and verifies its sites locally before requesting another global proof. This is a bounded application of established lazy-evaluation principles [6,7], with explicit error accounting.
+
+Maintain the unavoidable acquisition-error floor
+
+$$\beta=\sum_v\min(n_{v,0},n_{v,1}).$$
+
+If $\beta\le t$, assigning a site against its majority costs $\beta+|n_{v,0}-n_{v,1}|$ even before any task constraint. Therefore its majority is forced when
+
+$$|n_{v,0}-n_{v,1}|>t-\beta.$$
+
+The counters and $\beta$ update in constant time per acquisition. This forcing rule is algebraically identical to the redundant-query criterion in Maharjan and Watson [15, Lemma 5]; it is established fault-tolerant query theory, not a new decoder. A path whose sites are all forced open proves connectivity; a separating cut whose sites are all forced closed proves disconnection. A candidate that encounters a forced opposite site is abandoned. The fixed policy chooses the feasible support with fewer currently unforced sites, initially preferring a path on ties and preferring the opposite polarity on subsequent ties after a failed support. It does not inspect hidden occupancy or choose its round cap after observing benchmark outcomes.
+
+If all $R$ rounds are spent, the reasoner decodes the remaining sites under the same global error budget and runs one independent BFS. Previously acquired evidence is retained. Support and fallback cursors survive `ABSTAIN`, and result packaging makes no additional hidden graph-proof call. Thus repeating a small acquisition-limited call cannot evade the global proof-work cap. The API is a monotone, empty-start acquisition episode: resets, prefilled arbitrary counts, concurrent mutation, and physical scene motion are outside this layer. Each graph callback invocation must represent a distinct physical acquisition; network packet deduplication and scene-epoch validation remain upstream responsibilities. This graph wrapper does not automatically inherit the temporal engine's event ledger.
+
+**Recovered lifetime acquisition bound:** Starting from empty evidence and querying only unforced sites, the total number of acquisitions, including failed supports and fallback, is at most
+
+$$N_{acq}\le(t+1)V+t.$$
+
+This bound and its worst-case tightness for a path, whose predicate is AND, follow the established results of Maharjan and Watson [15, Lemma 2 and Observation 3], in the hard-total-error model introduced by Kenyon and Yao [14]. The argument below checks the concrete implementation invariant; the bound is not claimed as a new discovery.
+
+
+--- Part 13 ---
+
+**Proof:** Write $m_v=\min(n_{v,0},n_{v,1})$ and $g_v=|n_{v,0}-n_{v,1}|$. The rule maintains $\beta\le t$: at $\beta=t$, every queried unforced site has a tie, so its next reading cannot increase its local minority count. At the last reading of any queried site with a strict majority, an agreeing observation increases its gap by one without increasing $\beta$; an opposing observation decreases its gap by one and increases $\beta$ by one. At a tie, either answer creates a gap of one and leaves $\beta$ unchanged. In all cases, $g_v\le t-\beta_{after}+1$. Since $\beta_{after}\ge m_v$, the site's final count is
+
+$$n_{v,0}+n_{v,1}=2m_v+g_v\le t+1+m_v.$$
+
+The site is not read again, so summing over the queried vertices gives $N_{acq}\le(t+1)V+\sum_v m_v\le(t+1)V+t$. The empty-start condition is essential to this stated accounting. The arithmetic bound is an invariant of the query rule; correct answers additionally require the true scene to satisfy the acquisition-error contract. $\square$
+
+For low $t$ where distance buckets apply, complete work is bounded by
+
+$$O\!\left(R(t+1)(V+E)+(t+1)V+t+E\right).$$
+
+The first term covers full certificate refreshes and support scans; the remaining terms cover local acquisitions, the retained-evidence fallback, and one BFS. Topology construction is expected $O(V+E)$ under hash-based deduplication. Storage is $O(V+E)$ plus optional event output. Large error budgets add the heap shortest-path term. Arbitrarily many resumed calls add their unavoidable API-call overhead. These are algorithmic work bounds, not a physical wall-time deadline or a competitive ratio against the best sensing policy.
+
+**Final performance finding:** Ordinary lazy DFS with the same established error decoder uses no more readings and less CPU than the bounded R=8 strategy on every one of the 14 map/fault cases. On the four additional maps under two sensing conditions, R=8 uses 16.276× as many readings and 68.587× as much CPU as DFS. For these measured cases, adding any nonnegative equal serial cost per reading cannot reverse that dominance. The fixed bounded strategy is therefore a retained failed performance hypothesis, despite its correct work cap.
+
+All 252 final executions return correct answers and obey the actual proof-refresh and acquisition bounds. The experiment has 14 cases, six methods, and three repetitions; it does not have 252 independent maps. CPU totals below sum per-case medians. Reading totals count one deterministic transcript per case.
+
+| Method | Dev. reads | Dev. ms | Additional reads | Additional ms |
+|---|---|---|---|---|
+| Full frame + BFS | 9,222 | 7.233 | 21,512 | 19.766 |
+| Lazy BFS | 5,649 | 4.728 | 16,439 | 14.673 |
+| Lazy DFS | 456 | 1.683 | 956 | 3.620 |
+| Bounded R=0 | 9,222 | 21.129 | 21,512 | 60.356 |
+| Bounded R=1 | 9,222 | 33.768 | 18,536 | 95.117 |
+| Bounded R=8 | 6,246 | 91.705 | 15,560 | 248.273 |
+
+
+--- Part 14 ---
+
+The full-frame, lazy BFS, and lazy DFS comparators all use the same global-error forcing rule. Lazy traversal decodes a site only when removed from its queue or stack. Closed sites stop exploration through that site; an open sink terminates positively; an exhausted frontier terminates negatively. Adjacency construction is timed. Sources and neighbors are inserted in the original topology order, and DFS uses ordinary last-in-first-out removal. No order is tuned using outcomes. The exact public implementation is `src/lazy_graph.py`; its function was moved unchanged from the harness, and the full comparison was rerun against that final source.
+
+The first three maps are development inputs. Four additional maps were selected before observing R=8 outcomes: another maze, a lower-density random map, an empty grid, and a 64×64 room map. R=0 and R=1 are declared ablations. After the first full-frame-only comparison, review identified lazy BFS and DFS as necessary stronger baselines. Their fixed traversal orders were declared and all methods were rerun in rotated order. This is an explicit baseline correction, not a preregistered six-method experiment; the maps were fresh to R=8 design, but already known when the stronger comparison was added. Original 168-run evidence and the intervening harness are retained in historical files.
+
+R=8 certifies the two boundary-blocked mazes after two full graph calls and the empty-grid path after one. It reaches its eight-call limit and falls back on every random or room case. All its read savings over full-frame decoding come from the easier maze/empty cases. DFS also handles those efficiently and explores a much shorter successful route on these connected maps. The four additional maps yield 27.67% fewer R=8 reads than full-frame decoding, but that weaker comparison does not establish competitive efficiency once DFS is included.
+
+The recommended static-connectivity route on this measured workload is classical lazy DFS. Bounded graph speculation remains available for testing other environments and for its explicit proof-work cap. Neither the small map set nor the favorable fixed traversal order proves DFS universally best. The complete per-map table, all timing scopes, raw trials, transcript hashes, and conditional sensor-cost comparisons are in `results/bounded_manuscript_results.md` and the corresponding JSON/CSV files. These experiments supply no physical sensing, radio, neural perception, control, or energy measurement.
+
+![Bounded graph execution, complete-frame decoding, and lazy BFS/DFS on the four additional public maps, each under two sensing conditions. CPU and acquisitions are reported separately.](../figures/06_bounded_graph.png){width=100%}
+
+# 6. Swarm evidence and resource discipline
+
+## 6.1 Shared acquisitions are not independent votes
+
+`SnapshotEvent` identifies the scene, frozen snapshot, sensor, sequence number, registered feature, and bit. Its physical acquisition identity is independent of delivery count. Identical relays are idempotent. A conflicting payload with the same identity is rejected, as is an event from an unrelated snapshot pair. A shared proof must not sum overlapping evidence summaries as if they came from different acquisitions.
+
+
+--- Part 15 ---
+
+In the unknown-change demonstration, 8 replicas reason about one two-row, eight-column scene pair with two changed bits whose locations are withheld. They begin with 32 prior physical reference readings. A total of 10 fresh physical readings serves 80 overlapping logical requests. Three relays per event per agent generate 768 reference and 240 current deliveries. Exactly one unique current acquisition is corrupted.
+
+All eight replicas certify the correct current disconnection. Each retains 42 unique events and recognizes 84 duplicate deliveries. An independent scalar forward DP over explicit old/current symbol pairs confirms capped costs $(1,2)$. Current application payload totals 29,040 bytes; headers, requests, radio energy, physical sensing, registration, and network time are excluded. The eight-to-one acquisition coalescing ratio follows from deliberately identical requests and is not a generic heterogeneous-swarm acceleration factor.
+
+This demonstrates exact deduplication and shared demand for a common task. It is a deterministic in-process simulation, with perfectly overlapping requests, not a measured radio protocol or a distributed consensus result. Event archives grow with distinct acquisitions. A production lifetime bound would require a sound acknowledgement/epoch-retirement policy, not simply deletion of IDs that may be replayed later.
+
+## 6.2 What mandatory efficiency can mean precisely
+
+Total cost depends on the task and environment. A useful accounting model is
+
+$$T_{total}=T_{setup}+T_{reason}+N_{acq}\tau_{sensor}+T_{communication}+T_{audit},$$
+
+with memory and energy tracked separately. A CPU-saving transformation that asks more expensive questions can lose end-to-end. A sensing-saving transformation that rebuilds a large two-budget proof can lose when sensors are cheap. Measured CPU time is not energy in joules, and a Python deadline is not a hard robot-control deadline.
+
+The executable `run` interfaces enforce declared fresh-acquisition limits and return `ABSTAIN` when those limits are exhausted. Static and temporal proofs supply finite worst-case acquisition bounds. The graph kernel stops flow at a decision-relevant threshold; the bounded layer enforces a lifetime graph-proof cap and retains evidence for fallback; sparse state allocates only affected regions; caches have finite entry limits where provided. These are concrete resource controls. The package does not claim a universal hard wall-time or process-memory cap across constructors, the operating system, and all callbacks.
+
+A practical deployment choice follows the demonstrated workload: sparse trees for a long, mostly untouched extent with repeated updates; direct DP for a single dense automaton query; priority preservation where sensor cost justifies its search overhead; temporal transport when valid old evidence and a drift bound exist; and lazy BFS/DFS, bounded path/cut speculation, or direct complete-frame decoding for known static graph connectivity. Choosing such a route is task specialization, not evidence that all routes have been fused into one universally dominant algorithm.
+
+# 7. Verification, reproducibility, and bounded self-improvement
+
+
+--- Part 16 ---
+
+**Final executable verification:** 72 unit-test groups pass with zero failures or errors. These groups include thousands of parameterized and enumerated checks; they are not independent real-image samples. Priority correspondence includes 5,625 random policy/prefix comparisons, including terminal or inconsistent states, plus active camera schedules and the explicit worst-case regressions. Sparse validation covers arbitrary small DFAs, non-power-of-two extents, resets, restoration to default state, batch equivalence, and a huge virtual extent.
+
+The independent graph oracle checks 684 evidence cases against 50,472 enumerated latent worlds, with zero capped-cost mismatches. A separate graph acquisition audit verifies 144 adaptive trials, of which 103 reach an injected corruption before stopping. The temporal two-world oracle checks 656 resource/prefix conditions over 36 random DFAs and independently validates 66 ambiguous separating pairs. The strong full-frame decoder reconstructs every six-bit world under every relevant single-fault position: 896 world/fault combinations.
+
+Tests check cost saturation after gain subtraction, global error sharing across phases and agents, conflicting duplicate IDs, malformed grammar and budget inputs, zero drift, empty reference evidence, finite-range stability radii, preserved policy ties, revision guards, acquisition-limit abstention, and independent truth reconstruction. The bounded graph layer additionally checks 42,048 exhaustive small-graph acquisition episodes, 252 random two-error episodes, exact work caps, fallback retention, and resumed execution. The independent lazy BFS/DFS checks include 1,792 small-world/fault episodes. Another 96 path cases attain the established tight acquisition bound, with a further one-read-at-a-time resume case. These are finite checks supporting, not replacing, the stated proofs and contracts.
+
+The software core uses Python's standard library. RGB experiments additionally use Pillow; figures use NumPy and Matplotlib; rebuilding this manuscript uses ReportLab, pypdf, Pandoc, XeLaTeX, and DejaVu fonts. Commands, seeds, input hashes, hardware/runtime information, raw observations or transcript hashes, and benchmark inclusion/exclusion boundaries are supplied. Source hashes distinguish the final guarded priority selector from its earlier exploratory timing run; the release uses a fresh run of the final code.
+
+All experiments were conducted on a shared CPU host. They do not establish embedded-board latency, energy consumption, radio behavior, or camera acquisition time. Repetitions characterize these runs and scenes; bootstrap intervals on scene totals do not establish uncertainty over all robots or hardware. Allocation traces use Python tracing in separate runs and do not equal total resident memory.
+
+The G11 baseline modules are preserved byte-for-byte. G12's code and artifact hashes are recorded in a manifest, and a verification command checks that manifest. The complete previous G11 release is included as a provenance archive, preserving the earlier multi-goal, evidence-ledger, and finite candidate-search work without presenting those old measurements as new experiments.
+
+
+--- Part 17 ---
+
+**RSI status:** This release is a successor produced through derivation, implementation, counterexample search, equivalence checks, and measurement. It enables bounded, proof-preserving specialization: a proposed faster implementation must preserve the specified answers, and policy-preserving variants can additionally preserve the observation transcript. It does not implement an autonomous unbounded program-discovery loop, recursively train its own neural weights, or demonstrate compounding general intelligence. Calling a finite representation switch an intelligence explosion would add marketing, not evidence.
+
+# 8. Prior art, novelty, and the T9 target
+
+## 8.1 The nearest work changes the claim
+
+Sparse monoid data structures already support implicit untouched intervals with arbitrary uniform defaults [1]. Dynamic regular-language membership has a long algorithmic history and stronger theoretical update bounds in specific models [2]. An $O(\log L)$ segment tree is therefore not a new generic asymptotic optimum.
+
+Weighted automata and transducers already formalize edit distances and related shortest-distance calculations [3]. Algebraic runtime verification uses monoidal traces and semiring specifications for incremental robustness [4]. G12's two-budget relations belong to that lineage. The specific useful extension is separating physical scene drift from acquisition errors, eliminating the latent old symbol exactly, and maintaining a current-world separator under that joint contract.
+
+Active Boolean function evaluation already studies which costly bit to reveal next [5]. Limited Query Graph Connectivity Test directly studies hidden graph connectivity, path/cut acquisition policies, scalable exact methods, bounded planning, and lower bounds [6]. Generalized Lazy Search explicitly balances edge-evaluation cost and search effort for robotics [7]. The present policy adapter preserves an existing heuristic; it does not displace those optimality or approximation results.
+
+The closest direct theory is fault-tolerant Boolean evaluation with a fixed total lie budget, introduced by Kenyon and Yao [14]. Maharjan and Watson [15] already give the forcing criterion, the $(t+1)V+t$ reconstruction bound, and its exact AND lower bound. G12 reproduces these established principles in its implementation. Its bounded graph contribution is integration and measured work accounting, rather than a novel decoder or query-complexity theorem.
+
+Noisy graph queries also have direct theoretical prior art [12,13]. Their stochastic error models and tasks must be distinguished from this release's hard limit on the total number of incorrect acquisitions. In particular, independent bit flips with a fixed nonzero probability can accumulate arbitrarily many errors as more readings are taken. A bound proportional to $tV$ under a fixed total adversarial budget does not beat lower bounds for that different noise model.
+
+
+--- Part 18 ---
+
+Current visual systems must be compared on their own tasks and clocks. VisualThink-VLA already uses typed visual evidence and budgeted routing, reporting a policy-side latency reduction from 8.377 seconds to 0.367 seconds against ECoT on BridgeData V2 [8]. VisualEvolve studies evolution of executable visual skills [9]. These results are not directly comparable to symbolic proof-engine timing. A compact evidence representation or a large local speedup alone is not sufficient to claim current visual SOTA.
+
+JRDB-AVR evaluates bounded observation requests and grounded evidence on real JRDB robotics data [10], making it a useful independent target for future integration. This release does not run it, LIBERO, or a physical robot. The Moving AI maps [11] provide external grid inputs under a new protocol; that is a narrower completed validation, not a substitute for an official robotics leaderboard.
+
+## 8.2 What is actually established
+
+The strongest new behavior relative to the project is exact evidence transport without supplied change locations; preservation of complete earlier sensing transcripts with less reconstruction work on tested cases; removal of the automaton-width barrier for the connectivity subclass; and a lifetime cap on graph-proof work with an evidence-preserving completion route. The sorted-gain formula, contradiction-aware current error floor, and current-scene stability profile are explicit derivations for the stated temporal model. The empty-start acquisition bound is established prior art reproduced and tested here. Independent enumeration and CPU accounting distinguish verified behavior from claims of scientific priority.
+
+Global scientific priority for this precise combination has not been proven by a literature search. Several components are conventional; the paper identifies them as such. The appropriate claim is an auditable exact research prototype with measured improvements and limitations. An unrestricted landmark discovery would require a broader new principle and evidence that it overcomes the corresponding bottleneck on matched external tasks.
+
+## 8.3 Remaining boundaries are substantive
+
+Unrestricted scene changes cannot be inferred from unchanged old observations. If two current worlds produce the same available information but require different answers, every reasoner receiving only that information must behave identically on both. At least one will be wrong unless it abstains or obtains additional information. A valid drift or dynamics contract restricts those possibilities; it does not repeal the information limit.
+
+Parity provides another limit: with noiseless pixel queries and no other structure, every bit may matter, so all bits can be necessary. Sparse initialization does not create missing evidence. Similarly, selecting a globally optimal adaptive policy for arbitrary Boolean tasks is not established by a fast witness search.
+
+The temporal engine still assumes two registered frozen snapshots, a known grammar, bounded total event errors, and a declared drift limit. It cannot flatten a correlated multi-epoch posterior into fabricated independent observations. Graph connectivity still assumes known topology and binary site semantics. Full neural perception, uncertain 3D geometry, continuous control, heterogeneous decentralized tasks, and energy-constrained hardware remain separate integration problems.
+
+
+--- Part 19 ---
+
+**Assessment:** G12 closes specific implementation and modeling gaps and expands the exact task class. It does not overcome every possible flaw, and it does not substantiate T9 or universal better-than-SOTA capability. This assessment follows from the demonstrated scope and prior art, rather than from waiting for someone else to approve the work. The remaining failures are included because they identify where another genuine advance must occur.
+
+# References
+
+[1] m1une. *Dynamic Segment Tree*, author-maintained C++ library, uniform initial values and sparse monoid products. Accessed 29 October 2026. <https://m1une.github.io/m1une_library/ds/segtree/dynamic_segtree.hpp>
+
+[2] Antoine Amarilli, Louis Jachiet, Charles Paperman. *Dynamic Membership for Regular Languages*. ICALP, 2021. <https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2021.116>
+
+[3] Mehryar Mohri. *Edit-Distance of Weighted Automata: General Definitions and Algorithms*. International Journal of Foundations of Computer Science 14, 2003. <https://research.google/pubs/edit-distance-of-weighted-automata-general-definitions-and-algorithms-2/>
+
+[4] Stefan Jaksic, Ezio Bartocci, Radu Grosu, Dejan Nickovic. *An Algebraic Framework for Runtime Verification*. 2018. <https://arxiv.org/abs/1802.03775>
+
+[5] Amol Deshpande, Lisa Hellerstein, Devorah Kletenik. *Approximation Algorithms for Stochastic Boolean Function Evaluation and Stochastic Submodular Set Cover*. SODA, 2014. <https://epubs.siam.org/doi/10.1137/1.9781611973402.107>
+
+[6] Mingyu Guo, Jialiang Li, Aneta Neumann, Frank Neumann, Hung Nguyen. *Limited Query Graph Connectivity Test*. AAAI 38(18), 20718-20725, 2024. <https://ojs.aaai.org/index.php/AAAI/article/view/30059>
+
+[7] Aditya Mandalika, Sanjiban Choudhury, Oren Salzman, Siddhartha Srinivasa. *Generalized Lazy Search for Robot Motion Planning: Interleaving Search and Edge Evaluation via Event-Based Toggles*. ICAPS 29(1), 745-753, 2019. <https://ojs.aaai.org/index.php/ICAPS/article/view/3543>
+
+[8] Mingjian Gao et al. *VisualThink-VLA: Visual Intermediate Reasoning for Effective and Low-Latency Vision-Language-Action Policies*. Findings of EMNLP, October 2026. <https://aclanthology.org/2026.findings-emnlp.2195/>
+
+[9] Jiawei Wang et al. *VisualEvolve: A Skill Self-Evolution Framework for Visual Reasoning*. Preprint, 20 October 2026. <https://arxiv.org/abs/2610.28386>
+
+[10] Zhixi Cai et al. *JRDB-AVR: An Active Visual Reasoning Benchmark for Embodied Agents in Real-World Environments*. Revised 26 October 2026. <https://arxiv.org/abs/2609.35032>
+
+[11] Nathan Sturtevant. *Benchmarks for Grid-Based Pathfinding*. IEEE Transactions on Computational Intelligence and AI in Games 4(2), 144-148, 2012. Dataset: <https://movingai.com/benchmarks/mapf/index.html>. Attribution and format information: <https://www.movingai.com/benchmarks/grids.html>. Included map data are distributed under the Open Data Commons Attribution License.
+
+[12] Dimitris Fotakis, Evangelia Gergatsouli, Charilaos Pipis, Miltiadis Stouras, Christos Tzamos. *Graph Connectivity with Noisy Queries*. MFCS, 2023, 47:1-47:14. <https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.MFCS.2023.47>
+
+[13] Yuzhou Gu, Xin Li, Yinzhan Xu. *Tight Bounds for Noisy Computation of High-Influence Functions, Connectivity, and Threshold*. COLT, PMLR 291:2540-2591, 2025. <https://proceedings.mlr.press/v291/gu25a.html>
+
+
+--- Part 20 ---
+
+[14] Claire Kenyon, Andrew Yao. *On Evaluating Boolean Functions with Unreliable Tests*. International Journal of Foundations of Computer Science 1(1):1-10, 1990. <https://doi.org/10.1142/S0129054190000023>
+
+[15] Ramita Maharjan, Thomas Watson. *Complexity of Fault Tolerant Query Complexity*. FSTTCS, 2022, 26:1-26:11. In particular Lemma 2, Observation 3, and Lemma 5. <https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSTTCS.2022.26>

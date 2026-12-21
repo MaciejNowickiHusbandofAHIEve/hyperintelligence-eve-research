@@ -1,0 +1,559 @@
+Text from EVE_Omega_Preprint.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21989813
+https://maciejnowicki-hyperintelligence-eve.com/paper/21989813-eve-a-causal-photon-synthesis-architecture-for-decoupling-input/
+
+
+--- Page 1 ---
+
+EVE-Ω: Causal Photon Synthesis
+Late-Bound Response Manifolds for Sub-Frame Input-to-Photon Control Across 
+Native and AI-Generated Frames
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+17 August 2026
+Abstract
+Modern low-latency rendering still binds too much user response to the cadence of complete frames. Queue 
+reduction lowers scheduling delay; late warp reprojects a completed image using fresher camera input; frame 
+generation increases presentation cadence; frameless and rolling renderers reduce scanout-age. These 
+techniques are powerful, but they still leave a deeper architectural coupling: expensive world synthesis and 
+high-frequency user response are commonly represented by the same frame object.
+We propose EVE-Ω, a research architecture that separates a slow world clock from a fast response clock and 
+delays binding response variables until immediately before photon emission. Its core primitive is a late-bound 
+response manifold (LRM): instead of rendering one image at one camera pose, the renderer emits an anchor 
+plus a compact local representation of how visible radiance changes over a bounded control neighborhood. 
+Fresh measured input, not predicted input, selects a point on this manifold at tile/scan-band deadline. Prediction 
+is demoted to a resource-allocation role: it centers and shapes the precomputed neighborhood, so prediction 
+error primarily causes coverage or quality loss rather than aim error. For smooth visibility regions, a first- or 
+second-order response basis provides a controlled Taylor remainder; at visibility boundaries, a layered visibility 
+reservoir and deadline-aware microshading provide newly exposed samples. Every displayed slot—including 
+AI-generated slots—passes through this final response compiler.
+We make five analytical contributions. First, we formalize two-clock rendering and prove a render-agedecoupling result: if a response manifold covers the realized control state, continuous control-response age is 
+bounded by input acquisition, late evaluation, and local scanout time, independent of the age of the anchor 
+world image. Second, we show that a second-order local response basis has cubic smooth-region approximation 
+error. Third, we derive a probabilistic coverage rule that converts prediction uncertainty into an explicit 
+response-domain radius. Fourth, we preserve a strict causality boundary for unpredictable discrete actions and 
+introduce a causal action-echo layer that can acknowledge a real click immediately without predicting 
+authoritative world outcome. Fifth, we derive an exact O (n p) rank-one Stiefel spectral update for the online 
+low-dimensional predictor used to steer the manifold center, avoiding SVD, QR retraction, and iterative matrixsign solves.
+EVE-Ω is a falsifiable systems proposal, not a claim of measured superiority. Its target is stronger than 
+conventional frame latency reduction: make continuous local control response depend on the final response 
+path rather than native or generated-frame cadence, while preserving bounded image error and causal game 
+state. The package includes theorem checks, a synthetic timing/coverage simulator, implementation tiers from 
+engine-aware to compositor-only, and a preregisterable benchmark against native rendering, NVIDIA 
+Reflex/Reflex 2-class late warp, and DLSS 4.5 Dynamic Multi Frame Generation.
+Keywords: input latency; response manifold; late binding; frame generation; scanout; late warp; prediction; 
+Stiefel manifold; real-time graphics; causal rendering.
+1. Central Claim
+The central hypothesis is not “predict the player better.” It is:
+Do not finish binding the player’s continuous control state when the expensive frame finishes. Bind it 
+when the pixels are about to become photons.
+EVE-Ω treats rendering as two coupled channels:
+
+
+--- Page 2 ---
+
+World channel: simulation, geometry, lighting, expensive shading, temporal reconstruction, and optional 
+frame generation.
+Response channel: camera orientation, aim/view transform, reticle and selected HUD elements, local 
+weapon/viewmodel response, and other low-dimensional effects causally driven by the newest input.
+Let s (t w) be world state sampled at world time t w, and let u (tr) be response state sampled at response time tr. 
+A conventional rendered frame approximates
+I=R (s (t w),u (t w)),
+so both clocks are effectively bound together. EVE-Ω instead constructs a compact operator
+M s (tw):u↦I ,
+valid over a local response domain U, and evaluates
+I (z )=M s (tw)(u(tr (z )))
+as late as practical for display location z. The world can remain temporally old while the player-controlled 
+response is temporally fresh.
+This distinction is crucial for AI frame generation. Generated frames may be visually new while their causal 
+dependence on player input remains tied to older anchors. In EVE-Ω, generated frames are intermediate visual 
+substrates rather than final pixels: the response compiler runs afterward.
+2. Relationship to Prior Work and the Actual Novelty Boundary
+2.1 Reflex 2 and post-render warp
+Post-render warp with late input sampling has already been shown to improve aiming under added latency 
+(Kim et al. 2020; Boudaoud et al. 2021). NVIDIA describes Reflex 2 Frame Warp as reprojecting a rendered 
+frame using the newest camera/input state just before display; its predictive rendering is used to reduce 
+disocclusions, and remaining holes are reconstructed from prior color/depth information (NVIDIA Corporation 
+2025b, 2025a). NVIDIA reports up to 75% latency reduction in selected configurations and under-3-ms PC 
+latency in a high-frame-rate VALORANT example (NVIDIA Corporation 2025b). As of 17 August 2026, 
+NVIDIA’s consumer Reflex page still labels Frame Warp “coming soon” (NVIDIA Corporation 2026a).
+EVE-Ω therefore does not claim invention of late warp, predictive rendering, guard bands, or late input 
+sampling. The proposed distinction is the response representation. Reflex-class systems begin from a particular 
+rendered view and repair a transformation from that view. EVE-Ω asks the renderer to emit a local family of 
+response-conditioned views—analytically, by derivatives; discretely, by sparse microviews; or hybridly, with 
+layered geometry—and then late-selects/evaluates the realized response state.
+2.2 Frameless, rolling, and integrated render-display systems
+Frameless rendering has demonstrated tracker-to-pixel latency around 1 ms in specialized VR hardware 
+(Friston et al. 2016). Perceptual rasterization later formulated rolling images whose per-pixel time depends on 
+display location and showed how direct space-time rendering can avoid some reprojection failures (Friston, 
+Ritschel, and Steed 2019). In 2026, Jonson, Fulmer, Watson and collaborators presented render-display 
+integration prototypes reporting sub-2-ms click-to-photon behavior and explicitly challenged the conventional 
+frame/display interface (Jonson, Fulmer, and Watson 2026; Jonson et al. 2026).
+EVE-Ω treats those results as strong prior art for scanout-aware rendering and render-display integration. 
+Its proposed novelty is orthogonal: use the integrated/late stage to evaluate a low-dimensional control 
+response manifold over newest input, including after neural frame generation, while using prediction to 
+allocate manifold coverage rather than to define displayed control state.
+2.3 Speculative rendering
+Outatime demonstrated speculative future states for low-latency cloud gaming (Lee et al. 2015). D-VSync later 
+decoupled smartphone rendering and display and included input-prediction mechanisms for interactive content 
+(Wu et al. 2025). EVE-Ω differs from branch speculation: it does not need a tree of discrete future inputs for
+
+
+--- Page 3 ---
+
+camera response. It precomputes a continuous local response cell whose evaluation is deferred until actual 
+input is known.
+2.4 AI frame generation
+NVIDIA’s current DLSS 4/4.5 material describes Multi Frame Generation and Dynamic Multi Frame 
+Generation, with DLSS 4.5 capable of dynamically selecting multipliers up to 6X in supported configurations 
+(NVIDIA Corporation 2026b, 2025a). Frame generation increases display cadence but does not repeal the 
+causality of the real rendered anchors. EVE-Ω is designed to sit after either conventional or generated image 
+production so response freshness is not forced to equal anchor cadence.
+2.5 The Stiefel result used by the online planner
+Solonko, Molozhavenko, and Rakhuba showed that Muon on the Stiefel manifold admits an exact closed-form 
+update and developed Skewon (Solonko, Molozhavenko, and Rakhuba 2026). Su’s 17 August 2026 exposition 
+independently explains the analytic Stiefel construction in a series on manifold steepest descent (Su 2026). 
+EVE-Ω uses that result only for a small online predictor and derives a rank-one specialization relevant to 
+single-sample adaptation.
+EVE-Ω separates slow world synthesis from late response binding. Prediction controls only coverage planning; 
+measured input determines the displayed response.
+3. Why a Response Manifold Is Stronger Than a Single Warp
+A 2D warp is an efficient approximation to a view change, but it inherits information from one source image. 
+Disocclusions, view-dependent shading, transparency, particles, reflections, and UI violate that model. A 
+response manifold changes what is produced upstream.
+For a low-dimensional response vector q∈R
+d—for an FPS camera, often dominated by yaw and pitch—let 
+the image formation function for fixed world state be
+F (q)∈R
+3 H W .
+Around a center q0, EVE-Ω can emit one of three representations.
+3.1 Differential response basis
+A first-order basis stores
+F (q0),J=∂F
+∂q (q0),
+
+
+--- Page 4 ---
+
+and evaluates
+^F1(q0+δ )=F (q0)+J δ .
+A second-order basis additionally stores Hessian action information and evaluates
+^F2(q0+δ )=F (q0)+J δ+ 1
+2 H [δ ,δ ).
+The basis need not be stored as a dense image Jacobian. It can be factored by tiled low-rank bases, 
+motion/depth derivatives, differentiable rasterization outputs, or a learned decoder conditioned on a small 
+response code.
+3.2 Sparse response cell
+For dominant two-dimensional camera control, the renderer can sample a small stencil around q0, such as 
+center, ± yaw, ± pitch, and selected corners. Late evaluation interpolates the actual response inside the cell. 
+Geometry, lighting reservoirs, and temporal features can be shared between stencil points, so this is not 
+equivalent to independently rendering many full frames.
+3.3 Hybrid layered manifold
+A base response basis handles smooth interior pixels. Layered depth/visibility samples represent likely 
+disocclusion surfaces. A small deadline-aware microshader fills only newly visible tiles that cannot be 
+represented from the cached manifold.
+This hybrid is the strongest EVE-Ω form because it changes the error mode: the system no longer asks an 
+inpainting model to invent every newly exposed region from a single image. It tries to carry actual scene 
+samples across a bounded response neighborhood and uses reconstruction only as fallback.
+4. Theorem 1: Causality Still Forbids Universal Future Knowledge
+Let a causal predictor observe history H t={u (s):s≤t } and predict ^u (t+h). If two valid continuations share 
+the same history but differ by D at t+h, then at least one prediction error is at least D/2.
+Proof. The predictor sees identical histories, so it outputs the same ^u. The triangle inequality gives
+D≤∥u1−^u∥+∥u2−^u∥.
+Therefore at least one term is at least D/2. ▫
+This is why EVE-Ω does not make predicted aim authoritative. Prediction chooses where to spend rendering 
+capacity; measured input chooses what is displayed.
+5. Theorem 2: Render-Age Decoupling
+Let an anchor representation M be produced from world state at time t w. Assume:
+M can evaluate any response state u in a covered set U with visual error at most ε M;
+newest input can be sampled by time t γ−τ e−τi, where t γ is photon time, τi is input/readout overhead, and τ e 
+is response-evaluation time;
+the realized response u (t γ−τ e) lies in U.
+Then the displayed continuous response may depend on an input sample whose age at photon emission is at 
+most
+LR≤τi+τ e,
+plus any local panel/scanout uncertainty. This bound contains no anchor render age term t γ−t w.
+
+
+--- Page 5 ---
+
+Interpretation. Expensive shading may be 10, 20, or more milliseconds old while the player-controlled view 
+transform is sub-frame fresh, provided the manifold remains valid. World-state age is not eliminated; response 
+age is decoupled from it.
+This is a stronger target than simply reducing the render queue. It aims to make response latency asymptotically 
+approach the latency of a small final evaluator rather than the latency of the full renderer.
+6. Theorem 3: Smooth-Region Error of a Second-Order Response Basis
+Assume F is three-times continuously differentiable on the segment between q0 and q0+δ, and let the operator 
+norm of the third derivative be bounded by M 3. Multivariate Taylor’s theorem gives
+∥F (q0+δ )−^F2(q0+δ )∥≤M 3
+6 ∥δ ∥
+3.
+Thus, away from visibility discontinuities, doubling the response-cell radius increases worst-case second-order 
+truncation error cubically. This provides a principled trade-off between manifold radius, basis order, and image 
+error.
+Visibility changes violate smoothness. EVE-Ω handles them separately rather than pretending one global 
+Taylor model is valid.
+7. Prediction Becomes a Coverage Planner
+Suppose the actual late response displacement relative to the predicted center is random vector e. EVE-Ω 
+chooses a response domain
+U={q:∥L
+−1(q−qc)∥2≤r },
+where L L
+T is a covariance or calibrated shape estimate. If the error statistic is calibrated so that
+Pr (∥L
+−1e∥2≤r)≥1−δ ,
+then the manifold covers the realized late response with probability at least 1−δ.
+The critical design choice is that coverage probability controls visual robustness, not aim correctness. 
+When the realized response leaves the domain, EVE-Ω can fall back to conventional late warp/inpainting, 
+clamp to a safe boundary, or issue a microshade request if the tile deadline permits.
+The online predictor can therefore be aggressively adaptive without directly moving the displayed crosshair 
+ahead of measured input.
+8. Exact Rank-One Stiefel Update for the Coverage Predictor
+Let X ∈R
+n× p, X
+T X=I, be an orthonormal feature basis for a small online predictor. For one observed 
+training pair, the gradient often has rank one,
+M=ab
+T .
+The Stiefel spectral linear minimization problem is
+min
+B ⟨M ,B ⟩s.t.∥B∥2≤1, X
+T B+B
+T X=0.
+Following the skew-symmetric formulation of Skewon (Solonko, Molozhavenko, and Rakhuba 2026), set
+u=X b,r=a−a
+T u
+∥b∥
+2 u.
+When r ≠0, define
+
+
+--- Page 6 ---
+
+^u=
+u
+∥b∥, ^r=
+r
+∥r ∥, β=
+b
+∥b∥.
+The skew matrix is rank two:
+N=1
+2
+(r u
+T −ur
+T ).
+Its polar factor is simply the generator of a rotation in the span ( ^u, ^r ) plane. An exact optimal tangent direction 
+is
+B
+⋆=^u ( ^r
+T X )−^r β
+T ,
+with optimum
+⟨M ,B
+⋆⟩=−∥b∥∥r ∥.
+Instead of a separate retraction, use the exact plane rotation
+X ne w=e
+θY
+⋆
+X ,Y
+⋆=^u ^r
+T −^r ^u
+T ,
+which evaluates with the two rank-one-pair terms
+A=^uq
+T −^r β
+T ,C=^u β
+T+ ^r q
+T ,
+as the compact exact update
+X ne w=X+sinθ A −(1−cosθ)C .
+where q=X
+T ^r. This costs O (n p) arithmetic and preserves X
+T X=I in exact arithmetic. The supplied test 
+program numerically verifies the objective, tangent condition, spectral norm, and orthogonality to machine 
+precision on random cases.
+9. Photon-Time Response Compiler
+A frame-level “present time” is still too coarse for a scanning display. Let z denote a tile or scan band, and let 
+t γ (z ) be its estimated photon-emission time. The response compiler performs:
+obtain the newest raw input sample permitted by the deadline;
+integrate device motion to response state uz;
+evaluate the response manifold at uz;
+resolve newly visible samples from the visibility reservoir;
+run microshading only if both uncertainty and deadline justify it;
+composite causal action-echo/UI layers;
+hand the tile/band to the display path.
+A simple scan model is
+t γ ( y )=t0+ y
+H T s+t p ( y ),
+where T s is scanout duration and t p panel response. EVE-Ω therefore permits later input to influence later scan 
+bands of the same nominal display interval when hardware/driver integration allows it.
+This resembles frameless rendering in temporal intent, but the expensive world representation can still be 
+frame-oriented. Only the response evaluator and optional microshader chase the scan deadline.
+
+
+--- Page 7 ---
+
+10. Deadline-Aware Visibility Microshading
+Late response can reveal content that is absent from the anchor manifold. Instead of always inpainting, EVE-Ω 
+assigns each display tile a deadline d j and each missing visibility task an estimated cost c j and 
+perceptual/control value v j.
+The microshader schedules tasks by a deadline/value policy, for example maximizing
+∑
+j
+v j x j
+subject to GPU-time and deadline constraints. Crosshair-adjacent and high-contrast regions can receive higher 
+v j than peripheral low-frequency regions. If a task cannot finish before its photon deadline, the system falls 
+back to reconstruction.
+This is response foveation: compute is concentrated not merely where the eye looks, but where an input error 
+would be most visible or most damaging to control.
+11. Causal Action Echo for Unpredictable Discrete Input
+The impossibility theorem does not prevent a system from responding immediately after a real click. It only 
+prevents foreknowledge.
+EVE-Ω separates two effects:
+authoritative action effect: simulation/network result, which must obey causality and game rules;
+local causal acknowledgment: reticle pulse, trigger animation onset, muzzle-response onset, UI state 
+transition, or haptic/visual acknowledgment that is safe to display immediately after the input event.
+This layer can reduce perceived discrete-action response without predicting a hit, target reaction, or 
+authoritative world change. The benchmark reports acknowledgment latency and authoritative world-effect 
+latency separately so the technique cannot hide one inside the other.
+12. Why This Can Surpass a Reflex-Class Single-View Warp
+EVE-Ω would be scientifically stronger than a Reflex-class baseline only if experiments demonstrate the 
+following advantages:
+Render-age independence: response latency stays nearly constant when base rendering slows or when more 
+generated frames are inserted.
+Lower disocclusion burden: the response manifold/visibility reservoir reduces the percentage of pixels 
+requiring generative inpainting at equal late-response displacement.
+Later binding: per-band/tile input sampling produces fresher response than one frame-level late sample.
+Higher-order response fidelity: view-dependent effects and layered geometry survive local response changes 
+better than a single 2D source-image warp.
+Graceful prediction failure: prediction mistakes degrade coverage/quality before they degrade aim alignment.
+These are hypotheses, not results. Any publication claiming superiority should present measured data for all 
+five.
+13. Frame-Generation Immunity Test
+Let anchor world images be generated at times T k and let a frame generator synthesize display slots between 
+them. Define Ai as the age of the newest world anchor contributing to displayed slot i, and Ri as the age of the 
+newest player input that affects the displayed camera response.
+A frame-generation pipeline can reduce visual interval while Ai and Ri remain coupled to older anchors. EVEΩ explicitly targets
+
+
+--- Page 8 ---
+
+Ri≪Ai
+for continuous response. The core benchmark therefore holds anchor cadence fixed, sweeps generated-frame 
+multiplier, and tests whether response age remains bounded by the final response stage rather than growing 
+with interpolation distance.
+The strongest success criterion is not “higher generated FPS.” It is response freshness invariant to generatedframe index.
+Synthetic timing illustration only (not measured game data). The modeled late evaluator keeps response age 
+near its small final-stage budget while anchor-bound response remains dominated by older render information.
+14. Implementation Tiers
+Tier A: engine-aware reference implementation
+The game provides camera transform, depth, motion, object/material IDs, UI masks, and optional layered 
+visibility. The renderer emits a response cell or derivative basis. This is the highest-fidelity implementation and 
+the correct tier for testing the full research claim.
+Tier B: driver/compositor integration
+A driver obtains depth/motion metadata through standardized hooks or reconstructs approximate depth/flow. It 
+maintains a local response cell and late-binds mouse/camera transformation. This tier is less exact but easier to 
+deploy across engines.
+Tier C: external fallback
+A compositor works only from presented color frames plus estimated flow/depth. It cannot guarantee viewdependent shading or authoritative geometry, so it is primarily a deployment demonstration rather than the 
+scientific reference.
+Tier D: render-display co-designed hardware
+A future display engine accepts independently schedulable response tiles/bands and exposes precise photon 
+deadlines. This tier can exploit scanout chasing and may approach the sub-2-ms class demonstrated by recent 
+integrated render-display research (Jonson et al. 2026).
+15. Prototype Data Path
+A practical engine-aware prototype can use the following buffers per anchor:
+base color and depth;
+
+
+--- Page 9 ---
+
+geometric motion vectors;
+layered depth or compact k-buffer in disocclusion-prone tiles;
+response basis coefficients or sparse microviews for yaw/pitch;
+view-dependent residual mask for reflections/transparency/specular regions;
+UI/reticle decomposition;
+temporal reconstruction state reusable by the frame generator;
+timestamp map and scanout deadline table.
+At each display slot, the late stage consumes only the newest response state, manifold metadata, and a bounded 
+amount of repair work. The expensive scene simulation need not run at display frequency.
+16. Measurement: Stop Reporting One Latency Number
+EVE-Ω proposes a four-part latency report.
+Continuous response latency (CRL). Phase/time delay from physical mouse/stick motion to camera/reticle 
+response.
+Action acknowledgment latency (AAL). Delay from a real discrete input to a local causal acknowledgment.
+Authoritative world latency (AWL). Delay until simulation/network state reflects the action.
+World image age (WIA). Age of the world-state information contributing to a displayed pixel.
+A system may have CRL = 1.5 ms and WIA = 20 ms. That is not a contradiction; it means response is fresh 
+while world state is old. Reporting the pair prevents marketing a stale generated world image as if it were lowlatency simulation.
+For continuous motion, report frequency-domain phase delay in addition to event thresholds. A predictor or 
+filter can look excellent under one step metric while introducing overshoot or phase distortion at another 
+motion frequency.
+17. Experimental Protocol
+17.1 Baselines
+On identical hardware and visual settings compare:
+native VSync/VRR pipeline;
+low-latency queue control (e.g., Reflex Low Latency where available);
+post-render late warp reference implementation;
+shipping Reflex 2 Frame Warp if/when publicly available on the test title and hardware;
+DLSS 4.5 Dynamic MFG configurations supported by the title;
+EVE-Ω late response without manifold (ablation);
+EVE-Ω first-order manifold;
+EVE-Ω second-order/sparse-cell manifold;
+EVE-Ω + layered visibility;
+EVE-Ω + scan-band latching/microshade where hardware permits.
+Because NVIDIA still describes general Frame Warp availability as forthcoming as of the manuscript date 
+(NVIDIA Corporation 2026a), an emulated late-warp baseline must never be labeled “Reflex 2.”
+17.2 Hardware measurement
+Use a high-speed camera or photodiode/LED path synchronized to raw input timestamps. Measure multiple 
+vertical screen positions to expose scanout-dependent latency. Record CPU/GPU timestamps, present/flip
+
+
+--- Page 10 ---
+
+timestamps, generated-frame index, newest input timestamp used by each response band, and whether each 
+pixel region came from manifold data, microshading, or reconstruction.
+17.3 Motion corpus
+Include:
+constant velocity;
+constant acceleration;
+sinusoidal sweeps from 0.5 to at least 20 Hz;
+human recorded flicks and target tracking;
+abrupt reversals;
+stop/start motion;
+mixed mouse + keyboard camera changes;
+controller stick dead-zone crossings.
+The abrupt cases are necessary because they attack prediction assumptions directly.
+17.4 Image-quality metrics
+Report:
+disocclusion area requiring fallback;
+fraction of pixels sourced from true scene data vs reconstruction;
+temporal error around high-contrast edges;
+reticle registration error;
+view-dependent residual error;
+perceptual image metric(s) plus blinded expert review;
+correction jerk and maximum transient camera error.
+17.5 Frame-generation stress test
+At fixed real render rate, sweep generated display rate/multiplier. The key plot is CRL versus generated-slot 
+index. EVE-Ω succeeds if CRL remains approximately flat while conventional generated slots inherit older 
+response state.
+18. Falsification Criteria
+The strong version of EVE-Ω should be considered falsified as a practical breakthrough if any of the following 
+hold under preregistered tests:
+it cannot reduce median/95th-percentile CRL beyond the strongest available late-warp baseline on equal 
+hardware;
+manifold construction costs more GPU time than it saves in late response;
+visibility fallback remains so frequent that image quality is no better than single-view warp/inpainting;
+scan-band latching produces visible tearing, inconsistency, or eye-tracking artifacts unacceptable to users;
+response freshness degrades materially as generated-frame multiplier rises;
+abrupt reversal tests produce unacceptable transient error or correction jerk;
+action-echo feedback causes players to infer false authoritative outcomes;
+cross-vendor implementations require proprietary features so extensive that the “universal architecture” claim is 
+untenable.
+
+
+--- Page 11 ---
+
+19. Breakthrough Threshold
+A publication may reasonably describe EVE-Ω as a major input-latency advance only after an independent 
+implementation demonstrates, on at least two engines and two GPU vendors where feasible:
+>=30% lower median CRL and >=20% lower 95th-percentile CRL than the strongest same-hardware latewarp baseline;
+response-age invariance across at least 1X, 2X, 4X, and available higher frame-generation multipliers within a 
+predeclared tolerance;
+>=2x reduction in reconstructed/disocclusion pixels at matched camera displacement and image-quality 
+target;
+no statistically meaningful degradation of AWL or input-event processing;
+no significant aiming-performance regression in reversal-heavy tasks;
+bounded GPU overhead that preserves the target display cadence.
+These thresholds are proposed decision rules, not current measurements.
+20. Why the Architecture Is Potentially Universal
+“Universal” is used here in an architectural, not magical, sense. The response-manifold abstraction can be 
+implemented at different layers because the only universal requirement is the existence of some late-evaluable 
+mapping from a small response state to displayed pixels. Quality increases with access to geometry and display 
+timing.
+The same split applies to:
+local PC games;
+consoles;
+cloud gaming, where the response evaluator may run on the client;
+VR/AR, where head pose is already treated as a late response variable;
+touch/pen interfaces;
+remote visualization;
+simulators and teleoperation.
+The architecture cannot make remote authoritative state arrive before the network, but it can keep local 
+continuous response and acknowledgment on a separate, faster clock.
+21. Research Risks
+The strongest risks are not mathematical.
+First, image formation is discontinuous at visibility boundaries, so a small derivative basis alone is insufficient. 
+The layered visibility/microshade path is therefore central, not optional decoration.
+Second, modern path-traced effects have view-dependent radiance that can change rapidly. A useful manifold 
+may need material-aware residual prediction or selective true shading.
+Third, per-band response can create geometric inconsistency within one display interval. This must be 
+evaluated perceptually, especially under low persistence and high angular velocity.
+Fourth, anti-cheat and competitive integrity require explicit separation between local visual response and 
+authoritative simulation. EVE-Ω must not expose future game state or use hidden information unavailable to 
+the player.
+Fifth, the full benefit may require display-engine APIs that do not exist on commodity systems. The 
+architecture therefore includes a conventional frame-level tier and a hardware-co-designed tier rather than 
+pretending deployment is already universal.
+
+
+--- Page 12 ---
+
+22. Conclusion
+EVE-Ω reframes game latency around a question that frame-centric pipelines obscure: which parts of the 
+displayed image truly need to be bound at expensive render time, and which can remain unresolved until 
+the display deadline?
+The proposal separates world age from response age, replaces one predicted/single-source view with a bounded 
+late-evaluable response manifold, uses prediction to allocate visibility coverage rather than to move displayed 
+aim ahead of measured input, applies the final response stage after AI frame generation, exploits scanout 
+deadlines for microshading, and preserves causality for discrete actions through a separate acknowledgment 
+layer.
+If the response manifold can be produced cheaply enough, Theorem 2 gives the architectural prize: continuous 
+response latency becomes bounded by the final input/evaluation/display path rather than by the full render time 
+or generated-frame cadence. That is the mechanism by which a future implementation could materially surpass 
+a single-view late-warp pipeline while remaining compatible with frame generation.
+The package intentionally stops before an unsupported claim of victory. The next scientific step is not another 
+slogan; it is a hardware prototype and preregistered measurement showing that this representation reduces 
+response age and reconstruction burden in real games.
+References
+Boudaoud, Ben, Pyarelal Knowles, Joohwan Kim, and Josef Spjut. 2021. “Gaming at Warp Speed: Improving 
+Aiming with Late Warp.” In ACM SIGGRAPH 2021 Emerging Technologies. 
+https://doi.org/10.1145/3450550.3465347.
+Friston, Sebastian, Tobias Ritschel, and Anthony Steed. 2019. “Perceptual Rasterization for Head-Mounted 
+Display Image Synthesis.” ACM Transactions on Graphics 38 (4). https://doi.org/10.1145/3306346.3323033.
+Friston, Sebastian, Anthony Steed, Simon Tilbury, and Georgi Gaydadjiev. 2016. “Construction and Evaluation 
+of an Ultra Low Latency Frameless Renderer for VR.” IEEE Transactions on Visualization and Computer 
+Graphics 22 (4): 1377–86. https://doi.org/10.1109/TVCG.2016.2518079.
+Jonson, Evan, Aaron Fulmer, Hee-Jin Choi, Hyoungsik Nam, and Benjamin Watson. 2026. “Rethinking the 
+Render-Display Pipeline to Reduce Latency in Interaction.” In ACM SIGGRAPH 2026 Emerging Technologies. 
+https://doi.org/10.1145/3799826.3812437.
+Jonson, Evan, Aaron Fulmer, and Benjamin Watson. 2026. “Ultra Low Latency via Integrating Renderer and 
+Display.” In Companion Proceedings of the Symposium on Interactive 3D Graphics and Games, 1–3. 
+https://doi.org/10.1145/3807895.3807936.
+Kim, Joohwan, Pyarelal Knowles, Josef Spjut, Ben Boudaoud, and Morgan McGuire. 2020. “Post-Render 
+Warp with Late Input Sampling Improves Aiming Under High Latency Conditions.” Proceedings of the ACM 
+on Computer Graphics and Interactive Techniques 3 (2). https://doi.org/10.1145/3406187.
+Lee, Kyungmin, David Chu, Eduardo Cuervo, Johannes Kopf, Yury Degtyarev, Sergey Grizan, Alec Wolman, 
+and Jason Flinn. 2015. “Outatime: Using Speculation to Enable Low-Latency Continuous Interaction for 
+Mobile Cloud Gaming.” In Proceedings of the 13th Annual International Conference on Mobile Systems, 
+Applications, and Services, 151–65. https://doi.org/10.1145/2742647.2742656.
+NVIDIA Corporation. 2025a. “DLSS 4: Transforming Real-Time Graphics with AI.” NVIDIA Research 
+Technical Report. https://research.nvidia.com/labs/adlr/DLSS4/.
+———. 2025b. “NVIDIA Reflex 2 with New Frame Warp Technology Reduces Latency in Games by up to 
+75.” https://www.nvidia.com/en-us/geforce/news/reflex-2-even-lower-latency-gameplay-with-frame-warp/.
+———. 2026a. “NVIDIA Reflex 2 - Frame Warp.” https://www.nvidia.com/en-us/geforce/technologies/reflex/.
+———. 2026b. “DLSS 4.5 Dynamic Multi Frame Generation 6X Mode Released.” 
+https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-generation-6x-mode-released/.
+Solonko, Mikhail, Alexander Molozhavenko, and Maxim Rakhuba. 2026. “Muon on the Stiefel Manifold 
+Admits an Exact Closed-Form Update.” arXiv Preprint arXiv:2608.06218. https://arxiv.org/abs/2608.06218.
+
+
+--- Page 13 ---
+
+Su, Jianlin. 2026. “Steepest Descent on Manifolds: 7. Analytic Solution on Stiefel.” 
+https://kexue.fm/archives/11864.
+Wu, Yuanpei, Dong Du, Chao Xu, Yubin Xia, Ming Fu, Binyu Zang, and Haibo Chen. 2025. “D-VSync: 
+Decoupled Rendering and Displaying for Smartphone Graphics.” In Proceedings of the 30th ACM 
+International Conference on Architectural Support for Programming Languages and Operating Systems, 
+Volume 1, 326–41. https://doi.org/10.1145/3669940.3707235.

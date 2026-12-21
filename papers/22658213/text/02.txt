@@ -1,0 +1,98 @@
+Text from eve-parry-ultrasound-compression/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22658213
+https://maciejnowicki-hyperintelligence-eve.com/paper/22658213-eve-parry-lossless-float32-ultrasound-rf-compression-with-reproducible-picmus/
+
+
+--- Part 1 ---
+
+# EVE Parry — Lossless Ultrasound Compression
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](pyproject.toml)
+[![Research prototype](https://img.shields.io/badge/Status-research%20prototype-64748B.svg)](docs/Research_Report.md)
+
+**Exact float32 compression for ultrasound RF data, with a reproducible PICMUS benchmark.**
+
+EVE Parry combines waveform prediction with reversible floating-point correction. In the frozen experiment, it compressed **100 MiB to 59.26 MiB**, producing files **10.81% smaller than WavPack 5.9.0**, the strongest of 38 tested baseline configurations. Every original sample bit was recovered.
+
+**Scope:** 96 reserved transmissions from three acquisitions. Global novelty and performance on other scanners remain unverified. The Python decoder was substantially slower than native WavPack. See the [complete report](docs/Research_Report.md) before generalizing the result.
+
+![Lossless compression of 100 MiB of ultrasound samples: EVE Parry 59.26 MiB, WavPack 66.44 MiB, Blosc 81.20 MiB, Zstandard 81.99 MiB, FPZIP 90.48 MiB, reversible ZFP 99.66 MiB.](assets/benchmark.svg)
+
+[Quick start](#quick-start) · [Benchmark](#benchmark) · [Mathematics](docs/FORMAT_AND_MATH.md) · [Reproduce](docs/REPRODUCING.md) · [Contribute](CONTRIBUTING.md)
+
+## Quick start
+
+Use Python 3.12 in a virtual environment. From a clone or extracted copy of this repository:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python examples/roundtrip.py
+```
+
+The example generates a small synthetic signal and checks every recovered bit. It is a usage demonstration; the published compression result uses real PICMUS recordings.
+
+Compress a native NumPy `float32` array stored as `.npy`:
+
+```bash
+eve-parry encode input.npy output.evp --sample-rate 20832000 --center-frequency 5208000
+eve-parry decode output.evp recovered.npy
+```
+
+Supported shapes are `(samples, channels)` and `(transmits, samples, channels)`, up to 1 GiB per array. Use the frequencies of your own acquisition; the command above shows the PICMUS values. The reference environment is little-endian Linux x86_64. The codec preserves sample bits, shape, sampling frequency, and center frequency. Retain other acquisition metadata separately.
+
+## Benchmark
+
+| Compressor | Encoded size | Reduction from 100 MiB |
+|---|---:|---:|
+| **EVE Parry** | **59.26 MiB** | **40.74%** |
+| WavPack 5.9.0, `-hh -x6` | 66.44 MiB | 33.56% |
+| Blosc2 + Zstandard 9 | 81.20 MiB | 18.80% |
+| Zstandard 9 | 81.99 MiB | 18.01% |
+| FPZIP, full precision | 90.48 MiB | 9.52% |
+| ZFP, reversible | 99.66 MiB | 0.34% |
+
+For each baseline family, the table sums its smallest tested configuration independently for each block. Metadata and predictor coefficients count toward size. WavPack was the strongest tested baseline on all six blocks; EVE Parry reduced its size by **8.67–13.24%** per block. All **240 method/block comparisons** reconstructed the samples exactly.
+
+The method and harness were [frozen before evaluation](results/freeze.json). The six blocks contain **26,214,400 float32 samples** from two in-vivo carotid acquisitions and one experimental phantom. Reserved transmissions came from the same acquisitions used for development, so this is not an independent patient or device study.
+
+
+--- Part 2 ---
+
+The measured Python decoding time was 18.55 seconds versus 0.70 seconds for the selected native WavPack runs. These are single-run observations with implementation and threading differences, not a controlled speed comparison. The current advantage is file size.
+
+Inspect the [raw benchmark log](results/reserved_evaluation.json), [aggregate results](results/summary.json), and [evaluation protocol](protocol.json). Follow [REPRODUCING.md](docs/REPRODUCING.md) to download the pinned public inputs and repeat the full comparison.
+
+## How it works
+
+1. **Predict the waveform.** Fit a numerical linear predictor to each transmit record; store its quantized coefficients.
+2. **Preserve the exact correction.** Reversibly map original and predicted float bit patterns to integers, then encode their modular difference. No sample quantization is used.
+3. **Choose the smallest record.** Compare three predictor orders with shuffled Zstandard and raw-byte fallbacks, including all overhead.
+
+The decoder reconstructs each sample using recovered history and the stored coefficients. The [format specification](docs/FORMAT_AND_MATH.md) defines the arithmetic convention and gives the invertibility argument. The ingredients build on established predictive coding and floating-point compression; this project claims a measured implementation result, not unprecedented mathematics.
+
+## Verification and contributions
+
+```bash
+python validate.py
+python scripts/check_repository.py
+```
+
+The repository includes a GitHub Actions workflow for those checks and an installed-package demonstration. The complete dataset benchmark is separate and requires the additional dependencies in `requirements.txt` plus native WavPack.
+
+Useful contributions include independent scanner datasets, specialized baseline comparisons, and faster decoding that preserves the documented arithmetic. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
+
+## Cite and acknowledge
+
+Project lead: **Maciej Nowicki**. Implementation, documentation, and experiment preparation used AI assistance; the supplied logs support the stated measurements. Citation metadata is provided in [CITATION.cff](CITATION.cff).
+
+PICMUS data: H. Liebgott et al., “Plane-Wave Imaging Challenge in Medical Ultrasound,” IEEE IUS 2016, [doi:10.1109/ULTSYM.2016.7728908](https://doi.org/10.1109/ULTSYM.2016.7728908). The [data provenance](data_provenance.json) records the exact conversion revision and hashes.
+
+EVE’s timed parry in *Stellar Blade* inspired the name. This is an independent scientific software project, without affiliation or endorsement. [Acknowledgments and prior art](ACKNOWLEDGMENTS.md).
+
+## License
+
+Original project code and documentation are available under the [MIT License](LICENSE). External datasets, dependencies, and character intellectual property retain their own terms. Raw recordings and third-party executables are not bundled.

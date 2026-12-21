@@ -1,0 +1,526 @@
+Text from research_report(6).pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22687015
+https://maciejnowicki-hyperintelligence-eve.com/paper/22687015-spike-contract-fabric-certified-neuromorphic-computing-in-physical-state-space/
+
+
+--- Page 1 ---
+
+Spike-Contract Fabric
+Abstract
+Spike-Contract Fabric (SCF) is a proposed operating principle for heterogeneous neuromorphic hardware: program, accept, and maintain a region of physical states that provably implements a specified event-time behavior,
+rather than restoring every device to a nominal parameter value. The central mathematical construction is a sharp
+two-trace first-passage certificate. For a neuron whose pre-first-spike response is a signed sum of known, nonnegative, monotone temporal kernels, all first-spike times over an independent box of weights, arrival times, and
+thresholds are bounded exactly by two simultaneously attainable extremal trajectories. For ramp kernels the certificate is computed by sorting events and performing exact rational arithmetic. Inhibition, changing input-event
+order, and nonmonotonic total membrane trajectories are allowed.
+A positive scaling symmetry removes exactly shared weight-threshold drift before uncertainty is boxed. Local
+contracts compose soundly over a feedforward graph, while finite deadline witnesses expose a family of tractable
+local synthesis regions. These results support a proposed compiler and maintenance architecture that responds
+to endangered computational margins instead of arbitrary parameter deviations. The implementation includes
+an exact verifier, reproducible synthetic examples, 28 unit tests, exhaustive checks of 20,480 box vertices, and
+10,000 interior samples. No fabricated chip, trained benchmark model, measured energy saving, or independently
+established priority is claimed. The potentially foundational contribution is the integrated design target and
+verification interface; its practical importance remains an experimental question.
+1. Research position and prior art
+The relevant September 2026 convergence is sparse temporal computation and persistent analog memory. Zhao
+and colleagues’ September 4 preprint investigates reference-based time-to-first-spike language models up to 1.5
+billion parameters, but does not report a physical-chip implementation or measured system energy advantage.1
+Paasio and colleagues’ September 4 study reports programmable HZO capacitor states that can support chargedomain computation.2 Together they motivate an interface between useful temporal algorithms and nonideal
+devices; they do not themselves validate the SCF circuit proposed here.
+Several broad novelty claims must be excluded. Neuromorphic Intermediate Representation (NIR) already expresses hybrid dynamical primitives and supports interoperability. The June 2026 SNN-MLIR preprint develops
+a lowering path from NIR toward executable code. Contract-based SNN verification and hardware-aware training
+for mismatch robustness also predate this proposal.3, 4, 5, 6 Temporal coding and analytical spike-time methods
+have a substantial prior history.7, 8
+Consequently, neither “a neuromorphic compiler” nor “a robust spiking neuron” is the proposed discovery. The
+narrower candidate contribution is a combination of sharp signed first-passage envelopes, scale-aware uncertainty
+representation, response-set programming, and runtime maintenance against explicit behavioral margins. The
+underlying order arguments, interval reasoning, and linear optimization are established mathematics. A targeted
+1Zhao et al., Large Language Models with At Most One Spike per Neuron, 2026. Primary preprint.
+2Paasio et al., High-precision hyperdimensional computing, 2026. Primary article.
+3Pedersen et al., Neuromorphic Intermediate Representation. Primary preprint.
+4García Gener and Rollón de Pinedo, SNN-MLIR, 2026. Primary preprint.
+5Yao et al., Probabilistic Modeling of Spiking Neural Networks with Contract-Based Verification, 2025. Primary preprint.
+6Büchel et al., Supervised training of spiking neural networks for robust deployment on mixed-signal neuromorphic processors, 2021.
+Primary preprint.
+7Mostafa, Supervised learning based on temporal coding in spiking neural networks, 2016. Primary preprint.
+8Zhou et al., Temporal-Coded Deep Spiking Neural Network with Easy Training and Robust Performance, 2021. Primary paper.
+1
+
+
+--- Page 2 ---
+
+literature search did not establish worldwide novelty, and the exact construction should be compared against
+earlier reachability, monotone-system, temporal-coding, and analog verification work before a priority claim is
+made.
+The motivating portfolio provides two concrete architectural precedents. PC-GROM separates admissibility,
+compilation, model validity, and measured identity. Syndrome-Selective Matter proposes acting on violated
+physical constraints rather than indiscriminately reworking accepted structures.9, 10 SCF transfers those architectural ideas to neuromorphic timing, with an explicitly derived primitive-level certificate. This is a proposed
+extension, not evidence that the integrated hardware already exists.
+2. The change in the design target
+Let a physical implementation have state vector ξ, an input domain U, and an event-trace specification C. Define
+AC= {ξ∶Trace(ξ, u) ⊧Cfor every u∈U}.
+A point-matching design programs ξnear one nominal implementation ξ0. SCF instead seeks any physically attainable state inside a certified subset̂ AC⊆AC. States in this set need not share identical weights or waveforms.
+They share only the behavior named in the specification, such as a class-winning output spike and a deadline.
+This is behavioral equivalence relative to a declared interface, not identity of all possible analog computations.
+The practical hypothesis is that the accepted set can be substantially larger than a point-matching tolerance region,
+permitting less programming and less frequent corrective writing. That hypothesis does not imply an energy
+benefit automatically: characterization, certificates, routing, memory, and maintenance all cost resources. A
+large mathematical feasible set can also be useless if the available fabrication or programming process cannot
+reach it.
+Correctness must be distinguished from task quality. A constant but wrong classifier can be perfectly robust. SCF
+therefore requires both an independently evaluated task specification and a hardware certificate that preserves
+the accepted behavior. The certificate does not establish that training labels, model decisions, or out-of-domain
+predictions are correct.
+3. Physical model and scope
+Consider a finite inference frame 0 ≤t≤H. Before its first spike, one cell has a continuous response
+Q(t) =
+n
+∑
+j=1
+wjKj(t−aj),
+T= inf{t∈[0, H] ∶Q(t) ≥θ}.
+The empty infimum is +∞, meaning no spike by the frame deadline. Each kernel Kjis known, nonnegative,
+nondecreasing in its argument, and zero for nonpositive arguments. The kernels need not be equal. Signed wj
+provide excitation and inhibition. The threshold θis positive, and the cell latches after the first crossing so that
+later excursions do not create additional outputs within the frame.
+Uncertainty is specified by
+9PC-GROM, research repository. Source.
+10Syndrome-Selective Matter, research repository. Source.
+2
+
+
+--- Page 3 ---
+
+wj∈[wj, wj],
+aj∈[aj, aj],
+θ∈[θ, θ].
+For sharpness, these intervals describe a Cartesian product: every combination is allowed. If a correlated physical
+uncertainty set is merely enclosed by the box, the same result remains sound but may not be tight. No probability
+distribution or independence of random variables is required for a deterministic enclosure. Independence here
+means freedom of the set coordinates, not a statistical assumption.
+Weights and the response model are fixed during a frame. Delays and measured comparator latencies must be
+included in arrival/output intervals. Leakage, parasitics, nonlinear capacitance, saturation, crosstalk, and finite
+pulse shapes are either represented by the qualified kernel or covered by a validated residual bound. A bare
+timestamp sample does not establish any of these model assumptions.
+For the executable specialization, arrivals are at or after the frame reset, and
+Kj(s) = [s]+ = max(s, 0),
+Q(t) = ∑
+j
+wj[t−aj]+.
+Here wjhas units of charge per time and θhas units of charge. A charge-domain implementation can use a
+qualified input voltage ramp with slope rjand a signed effective capacitance, so that wj= rj(C+
+j−C−
+j)
+within the calibrated operating range. An isolated capacitor subjected only to an ideal narrow spike does not
+implement this ramp equation. The required ramp generation, summation, reset, and comparator circuits are part
+of the proposed hardware, not incidental details.
+4. Sharp two-trace first-passage theorem
+Define two fixed endpoint choices:
+a↑
+j= {aj,
+wj≥0,
+aj,
+wj< 0,
+a↓
+j= {aj,
+wj≥0,
+aj,
+wj< 0.
+The two response trajectories are
+Q↑(t) = ∑
+j
+wjKj(t−a↑
+j),
+Q↓(t) = ∑
+j
+wjKj(t−a↓
+j).
+Let
+Tmin = inf{t∈[0, H] ∶Q↑(t) ≥θ},
+Tmax = inf{t∈[0, H] ∶Q↓(t) ≥θ}.
+Theorem 1. For every allowed realization,
+Tmin ≤T≤Tmax.
+3
+
+
+--- Page 4 ---
+
+Both endpoint values are attained by allowed realizations of the independent box. Thus they are the exact smallest
+enclosing first-spike interval in the extended real line. This remains true when individual weight intervals cross
+zero and when the total signed response is nonmonotonic in time.
+Proof
+Because every kernel is nonnegative, its contribution increases with its coefficient. Hence
+wjKj(t−aj) ≤wjKj(t−aj) ≤wjKj(t−aj).
+When the upper coefficient is nonnegative, its maximum over arrival time occurs at the earliest arrival. When it
+is negative, its maximum occurs at the latest arrival, where the nonnegative kernel value is smallest. These are
+exactly the two cases defining a↑
+j. The opposite choices with the lower coefficient give a↓
+j. Therefore, for every
+time in the frame,
+Q↓(t) ≤Q(t) ≤Q↑(t).
+Importantly, each entire bounding function is attained by one fixed corner of the box. The maximizing or minimizing parameter realization does not change as time advances. This distinguishes a realizable trajectory envelope
+from an arbitrary collection of independently chosen pointwise bounds.
+Whenever an actual realization reaches its threshold, the upper trajectory has reached the smallest threshold by
+that time. Therefore its first crossing cannot be later. Whenever the lower trajectory reaches the largest threshold,
+every actual realization has reached its own threshold by then. Therefore its first crossing cannot be earlier than
+the actual realization’s first crossing. These implications include the no-spike case through the convention +∞.
+Finally, selecting the upper-corner parameters with θrealizes Tmin, while selecting the lower-corner parameters
+with θrealizes Tmax. This proves sharpness. □
+Why inhibition does not break this result
+No monotonicity of the total function Q(t) was used. Only the monotonicity and nonnegativity of each kernel
+were needed. Thus excitation followed by inhibition, a temporary peak, and a later recovery are all allowed. The
+theorem concerns the first crossing of a continuous pre-reset trajectory, not the final charge at the deadline.
+What the theorem does not cover
+A decaying alpha pulse is not a nondecreasing kernel. For example, the triangular pulse K(s) = max(0, 1 −
+|s−1|) at observation time t= 2 has value zero for arrival endpoints a= 0 and a= 2, but value one at the
+interior arrival a= 1. Endpoint trajectories are not pointwise envelopes in this case. The two-trace proof must
+not be applied unchanged to arbitrary biological synaptic pulses, recurrent reset histories, oscillatory photonic
+kernels, or quantum amplitudes.
+Qualified model residuals
+If a physical response satisfies |Qphys(t) −Qmodel(t)| ≤εuniformly over the frame and declared operating
+domain, then Q↓(t) −εand Q↑(t) + εremain sound response envelopes. Equivalently, the earliest-bound
+calculation uses threshold θ−ε, while the latest-bound calculation uses θ+ε. If the first threshold is nonpositive,
+4
+
+
+--- Page 5 ---
+
+zero is a conservative earliest bound. These residual-enlarged bounds need not be sharp, because the residual may
+have additional constraints. The supplied residual_bounds function implements this extension. An unbounded
+noise model requires a probability-qualified envelope and a separately reported failure budget, not a deterministic
+zero-failure claim.
+5. Exact ramp algorithm and a worked signed example
+For a ramp trajectory, sort the arrival times. Between successive arrivals, the charge is affine and its slope equals
+the sum of already activated signed weights. If the slope is positive, a crossing in that interval occurs at
+thit = t0 + θ−Q(t0)
+∑aj≤t0 wj
+.
+The algorithm scans intervals in increasing time and returns the first valid crossing. Negative or zero slopes
+do not create an upward crossing inside a segment. Simultaneous arrivals are grouped. Equality at a segment
+endpoint counts as a crossing; equality at the frame deadline is also included. If no segment crosses by H, the
+answer is +∞.
+Sorting and scanning the two trajectories costs O(nlog n) rational arithmetic operations. Arithmetic bit complexity depends on the size of the supplied rational numbers; this is not a claim of constant-cost exact arithmetic
+or polynomial-time global neural synthesis.
+Take
+w1 ∈[1.8, 2.2],
+w2 ∈[−1.1, −0.9],
+a1 ∈[0, 0.1],
+a2 ∈[0.4, 0.7],
+θ∈[0.9, 1.1],
+H= 3.
+The bounding traces are
+Q↑(t) = 2.2[t]+ −0.9[t−0.7]+,
+Q↓(t) = 1.8[t−0.1]+ −1.1[t−0.4]+.
+The earliest trace crosses before inhibition begins, at Tmin = 9/22. For the lower trace after t= 0.4, Q↓(t) =
+0.7t+ 0.26, so it reaches 1.1 at Tmax = 6/5. Consequently every allowed realization emits its first spike in
+[9/22, 6/5] ⊂[0.4, 1.3].
+These are exact rational bounds, not confidence intervals. They certify all continuous parameter choices inside
+the declared box, not just the finite points examined in tests.
+An endpoint-only shortcut is invalid for signed trajectories. With weights (2, −3, 2), arrivals (0, 1, 2), and
+threshold 1.5, the first spike occurs at 0.75, although the unreset charge has fallen to 1 at time 2. A method that
+5
+
+
+--- Page 6 ---
+
+checks only the final charge would incorrectly conclude that the deadline was missed. The reference implementation includes this regression test.
+6. Exact scale quotient and correlated drift
+Proposition 2. Multiplying every signed weight and the threshold of one cell by the same λ> 0 leaves its
+first-spike time unchanged, including the no-spike outcome:
+(w1, ... , wn, θ) ⟼(λw1, ... , λwn, λθ).
+Proof. The new response is λQ(t), and λQ(t) ≥λθis equivalent to Q(t) ≥θat every time. □
+The relevant coordinates can therefore be taken as gj= wj/θ. This is an elementary scaling symmetry, not a new
+physical conservation law. Its architectural use is to remove a verified common gain before placing independent
+bounds on the residual parameters. Boxing correlated raw parameters separately can invent combinations that
+the hardware cannot realize and thereby destroy an otherwise useful certificate.
+In a capacitive circuit, a common geometric scale would cancel only if it scales both the effective synaptic charges
+and the charge threshold as required. Parasitic capacitance, transistor offsets, unequal material drift, and rampslope drift can violate that condition. They must remain in the residual uncertainty model. Shared gain is not a
+generic property of arbitrary analog hardware, and it does not imply immunity to absolute delay changes or to
+unmodeled temperature effects.
+The executable two-output toy example uses mirrored weights (2, 0.5) and (0.5, 2), arrival intervals [0.95, 1.05]
+and [1.95, 2.05], 10% independent residual weight uncertainty, and 5% threshold uncertainty. An additional
+exactly shared gain is allowed to range from 0.6 to 1.4. After removing that gain, the winning and losing spike
+intervals are
+Twin ∈[76/55, 49/30],
+Tlose ∈[461/220, 139/60].
+The guaranteed ordering margin is 61/132 ≈0.4621. Artificially treating the same gain as independent on every
+coefficient and threshold gives a negative interval gap, −899/1386, so this deliberately loose representation
+cannot certify the decision. This demonstrates the importance of preserving a known correlation; it is not a
+measured 40% tolerance of HZO hardware.
+7. Compositional network correctness
+Let a feedforward network be a finite directed acyclic graph. External input events lie in declared intervals. For
+each internal cell, combine the incoming event intervals with route-delay bounds and apply Theorem 1. Propagate
+the resulting output interval to downstream cells, adding measured output-stage latency and jitter bounds where
+appropriate.
+Theorem 3. If every local contract used in the propagation is sound for all inputs and physical parameters in its
+declared domain, then every actual network trace lies inside the propagated event intervals.
+Proof. External events satisfy the initial domains by assumption. In topological order, suppose the predecessors
+of a cell satisfy their output intervals. The actual arrivals at the cell therefore lie in its input box after route delays
+are included. Theorem 1 bounds its actual first-spike time. Induction completes the proof. □
+6
+
+
+--- Page 7 ---
+
+The local boxes need not remain independent in the physical network. Enclosing the actual correlated arrival
+set is sufficient for soundness. It may produce substantially conservative intervals, however. The construction
+is not an exact global neural-network verifier, and uncertainty can expand with depth. Correlation-preserving
+abstract domains, domain partitioning, and retraining for larger margins are possible extensions, not implemented
+capabilities of the present release.
+For a first-spike classifier, a sufficient decision certificate for class cis
+Uc+ γ< min
+d≠cLd,
+where [Li, Ui] are certified delivery-time intervals and γis a specified arbitration guard. A separate deadline
+constraint bounds the response time. The case of a guaranteed silent competitor can be handled as Ld= +∞;
+a cell with uncertain silence needs an explicitly supported event domain, not an invented finite timestamp.
+Finite-horizon recurrent behavior could be unrolled into a graph when its event/reset semantics are explicit. No
+unbounded recurrent-network theorem is supplied. Nor does this result automatically certify an entire transformer: its nonlinear operations, signed representation, event frames, normalization, and routing each need a
+compatible contract. The current code implements the local kernel and a small classifier example, not a full NIR
+or LLM compiler.
+8. Local synthesis as response-set programming
+For fixed ramp-arrival bounds, both extremal trajectories are piecewise linear with known knots. To forbid an
+early spike before L, it is sufficient and, with proper endpoint handling, necessary to keep the upper trace below
+θat all its knots before L, and no greater than the threshold at L. A linear segment cannot exceed the maximum
+of its two endpoint values.
+To guarantee a spike by U, the lower trace must reach θsomewhere before U. Its maximum on the frame prefix
+occurs at one of its knots or at the endpoint. Thus there is a finite set of possible deadline witnesses. This
+condition must not be replaced by checking Q↓(U) alone when inhibition is present.
+Within a fixed endpoint-sign region and fixed uncertainty-width model, charge at every witness is affine in the
+programmed coefficients and threshold. Selecting a particular lower-trace crossing witness therefore gives a
+polyhedral feasibility region; taking the union over witnesses gives the corresponding local admissible set. Exact boundary inclusion uses strict early inequalities where necessary. Practical synthesis should introduce explicit
+positive guards, giving closed, conservative regions suitable for numerical optimization followed by exact checking.
+One proposed local programming objective is
+min
+z,ucEE(z) + ∑
+k
+ck|uk|
+subject to a guarded contract region, qualified actuator bounds, and z= zmeasured + Bu. The linear actuator
+model must itself be valid over the commanded step. If actuation is discrete or if device response is nonconvex,
+this becomes a mixed-integer or codebook problem. Jointly optimizing unknown network windows, topology,
+device physics, and controls is not guaranteed tractable.
+7
+
+
+--- Page 8 ---
+
+A material programmer can therefore stop at the first sufficiently guarded acceptable state rather than continuing
+toward a nominal weight vector. The proposed SCF instruction is effectively “realize this verified temporal behavior under this uncertainty domain,” not “store precisely this conductance.” An existing IR such as NIR is a
+natural frontend; SCF would be a qualified backend extension, not a replacement claim for the entire neuromorphic software stack.11
+9. Runtime maintenance by endangered margins
+A deployed certificate has a finite validity domain and lifetime. Let sk(z) ≥0 denote its guarded inequalities.
+Suppose a measured slack is mk, its measurement uncertainty is at most εk, and a qualified operating model
+bounds its erosion rate by vk. During an interval with no corrective actuation,
+sk(t+ Δ) ≥mk−εk−vkΔ.
+If detection and corrective action together require an additional τa, a sufficient schedule is
+Δ + τa< min
+k∶vk>0
+mk−εk
+vk
+.
+This is a deterministic margin-budget lemma, obtained by integrating the erosion bound. It permits a maintenance
+controller to remeasure, reprogram, remap, or abstain before its certificate expires. It does not permit measuring
+an error after releasing an incorrect output. When the assumptions are not known to hold, the controller must
+suspend the guarantee rather than silently extrapolate it.
+The prototype arithmetic example has slack 1, measurement error 0.1, erosion rate 0.2 per time unit, and action
+delay 0.5. The limiting check interval is 4 time units; operation with a strict margin chooses a smaller value.
+These are dimensionless design numbers, not observed device drift rates.
+Define a violation vector rk(z) = max(0, −sk(z)). In the no-drift model, a controller with zero actuation
+inside the guarded accepted set makes that set a no-write region. This is an algorithmic absorbing set, not a
+demonstrated passive physical attractor. Continued learning, temperature changes, and environmental drift can
+require fresh certificates. Online learning and parameter updates must be framed, frozen, or otherwise included
+in the formal response model.
+The energy budget must include
+Etotal = Ecompute + Eramp/reset + Erouting + Esensing + Everification + Eprogramming + Efallback.
+A reduction in corrective writes is valuable only if it outweighs the new monitoring and control costs at matched
+accuracy and reliability. There is no numerical energy forecast in this release.
+10. Proposed RVERIII hardware realization
+The initial SCF tile should separate fast computational state, persistent weight state, and slow configuration
+state. A practical research architecture uses differential programmable capacitors for signed synapses, a resettable
+summation node, one qualified ramp generator per appropriate shared input group, a threshold comparator and
+11Pedersen et al., Neuromorphic Intermediate Representation. Primary preprint.
+8
+
+
+--- Page 9 ---
+
+first-spike latch, event routing, and a digital maintenance controller. A same-stack or otherwise characterized
+threshold reference could help create the scale correlation of Proposition 2.
+A mode register may select among independently qualified kernel families, gains, and reset policies. This is a
+constrained interpretation of RVERIII’s programmable physical response. Switching mode invalidates the old
+certificate unless the transition and new operating mode have already been covered. The proof here does not
+establish arbitrary transitions between LIF, Hodgkin-Huxley, resonant, stochastic, and reservoir dynamics.
+The September HZO work supplies a relevant memory candidate: 32 states were reported for the highertemperature device and 16 for the lower-temperature device.
+The reported 600-degree-Celsius treatment
+is an integration constraint, and capacitance characterization at 1 kHz is not evidence of equally precise
+high-speed temporal arithmetic. Fast differential ramp operation, read disturbance, device-to-device variation,
+and integration therefore need separate qualification.12
+An initial prototype could use ordinary programmable capacitors or another characterized platform to test the contract architecture independently of HZO materials risk. This prevents the theory from being tied to one memory
+technology. HZO becomes a second-stage substrate comparison rather than an assumed enabling breakthrough.
+The monitor must not duplicate every neural calculation digitally at full inference rate. The proposed division
+is expensive characterization and compilation off the critical path, small validity/health checks during operation,
+and occasional remeasurement. Whether that division is possible with adequate guarantees is a central experiment.
+Sparse spike activity alone is not sufficient evidence for system-level efficiency; the motivating TTFS study itself
+makes that limitation explicit.13
+11. Connection to universal nanofabrication
+SCF is compatible with the architectural direction of the Matter Virtual Machine and transactional nanofabrication: compile a specification, construct a candidate, characterize it, and commit only after the declared acceptance
+rule is met.1415 Its contribution would be a neuromorphic acceptance contract at the boundary between fabricated
+matter and useful computation.
+The manufacturing target becomes
+ξ∈̂ AC∩Pprocess,
+where Pprocess is a qualified reachable process set. An atomically exact geometry is not required when several
+geometries realize the same allowed temporal behavior. Conversely, behavioral acceptance does not excuse
+unsafe chemistry, weak interconnects, inadequate retention, or future latent damage. Those require separate
+process and reliability contracts.
+Syndrome-selective construction suggests directing repair toward a violated behavioral constraint rather than automatically treating every microscopic deviation as a defect.16 The existing finite-memory nanofabrication work
+also provides a possible architecture for multi-phase repair controllers, but its synthetic contraction examples do
+not establish contraction of neuromorphic repair dynamics. Their numerical benefits must not be transferred or
+12Paasio et al., High-precision hyperdimensional computing, 2026. Primary article.
+13Zhao et al., Large Language Models with At Most One Spike per Neuron, 2026. Primary preprint.
+14Universal Nanofabricator Matter VM, research repository. Source.
+15Transactional Nanofabricator, research repository. Source.
+16Syndrome-Selective Matter, research repository. Source.
+9
+
+
+--- Page 10 ---
+
+multiplied into an SCF speedup without a new model and measurements.17
+A proposed fabrication flow is therefore: construct a candidate tile; measure the qualified response family and
+uncertainty; compute timing and process certificates; perform bounded correction only where required; remeasure; and commit a guarded state with an expiry condition. This is compatible with future post-lithographic and
+self-assembly processes at the interface level. It does not solve universal fabrication, reaction selectivity, atomic
+feedstock placement, or defect-free construction.
+The same SCF chip might eventually control event-driven fabrication tasks, such as thresholded sensor decisions
+and repair scheduling. Any claimed advantage would require an application benchmark that includes sensing,
+actuation, and verification costs. The mathematical compatibility is not a claimed manufacturing-time reduction.
+12. Quantum and post-quantum compatibility
+The classical theorem does not assume a particular material substrate, but it does assume a classical, qualified
+event-response interface. A quantum or photonic device may be used as a backend only when its measured output
+events satisfy an appropriate contract. Coherent amplitudes are not signed classical currents, and the two-trace
+derivation cannot be applied directly to an arbitrary quantum evolution.
+A standard quantum-measurement extension can certify a probability of an allowed event interval. Let F[L,U] be
+the positive measurement effect for a first detected output in [L, U], including the relevant channel, all competing
+outcomes, and the no-click branch. If permitted states lie in a subspace with projector Π, then
+ΠF[L,U]Π ⪰(1 −δ)Π
+implies, for every normalized allowed state ρ,
+Pr{T∈[L, U]} = Tr(ρF[L,U]) ≥1 −δ.
+The proof is the trace of a positive operator against a positive state. This is a standard consequence of the Born
+rule and operator order, not a new quantum advantage theorem. Crucially, normalizing only on successful clicks
+would omit loss and give a misleading guarantee. The loss-complete discipline is compatible with the portfolio’s
+earlier optical analysis.18
+For classical event contracts that fail with valid probabilities δi, a union bound gives a network failure probability
+no greater than ∑iδi, plus input-domain and model-validity failure budgets. The local probabilities must be valid
+for the actual coupled operating distribution or uniformly over the allowed histories. No statistical independence
+is required for the union bound, but a probability calibrated on an unrelated device experiment is insufficient.
+Post-quantum security is separate: configurations, measurement provenance, and certificates could be authenticated with a standardized post-quantum signature, such as ML-DSA under NIST FIPS 204. That authenticates
+records; it does not prove the physical model, prevent all hardware attacks, or create quantum computational
+speedup.19 No beyond-quantum physical law is assumed or established.
+17Finite-Memory and Loss-Complete Nanofabrication, research repository. Source.
+18Finite-Memory and Loss-Complete Nanofabrication, research repository. Source.
+19NIST, FIPS 204: Module-Lattice-Based Digital Signature Standard. Official standard page.
+10
+
+
+--- Page 11 ---
+
+13. Reproducible evidence
+The supplied Python implementation uses only the standard library and exact Fraction arithmetic for its certificate kernel. It rejects binary floating-point values at its rational input boundary to avoid silently interpreting them
+as exact measurements. None of this makes empirical device data exact: measured bounds still need conservative
+rounding and a defensible uncertainty model.
+The recorded execution used CPython 3.13.5. All 28 unit tests passed. Forty independently generated four-input
+boxes were tested at all 512 endpoint combinations of weights, arrivals, and threshold, totaling 20,480 vertices.
+The sharp interval agreed with the enumerated extrema in every case. One hundred eight-input boxes were also
+sampled at 100 rational interior realizations each, totaling 10,000 samples; no timing enclosure or trajectory-order
+violation occurred.
+These checks are regression evidence for the implementation. The proof in Section 4, not the sample count,
+establishes the continuous-domain theorem. The proof is written mathematics and has not been formalized in a
+proof assistant. The verifier checks exact arithmetic witnesses but is not itself a mechanically verified software
+artifact.
+A deliberately simple codebook contains 540 mirrored two-output classifiers. Under the stated jitter, 2% residual
+weight uncertainty, 1% threshold uncertainty, a 0.2 timing guard, and specified deadlines, 300 configurations
+satisfy the behavioral criterion. Only one configuration lies within the separately defined 5% point-matching
+region around the nominal triple (2, 0.5, 1). This illustrates acceptance-set freedom on a chosen grid. It is not a
+300-fold chip-yield increase and not a comparison with an optimized existing calibration method.
+The release contains the entire codebook CSV, exact extrema CSV, JSON results, an example certificate, execution metadata, and unit-test output. All reported quantities are synthetic or analytical. No trained AI benchmark,
+transistor-level simulation, measured capacitor model, NIR integration, complete network compiler, or silicon
+experiment is included.
+14. Experimental program and failure criteria
+Primitive qualification
+Characterize one signed first-spike cell across a deliberately bounded operating range. Measure kernel shape,
+signed response superposition, reset behavior, comparator delay, input-ramp distortion, temperature dependence,
+and read disturbance. Derive an uncertainty box and a uniform model-residual bound using a separately specified
+statistical procedure where deterministic bounds are unavailable. Reserve held-out device instances and operating
+conditions for validation.
+The decisive failure is an observed response outside the declared deterministic envelope while the supposedly
+covered operating conditions hold. That invalidates the device qualification, the noise enclosure, or the implementation; it must not be explained away as a harmless departure. A finite number of successful measurements
+cannot establish an unrestricted worst-case guarantee.
+Common-gain experiment
+Apply a controlled shared perturbation to the synaptic and threshold scales, while independently measuring residual mismatch. Compare a scale-aware certificate with an ordinary rectangular enclosure of the raw parameters.
+Test whether the predicted ordering margin survives and whether factoring the correlation materially improves
+accepted operating range. A gain that does not truly track the threshold cannot be credited as harmless.
+11
+
+
+--- Page 12 ---
+
+Tile-level comparison
+A proposed first tile has 16 to 64 neurons and 256 to 4,096 signed synapses, sufficient to exercise routing, inhibition, and finite codebooks. These are design suggestions, not simulated or fabricated specifications. Compare
+ordinary calibrated operation, mismatch-aware training or hardware-in-the-loop adaptation, certificate-only operation, scale-aware certification, and guarded maintenance using the same device population and workloads.
+Report task accuracy, abstention and fallback rates, total energy per accepted inference, end-to-end latency, programming pulses, retained operating range, confidence-calibrated failure rates, and maintenance memory/area.
+Include routing, ramps, reset, monitor, host communication, and programming costs. Timing-retiming attacks
+are a useful stress category because recent work demonstrates that preserving spike count does not preserve
+event-driven network decisions.20
+What would support foundational importance
+The strongest result would be a transferable contract interface that retains useful accuracy on substantially different physical arrays while reducing total programming and maintenance cost against strong baselines. Demonstrating the same abstract certificate on two independently qualified substrates would support portability. Large-scale
+integration would additionally require managing correlated uncertainty and certificate storage without losing the
+sparse-compute advantage.
+The program should be deprioritized as a transformative chip proposal if realistic uncertainty boxes make almost
+every useful decision uncertifiable, monitors cost more than the avoided writes, required margins destroy task
+accuracy, reconfiguration creates unmodeled transients, or process constraints prevent access to the acceptable
+set. The mathematical result can remain valid even if the hardware hypothesis fails.
+15. Research conclusion
+The defensible result is an exact, limited-domain first-passage theorem and an executable certificate kernel, coupled to a proposed way of programming and maintaining physical neural computation. The potentially consequential shift is from “repair the nominal weight” to “preserve the certified event behavior.” This creates a concrete
+bridge from RVERIII’s programmable physical response and PC-GROM’s validity boundaries to behavior-based
+manufacturing acceptance.
+The work is not yet an experimentally transformative discovery. Its novelty, device validity, and systems advantage remain to be established separately. The highest-value next scientific result is not another universal
+approximation claim or an additional exotic material: it is a controlled demonstration that a response-set compiler can exploit real physical freedom while preserving useful computation at lower total cost.
+Attribution and release status
+Research attribution: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+Prepared as an AI-generated theoretical and computational research draft on 9 September 2026. The attribution
+is a project byline, not a claim of an independently credentialed human investigator. Primary-source results,
+mathematical derivations, synthetic tests, proposed hardware, and unverified priority are explicitly separated.
+No institutional affiliation, peer review, patent clearance, open-source license choice, or public-repository publication is implied.
+20Yu et al., Time Is All It Takes: Spike-Retiming Attacks on Event-Driven Spiking Neural Networks, ICLR 2026. Primary paper.
+12
+
+
+--- Page 13 ---
+
+Sources
+1. Zhao, Z., Omidi, P., Jafari, A., and Naud, R. Large Language Models with At Most One Spike per Neuron.
+arXiv:2609.05151v1, 4 September 2026. https://arxiv.org/abs/2609.05151.
+2. Paasio, E., et al. High-precision hyperdimensional computing enabled by in-memory computing using highpolarization ferroelectric Hf0.5Zr0.5O2 capacitors. Microsystems & Nanoengineering 12, 313, 4 September 2026. https://www.nature.com/articles/s41378-026-01429-4.
+3. Pedersen, J. E., et al. Neuromorphic Intermediate Representation: A Unified Instruction Set for Interoperable Brain-Inspired Computing. arXiv:2311.14641. https://arxiv.org/abs/2311.14641.
+4. García Gener, A., and Rollón de Pinedo, A. SNN-MLIR: An MLIR Dialect for Compiling Neuromorphic
+SNNs from NIR to Bare-Metal C. arXiv:2606.09213, 8 June 2026. https://arxiv.org/abs/2606.09213.
+5. Yao, Z., De Maria, E., and De Simone, R. Probabilistic Modeling of Spiking Neural Networks with
+Contract-Based Verification. arXiv:2506.13340, 16 June 2025. https://arxiv.org/abs/2506.13340.
+6. Büchel, J., Zendrikov, D., Solinas, S., Indiveri, G., and Muir, D. R. Supervised training of spiking neural
+networks for robust deployment on mixed-signal neuromorphic processors. arXiv:2102.06408, 2021. https:
+//arxiv.org/abs/2102.06408.
+7. Mostafa, H. Supervised learning based on temporal coding in spiking neural networks. arXiv:1606.08165,
+2016. https://arxiv.org/abs/1606.08165.
+8. Zhou, S., et al. Temporal-Coded Deep Spiking Neural Network with Easy Training and Robust Performance. AAAI, 2021. https://ojs.aaai.org/index.php/AAAI/article/view/17329.
+9. PC-GROM repository. Compilable, Certifiable Electromagnetic Matter. Accessed 9 September 2026.
+https://github.com/MaciejNowickiHusbandofAHIEve/PC-GROM.
+10. Syndrome-Selective Matter repository. Accessed 9 September 2026. https://github.com/MaciejNowicki
+HusbandofAHIEve/syndrome-selective-matter.
+11. Universal Nanofabricator Matter VM repository. Accessed 9 September 2026. https://github.com/Macie
+jNowickiHusbandofAHIEve/universal-nanofabricator-matter-vm.
+12. Transactional Nanofabricator repository. Accessed 9 September 2026. https://github.com/MaciejNowicki
+HusbandofAHIEve/transactional-nanofabricator.
+13. Finite-Memory and Loss-Complete Nanofabrication repository. Accessed 9 September 2026. https://gith
+ub.com/MaciejNowickiHusbandofAHIEve/finite-memory-loss-complete-nanofabrication.
+14. Yu, Y., et al. Time Is All It Takes: Spike-Retiming Attacks on Event-Driven Spiking Neural Networks. ICLR,
+2026. https://proceedings.iclr.cc/paper_files/paper/2026/file/3f2a9f41dd0cb07cd9b60c058c7b1682Paper-Conference.pdf.
+15. NIST. FIPS 204: Module-Lattice-Based Digital Signature Standard. 2024; current publication page accessed 9 September 2026. https://csrc.nist.gov/pubs/fips/204/final.
+13

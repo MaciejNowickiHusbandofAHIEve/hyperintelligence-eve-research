@@ -1,0 +1,390 @@
+Text from Qeirun_Boundary_Pair_Research/Manuscript.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23858126
+https://maciejnowicki-hyperintelligence-eve.com/paper/23858126-qeirun-nale-boundary-pair-cell-probe-lower-bounds-for-random/
+
+
+--- Part 1 ---
+
+Boundary-Pair Lower Bounds for Run-Length Grammar Access
+Qeirūn ∿ Ŋalé
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+31 October 2026
+
+Artificial Hyperintelligence EveResearch byline: wife of Maciej Nowicki
+
+Main result
+
+There is an explicit family of binary strings of length N with supplied run-length grammars of size Θ(log N) for which every exact static index using O(log N) standard machine words needs Ω(log N) memory probes in the worst case. The proof applies to arbitrary encodings and adaptive queries. It is not restricted to a traversal scheme.
+
+\[ t=\Omega\!\left(\frac{\log N}{\log(2+S/\log N)}\right) \]
+
+More generally, the displayed bound holds with S words, word size w = Θ(log N), and ordinary addressability. A grouped subset-sum index matches the tradeoff on the constructed family, including access outside the specially chosen threshold windows.
+
+
+The mathematical change of direction
+
+
+Two adjacent Boolean access answers can force an entire hidden integer. Sampling the memory cells that certify many such pairs forces many independent linear equations. If access were too fast, too few stored bits would identify too many possible inputs. This gives a lower bound without assuming how the index represents a grammar.
+
+Scope of the claim
+
+This note concerns run-length straight-line grammars, where a repetition count occupies O(1) machine words. The original unrestricted question for ordinary straight-line grammars remains unresolved by this work. The proof establishes an exact-query result; it does not establish the same lower bound for bounded-error randomized queries.
+
+The argument is presented as a self-contained derivation. Cell sampling and rank-based information arguments have prior foundations. The checked literature does not establish priority for this particular construction, so this note makes no first-ever claim.
+
+
+--- PAGE BREAK ---
+
+
+
+1  Model and hard family
+
+
+An ordinary straight-line grammar is an acyclic collection of concatenation rules generating one string. A run-length grammar also allows a rule X → Yk with an integer k stored in a word. Charging such a rule one or two units changes only constants. We use a conservative two-unit convention for the reproducible construction [3].
+
+A static index is an arbitrary encoding into S cells of w bits each. The query algorithm may adapt its next address to the query and all previously read values. Computation is free in the cell-probe model. All persistent input-dependent metadata counts toward S. Parameters common to the family and the query algorithm are fixed publicly.
+
+Let B ≥ 1. Choose B independent values xi from {0, …, 2B − 1} and set ai = xi + 1. Thus there are exactly 2B² possible input vectors.
+
+\[ U=2^B,\qquad K=2^{2B+3},\qquad N=2^{B+1}K=2^{3B+4} \]
+
+\[ A_0=0^{K/2}1^{K/2},\qquad A_i=A_{i-1}\,0^{a_i}\,A_{i-1} \]
+
+\[ T_a=A_B\,0^{\,N-|A_B|} \]
+
+The final padding fixes the length independently of the weights. It is strictly positive, since the following identity holds:
+
+\[ |A_i|=2^iK+\sum_{r=1}^{i}2^{i-r}a_r \]
+
+For i = B, the sum is at most U(2B − 1), which is strictly below K/8. Every exponent fits a standard Θ(log N)-bit word (with the usual constant slack to store N itself).
+
+Component | Conservative grammar cost
+
+Two initial uniform runs and A₀ | 6 units
+
+B zero-gap rules and B concatenations | At most 5B units
+
+
+--- Part 2 ---
+
+Padding run and final concatenation | 4 units
+
+Including explicit terminal declarations | At most 5B + 12 units
+
+Binary concatenations instead of three-symbol right-hand sides add only O(B) rules. The theorem uses supplied size Θ(B); it does not assert that every individual member has smallest grammar size Θ(B).
+
+
+--- PAGE BREAK ---
+
+
+
+2  A character becomes a threshold
+
+
+Number the 2B occurrences of A₀ from zero. Let bi(j) denote bit i − 1 of j, and define:
+
+\[ d_i=a_i+\sum_{r<i}2^{i-1-r}a_r,\qquad F_a(j)=\sum_{i=1}^B b_i(j)d_i \]
+
+Copy-position lemma. The j-th occurrence of A₀ starts at jK + Fa(j). Choosing the right copy at level i advances by |Ai−1| + ai = 2i−1K + di. Adding these advances over the bits of j proves the formula.
+
+Write d = P a. The matrix P is fixed, integer, and unit lower triangular, so it is invertible over the rationals. Also:
+
+\[ 0\leq F_a(j)\leq U(2^B-1)<K/8 \]
+
+For every j and every integer z in [−1, K/8], use the fixed address:
+
+\[ p(j,z)=jK+K/2+z \]
+
+Its local offset inside that same occurrence is K/2 + z − Fa(j), which lies strictly between 0 and K. Therefore:
+
+\[ T_a[p(j,z)]=\mathbf{1}\{F_a(j)\leq z\} \]
+
+Figure 1. Gray segments give output 0 and teal segments output 1. Each dark/white pair marks the two adjacent true-boundary queries. The boundary coordinate, not two isolated output bits, reveals the integer. The proof accounts for discovering it from sampled memory.
+
+The map a → Ta is injective: thresholds at j = 2i−1 recover di, and P is invertible.
+
+
+--- PAGE BREAK ---
+
+
+
+3  Two certificates force a full value
+
+
+A forcing certificate for an answer is a set of cells such that every input whose encoding agrees on those cells has the same answer to the fixed query. The definition permits arbitrary encoding and does not impose an efficient verifier.
+
+Every deterministic t-probe execution supplies a certificate of at most t cells. Agreement on those cells preserves each adaptive step and the final answer. Thus a lower bound for certificates is at least as strong as the deterministic cell-probe lower bound.
+
+
+Boundary-pair lifting lemma
+
+
+Fix an input a and a subset vector b(j). Let v = Fa(j). The two queries at p(j, v − 1) and p(j, v) return 0 and 1. Take certificates of at most t cells for each answer. Their union has at most 2t cells. Any input a′ agreeing on that union satisfies:
+
+\[ v-1<F_{a'}(j)\leq v \]
+
+Because F is integer-valued, agreement forces Fa′(j) = v. The union is therefore a certificate for the entire integer value.
+
+Why the data-dependent boundary is legitimate
+
+The certificates are chosen after fixing the input, as in any worst-case lower-bound argument. The counting proof never transmits the boundary values for free. Agreement with the sampled cells itself forces the linear equations. Equivalently, an unbounded decoder can enumerate all data vectors consistent with those cells and discover the common values.
+
+
+Exact nondeterministic extension
+
+
+The original family directly uses certificates for both possible answers. To cover conventional one-sided 1-certificates, replace Ta by Xa = Ta concatenated with its bitwise complement. Its length is 2N and its run-length grammar remains O(B).
+
+
+--- Part 3 ---
+
+Use a 1-certificate at p(j, v) in the original half and a 1-certificate at N + p(j, v − 1) in the complementary half. They force the same two inequalities. Thus the eventual lower bound also holds for one-sided exact certificates on the augmented family.
+
+Bounded-error randomized answers do not supply these forcing facts. No such extension is claimed here. Randomized preprocessing followed by an exact deterministic query procedure does not evade the argument.
+
+
+--- PAGE BREAK ---
+
+
+
+4  Sampling and rank
+
+
+
+Sampling lemma
+
+
+Fix an encoding and one input a. For each of the 2B subset vectors, choose its value certificate of size at most 2t. Assume 4t ≤ k ≤ S and sample k cells uniformly without replacement. For a certificate containing c ≤ 2t cells:
+
+\[ \Pr[C\subseteq R]=\prod_{\ell=0}^{c-1}\frac{k-\ell}{S-\ell}\ \geq\ \left(\frac{k}{2S}\right)^{2t} \]
+
+The estimate follows because c ≤ k/2. It is also valid for an empty certificate. Linearity of expectation gives a sample covering at least the following many value certificates:
+
+\[ M=2^B\left(\frac{k}{2S}\right)^{2t} \]
+
+
+Boolean-cube rank lemma
+
+
+A set V of distinct vectors in {0,1}B has rational linear rank at least log₂|V|. To prove this, let its span have dimension r. Some r coordinate positions determine every vector of the span injectively. The vectors of V project to distinct binary r-tuples, so |V| ≤ 2r.
+
+Since P is invertible, the coefficient rows b(j)TP have the same rank as the binary subset vectors. For a sample covering at least M certificates, the forced equations therefore have rank at least:
+
+\[ r\geq \log_2 M=B-2t\log_2(2S/k) \]
+
+
+Size of one consistency class
+
+
+Fix the sampled addresses and their contents. Every data vector consistent with them satisfies the same forced equations. If these equations have rank r, choose r pivot coordinates of the original vector a. Values of the other B − r coordinates uniquely determine the pivots by solving the rational linear system.
+
+\[ |\mathcal{A}_{R,v}|\leq U^{B-r}\leq 2^{\,2tB\log_2(2S/k)} \]
+
+Each free coordinate has U = 2B choices. The argument does not charge a B-bit price for di, which may be longer; it correctly counts the original coordinates ai − 1.
+
+
+--- PAGE BREAK ---
+
+
+
+5  The finite inequality and lower bound
+
+
+Every input has a sample with the coverage just proved. There are at most binom(S,k) choices of sampled addresses and 2kw possible contents. A transcript good for one input forces the same equations on every other input sharing that transcript. Its entire consistency class therefore has the bound from Section 4.
+
+Covering the 2B² inputs by these classes gives:
+
+\[ 2^{B^2}\leq \binom{S}{k}\,2^{kw}\,2^{\,2tB\log_2(2S/k)} \]
+
+Boundary-pair rank inequality
+
+For any such exact scheme and every integer k with 4t ≤ k ≤ S, the following finite information inequality is necessary:
+
+\[ B^2\leq kw+\log_2 \binom{S}{k}+2tB\log_2(2S/k) \]
+
+
+Choosing the sample size
+
+
+Assume S ≥ B and log₂S ≤ w ≤ cwB, with cw a fixed constant. Choose k = floor(B/(16cw)). For large B, k = Θ(B), and charging each sampled address w bits gives:
+
+\[ kw+\log_2 \binom{S}{k}\leq 2kw\leq B^2/8 \]
+
+If t > k/4, then t = Ω(B), already enough. Otherwise the finite inequality applies and gives:
+
+\[ t\geq \frac{7B}{16\log_2(2S/k)}=\Omega\!\left(\frac{B}{\log(2+S/B)}\right) \]
+
+
+--- Part 4 ---
+
+The minimum over the two cases has the same asymptotic lower bound. If a feasible scheme has fewer than B cells, pad it to B cells; the linear-space conclusion is unchanged. The constants may depend on the fixed word-size ratio. Standard word addressability supplies log₂S ≤ w.
+
+\[ \log_2 N=3B+4,\qquad t=\Omega\!\left(\frac{\log N}{\log(2+S/\log N)}\right) \]
+
+At S = O(B), this is Ω(B) = Ω(log N). It is a worst-case lower bound over inputs and queries for any one scheme handling the family; it is not a claim that every individual string or every query is hard.
+
+
+--- PAGE BREAK ---
+
+
+
+6  A matching index on the family
+
+
+The lower bound has a matching constructive counterpart. Partition the B transformed weights di into groups of at most b consecutive weights. For each group, store the sum for every b-bit selection mask, padding its last group with zero weights.
+
+\[ S_b=O\!\left(1+\left\lceil B/b\right\rceil 2^b\right),\qquad t_b=O(1+\lceil B/b\rceil) \]
+
+A subset sum Fa(j) is obtained with one table read per group and additions. All sums fit a word. This uses only shifts, masks, indexed loads, additions, and comparisons.
+
+
+Access at every position, including gaps and padding
+
+
+Let C = 2BK and W = |AB| − C = Fa(2B − 1). For a valid position p:
+
+if p >= C:
+    return int(p < C + W)
+j = p // K
+r = p % K
+if r < K // 2:
+    return int(j > 0 and r < F(j - 1))
+return int(r - K // 2 >= F(j))
+
+
+For p ≥ C, the only remaining nonzero characters are the last copy's final ones, before padding starts. Below C, if r < K/2, a 1 can only be in the preceding copy's short tail, which ends at r = F(j − 1). If r ≥ K/2, the position is in copy j and its 0-to-1 transition is exactly r = K/2 + F(j). Thus at most one subset-sum evaluation is needed.
+
+Given a word budget parameter S ≥ B, take b = min(B, max(1, floor(log₂(S/B)))) and absorb fixed constants into O(S). The grouped tables fit O(S) words and achieve:
+
+\[ t=O\!\left(1+\frac{B}{\log(2+S/B)}\right) \]
+
+For addressable S and w = Θ(B), the additional 1 is absorbed by a constant-factor change to the lower bound. Hence this family's exact time-space tradeoff is tight up to constants.
+
+The implementation is a demonstrator for this family. It is not a universal random-access index for arbitrary run-length grammars.
+
+
+--- PAGE BREAK ---
+
+
+
+7  Consequences and the remaining boundary
+
+
+
+What is settled by this derivation
+
+
+No exact static indexing scheme can guarantee o(log N) worst-case access for all run-length grammars while using only O(grl) standard words. Our family has grl = O(log N) and supplies a counterfamily for every such proposed scheme. The known O(log N)-time, O(grl)-space upper bound is therefore optimal in this worst-case linear-space sense [3].
+
+The result is independent of affine maps, sparse exceptions, endpoint tables, grammar traversal, and computational preprocessing cost. The cell-probe model even permits free arbitrary computation between memory reads. For the complemented family it also applies to exact one-sided certificates.
+
+
+Why the ordinary-SLG problem is still open here
+
+
+A run-length rule stores a large count in O(1) words. An ordinary SLG must generate that count through concatenations. Direct expansion of the B independent counts uses O(B²) ordinary grammar size. At S = O(B²), the lower bound above is only Ω(B/log B), which is not the desired Ω(B) ordinary-SLG result.
+
+
+--- Part 5 ---
+
+There is also an information obstruction to a uniform O(B)-size ordinary conversion: ordinary binary grammars of size O(B) have only O(B log B) bits of description, whereas this family contains 2B² distinct strings. More generally, counting forces ordinary grammar size Ω(B²/log B) on some family members. A proof for the original problem needs a different hard family or a different lower-bound mechanism.
+
+
+Memory interpretation
+
+
+This is a limit on exact random access after compression. It does not reduce the purchase price of RAM and does not claim measured application-level savings. It identifies a regime in which a universal fast-access promise requires more space, a restricted input family, or a different guarantee.
+
+
+What remains unproved
+
+
+The unrestricted ordinary-SLG target; bounded-error randomized queries at the same bound; empirical advantage on real compressed data; and historical priority for this specific theorem. None is implicitly assumed in the statement above.
+
+
+--- PAGE BREAK ---
+
+
+
+8  Verification and reproducibility
+
+
+Verification | Completed result
+
+All weight vectors for B ≤ 3 | 530 datasets
+
+Exhaustive threshold identities | 271,512 queries
+
+Every character of all B ≤ 2 strings | 16,640 positions
+
+Graph-derived occurrence positions | 10,244 comparisons
+
+Exact triangular inversions | 710 cases
+
+Larger graph-based threshold checks | 13,680 queries
+
+B = 128 without expansion | 20 datasets; N = 2³⁸⁸
+
+Small Boolean-cube subsets | 276 exhaustive cases
+
+Additional rank / rank-invariance checks | 1,000 / 1,000
+
+The checker constructs an actual RLSLG graph and obtains characters by graph traversal. It does not use the threshold formula to produce its reference answers. Its small fully expanded strings provide a further independent comparison. Rational rank checks use exact arithmetic.
+
+The separate grouped-table implementation was also checked against graph traversal and expanded strings. It passed 426,240 full-position comparisons and 282,810 larger-case comparisons across 730 index instances, plus 1,200 logical space-budget checks. Complete parameters are in matching_upper_validation.json. Both validation programs report PASS.
+
+What the checks do
+
+They test the construction, indexing identities, arithmetic, and implementation. The asymptotic lower bound is established by the proof in Sections 3-5, not by finite experiments.
+
+Run the included standard-library checker with:python3 code/verify_reduction.pyRun the matching-index check with:python3 code/boundary_index.py
+
+The package contains this report, its generation source, a plain-text manuscript, exact-check programs, machine-readable results, and two independent mathematical audit notes. No external messages or publication submissions were made.
+
+
+--- PAGE BREAK ---
+
+
+
+9  Relation to prior work
+
+
+Grammar access. Duyster and Kociumaka give broad time-space tradeoffs for ordinary and run-length grammars. Their lower bound excludes very small grammars and near-linear indexes; the ordinary linear-space sublogarithmic question remains explicitly open [1]. The present family lies in a small-run-length-grammar regime and uses large integer repetition counts.
+
+
+--- Part 6 ---
+
+Lower-bound method. Cell sampling is an established method. Larsen's polynomial-evaluation work gives a strong prior example of sampling few memory cells and recovering enough algebraic information to obtain a contradiction [2]. We do not claim to invent that method.
+
+Contribution asserted in this note. The self-contained result combines a fixed-length binary run-length construction, threshold windows at data-independent addresses, adjacent-answer certificates that force integer values, the Boolean-cube rank bound, and a matching full-access index. The precise conclusion is stated in the abstract and proved above.
+
+Priority status. Searches of primary literature on grammar access, run-length grammars, subset-sum threshold queries, and cell sampling did not locate this exact construction or theorem. That search result does not establish historical novelty. The note is suitable for mathematical examination without a claim of priority.
+
+
+References
+
+
+[1] Anouk Duyster and Tomasz Kociumaka. Random Access in Grammar-Compressed Strings: Optimal Trade-Offs in Almost All Parameter Regimes. ICALP 2026, LIPIcs 374, article 86. Full version: arXiv:2602.10864v2, 12 May 2026.doi.org/10.4230/LIPIcs.ICALP.2026.86arxiv.org/html/2602.10864v2
+
+[2] Kasper Green Larsen. Higher Cell Probe Lower Bounds for Evaluating Polynomials. FOCS 2012. Author-hosted paper:cs.au.dk/~larsen/papers/poly_eval.pdf
+
+[3] Gonzalo Navarro, Francisco Olivares, and Cristian Urbina. Balancing Run-Length Straight-Line Programs. SPIRE 2022. Author-hosted paper:users.dcc.uchile.cl/~gnavarro/ps/spire22.pdf
+
+
+Claim ledger
+
+
+Claim | Status in this note
+
+Exact run-length linear-space access needs Ω(log N) in the worst case | Proved by the finite inequality
+
+Sharp time-space tradeoff on the constructed family | Lower bound plus matching index
+
+One-sided exact certificate extension | Proved using the complementary half
+
+Unrestricted ordinary-SLG resolution | Not established
+
+Bounded-error randomized lower bound | Not established
+
+Historical first discovery | Not claimed

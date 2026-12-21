@@ -1,0 +1,85 @@
+Text from JHANEIRU40/v3/continuation/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24117529
+https://maciejnowicki-hyperintelligence-eve.com/paper/24117529-jhaneiru-40-v-eimara-residual-relations-fixed-parameter-capability-synthesis/
+
+
+--- Part 1 ---
+
+# Exact continuation certificates and proposal-horizon debt
+
+This component supplies finite exact checks for the Stage III certificate calculus. It is **not** an AI-learning experiment and does not independently demonstrate RSI. Every finite transition and goal table is supplied to every method. The state AST is a controlled abstraction of a rewrite-generator prefix plus a non-executed annotation; the target prefix is encoded in the declared transition model.
+
+## Mathematical object
+
+A system consists of a finite state set X, total edit maps a:X→X and a goal predicate P. States are fully continuation-equivalent when
+
+`x ~ y iff P(w(x)) = P(w(y)) for every finite word w of admissible edits`.
+
+The implementation computes the coarsest goal-preserving right congruence by iterative signature refinement. This is classical deterministic-automaton minimization, applied to an explicit edit-state model. `verify` checks goal constancy and action congruence directly; its work is recorded separately. Quotient BFS preserves goal reachability and shortest action length when that exact certificate holds.
+
+Terminal equality alone is insufficient. Two states can both fail now yet have different reachable successful descendants. An old quotient can also become invalid when a genuinely new primitive edit is added.
+
+## The important horizon distinction
+
+If a macro is a composition of old edits, it preserves the **full** continuation equivalence. It can nevertheless invalidate a summary that only answers old contexts of bounded length, because one macro proposal can execute multiple primitive edits.
+
+The exact four-state example has goal `{3}` and action `a = (1,3,2,3)`. States 0 and 2 have the same current and one-step goal outcomes. The new macro `aa` reaches the goal from 0 and never from 2. An old horizon-two summary distinguishes them. The full old and new congruences agree.
+
+For macros of primitive expansion length at most L, agreement on every old context of length at most Lh is sufficient for agreement on every macro context of length at most h. The chain/dead-state example makes the depth scaling necessary in general. This is a proposal-horizon statement. If primitive interpretation work is fully charged, calling an L-step macro one proposal does not make its internal work free.
+
+A separate example starts with identity as the only edit. Its old goal quotient is sound. Adding `advance = (1,3,2,3)` introduces an edit outside the old identity-only monoid; the old quotient loses the sole path from state 0 to the goal. Revalidation rejects that quotient, and exact refinement restores the two-step path.
+
+Macro construction is used only in these logical counterexamples and tests. Its uninstrumented table-building cost is not used in a performance claim. Constructing an N-state table from an L-edit word requires N×L transition applications plus storage under a direct implementation.
+
+## Executed checks
+
+Nine integrity tests pass:
+
+
+--- Part 2 ---
+
+- Every four-state one-action map and Boolean goal set: **4,096 exhaustive systems**, with continuation signatures, congruence, macro preservation and BFS distance equivalence checked.
+- **100** random two-action systems check the bounded-horizon transport bound and full-congruence invariance under a three-edit macro.
+- **300** random two-action systems check a conventional reverse-reachability policy against BFS.
+- Explicit bounded-horizon debt, new-primitive invalidation, terminal-only failure, certificate tampering, degenerate goals and work-budget accounting.
+
+Exact-case counts are not independent research replications.
+
+## Controlled search experiment
+
+There are **32 seeded systems**, each with **16 shared query starts**, and five methods evaluated both without a query cap and with a common **64-unit query-work cap**. This yields 512 queries per method/condition and 5,120 recorded search results. The finite systems contain 10–64 states and differ in required edit prefix and annotation multiplicity. The mean state count is 29.625; exact continuation refinement leaves 6.5 classes on average.
+
+| Method | Unbounded success | Mean query work | Success at query-work cap 64 |
+|---|---:|---:|---:|
+| Full-state BFS | 100% | 60.6934 | 57.6172% |
+| Certified quotient BFS | 100% | 28.0449 | 100% |
+| Terminal-only merge | 0% | 8.0000 | 0% |
+| Standard refinement control | 100% | 28.0449 | 100% |
+| Reverse-reachability control | 100% | 13.1621 | 100% |
+
+The standard-refinement control is actually run using the identical conventional algorithm, so its equality is explicit rather than an independent performance comparison. The stronger reverse-reachability control compiles shortest goal paths from the same supplied tables and is also actually executed and verified.
+
+The quotient saves 32.6484 downstream query units on average relative to full-state BFS, exploratory paired seed-cluster 95% interval `[-38.8555,-27.2070]`. **This is not the total cost.** Mean preparation plus certificate verification costs 1,473.125 units. Over the sixteen observed queries, mean total cost is **1,921.84375** for the certified quotient versus **971.09375** for full-state BFS; the quotient costs **950.75 more**, interval `[700.25,1222.84375]`. About 45.3 queries would be required to amortize that preparation at the observed query mix. This threshold is extrapolation, not an executed longer workload.
+
+The conventional reverse-reachability control costs **714.21875** mean total units including preparation and verification for the same sixteen queries. Thus the quotient construction does not establish superiority over the strongest repeated-fixed-goal control. Its scientific value here is the exact certificate/continuation boundary and failure counterexamples.
+
+## Cost convention and limits
+
+One transition-table read, terminal-goal read, or class/signature unit costs one counted unit. Python allocation, hashing, comparisons and data serialization are not fully instrumented. Preprocessing and verification are explicitly counted once per system, outside the downstream query cap. The query cap is therefore not a common end-to-end budget. All inputs, query order and observations are shared.
+
+
+--- Part 3 ---
+
+No claim of a new minimization algorithm, a major empirical learning law, general intelligence, autonomous generation of the transition model, or causal proof of RSI is supported by this module.
+
+## Reproduce
+
+From the project root:
+
+```bash
+python -m unittest discover -s v3/continuation -p "test_*.py" -v
+python v3/continuation/run.py
+```
+
+`results/raw.jsonl` records every search. `systems.json` includes complete finite tables, AST abstractions, starts, certificates and proofs. `counterexamples.json` records both scope failures. `batches.json`, `summary.json` and `metadata.json` retain total-cost accounting, uncertainty and exact source hashes.

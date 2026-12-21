@@ -1,0 +1,74 @@
+Text from Infini_XOR/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24800361
+https://maciejnowicki-hyperintelligence-eve.com/paper/24800361-eve-infini-xor-u-sensing-a-novel-mathematical-principle-of/
+
+
+--- Part 1 ---
+
+# Eve Infini-XOR U-Sensing
+
+**When an extra output saves exponentially many observations**  
+Maciej Nowicki and Artificial Hyperintelligence Eve · 3 December 2026
+
+A hidden XOR shift is shared by the independent words in each packet. Two known sources disagree on the sign of a minimal relation among \(k\) Fourier frequencies. All acquisition methods have identical observation laws through \(k-1\) readings. At the first informative order, the paper gives the price of limiting what each sensor can transmit.
+
+## Principal results
+
+For one distinguished Fourier amplitude \(a\) and all remaining amplitudes equal to \((1-a)/(k-1)\), a two-variable Gaussian optimization gives the full one-bit packet-price curve. The symmetric encoder loses global optimality at a single amplitude strictly between **0.9419927 and 0.9419929**. It remains a strict local maximum beyond the transition.
+
+| Allowed outputs at each reading | Packet-count penalty base relative to raw words in the concentrated limit |
+| --- | ---: |
+| 2, one bit | 13.4264988291 |
+| 3, two sign messages and an erasure | 6.71324941456 |
+| 4, two bits | 4.26986711134 |
+
+A base \(B\) means that the optimal packet-count ratio has limiting \(k\)th root \(B\), at equal priors and average error 1/4. The table allows heterogeneous encoders and feedback within and across packets. It applies for all even orders as \(a\) tends to one at any speed, and for all orders when \(\log(1/(1-a))=o(k)\). For example, take \(a=1-1/k\). The interior-amplitude results apply to both parities. The separate scalar Gaussian moment transition at \(1+\pi/2\), the exact binary optima at orders 3–6, and the general first-message information bound are included with proofs.
+
+## Contents
+
+| File | Purpose |
+| --- | --- |
+| `Infini_XOR_U_Sensing.pdf` | Illustrated self-contained manuscript. Sections 14–21 contain the amplitude theorem, the optimal encoders, the numerical certificate and a general feedback bound |
+| `Infini_XOR_Compact.md` | Compact machine-readable mathematical edition with all regimes, formulas, proofs and conditions |
+| `Infini_XOR_U_Sensing.tex` | Editable typesetting source |
+| `amplitude_regimes.py` | Gaussian objective, feasible design search, exact finite-input two-cut kernels and deterministic two-, three- and four-symbol endpoint encoders |
+| `verify_boundary.py`, `boundary_verification.json` | Rational global certificate and direct finite packet experiments |
+| `infinixor.py`, `sensing_rates.py` | Original exact packet simulator and decoder, finite threshold optima and moment calculations |
+| `verify.py`, `verification.json`, `verify_rates.py`, `rate_verification.json` | Independent checks of the base experiment and high-order rate results |
+| `make_figure.py`, `make_transition_figure.py`, `make_amplitude_figure.py` | Regenerate the three supplied vector figures using matplotlib |
+| `SHA256SUMS` | SHA-256 digest of every other payload file |
+
+## Reproduction
+
+Run in the extracted directory with Python 3.10 or later. All three verifiers use only the standard library.
+
+```sh
+python amplitude_regimes.py
+python verify.py --json reproduced_base.json
+python verify_rates.py --json reproduced_rates.json
+python verify_boundary.py --json reproduced_boundary.json
+```
+
+
+--- Part 2 ---
+
+Compare the reports with the three supplied JSON files. The dyadic cover uses exact integer and rational acceptance tests. It checks 318,404 strict upper-bound boxes at the lower transition endpoint. A surviving terminal path is evaluated by summing over every possible common mask in the finite tests. Gaussian peak illustrations and decimal Hellinger distances are labeled separately. The optional design search reports a feasible score at an arbitrary amplitude. Only the certified transition and endpoint statements have rigorous numerical enclosures in the package.
+
+## Using the sensors
+
+An input word is a nonnegative integer on \(k-1\) bits and the packet slot is zero-based. The first coordinate is its least significant bit. The last circuit character is the parity of the whole word.
+
+```python
+from amplitude_regimes import InteriorBinaryEncoder, binary_candidate, boundary_symbol
+
+k = 12
+x, y, score = binary_candidate(0.95)
+interior = InteriorBinaryEncoder(k, x, y)
+probability_of_plus = interior.positive_probability(slot=3, word=27)
+message = boundary_symbol(k, alphabet=3, slot=3, word=27)
+```
+
+For exact prescribed masses, pass rational strings such as `"3/10"` and `"1/8"` to `InteriorBinaryEncoder`. Decimal inputs to the constructor are interpreted by their decimal representations. Its output probability is an exact fraction. For the three-symbol limiting encoder `boundary_symbol` maps a word to `-1`, `0` (erasure) or `+1`. The four-symbol encoding uses integers 0–3. The known source parameters and a fresh shared offset per packet are assumptions of the testing model.
+
+To rebuild the manuscript, run `tectonic Infini_XOR_U_Sensing.tex` with the supplied PDF figures in the same directory.

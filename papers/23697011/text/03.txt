@@ -1,0 +1,171 @@
+Text from ER_Lambda_Research/experiments/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23697011
+https://maciejnowicki-hyperintelligence-eve.com/paper/23697011-r-the-hypercompression-of-combinatorial-universes-through-self-referential/
+
+
+--- Part 1 ---
+
+# Version 3 experiment protocol
+
+The complete package is reproduced into a fresh directory with:
+
+```sh
+python tools/reproduce.py --output rerun
+python tools/reproduce.py --quick --repeats 1 --queries 5 --output rerun_quick
+```
+
+The wrapper protects the captured results. The quick route uses smaller old-table, linear, and thermal instances, and omits the old certified-deployment timing follow-up. It still runs the exact checkers and defect experiment. All computation uses the Python standard library; plotting and PDF rebuilding have separate dependencies.
+
+## New individual experiments
+
+```sh
+python experiments/linear_compilation.py --repeats 3 --queries 25 --output rerun_linear
+python experiments/thermal_measurements.py --output rerun_thermal.json
+python tools/check_thermal_certificate.py rerun_thermal.json
+python experiments/defect_certificates.py --output rerun_defects
+```
+
+The linear experiment takes explicit sparse multilinear coefficient lists as source. Its compiler and checker do not enumerate assignments. Small-domain point checks are separately reported, and random Boolean source generation itself constructs a small truth table before coefficient conversion. The source representation and its generation cost are not hidden. All 13 full cases retain three compilation, independent-checking, and query timing repetitions; exact source-specific baselines are included.
+
+The thermal experiment uses the declared three-register quadratic recurrence and its symmetric-power lift. This specialization is supplied analytically, whereas the separate energy compiler discovers its basis. The captured large run uses 128 variables, degree 25, B=4, and one forward timing per query. Four intervals stop at degree 21. A separately verified degree-25 bound applies to every nonzero nonnegative product query. The exact Boltzmann middle rank 2^64 is a proved invariant, not an enumerated or numerically measured matrix rank.
+
+The thermal checker integrates the final even/odd Taylor polynomials backwards with integer coefficients and a common denominator. It imports no forward moment code. Its output lists exactly what is certified: reported intervals, relative widths, marginals, and the uniform guarantee. Supplemental moment arrays, timing observations, and temperature-sweep records are not independently certified by this checker. The small-domain exact moment and high-precision exponential comparisons are additional checks rather than the basis of the large-universe guarantee.
+
+The defect experiment derives vector zonotopes from exact coefficient defects. It checks all 729 restrictions and 24 rational reweightings of a perturbed six-variable model, plus a separate correlated cancellation example. Changes of coordinates preserve the transported zonotope interval exactly. Coordinate reboxing is a deliberately weaker relaxation.
+
+## Current validation records
+
+
+--- Part 2 ---
+
+- `results/tests_v3.txt`: 94 passing tests.
+- `results/reproduction_smoke_check_v3.json` and `results/reproduction_log_v3.txt`: successful fresh-output reproduction.
+- `results/linear_compilation/`: all 13 cases, raw repetitions, exact query outputs, and certificates.
+- `results/source_family_binding.json`: exact coefficient binding of the flagship embedded source to the paper's formula.
+- `results/thermal_measurements.json`: exact fractions, moments, query restrictions, uniform bound, and negative controls.
+- `results/thermal_certificate_verification.json`: independent interval and uniform-certificate check.
+- `results/defect_certificates/`: full restriction and cancellation records.
+
+These are constructed finite-model experiments, not external physical data or a benchmark against all leading scientific software. Source-specific baselines that beat the learned compiler remain visible.
+
+## Retained earlier finite-table protocol
+
+# Exact finite experiment protocol
+
+Run from the package root with Python 3.10 or newer. The computational code uses
+the standard library only.
+
+```sh
+python -m unittest discover -s tests -v
+python experiments/run_experiments.py --repeats 3 --queries 25
+python experiments/workload_baselines.py --repeats 3 --queries 25
+python experiments/certified_deployment_costs.py
+PYTHONPATH=src python -m er_lambda.certificate results/certificate_modular_8.json
+```
+
+On Windows PowerShell, replace the last command by:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m er_lambda.certificate results/certificate_modular_8.json
+```
+
+`--quick` omits the 16-variable cases. `--output PATH` writes a new result set
+without replacing the supplied results. Timings will change with hardware and
+system load; mathematical node counts and all exact answers are deterministic.
+
+## What is actually implemented
+
+`FiniteModel` lists every source assignment. Two exact compilers are supplied:
+
+* **Signature compiler:** computes full normalized residual vectors and hashes
+  them. Python dictionary equality still compares actual keys, so hash collisions
+  cannot cause an unsafe merge.
+* **Discrimination compiler:** computes minima through bounded-feasibility
+  queries, routes residual candidates through distinguishing suffixes, makes at
+  most one equivalence query per classified live candidate, and extracts a
+  distinguishing suffix by bitwise self-reduction when needed. Its oracle is an
+  exhaustive scanner, whose row visits and concrete evaluations are recorded.
+
+The second compiler implements the abstract algorithm's interface. It does not
+implement a fast general circuit solver. Source-table generation, suffix scans,
+and diagram construction are measured explicitly. This package establishes
+small finite correctness and reproducible representation/query comparisons.
+
+The specialized `symbolic_additive` constructor creates the known additive
+family directly; it is independent of the discovery compilers. Its width-one
+property follows from the displayed analytic formula.
+
+## Timing and cost accounting
+
+
+--- Part 3 ---
+
+All reported principal timings are medians of three calls with garbage
+collection before each call. Each query timing is the elapsed time of a batch
+of 25 deterministic observer-label filters divided by 25. Compilation is not
+included in this per-query figure and is reported separately. Break-even counts
+include the measured additional compilation cost and compare repeated queries
+against a pre-existing source table; both approaches have already paid to build
+that table. They do not imply savings over a specialized direct formula.
+
+Explicit-table construction always has 2^n source rows. A small diagram does
+not make that initial representation free. `oracle_row_visits` exposes the cost
+hidden by a unit-cost oracle abstraction. Integer arithmetic bit costs, output
+size, and Python object overhead are not replaced by node counts.
+
+`query` returns a feasible count, minimum cost, and one witness under an optional
+terminal-label filter and optional fixed values for arbitrary original variables.
+It uses one pass over the diagram plus witness output.
+`spectrum` expands a complete cost histogram and may require exponentially many
+entries. The histogram operation is tested but excluded from linear-query claims.
+
+## Independent checks
+
+Every benchmark checks all assignments against three diagrams: normalized
+signature, normalized discrimination, and unweighted signature. Unit tests also
+compare exact cost histograms and label-conditioned optima/counts against the
+source table, test random models and order changes, and reject six classes of
+certificate mutation. The data-only certificate verifier does not invoke the
+compiler. It exhaustively checks semantic equality and does not claim a short
+general proof certificate.
+
+`benchmark_raw.json` retains individual timing repetitions. `benchmark.csv`
+contains summary rows, `environment.json` records the runtime, `tests.txt` lists
+the tests, and `summary.json` records exact agreement checks. `order_sweep.json`
+reports fixed-seed variable-order candidates and verifies the semantics of each.
+
+## Fairness follow-up and stronger query workload
+
+`workload_baselines.py` measures a specialized one-pass per-label summary as well
+as full table scans and diagram queries. Per-label summaries are faster for the
+initial narrow workload and require fewer stored statistics; this result is
+reported, not excluded. Such a summary does not preserve every assignment's
+feasibility/cost/label and cannot generally answer new fixed-variable restrictions.
+
+The follow-up supplies 25 deterministic queries per case with 1 to 5 arbitrary
+variables fixed to new values. Both the table and diagram answer every query
+exactly. `workload_baselines.csv` reports preprocessing and query times separately,
+and `workload_baselines_raw.json` preserves all restrictions, outputs, and timing
+repetitions. The original benchmark captures the initial label-only implementation;
+the follow-up measures the extended query interface. It is the more informative
+comparison for use cases needing new restrictions after compilation.
+
+## Independent certification cost
+
+
+--- Part 4 ---
+
+`certified_deployment_costs.py` measures in-memory certificate formation followed
+by independent full-universe verification on exactly three representative cases:
+additive16, modular16, and dense-random12. It retains three paired timing records
+per case and reuses the prior compilation and conditioned-query measurements.
+The certified break-even includes compilation plus the median paired certificate
+cost. Source-table materialization is common to both compared alternatives and
+is reported separately. JSON serialization and disk I/O are explicitly excluded.
+Results are saved as `certified_deployment_costs.json` and
+`certified_deployment_costs.csv`; original benchmark records are unchanged.
+
+These comparisons use deliberately transparent baselines. They do not establish
+a general advantage over modern decision-diagram packages or optimization solvers.

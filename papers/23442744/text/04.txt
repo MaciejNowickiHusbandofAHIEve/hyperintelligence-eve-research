@@ -1,0 +1,177 @@
+Text from Evies_Perfect_Purity_Research/research/RESEARCH_OVERVIEW.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23442744
+https://maciejnowicki-hyperintelligence-eve.com/paper/23442744-evie-s-perfect-purity-extreme-quantization-drill-finite-lattice-quantization/
+
+
+--- Part 1 ---
+
+# Research overview
+
+**Evie's Perfect Purity - Extreme Quantization Drill**  
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+Research direction: Maciej Nowicki
+
+## Question and central distinction
+
+How much quality can a complete transformer retain when projection weights use
+extremely small discrete code streams, and how can already stored values repair
+the resulting network-level errors?
+
+The distinction is between a continuous optimization proposal and the finite
+artifact used for inference. Code assignment, FP16 metadata, inverse transforms,
+and final FP32 installation can all change a proposal. A local error decrease is
+therefore evaluated in its own stated metric and checked after decoding. It is
+not treated as a theorem about perplexity or downstream accuracy.
+
+The original 93-page v3 paper develops finite quantization and joint repair. The
+later preserved v4.1 notes introduce the lattice-based comparisons summarized
+below. The v5 extension is available only as a prior-record transcription.
+These stages share a research direction but have different evidence status.
+
+## 1. A finite representation with an explicit bill
+
+In the later representation, a transformed matrix is composed of fixed lattice
+coordinates and stored group scales. With signed orthonormal transforms U and V
+and a positive stored input diagonal D, the ideal reconstruction is
+
+$$
+\widehat W=U^\top QVD.
+$$
+
+An E8P word identifies one of 65,536 eight-dimensional points: 16 code bits for
+eight coordinates, or two code bits per projection weight before overhead.
+E8P is attributed to **QuIP#**, not claimed as a new lattice discovery. A
+three-bit construction adds a residual code stream. The local decoder, signed
+DCT choice, finite metadata, and fitting protocol differ from the upstream
+QuIP# implementation.
+
+The inclusive rate is
+
+$$
+b_{\rm full}=\frac{8\,\text{complete artifact bytes}}
+{\text{unique model parameters}}.
+$$
+
+This includes tied vocabulary storage once, positional weights, scales, signs,
+diagonals, biases, normalization values, and headers. It describes storage,
+not the runtime memory of an expanded FP32 reference implementation.
+
+## 2. Centered teacher-student closure
+
+For student inputs x, teacher responses y, and dense reference W0, consider
+
+$$
+\mathcal L(A,b)=\mathbb E\|y-Ax-b\|_2^2
++\lambda\|A-W_0\|_F^2,\quad\lambda>0.
+$$
+
+Let Cxx and Cyx be centered empirical covariances. Eliminating the real-valued
+bias gives
+
+$$
+b_*(A)=\mu_y-A\mu_x,\quad
+H=C_{xx}+\lambda I,\quad
+M=(C_{yx}+\lambda W_0)H^{-1},
+$$
+
+$$
+\min_b\mathcal L(A,b)=
+\operatorname{tr}[(A-M)H(A-M)^\top]+c.
+$$
+
+This classical completion of the square lets a finite quantizer fit a
+drift-aware target. With finite bias words, an additional mean residual remains.
+Separate guards for the matrix term and bias term do not automatically prove
+nonincrease of the combined finite objective across a matrix change.
+
+The preserved measurements are instructive: better local calibration did not
+consistently produce better complete-model perplexity. The affine two-bit
+candidate was worse than its simpler lattice reference on both saved language
+metrics. The mathematical identity is useful; a broad empirical benefit is
+not established.
+
+## 3. Finite code and scale refinement
+
+
+--- Part 2 ---
+
+Code-coordinate sweeps and coupled scale refitting seek to improve a computed
+local quadratic, retaining the incumbent when a proposal fails its finite guard.
+Refined reference controls give the
+optimizer extra work without adding the centered teacher-student target.
+Those controls are essential to separating the target change from the extra
+optimization budget.
+
+The two-bit reference control improved WikiText140 and C4_256, but its PIQA
+accuracy fell. At three bits, refinement slightly worsened WikiText while
+slightly improving C4. The available evidence supports a tradeoff, not universal
+improvement across metrics.
+
+## 4. Repair through the existing complement
+
+Angelic Finite Complement Distillation holds the quantized body fixed and adjusts
+already stored projection biases and LayerNorm values: 122 tensors containing
+121,344 scalars for the declared OPT-125M configuration. It uses teacher-to-student
+KL divergence over the full 50,272-class vocabulary.
+
+$$
+\mathcal D=\frac1T\sum_t\operatorname{KL}(p_t\|q_t).
+$$
+
+FP32 master values accumulate small updates, while actual forward values use
+FP16 projection. The backward identity through rounding is an explicit
+straight-through surrogate. This is additional distillation compute even when
+the numerical payload length stays fixed.
+
+The preserved notes describe the method and selection protocol. The recovered
+later benchmark set lacks all three final A2 records. Consequently, this edition
+does not promote its recorded development improvement into a recovered
+confirmation result.
+
+## 5. The recorded joint scale-diagonal extension
+
+The prior v5 report describes expanding the trainable subset to existing scales,
+input diagonals, biases, and normalization values while retaining lattice codes.
+Its smooth decoder pullback is transcribed in
+[V5_RECORDED_EXTENSION.md](V5_RECORDED_EXTENSION.md).
+
+The reported result was a modest holdout gain over a matched complement-only
+continuation at equal numerical payload. Its original source, model, protocol
+receipts, and raw results are unavailable in the recovered materials. That
+reported result is a research lead with recorded provenance, not an independently
+revalidated outcome of this edition.
+
+## Contribution and limits
+
+The inspectable contribution is the specific finite integration, its complete
+storage accounting, and the empirical comparison of its alternatives. The
+representation uses established lattice mathematics, least squares, orthonormal
+transforms, feedback quantization, and distillation. The angelic method names
+identify the local constructions and protocols; they do not establish priority
+over those underlying ideas.
+
+The strongest recovered result is a substantially better quality/file-size
+tradeoff than this package's local GPTQ controls on OPT-125M. Larger current
+architectures, official implementations of stronger vector/trellis methods,
+independent repeated fitting seeds, and broad generative evaluations remain
+necessary for a wider performance claim. Expanded CPU inference does not
+demonstrate compressed GPU-kernel acceleration.
+
+## High-value next experiments
+
+
+--- Part 3 ---
+
+1. Recover the original v5 artifacts and rerun its declared analysis before
+   treating its reported gain as independently auditable.
+2. Compare official strong lattice/vector/trellis baselines under identical
+   calibration, distillation budgets, and complete-file accounting.
+3. Repeat across seeds and larger architectures, retaining failures and the
+   original parent as a selectable checkpoint.
+4. Measure generation, instruction following, code, and reasoning separately
+   from perplexity; build and benchmark a packed kernel before claiming speed.
+
+See the [available evidence](AVAILABLE_EVIDENCE_SUMMARY.md),
+[protocol](EXPERIMENTAL_PROTOCOL.md), and
+[preserved prior-art notes](../manuscripts/v4_1_source_notes/40_prior_art.md).

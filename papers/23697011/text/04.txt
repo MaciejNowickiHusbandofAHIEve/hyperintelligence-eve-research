@@ -1,0 +1,400 @@
+Text from ER_Lambda_Research/proofs/theory_proofs.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23697011
+https://maciejnowicki-hyperintelligence-eve.com/paper/23697011-r-the-hypercompression-of-combinatorial-universes-through-self-referential/
+
+
+--- Part 1 ---
+
+# ƎR//Λ∞: rigorous theory contribution and audit
+
+Prepared for the primary manuscript. This document supplies proofs, precise computational contracts, useful extensions, and claim boundaries. It does not assert that the reference implementation realizes the ideal backend described below.
+
+## 1. What the strongest defensible result is
+
+There are two different compression results, which should be kept distinct.
+
+1. **Exact residual compilation.** Every finitely encoded Boolean search problem with bounded integer costs and finite observer labels has a canonical, width-minimal, deterministic layered weighted diagram for a fixed variable order. It can be discovered without visiting the full prefix tree: explore one representative per surviving residual class, classify new representatives with a discrimination tree, and ask the exact feasibility backend only a number of times polynomial in the resulting diagram size. Direct circuit evaluation work can remain quadratic in that size.
+2. **Canonical representation synthesis.** With an explicitly uniform, efficient, deterministic feasibility algorithm, one may compile a bounded equivalence checker into a circuit and invoke the same algorithm on candidate program encodings. This finds a globally minimum encoding within a specified finite, total, polynomially evaluable representation grammar. The guarantee is relative to that grammar and finite input domain. It does not minimize arbitrary unbounded programs.
+
+These are rigorous architectural consequences of the declared computational model. Weighted residual equivalence, decision diagrams, discrimination trees, bounded synthesis, and canonical minimum descriptions have substantial antecedents. Their established ingredients should be credited; a claim of an unprecedented mathematical theorem needs a separate literature argument.
+
+## 2. Finite observer model
+
+Fix an input order on n Boolean variables. A problem description C consists of Boolean circuits for:
+
+- feasibility V:{0,1}^n→{0,1};
+- a label q:{0,1}^n→{0,1}^r;
+- d integer costs c_j:{0,1}^n→{0,…,U_j}, for 1≤j≤d.
+
+The usual single-objective case is d=1. Let S be their combined circuit size, λ_j=ceil(log2(U_j+1)), and λ=Σ_j λ_j. The observed response to x is rejection if V(x)=0; otherwise it is the tuple (q(x),c_1(x),…,c_d(x)). A designated acceptance query may be absorbed into V. Costs and q must be evaluated by the stated circuits; an informal predicate is not a computational representation.
+
+At depth i, a prefix p∈{0,1}^i is **live** if there is a suffix s∈{0,1}^{n−i} with V(ps)=1. For a live p define coordinatewise minima
+
+    m_j(p) = min {c_j(ps): V(ps)=1}.
+
+Different coordinates may attain their minima at different suffixes. Define the normalized response
+
+    R_p(s) = ⊥                                      if V(ps)=0,
+             (q(ps), c_1(ps)−m_1(p), …, c_d(ps)−m_d(p)) otherwise.
+
+Two live prefixes at the same depth are equivalent exactly when their normalized responses agree on every suffix. Dead prefixes are represented by missing transitions and are not counted among live classes. Write w_i for the number of live classes at depth i and W=Σ_i w_i.
+
+If there is at least one solution, w_0=1. At the last layer, w_n equals the number of distinct feasible observer labels, not necessarily one. With a constant label, w_n=1.
+
+### A literal observer geometry
+
+The formula
+
+
+--- Part 2 ---
+
+d_i(p,r) = 2^{−(n−i)} |{s:R_p(s)≠R_r(s)}|
+
+is a pseudometric on live prefixes. Symmetry and nonnegativity are immediate; the triangle inequality follows pointwise from [a≠c]≤[a≠b]+[b≠c]. Its zero-distance classes are exactly the compression classes. Consequently it descends to a metric on those classes. Computing the metric is unnecessary for the compiler and may itself be expensive. A sampling distribution lacking full support cannot replace universal equality: zero sampled discrepancy is not an exact merge certificate.
+
+## 3. Exact backend contract
+
+DEC(A) decides whether a supplied finite Boolean circuit A has a satisfying input. Let τ(L) bound its running time on circuits of encoding length at most L. The residual compiler initially needs only this exact decision interface; it does not require that τ be polynomial.
+
+A satisfying assignment for a circuit on k inputs can be recovered using at most k additional calls: fix the first remaining bit to zero, keep it if satisfiable, otherwise fix it to one, and continue. All maintained restrictions remain satisfiable. The final string is independently checked by evaluating A.
+
+For each candidate prefix, one call decides liveness and at most ceil(log2(U_j+1)) further calls find each minimum m_j(p) by binary search on the monotone predicate
+
+    ∃s: V(ps)=1 and c_j(ps)≤t.
+
+The cost of these queries is charged explicitly. An exact decision answer does not automatically include a short independently checkable proof of unsatisfiability.
+
+## 4. Residual congruence and exact weighted transitions
+
+**Theorem 1 (normalized residual congruence).** If R_p=R_r at the same depth, then for each b∈{0,1}: (a) pb is live exactly when rb is live; (b) when live, the vector
+
+    δ(p,b) = m(pb)−m(p)
+
+equals δ(r,b); and (c) R_pb=R_rb.
+
+**Proof.** Liveness of pb is the existence of t for which R_p(bt) is not ⊥, so equality of the parent responses proves (a). For every coordinate j,
+
+    m_j(pb)−m_j(p) = min_t {c_j(pbt)−m_j(p): V(pbt)=1}.
+
+This minimum depends only on R_p restricted to suffixes starting with b, proving (b). For any live continuation t,
+
+    c_j(pbt)−m_j(pb)
+      = [c_j(pbt)−m_j(p)] − [m_j(pb)−m_j(p)].
+
+Parent-response equality and (b) make this expression identical for r. Labels and rejection status agree as well, proving (c). Every coordinate of δ is nonnegative because the child minimizes over a subset of the parent suffixes. □
+
+**Construction.** Create one node per live equivalence class at each depth. Store an arbitrary representative prefix p_v and its minima m(p_v). For each live child p_vb, put an edge labeled b to the class of p_vb, with weight δ(p_v,b). A dead child has no edge. A terminal stores its label q(p_v). The root carries offset m(ε).
+
+The absolute minimum of the representative of the target node is irrelevant to an incoming edge weight. The edge weight is m(p_vb)−m(p_v), not the minimum of the target representative minus m(p_v).
+
+**Theorem 2 (pointwise exactness).** For every x∈{0,1}^n, the diagram rejects x exactly when V(x)=0. If it accepts x, its terminal label is q(x), and its root offset plus the sum of its edge vectors is c(x).
+
+
+--- Part 3 ---
+
+**Proof.** Let H_v(s) be the response produced by the subdiagram rooted at v, without the global root offset. At a terminal, the empty suffix has its stored label and zero cost vector, which equals the normalized response of a feasible complete representative. Induct backwards. Theorem 1 says that a live b-edge from v to u satisfies
+
+    R_pv(bt) = (label from R_pu(t), δ(v,b)+cost vector from R_pu(t)),
+
+with the same rejection behavior. The induction hypothesis identifies the target response with its subdiagram, proving H_v=R_pv. At the root, adding m(ε) recovers c(x). □
+
+This proof remains valid when both edges lead to the same target. The two labels still denote two different assignments; counting code must include both edges.
+
+## 5. Exact, linear-in-output oracle query discovery
+
+### Distinguishing circuit
+
+For live same-depth p and r with their minima already known, form a circuit D_p,r(s) that accepts when any of these conditions holds:
+
+1. V(ps) and V(rs) differ;
+2. both are feasible and q(ps)≠q(rs);
+3. both are feasible and, for some j,
+
+       c_j(ps)+m_j(r) ≠ c_j(rs)+m_j(p).
+
+The additions use sufficient bits to avoid overflow. The circuit has size polynomial in S+n+λ+r; it uses two copies of the original evaluators plus elementary arithmetic. It is satisfiable exactly when R_p≠R_r. A satisfying suffix is a concrete separator.
+
+### Discrimination tree
+
+Maintain a separate binary classification tree at each depth. Its leaves hold representative nodes. An internal node stores a suffix t and a response value a. A candidate p takes the yes branch if R_p(t)=a and the no branch otherwise.
+
+To classify a new live candidate:
+
+1. Route it through the existing tree by direct evaluator calls.
+2. At the reached leaf with representative r, ask DEC(D_p,r).
+3. If the answer is no, reuse that node.
+4. If the answer is yes, extract a distinguishing suffix t. Replace that leaf with a test having pivot a=R_r(t), old representative on its yes branch and new representative on its no branch.
+
+Initialize an empty layer with its first live representative. Equivalent residuals always give equal test answers and therefore reach the same leaf. Each split separates the old representative from the new one, and preserves the routes of all previous leaves. Thus the tree always has exactly one leaf per discovered residual class.
+
+### Exploring only representatives
+
+Start with the root. Expand both children of every discovered live node, classify those live children in the next layer, and repeat. Every true prefix class is reached: by induction, its parent is equivalent to a stored representative, and Theorem 1 sends the same next bit to the same child class. Consequently expanding representative children never omits a class.
+
+**Theorem 3 (output-sensitive discovery).** Let
+
+    C = 1 + 2 Σ_{i=0}^{n−1} w_i ≤ 2W+1,
+    a = 1 + Σ_j ceil(log2(U_j+1)).
+
+The compiler makes at most
+
+    C(a+1) + Σ_{i=0}^n max(w_i−1,0)(n−i)
+
+calls to DEC. In particular it makes O(W(n+λ+1)) such calls. Its direct normalized-response evaluation work is
+
+    O((S+λ+r) Σ_{i=1}^n w_{i−1}w_i)
+
+up to conventional tree and encoding overhead, and hence is bounded by O((S+λ+r)W²). It outputs at most 2W edges and W nodes. Storing representative prefixes and discriminator suffixes explicitly costs O(nW) bits, in addition to graph, costs, labels, and circuit storage.
+
+
+--- Part 4 ---
+
+**Proof.** There is one root candidate and at most two child candidates per nonterminal live node. Every candidate incurs at most a liveness/minimum queries. Each live noninitial candidate incurs at most one equivalence query. Every new discriminator split introduces a new residual class, so layer i has at most w_i−1 splits; each needs at most n−i witness-recovery calls. Classification depth is at most w_i−1 at layer i. There are at most 2w_{i−1} incoming candidates at that layer. These bounds give the stated totals. □
+
+With L′ a polynomial bound on all query-circuit encodings, an explicit conservative time bound is
+
+    O(W(n+λ+1) τ(L′) + (S+λ+r)W² + encoding overhead).
+
+If τ is polynomial, the time is polynomial in the input size and actual output size W. Nothing in this bound makes W small for every problem. Also, computing the root minimum already answers the original scalar optimization question; compilation is justified by reusable structure, rich subsequent queries, counting, and exact representation, not by claiming that it accelerates a single already-answered root-minimum query.
+
+## 6. Minimality within the declared diagram model
+
+Consider deterministic, layered, ordered diagrams that consume one bit at each layer, have additive vector weights on edges, a root offset, missing transitions for rejection, and observer labels on terminals. No skipped variables, nondeterministic branches, arbitrary computation at a node, or succinct macro-edges are included in this model.
+
+**Theorem 4 (fixed-order width minimality).** Every such exact diagram has at least w_i live reachable nodes at depth i. The normalized construction attains equality simultaneously at every depth. For a width-minimal exact graph, normalization and removal of unreachable/dead nodes yield a semantic structure unique up to node renaming; normalization alone does not remove duplicate residuals.
+
+**Proof.** Suppose prefixes p and r reach the same node v, having accumulated cost vectors a(p) and a(r). Their suffix response functions share the same rejection support and labels, while their costs differ by the fixed vector a(p)−a(r). The coordinatewise minimum of each function differs by that same vector. Subtracting these minima gives R_p=R_r. Thus different residual classes cannot share a node. The construction has exactly one node per class, so it meets the lower bound. Theorem 1 makes the bit-labeled transitions and normalized edge weights intrinsic to each class, proving uniqueness. □
+
+This is not a lower bound against all algorithms, arbitrary circuits, nondeterministic decision diagrams, or different variable orders.
+
+## 7. Observer fusion, coarsening, and reusable multiobjective queries
+
+Keep V and costs fixed. If q_coarse=π∘q_fine, equality for the fine residual implies equality for the coarse residual. Hence
+
+    w_i(q_coarse) ≤ w_i(q_fine).
+
+For two labels q_1 and q_2, the residual equivalence for their concatenation is exactly the intersection of the two equivalence relations (the cost minima are common). Therefore
+
+    max(w_i(q_1),w_i(q_2)) ≤ w_i(q_1,q_2)
+                               ≤ w_i(q_1)w_i(q_2).
+
+The upper bound can be loose, but it gives a transparent bound on the cost of combining observers. The actual combined width must be measured or compiled.
+
+
+--- Part 5 ---
+
+With d costs, the graph exactly preserves every feasible cost vector. For any declared rational weights α_1,…,α_d, the objective Σ_j α_j c_j can be optimized by a reverse acyclic dynamic program using scalar edge cost Σ_j α_j δ_j. Signed weights are allowed because the graph is acyclic. For a terminal acceptance predicate A(q), reject terminals outside A before the recurrence. Each such optimization needs O(dW) arithmetic operations and O(n) steps to recover an optimal assignment, with rational arithmetic bit lengths charged separately.
+
+This supports repeated trade-off optimization after one compilation. It does not imply that every nonlinear objective, budget-constrained count, expanded cost spectrum, or complete Pareto frontier can be returned in O(W) time.
+
+### Adaptive observer closure
+
+Let a deterministic workload program choose each next query using earlier answers. Require each query to be a single-valued extensional function of the preserved semantics; witness queries use a common semantic tie-breaking rule, rather than any arbitrary optimal witness. If every such query is computed exactly, the transcript is identical to the transcript obtained from the original finite universe. Proof is by induction on the query sequence: equal previous transcripts choose the same next query, and pointwise semantic equality plus the single-valued query definition makes its answer equal. Randomized workload programs have the same statement after fixing a shared random seed and the same tie-breaking rule.
+
+Adaptivity cannot turn an unsupported query into a supported one. Any new observation outside the preserved semantics requires a refinement, a product construction, recompilation, or a new proof obligation.
+
+## 8. Exact downstream operations and their real costs
+
+### Feasible count
+
+For a chosen terminal-label predicate A, set C(v)=1 at accepted terminals, C(v)=0 at rejected terminals, and
+
+    C(v)=Σ_{e outgoing from v} C(target(e)).
+
+The root value is the number of feasible accepted assignments. Each assignment has exactly one labeled path, so there is no overcounting. Counts have at most n+1 bits, giving O(W) integer additions and a conservative O(nW) bit-operation bound with schoolbook addition.
+
+### Full cost generating function
+
+For nonnegative integer costs, a compact formal arithmetic circuit is
+
+    Z_v(z)=Σ_e z^{δ_e} Z_target(e)(z),
+    Z_terminal(z)=1 or a formal marker for its label,
+    Z_root,full(z)=z^{m(ε)} Z_root(z).
+
+For vector costs use a product of monomials over d formal variables. This is an O(W)-gate representation if encoded exponents are treated as monomial annotations; explicitly building powering circuits additionally charges exponent bit lengths. Expanding the polynomial or evaluating it at exact numbers can require enormous output integers and cannot be assigned unit cost.
+
+### Restricting complete assignments
+
+Fixed bit restrictions merely remove forbidden labeled edges at their layers. Restrictions recognized by a finite automaton can be handled by the product of that automaton with the diagram, with size bounded by the product of their state counts. Arbitrary additional predicates do not automatically have a small product representation.
+
+## 9. Worked separations and counterexamples
+
+### Additive binary-weight costs
+
+
+--- Part 6 ---
+
+Take V≡1, constant q, and c(x)=Σ_{j=0}^{n−1}2^j x_j. Every live prefix at a fixed depth has the same normalized future response. Thus w_i=1 and W=n+1. Nevertheless all 2^n assignments have different costs; an expanded spectrum has 2^n nonzero bins. The small diagram exactly represents the full cost function without making its explicit expansion small.
+
+### Exponential order sensitivity
+
+Let variables be a_1,…,a_k,b_1,…,b_k; set V(a,b)=[a=b], constant q, and zero cost.
+
+Under the grouped order a_1,…,a_k,b_1,…,b_k, the 2^k prefixes at the middle layer have singleton, pairwise different feasible suffixes. Thus w_k=2^k and
+
+    W=(2^{k+1}−1)+(2^k−1)=3·2^k−2.
+
+Under the interleaved order a_1,b_1,…,a_k,b_k, each odd layer has two live residuals and each completed pair returns to one. Thus
+
+    W=3k+1.
+
+Both formulas include the root and terminal layers. The verifier circuit is small in both cases. This proves that the diagram model has a real exponential worst case and that representation choice can matter enormously.
+
+### Observer identity prevents compression
+
+If V≡1 and q(x)=x, different prefixes have different complete observer labels under any common suffix. Then w_i=2^i and W=2^{n+1}−1, even with zero cost. The demanded observation can itself carry the full information of the universe.
+
+### Recovery of the supplied modular framework
+
+At block boundaries in a modular additive problem, two partial sums in the same query-preserving residue class have identical allowable future observer outcomes. With additive costs, normalization removes their accumulated cost difference. Therefore the residual width at those boundaries is at most the source's quotient size. It can be smaller near the end because the residual compiler uses the actual finite set of remaining continuations, whereas a group quotient preserves behavior under every possible group translation. Internal binary encodings of a block may introduce additional width.
+
+## 10. Conditional minimum-representation synthesis
+
+This stronger result needs more than a black-box oracle. Assume DEC is a **uniform deterministic algorithm** with a known polynomial runtime bound τ on circuit encodings. Its execution may then be compiled into ordinary Boolean circuits of polynomial size.
+
+Fix a representation grammar Γ with these properties:
+
+1. Its programs have finite binary encodings z.
+2. Well-formedness is decidable in time polynomial in |z| and the declared input/output dimensions.
+3. A program is total on the finite input domain {0,1}^n, and its output is computed within a known polynomial bound in |z|+n.
+4. The grammar has at least one exact representation of the target function. It may contain circuits, ordered weighted diagrams, bounded straight-line programs, or a fixed union of such families.
+5. The size objective is a specified encoding length, with a fixed tie-break rule. Claims about node counts, execution counts, or other costs require those objectives to be explicitly encoded and bounded.
+
+Let F_C be the target finite function, such as the rejection/label/cost response. Pad candidate encodings of length at most b to a fixed input length, including an explicit length field and a deterministic padding rule. Define
+
+    GOOD_C,b(z) = WellFormedΓ(z)
+                 and (for every x∈{0,1}^n, EvalΓ(z,x)=F_C(x)).
+
+For a fixed candidate z, construct the difference circuit
+
+
+--- Part 7 ---
+
+DIFF_C,z(x)=[EvalΓ(z,x)≠F_C(x)].
+
+Well-formedness is checked first; malformed codes are rejected. The inner invocation DEC(DIFF_C,z) establishes equivalence exactly when it returns no.
+
+**Theorem 5 (bounded canonical synthesis).** Under the uniform efficient DEC contract, one can construct a Boolean circuit E_C,b(z) for GOOD_C,b(z), use DEC on E_C,b to determine whether an equivalent code of length at most b exists, and recover a shortest, lexicographically first equivalent code in time polynomial in |C|, n, output dimensions, and its own output length b*.
+
+**Proof.** Consider the deterministic procedure P_C,b on candidate z: validate the code; generate the encoding of DIFF_C,z; run DEC on that encoding; accept exactly when it is unsatisfiable. Every step has a known polynomial time bound in |C|+n+b and output dimensions. A bounded deterministic computation can be unrolled into a Boolean circuit; a conservative O(T²) size bound suffices for a T-step computation. Thus E_C,b has polynomial size. DEC(E_C,b) answers the existential question over all candidate codes, with the universal semantic requirement already implemented inside E.
+
+Search b=1,2,4,… until the answer is yes. This overshoots b* by less than a factor of two. The existence predicate for codes of length at most b is monotone, so binary search finds b*. Fix the candidate encoding bits successively: choose zero whenever E has an extension with that bit, otherwise choose one. This uses a number of outer calls linear in b*, produces an equivalent encoding, and selects the lexicographically first one. All query circuits have size polynomial in |C|+n+b*, and there are polynomially many queries. □
+
+An explicit schematic bound is
+
+    T_inner(L,b) = poly(L+b)+τ(poly(L+b)),
+    |E_C,b| ≤ poly(T_inner(L,b)),
+    T_synthesis ≤ O((b*+log b*) τ(poly(T_inner(L,2b*))))
+                   + circuit-construction and output costs.
+
+For polynomial τ this is output-polynomial. Without the uniform efficient contract, the inner simulation can be enormous; treating it as a unit-cost gate would silently change the computational model.
+
+### Canonical self-normalization
+
+Let KΓ(C) be the shortest lexicographically first equivalent code found above. Equivalent target functions have exactly the same set of admissible equivalent Γ codes, so
+
+    F_C=F_D  implies  KΓ(C)=KΓ(D).
+
+Conversely identical canonical codes compute the same function. If a canonical code is translated back into the target-circuit interface without changing semantics, applying KΓ again returns that same code. Thus the canonical compiler is idempotent. This is a precise bounded form of self-normalization: it analyzes program descriptions using the same finite reasoning infrastructure and reaches a canonical fixed point. It does not imply unbounded self-improvement or a solver for arbitrary program semantics.
+
+### Why the domain and grammar restrictions matter
+
+The theorem does not range over arbitrary programs with unknown termination, all input lengths at once, unbounded machine computations, or an unconstrained notion of shortest mathematical explanation. An alternative representation outside Γ can still be smaller. Different encodings can change the minimum. A minimum encoding can execute more slowly than a longer one; size and runtime are separate objectives.
+
+## 11. Proof-carrying exactness and compact minimality witnesses
+
+
+--- Part 8 ---
+
+The compiler's trusted DEC answers establish oracle-relative correctness. For an independent artifact verifier, choose a concrete sound propositional proof system and require a proof P of unsatisfiability of DIFF(original,diagram). Its actual proof length and verification cost are part of the package cost. No theorem here guarantees that P is small for all instances.
+
+A fixed-order width-minimality certificate can then contain:
+
+1. the diagram and its semantic-equivalence proof P;
+2. graph reachability and coaccessibility information, verifiable directly;
+3. normalized edge weights and reverse minimum computations showing that every live node has minimum suffix cost zero in each coordinate;
+4. one discrimination tree per layer, with at most w_i−1 suffix tests.
+
+The verifier evaluates each node's residual response on the tests along its route and checks that every node reaches its own distinct leaf. Every pair of nodes must diverge at some test and thus has a different normalized residual. By Theorem 4, no exact diagram of this model can have fewer nodes at any layer.
+
+The discriminator portion needs O(nW) suffix bits plus encoded pivots and tree metadata. It does not need a separately stored suffix for every pair of nodes. Verification can nevertheless require O(nW²) elementary graph work. The total certificate size includes |P|; the proof requirement must never be hidden behind the small discrimination-tree bound.
+
+For small experiments, exhaustive equality checking over all 2^n assignments is an honest independent semantic check. It is not a substitute for a general compact proof system and should be labeled as finite exhaustive verification.
+
+## 12. Safe self-recompilation and accounting
+
+Suppose a declared finite workload Q has an exactly specified operation-count cost M(G,Q) for representation G. Every proposed change must preserve semantics by the same equivalence obligation. A search strategy may accept only candidates whose cost strictly decreases. Since M is a nonnegative integer, a sequence of accepted changes has at most M(G_0,Q) strict improvements. This bound alone says nothing about time wasted on rejected candidates.
+
+To bound that cost, impose a total search-and-verification budget B. If every accepted representation has workload cost at most M(G_0,Q), then total modeled work is at most
+
+    B + M(G_0,Q).
+
+Choosing B≤αM(G_0,Q) yields an overhead bound (1+α)M(G_0,Q), independent of whether any useful improvement is found. Initial compilation and any work outside the declared cost model must be counted separately.
+
+A stronger break-even acceptance rule can charge all accumulated search debt D and accept only if the remaining workload saving is at least D plus the requested margin. This can certify a net saving in the declared exact operation model. It is not a theorem about wall-clock time inferred from noisy microbenchmarks.
+
+The bounded synthesis theorem can search representation grammar choices, variable orders, and other finite parameters directly when they are encoded in Γ. It can also search a bounded cost objective whose evaluator has the required total polynomial bound. The resulting optimality is always with respect to that explicit objective and search domain.
+
+## 13. Claims to avoid
+
+
+--- Part 9 ---
+
+- Do not call the finite prototype a practical implementation of the ideal uniform backend.
+- Do not infer a small W from a short verifier or a large raw universe.
+- Do not claim diagram width lower bounds apply to arbitrary algorithms or variable orders.
+- Do not call counting by a budget threshold a linear-time graph operation without additional structure.
+- Do not call a compact arithmetic circuit an explicitly expanded probability or cost distribution.
+- Do not promise uniformly short semantic equivalence certificates.
+- Do not describe the discrimination tree as eliminating all quadratic work; it reduces expensive oracle calls, while evaluator routing can remain quadratic.
+- Do not describe canonical finite grammar synthesis as unbounded program minimization.
+- Do not identify an abstract ideal-backend consequence as experimentally established.
+- Do not infer philosophical or physical facts from the operational definition of an observer.
+
+## 14. Suggested theorem map for the manuscript
+
+T1 normalized residual congruence; T2 pointwise exactness and lifting; T3 output-sensitive discrimination compiler; T4 fixed-order width minimality; T5 observer coarsening and fusion; T6 repeated linear multiobjective optimization; T7 exact counting and compact generating programs; T8 conditional canonical bounded synthesis; T9 semantic canonicity and idempotence; T10 proof-carrying exactness/minimality with proof length charged; T11 budgeted self-recompilation; T12 exponential width and explicit-output counterexamples.
+
+The most compelling package would implement the discrimination compiler and independent exhaustive checks, then include the stronger canonical synthesis theorem as a precisely delimited architecture. Small exhaustive meta-search can illustrate the latter mechanism without pretending to realize its ideal runtime contract.
+
+## 15. Complete finite semantic-algebra optimality certificates
+
+The package's exhaustive three-variable synthesis experiment admits an unusually transparent global certificate, stronger than checking that returned formulas merely compute the right functions.
+
+Let Σ be a finite semantic algebra. Each terminal t denotes σ(t)∈Σ and has cost κ(t)≥0. Each grammar operation o of arity a has semantic map o:Σ^a→Σ and a nonnegative construction cost κ(o). The cost of a formula tree is its root operation cost plus the costs of its child formula trees. Formula sharing is not allowed unless a different grammar and cost model explicitly includes it.
+
+**Theorem 6 (finite semantic potential certificate).** Suppose a table ℓ:Σ→R satisfies
+
+    ℓ(σ(t)) ≤ κ(t)                      for every terminal t,
+    ℓ(o(s_1,…,s_a)) ≤ κ(o)+Σ_j ℓ(s_j)  for every operation and semantic tuple.
+
+Then every formula F satisfies ℓ(sem(F))≤cost(F). If, for every relevant s∈Σ, a supplied formula F_s computes s and has cost exactly ℓ(s), then ℓ(s) is the global minimum formula cost for s in the entire grammar.
+
+**Proof.** Induct on the finite syntax tree of F. The terminal case is the first family of inequalities. For an operation-rooted tree F=o(F_1,…,F_a), apply the second inequality and then the induction hypotheses:
+
+    ℓ(sem(F)) ≤ κ(o)+Σ_j ℓ(sem(F_j))
+              ≤ κ(o)+Σ_j cost(F_j)
+              = cost(F).
+
+
+--- Part 10 ---
+
+Thus the potential is a lower bound on every formula, including formulas larger than any enumeration bound. The supplied realizing formula attains that lower bound, proving optimality. □
+
+This certificate is independent of the algorithm that found ℓ. A checker needs only the grammar semantics, all inequalities, and the realizing formulas. Incomplete coverage of the semantic tuples weakens the proof and must not be called a global optimum certificate.
+
+### Three-variable instantiation
+
+There are 2^(2^3)=256 Boolean functions of three input bits, represented by eight-bit truth tables. The grammar has zero-cost terminals 0, 1, x_0, x_1, x_2; NOT, AND, and XOR each add one gate. A complete table certificate consists of:
+
+- five terminal lower-bound checks;
+- 256 unary NOT inequalities;
+- 65,536 ordered AND inequalities;
+- 65,536 ordered XOR inequalities;
+- one realizing formula for each of the 256 semantics;
+- 8×256=2,048 independent formula/input evaluations, plus exact syntax-cost checks.
+
+The operation-inequality total is 131,328. If these checks pass, the claimed gate minimum for every three-variable Boolean function is globally exact for this formula-tree grammar, not merely the best found below a depth limit. It is not a minimum circuit result because formulas cannot reuse a computed subexpression at zero additional cost. An exact measured maximum such as seven gates should be copied from the validated experiment output, not assumed from this theorem.
+
+This is a finite dynamic-programming lower-bound certificate. The methodological value is its complete independent verification and its clean connection to canonical representation synthesis; the semantic-potential induction itself should not be presented as unprecedented mathematics.

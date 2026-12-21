@@ -1,0 +1,88 @@
+Text from VEIA_OLVIQ_II/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25249209
+https://maciejnowicki-hyperintelligence-eve.com/paper/66219738590-veia-olviq-ii-ilyora-neum-language-free-recursive-learning-from-interaction/
+
+
+--- Part 1 ---
+
+# VEIA–OLVIQ II ∿ Ilyōra·Ŋeum
+
+A language-free synthetic learner that recovers numerical update laws, tests its predictions, builds new challenges from earlier errors and replays its older models. The interpreters, simulator class, reward criterion and error checks remain fixed. This is a bounded laboratory for studying recursive learning.
+
+## Start
+
+Extract the ZIP. In a terminal opened in the extracted directory use Python 3.12 with assertions enabled. On Windows substitute `py -3.12` for `python` if needed. No package installation, special hardware, network, training files or API credentials are required.
+
+```sh
+python reproduce.py --quick
+python live.py --layers 153
+python live.py --verify
+python live.py --layers 32
+```
+
+The first command runs tests and checks saved evidence, including a disposable damage test. The next three append 153 layers, verify the archive and append 32 further layers. Each new layer contains two or four freshly acquired models under the default full-rank schedule. The local process stops at its requested budget. Use a new `--vault` path to start an independent course. The default live version uses the progress-credit schedule.
+
+```sh
+python live.py --vault experiment-two --seed 1345 --layers 1024
+python live.py --vault experiment-two --verify
+```
+
+For continuation use the original seed. Each continuation recomputes and compares previous frames before appending. Verification reconstructs every earlier decoder and rule history. A mismatch stops the run. Verification of every prefix can take quadratic time in the number of layers. A new run can use a small layer count to limit disk and compute. For original configurations see the table below.
+
+## What changes during learning
+
+- A writer is a binary quadratic update program applied simultaneously to every coefficient of a model. The same inference algorithm can recover writers that update earlier writers. The order and depth are learned under a fixed grammar.
+- A missed forecast exposes a residual. Rank splitting produces two linear predictors, with a smaller unresolved interaction. Their directions can determine future mutations.
+- A selected set of probes and its decoder replace redundant responses. In the integrated run every layer grows from the requests of the preceding decoder. A new terminal map extends the old network while the earlier versions stay addressable.
+- Live curriculum credit increases by one after a correct pre-repair forecast. A miss decreases it by one down to zero. At twelve credits the latest split selects one bit to flip at the highest teacher level. The deterministic simulator and learner have separate roles. They run in the same process, without security isolation. Ground truth is reserved for post-training comparisons.
+
+## Data interfaces
+
+The active learner accepts a callable from a nonnegative n-bit input to two simultaneous bits. Their XOR must be a stable quadratic for the fast theory. The application supplies this adapter. In the synthetic example a fresh mask hides each bit from either channel alone. Unknown randomness, non-repeatability or unavailable layer controls can invalidate the guarantees. For a working numerical example use the following inside this folder.
+
+```python
+from random import Random
+from engine import PairPort, Reader, Plan, Ledger, fit
+
+
+--- Part 2 ---
+
+port = PairPort(lambda x: ((x >> 2) & (x >> 9) & 1), Random(18))
+model, plan, factors = fit(16, Reader(port), Plan(16), Ledger(), Random(19), exact=True)
+assert plan.check()
+```
+
+For many related experiments retain the updated plan, the audit ledger and the advancing random generator across the run. Use a different random generator for the physical port. Reusing an audit stream after inspecting the answers invalidates the nominal error budget.
+
+The passive observer is separate. To analyze an existing numeric sample file use `python live.py --bytes samples.bin`. It reads only the named file. Each consecutive byte is a time sample with eight binary channels, indexed from the low bit. Use a bounded excerpt of at least 6,144 samples. The first 4,096 are lag context. The rest are divided into training and forward audit windows. The output lists the chosen predictors for each target, sign, predictive evidence and acceptance against the fair-bit null. There is no automatic access to other files, networks or devices. Biased channels can themselves pass this null. A positive result is insufficient evidence of causation. The optional module does not automatically control the live simulator.
+
+## Reproduce the research
+
+`python reproduce.py` runs all modules, writes into `rerun/` and compares the numerical results with `results/`. Expect several minutes on a CPU. If running individual scripts, choose a fresh output directory to avoid changing the reference files. Original runtimes are descriptive. Simultaneous machine load affects them. Byte size and the compressed hash can differ between zlib implementations.
+
+| Script | Experiment | Seeds |
+| --- | --- | --- |
+| loop.py | Original consecutive-success schedule, 153 layers, example and damage test | 1337 |
+| stress.py | Seven additional 153-layer runs and one 1,024-layer run | 1338–1345 |
+| credit.py | Revised live schedule, same seeds and depths, example and damage test | 1337–1345 |
+| benchmark.py | Matched recursive acquisition, alternate orders, independent controls | 100–111, 200–207, 300–307, 400–407 |
+| benchmark.py | Folded worlds, replay, rank cap and rare chain | 500–507, 608, 609 |
+| background.py | Weak temporal relation, controls, repeated noisy probes | 700–711, 800–863 |
+| swarm.py | Packed broadcast interpolation, 153, 1,024 and 4,096 agents | 9913 + agents |
+| finite.py | Arbitrary fixed 16-bit binary interfaces | 72 for random table, 55 for masks |
+
+## Trace map
+
+
+--- Part 3 ---
+
+- `recursion.json` stores steps as [paired queries, forecast accepted]. Depth −1 denotes automatic structure search. Paths give the inferred orders after each observation. The index of the teacher change is zero-based. The first 32 steps are omitted only for the secondary post-warm-up statistic.
+- `loop.json` and `credit_example.json` store the 153 learned versions and all scalar programs. The field mask is the forecast coefficient vector. The actual random observation masks are ephemeral. Trace triples are [witness, first direction, second direction]. The field streak stores the active progress counter under either scheduler.
+- `tower_example.json`, `deep.json` and `rare.json` contain raw gates, learned targets, basis probes, compressed blocks, decoder and terminal map. Each step is [layer, row, column, decoded calls, splits, dictionary size].
+- `recursive_example.json` contains learned models for the first automatic seed and selected rule snapshots. The other files summarize all seeds as described in the report. Input polynomials use little-endian bit positions in order 1, x0, ..., x(n−1), then xi*xj for increasing i and j<i.
+- `live.py` writes 4 data shards, 1 parity shard and a manifest per version in `local-memory/objects`. Protect the head digest independently. Keep copies in separate failure domains. One lost shard can be reconstructed for reading with intact metadata. Reading does not heal on-disk damage. Version records alone do not back up source code or Python. Keep this release and its environment information alongside them. Use a single writer. Recovery from interrupted writes and malicious storage is outside this demonstration.
+
+## Interpretation
+
+The curriculum and learner co-adapt, so closed-loop schedules can create different tasks. Compare acquisition methods on the frozen benchmark. The archive checks past behavior under its recorded representation. An old behavior can be retrieved even if it is no longer selected by the current learner. The experiments do not establish transferable human-level intelligence, perpetual novelty, or a method to extract independent future random bits.

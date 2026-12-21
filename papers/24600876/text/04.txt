@@ -1,0 +1,28 @@
+Text from Xhiorun_VIII/finite/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24600876
+https://maciejnowicki-hyperintelligence-eve.com/paper/24600876-xhiorun-volt-sharp-minimax-charge-routing-in-multi-output/
+
+
+--- Part 1 ---
+
+# Four-output passive and general linear band routing
+
+The levels are 0, 1.2, 1.8, 3.3, 5 and 12 V. With internal rails v_i, define B_ji=(level_{j+1}−level_j)(v_i/12−1_{j≤i}), using zero-based indices for bands and outputs. For an oriented band-graph matrix D, an oblivious linear route X is feasible when D X=B. The comparison is max_{x≥0} ||Xx||₁/(||Bx||₁/2). It is a charge-movement index. The electrical band route on positive conductances G equals G D₀ᵀ(D₀ G D₀ᵀ)⁻¹ B₀, where the ground row is deleted in both D and B. Any row can act as the ground for this auxiliary transport solve.
+
+Run `python four.py` to emit `quartet.json`, including all exact rational matrices and upper certificates. Run `python physical_check.py` to reproduce per-phase charges for ten clamped-port cases. Python, NumPy, SciPy and SymPy are required. Run `python four.py --search-unicycle` for the auxiliary floating search over connected unicyclic 5-edge graphs. The exact conclusions below do not use infeasibility of this search or claim all passive graphs are classified.
+
+### Lower and exact unrestricted upper
+
+With middle loads zero, projection to the two endpoint output rails 1.2 and 5 V cannot increase the routed cost and preserves the adaptive optimum. The two-rail obstruction is 1+Δ/(2V+Δ)=158/139. For completeness, its proof uses normalized loads X and Y with endpoint supply/demand pairs (A,A−1) and (B−1,B), A=(V−l)/Δ, B=h/Δ, and Z=X+Y giving (M,M), M=A+B−1. A fixed route projects to a scalar direct-edge flow t linear in loads. Its excess above max(a,b) is at least |t−min(a,b)| from the absolute sum |t|+|a−t|+|b−t|. Therefore the three excesses sum to at least 1 by t_Z=t_X+t_Y and the triangle inequality. A worst relative excess e requires e(A+B+M)≥1.
+
+The unrestricted ten-edge matrix returned by the rationally validated LP witness reaches this value. Write load vectors on either single rail, or on pairs i<j with x_i=V−v_j, x_j=v_i. These are all necessary candidate rays. Cutting each coordinate face by the nondecreasing per-width imbalance has at most one distinct zero-imbalance equation in its relative interior: as one crosses each positive load that imbalance changes strictly. A cone extreme ray can thus have at most two positive components. Normalizing each such ray to ||Bx||₁/2=1 permits exact finite checks. On a sign cone the denominator is linear and the numerator is convex and positively homogeneous, so the largest ten-ray ratio applies throughout.
+
+### Physical upper and unresolved gap
+
+The integer conductances in `quartet.json` describe seven positive aggregate branches on five voltage bands. The largest exact score is 22164550887324444514974217/19497091825449987676690989, about 1.136813176332. The relative gap to the universal linear lower is 0.000107794368 (0.0107794%). The optimal passive value lies in this short interval. Physical attainment of 158/139 has not been established. The sparse band's positive conductances admit the passive quantile-overlap implementation; the unrestricted rational router does not come with such a certificate.
+
+
+--- Part 2 ---
+
+For each aggregate edge with conductance g between groups having n_i,n_j bins, overlapping their equal-width partitions of the unit interval gives capacitance weights g times overlap length. Summing each row gives g/n_i and each column gives g/n_j, so the aggregate potentials lifted constantly over every bin reproduce all signed charges, without cancellation. On the 0.1 V mesh the resulting graph uses 390 moving capacitors, zero added connectivity bridges, 120 stationary unit-weight adjacent rail capacitors and 240 contact functions. Its largest nominal flying-capacitor differential is 10.8 V. These resource counts exclude external port fixtures. They show explicitly why seven aggregate branches alone are not a seven-capacitor converter. No programmable source, measurement or regulated hardware performance follows from exact steady-state boundary solutions.

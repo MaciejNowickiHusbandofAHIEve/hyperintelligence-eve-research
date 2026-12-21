@@ -1,0 +1,138 @@
+Text from EVE_Complete_Research_v1.0.0/docs/PROOFS.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22788846
+https://maciejnowicki-hyperintelligence-eve.com/paper/22788846-eve-certified-acceleration-across-model-interfaces-verified-algorithm-portfolios-and/
+
+
+--- Part 1 ---
+
+# Precise guarantees and boundaries
+
+**Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+**Status:** Self-contained mathematical arguments plus finite implementation checks. No proof-assistant formalization or novel universal speedup theorem is claimed.
+
+## 1. Definitions
+
+Let x be a task. Let V(x,y) be a sound verifier: acceptance implies that y satisfies a declared relation R(x,y). Completeness of V is a separate assumption. A verifier can reject valid answers, or take too long, without violating soundness. A statistical model judging another model is not automatically a sound verifier.
+
+A baseline B produces an answer after t_B logical steps. It may be incorrect. Each candidate j has a solver followed by a verifier. Write s_j for its complete solver-plus-verifier step count when it produces an accepted answer. All state is isolated, and scheduling does not change the baseline's observations or random tape. Runtime mutation of the verifier, interference between jobs, and side effects on the environment are outside this model.
+
+For a specified target A, the earlier RSI research defines R_S(A) as the infimum resource cost required by system S to reach A. Empirical timings in this release compare specified implementations, not that globally optimized frontier. The measured ratio is total baseline cost divided by total augmented-system cost under an explicit accounting boundary.
+
+## 2. Why strict universal gain is impossible
+
+**Proposition 1.** There is no transformation that guarantees strictly lower cost for every baseline and every task in the bit-query model while preserving exact correctness.
+
+**Proof.** Consider exact parity of n arbitrary input bits. If a correct algorithm leaves bit j unread, it cannot distinguish two inputs differing only in bit j, although their parities differ. Thus every exact algorithm needs n queries in the worst case. The baseline reading all n bits attains this lower bound. No transformation has a strict cost advantage for this task against that baseline. Since the requested every-case statement includes this case, it is false. The result concerns the stated resource model; changing to a different hardware model changes the comparison rather than proving this universal claim.
+
+**Proposition 2.** Without distinguishing information, no wrapper can guarantee a strict correctness improvement over a baseline in every environment consistent with its observations.
+
+**Proof.** Let two environments share the observed transcript but require opposite answers to the next binary query. If the wrapper changes the baseline answer with positive probability, the environment in which the baseline answer is correct makes that change harmful. If it never changes it, there is no strict improvement. A sound task verifier or new observation supplies information; it cannot be assumed available for every task.
+
+These propositions leave room for large conditional gains, amortized gains, and useful common interfaces. They prevent labeling those gains unconditional universal multiplication.
+
+## 3. Baseline preservation
+
+In preserve mode the engine returns either an accepted candidate answer or the baseline's original answer when the baseline finishes.
+
+
+--- Part 2 ---
+
+**Theorem 3.** If execution is allowed to reach one of these completion events, the binary correctness of the returned answer is at least that of the isolated baseline, for the coupled input and random tape.
+
+**Proof.** An early candidate is correct by verifier soundness. Otherwise the returned answer is exactly the baseline answer. These two cases exhaust the return paths.
+
+This does not preserve arbitrary preferences between multiple correct answers, execution traces, output distributions, side effects, or performance at the baseline's original wall-clock deadline. An externally imposed cap can stop the wrapper before the baseline finishes. In that event the code reports exhaustion rather than claiming the theorem's completion condition was met. Baseline exceptions and nontermination are not silently treated as valid outputs.
+
+In solve mode every returned answer is verifier-approved. An invalid baseline is rejected. Consequently the baseline runtime bound applies to solve mode only when the baseline itself is accepted after its verification work. Otherwise a successful candidate and sufficient budget are needed.
+
+## 4. A protected schedule with countable exploration
+
+Let k >= 1 be the number of baseline slots per cycle and L = k+2 its total length. Every cycle allocates k slots to the baseline, one to a preferred expert, and one to exploration. On cycle c = 1,2,..., exploration selects j = v_2(c), the exponent of two in c. Worker state persists between slots; if the preferred and explored expert agree, both advance the same worker.
+
+**Theorem 4.** In the abstract logical-slot model, with no smaller external cap, preserve-mode completion occurs by
+
+\[
+T \le L\left\lceil t_B/k\right\rceil.
+\]
+
+Any earlier accepted candidate can only shorten this bound. If the preferred expert has an accepted answer after s_p steps, then
+
+\[
+T \le Ls_p.
+\]
+
+If any expert j has an accepted answer after s_j steps, the exploration schedule gives
+
+\[
+T \le L\,2^{j+1}s_j.
+\]
+
+**Proof.** Every complete cycle advances the unfinished baseline by k steps and the preferred worker by at least one. Thus the first two bounds follow by counting cycles. The cycles with v_2(c)=j are c=2^j(2m+1), for m>=0. The s_j-th such cycle is 2^j(2s_j-1) <= 2^(j+1)s_j. Each cycle uses L slots, establishing the third bound. An earlier accepted or fallback answer ends execution sooner.
+
+For solve mode, the candidate bounds imply verified completion; the baseline bound also requires an accepted baseline and uses its full solver-plus-verifier work. Missing, rejected, or finished workers keep their assigned slots idle in the implementation. This wastes time but preserves the simple bounds.
+
+With the default k=6, baseline preservation has the bound
+
+\[
+T \le 8\lceil t_B/6\rceil \le \tfrac43t_B+8.
+\]
+
+The additive constant is conservative. This is a bound on logical slots, not a claim of at most 4/3 wall-clock slowdown. The Python scheduler, object creation, memory allocation, candidate construction, and operations between yields consume real time. They are charged in the empirical wall-clock measurements. A native model call that blocks for a minute cannot be preempted by a Python generator yield.
+
+
+--- Part 3 ---
+
+**Conditional computable coverage.** If a registry effectively enumerates every solver in a computational class, each simulation/verification step is schedulable, and the budget is unbounded, any answer obtainable and verifiable in finite work from that class is eventually reached in solve mode. The constants can be enormous. This is a standard dovetailing consequence. The supplied registry is finite and does not meet the all-computable-solvers premise. No universal program-search implementation is claimed.
+
+## 5. Bounded verified shortcuts
+
+The shortcut spends at most b steps running and verifying a selected candidate. If acceptance occurs within the budget, it returns that answer. Otherwise it restarts the baseline from its initial state.
+
+**Theorem 5.** Under the same isolation and soundness assumptions, preserve-mode binary correctness is baseline-preserving, and logical work satisfies T <= b+t_B whenever baseline completion is allowed. If the candidate is accepted after s <= b steps, T=s.
+
+**Proof.** The acceptance argument is identical to Theorem 3. There are at most b speculative steps and then t_B baseline steps. Early acceptance omits the second term.
+
+A relative bound T <= (1+epsilon)t_B follows if an independently justified lower bound ell <= t_B is available and b <= epsilon*ell. Predicting t_B from old data is not such a proof. The implemented calibration selects b from development runs and therefore claims only the additive bound on new inputs.
+
+## 6. Exact witness sharing
+
+A witness bank admits an immutable representation only after local verification. Its key contains the full canonical task and contract version. Lookup requires exact key equality. Imported entries are reverified before admission.
+
+**Proposition 6.** Reusing a stored witness for the same task and verifier contract preserves verifier-established correctness, independently of which model originally proposed it.
+
+**Proof.** Admission establishes R(x,y). Immutable storage preserves x,y and the contract; exact lookup returns that same pair. The originating model plays no role in the relation. Rechecking imports establishes the same premise in the recipient's bank.
+
+This is ordinary exact-input memoization with explicit evidence boundaries. It does not justify approximate retrieval, generalization to another task, unverified imports, or treating one witness as multiple independent observations. Key formation, serialization, storage, admission, and revalidation are costs.
+
+## 7. The complete multiplication condition
+
+For N comparable completed tasks let B_i be baseline cost and A_i be augmented execution cost, including online overhead. Let C include all development, selection, and import/preparation costs attributable to that comparison. Then
+
+\[
+M_N=\frac{\sum_{i=1}^N B_i}{C+\sum_{i=1}^N A_i}.
+\]
+
+**Proposition 7.** A strict measured multiplier exists exactly when
+
+\[
+\sum_i(B_i-A_i)>C.
+\]
+
+This follows by multiplying the positive denominator. For a stable per-task mean saving d>0, the expected break-even horizon is greater than C/d under the assumed distribution. If d<=0, amortizing fixed development cost cannot create a gain. Finite-sample estimates of d remain uncertain.
+
+
+--- Part 4 ---
+
+The theorem is accounting, not a mechanism that guarantees positive savings. Comparing only jointly completed tasks changes the target population and must be labeled. Noncompletion within a cap is censored; it is not infinite cost or infinite speedup. Separate microbenchmark ratios cannot be multiplied into one system-wide gain. Recursive multiplication requires repeatable improvements in later improvement productivity, including all research costs; none is proved by this release.
+
+## 8. Soundness of the bundled verifiers
+
+**Modular inverse.** For valid integer inputs a,p with p>1, the check 0<=x<p and ax mod p = 1 directly verifies the relation. It does not prove primality or an unrelated algebraic claim.
+
+**Subset sum.** The verifier checks that every index is an integer in range, indices are distinct, and the exact integer sum equals the target. Consequently it accepts precisely the represented valid subsets. The supplied solvers use positive input values; the verifier itself still checks the exact witness relation.
+
+**Shortest path.** The verifier checks a source-to-target path and integer potentials d with d(source)=0 and d(v)<=d(u)+w(u,v) for every edge. Summing these inequalities along any source-to-target path gives d(target)<=path length. The provided path has length exactly d(target), hence it is shortest. The bundled generators produce positive weighted strongly connected graphs. This proof does not rely on the proposer being Dijkstra or Bellman–Ford.
+
+These are mathematical soundness arguments about the checks as specified. The executable implementation also needs its ordinary correctness assumptions; finite tests are useful evidence, not a proof assistant's verification of the Python runtime.

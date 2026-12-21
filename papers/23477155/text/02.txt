@@ -1,0 +1,66 @@
+Text from QHOR/README_COMPILER.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23477155
+https://maciejnowicki-hyperintelligence-eve.com/paper/23477155-qhor-the-universal-eight-stroke-law-for-exact-constrained-control/
+
+
+--- Part 1 ---
+
+# QHOR exact generic control compiler
+
+The dependency-free `qhor_control.py` implements the fixed eight-stroke compiler for **arbitrary full-spark column dictionaries** over a prime field. It accepts columns that do not lie in any common affine charge hyperplane. The included demo is such an example.
+
+```bash
+python qhor_control.py --demo --expand-limit 10000 --output qhor_demo.json
+python verify_qhor.py
+python qhor_control.py --input problem.json --output program.json
+```
+
+The reusable API is:
+
+```python
+from qhor_control import compile_control
+
+result = compile_control(
+    p=17,
+    columns={
+        "A": [1, 0, 0],
+        "B": [2, 2, 2],
+        "C": [4, 8, 16],
+        "D": [8, 7, 4],
+        "E": [3, 12, 14],
+        "F": [6, 13, 14],
+    },
+    labels=["A", "B", "C", "D"],
+    spares=["E", "F"],
+    target=[3, 4, 5],
+    expand_limit=10000,
+)
+```
+
+`columns` maps labels to rank-r column vectors. The controller positions are indexed from zero in `labels`. There must be exactly r+1 occupied labels and at least one spare. Entries and target coefficients are reduced modulo p. **p must be prime, p>r+2, and r≥2.** Primality is a documented input precondition; the program does not perform a probabilistic primality check. The optional JSON input has keys `prime`, `columns`, `labels`, `spares`, `target`, with string dictionary keys.
+
+The target specifies the row λ in the exact return map
+
+\[
+W=I+k\lambda H,
+\]
+
+where H is the occupied-column matrix and k is its kernel vector normalized to have last occupied coordinate one. The emitted JSON includes H, k, λ, the endpoint matrix, the chosen eight-stroke words, repetition counts, and exact checks of syndrome preservation and determinant one.
+
+For **each** one-spare palette, the implementation computes a two-dimensional kernel and verifies every 2×2 pair minor of its Gale matrix. This is equivalent to full spark and uses only a quadratic number of small determinants. It enumerates neither the rank-r column subsets nor geometry configurations. A Schur-square diagnostic independently predicts whether the palette return rank is r or r−1 and supplies the corresponding fixed syndrome, including the necessary zero-column-sum branch.
+
+Discovery uses the direct reflection-curvature formula with exactly (r+2)(r−1)/2 eight-stroke candidates per spare: R(0;j,k) for all 1≤j<k≤r and the sparse second star R(1;0,k) for 2≤k≤r. A separate compensating-stroke executor checks every selected basis loop. Reversing a loop implements its inverse. The compressed program contains at most r macros; it does not expand repetitions unless their total length is at most `expand_limit`. Its expanded length is at most 4r(p−1), which is polynomial in p but can be exponential in the bit length of p.
+
+Possible statuses are:
+
+- `compiled`: the emitted program implements the requested matrix.
+- `unreachable_in_one_spare_holonomy`: a complete obstruction for the sole palette's entire return group.
+- `unreachable_by_one_spare_macros`: an obstruction to the library formed by concatenating individually returning one-spare macros. This status does **not** classify protocols that mix several spare labels before returning.
+
+
+--- Part 2 ---
+
+For multiple arbitrary non-affine palettes the software makes no completeness claim beyond that macro library. In every successful case the exact emitted program is independently verified. A non-full-spark input is rejected with a concrete zero Gale pair minor or rank deficiency.
+
+The verification ledger records actual exact checks: general non-affine dictionaries, every candidate against direct stroke transport, fully expanded programs, complete small geometry graphs, explicit zero-column-sum obstructions, rejected invalid palettes, and compressed compilation over the 127-bit prime 2^127−1. Enumeration occurs only in the small independent verification checks, never in compiler discovery.

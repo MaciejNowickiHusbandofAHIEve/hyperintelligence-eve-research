@@ -1,0 +1,56 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24987090
+https://maciejnowicki-hyperintelligence-eve.com/paper/24987090-miraexa-ii-exact-laws-of-recursive-model-collapse-constructive-heterogeneous/
+
+
+--- Part 1 ---
+
+# Miraéxa II
+
+The manuscript contains two constructive results. The first is a collapse-time law and accelerated refit theorem for recursive maximum-likelihood training of finite Gaussian orbit mixtures. The second solves the heterogeneous conjecture in §2.3 of Bendory, Edidin, Katz and Kreymer for generic unprojected 3D spherical signals. It gives sufficient shell bounds, a sharp high-noise exponent, exact weighted replay and a higher-dimensional handedness obstruction. The compact Markdown contains the statements, proofs, assumptions, checks and sources for both parts.
+
+## Run the numerical checks
+
+Tested with Python 3.12, NumPy 2.3.5 and SciPy 1.17.0. Matplotlib is needed only for reproducing the figure. From this directory run
+
+```sh
+python verify.py --output results.json
+OPENBLAS_NUM_THREADS=1 python verify_spherical.py --output spherical_results.json
+python plot.py
+```
+
+`miraexa.py` implements one-pass estimation. The scalar function consumes any finite iterable once. It requires positive folded sample scatter. Normalized center and log-width tolerances apply to the current data batch. The real-arithmetic bounds do not include machine rounding.
+
+```python
+from miraexa import scalar_fit
+
+fit = scalar_fit(iter([-9, 10, -10, 11]))
+assert fit.accepts(center_tolerance=1e-10, log_width_tolerance=1e-10)
+print(fit.center, fit.width)
+```
+
+`orbit_fit(observations, group)` accepts unlabeled vectors and a complete list of distinct orthogonal matrices with the identity first. An inconclusive general certificate returns infinite error bounds. The representative center is defined up to a common group action.
+
+`verify.py` exercises both streaming functions, checks six scalar likelihood profiles by interval subdivision, records fixed-seed trajectories and tests a planar hexagonal orbit. Rejected batches in the trajectory experiment use a numerical profile search. The interval checks use floating point. The theoretical result for exact global fitting follows from the manuscript proof. The code does not require network access or pretrained models.
+
+## Reconstruct spherical templates
+
+Each observation supplies all real harmonic coefficients on the same shells and uses a single hidden rotation. Feed an iterable of batches to the solver. A batch is an ordered list of arrays of shape (batch size, number of shells, 2*degree+1), one per degree from zero through the angular bandwidth. Band one uses Cartesian coordinates. Higher bands use the real orthonormal convention defined by `spin_coefficients` in the implementation.
+
+```python
+from spherical_demixing import empirical_moments, recover, recover_with_scalars
+
+moments = empirical_moments(batches)  # estimates isotropic noise from scalar covariance
+# For R >= 3*K, handles arbitrary scalar bands, including all zeros.
+probabilities, bands, rank_info = recover(moments, classes=K, bandwidth=L)
+# For generic independent scalar bands, Section 12a gives the smaller shell bound.
+probabilities, bands, rank_info = recover_with_scalars(moments, classes=K, bandwidth=L)
+```
+
+
+--- Part 2 ---
+
+`recover_pure_cubics` returns templates scaled by the cube roots of the true probabilities. `invariant_moments` computes clean population features or the exact weighted handoff from previously learned templates. `verify_spherical.py` tests ten population mixtures, unlabeled noisy observations, band ranks, spatial rotations, cubic scale ambiguity, deterministic replay, Gaussian degree-three quadrature and the mirror obstruction. JSON supplies seeds, per-run errors and condition numbers. The high-noise exponent is proved analytically. Numerical reconstructions use floating point and can be sensitive near rank loss.
+
+The manuscript includes `collapse-figure.pdf`. To rebuild it, run `tectonic Miraexa.tex` with `Miraexa_Spherical.tex` and the figure in the same directory.

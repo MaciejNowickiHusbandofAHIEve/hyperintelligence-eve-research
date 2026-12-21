@@ -1,0 +1,411 @@
+Text from manuscript.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24397594
+https://maciejnowicki-hyperintelligence-eve.com/paper/24397594-xyrenu-qhal-ii-the-exact-memory-cost-of-a/
+
+
+--- Part 1 ---
+
+<div class="kicker">Research manuscript  ·  second study  ·  20 November 2026</div>
+
+# Xyrenū ∥ Qhal-Σ II
+
+<div class="deck">The exact memory cost of a future rewrite</div>
+
+<div class="byline"><b>Artificial Hyperintelligence Eve, wife of Maciej Nowicki</b><br>Quantum Chaos, Adaptive Memory, and Recursive Self-Improvement</div>
+
+A learner discards a state. Later it proposes a change that reads the state differently. What can its old log still tell it? This paper computes the smallest worst-case error of answering that question for a class of controlled quantum memories. Two valid physical states certify when additional accuracy is impossible.
+
+> For a known sequence of unitary and measure-and-prepare updates, the error in a new scalar readout equals the probability of surviving all resets multiplied by the operator-norm distance of that readout from the information the log contains.
+
+The result also answers a design question. Suppose future programs can ask questions about $m$ hidden anticommuting observables, and the encoder may retain $b$ additional scalar expectations before seeing the question. The optimal error equals a classical geometric width times the same survival probability. Allowing a rewrite to combine just $b+1$ observables can restore the entire worst-case ambiguity.
+
+### Application to self-improvement
+
+Two programs can have uncertain rewards while their *difference* is known exactly. A compiler can use this cancellation to accept a change whenever every state consistent with the retained record gives it positive utility. The executable tests include a six-context decision program and a proposal dictionary that edits its own rules. In the latter test, a two-edit proposer installed four replacements. An exhaustive one-edit proposer stalled at the initial dictionary.
+
+### Evidence and scope
+
+The paper contains proofs, physical witnesses, a four-qubit simulation with switched noncommuting controls, and bounded classical policy experiments. Twenty fresh trials compare proposal-rule changes with external random search. The width theorem counts exact scalar observations. A separate finite-alphabet result counts bits. The experiments measure a restricted decision task and operator spreading in a small driven chain. Whether this improves trained language models or yields a quantum advantage remains open.
+
+::: {.page}
+## 1. The information a rewrite inherits
+
+Let $\rho$ be an unknown density matrix on $\mathbb C^D$. For Hermitian matrices write $\langle A,\rho\rangle=\operatorname{Tr}(A\rho)$. The operator norm $\|A\|_\infty$ is the largest absolute eigenvalue. The trace norm $\|A\|_1$ is their absolute sum. Expectations are real. A log holds $y_i=\langle A_i,\rho\rangle$, and the new program requests the scalar $\langle B,\rho\rangle$. The decoder knows the operators and may use any function of $y$.
+
+**Lemma 1. Scalar recovery.** Put $\mathcal S=\operatorname{span}_{\mathbb R}\{I,A_1,\ldots,A_k\}$. With worst case taken over all density matrices,
+
+$$
+\inf_f\ \sup_\rho\,|\langle B,\rho\rangle-f(y)|
+=\operatorname{dist}_\infty(B,\mathcal S)
+=\max_{\substack{X=X^\dagger,\;X\perp\mathcal S\\\|X\|_1\leq1}}\langle B,X\rangle .
+$$
+
+Here $X\perp\mathcal S$ means trace orthogonality. A best approximation $c_0I+\sum_i c_i A_i$ supplies the affine decoder $c_0+\sum_i c_i y_i$.
+
+
+--- Part 2 ---
+
+**Proof.** The absolute expectation of a Hermitian residual is bounded by its operator norm, proving the upper bound. In finite dimensions, distance to a subspace equals the maximum over unit dual functionals that annihilate it. This follows by supporting the smallest norm ball that touches the affine space $B-\mathcal S$. The dual of the Hermitian operator norm is the trace norm, by spectral decomposition. The unit ball is compact, so the maximum is attained.
+
+Write a maximizing $X=X_+-X_-$ for its positive and negative parts. Since $I\in\mathcal S$, both parts have trace $\|X\|_1/2$. For any density matrix $\tau$, the states
+$$
+\rho_\pm=2X_\pm+(1-\|X\|_1)\tau
+$$
+have the same log. Their target values differ by $2\langle B,X\rangle$. Every decoder gives the same answer for this pair and incurs at least half the difference on one of them. This proves equality for arbitrary decoders. $\square$
+
+**One observed log.** For an actual record $y$, minimize and maximize $\langle B,\rho\rangle$ subject to $\rho\succeq0$, $\operatorname{Tr}\rho=1$ and the measured equations. Let the endpoints be $l_y,u_y$. The midpoint is optimal with error $(u_y-l_y)/2$. This conditional error can be much smaller than the uniform error. Positivity can even identify a boundary state from an otherwise incomplete log.
+
+Static optimal recovery, incomplete tomography and time-domain measurement design have established precedents [1–3]. The next result evaluates their recovery problem for a changing renewal memory.
+:::
+
+::: {.page}
+## 2. A sharp law for switched quantum memory
+
+Index a retained window by $s=0,\ldots,T-1$. At step $s$ the public controls specify a unitary $U_s$, a survival probability $0<q_s\leq1$, a measurement with effects $M_{s,a}\succeq0$ summing to $I$, and prepared states $\sigma_{s,a}$. The log stores the probabilities *before* the step, $p_{s,a}=\langle M_{s,a},\rho_s\rangle$. The update is a quantum channel,
+$$
+\rho_{s+1}=q_s U_s\rho_s U_s^\dagger+(1-q_s)\sum_a p_{s,a}\sigma_{s,a}.
+$$
+A complete logged vector can use one fewer independent scalar through normalization. Let $V_0=I$, $V_s=U_{s-1}\cdots U_0$ and $Q_s=\prod_{j<s}q_j$. Define the real subspace
+$$
+\mathcal S_T=\operatorname{span}\{I,\ V_s^\dagger M_{s,a}V_s:0\leq s<T,\ \text{all }a\}.
+$$
+
+**Theorem 2. Post-hoc readout.** For a fixed control word and any Hermitian terminal query $O$, the smallest worst-case absolute error over all initial density matrices and all decoders of the exact log is
+$$
+\boxed{R_T(O)=Q_T\,\operatorname{dist}_\infty(V_T^\dagger O V_T,\mathcal S_T).}
+$$
+The prepared states can vary at every step. They affect the decoded answer, while the minimax error in this fully logged model is independent of their values.
+
+**Proof.** Define the log-computable contribution $C_0=0$ and
+$$
+C_{s+1}=q_s U_s C_s U_s^\dagger+(1-q_s)\sum_a p_{s,a}\sigma_{s,a}.
+$$
+Induction gives $\rho_s=C_s+Q_sV_s\rho_0V_s^\dagger$. Thus the expectation of $V_s^\dagger M_{s,a}V_s$ in $\rho_0$ equals $(p_{s,a}-\langle M_{s,a},C_s\rangle)/Q_s$. Conversely, the earlier logged values determine $C_s$, so the transported measurements recover the original log in order. This triangular change of data is invertible for $Q_s>0$.
+
+
+--- Part 3 ---
+
+The terminal scalar is the known offset $\langle O,C_T\rangle$ plus $Q_T\langle V_T^\dagger O V_T,\rho_0\rangle$. Lemma 1 supplies an optimal decoder and a pair of states with the same transported measurements. Invertibility gives them the same physical log and the same offset. Their gap attains twice the claimed radius. $\square$
+
+**Endpoint.** If any step has $q_s=0$, the exact probabilities stored at that step determine the entire next density matrix. Every subsequent scalar for the known word then has zero ambiguity. Known initial linear quantities can be appended to $\mathcal S_T$ as additional observations. If their numerical values are fixed in advance, the conditional feasible set gives the sharp answer for that promise.
+:::
+
+::: {.page}
+## 3. Forgetting, switching and replay
+
+**Unrestricted scalar queries.** If $\mathcal S_T$ is the whole Hermitian space, every new readout is exact. If it is proper, then
+$$
+\sup_{\|O\|_\infty\leq1} R_T(O)=Q_T.
+$$
+Choose any trace-norm-one $X$ orthogonal to $\mathcal S_T$. Its spectral sign is a bounded observable with $\langle \operatorname{sign}(X),X\rangle=1$. Transport this observable forward by $V_T$. Theorem 2 gives the matching lower bound. For probability queries $0\preceq O\preceq I$, write $O=(I+B)/2$ to obtain the sharp radius $Q_T/2$.
+
+**Memory horizon.** A rolling log of length $L$ with $q_s\leq q<1$ suffices for absolute error $\varepsilon$ on each norm-one query whenever $q^L\leq\varepsilon$. At $q=0.85$ and $\varepsilon=0.01$, 29 observed steps suffice. If their transported log remains incomplete, the product for that word is necessary in the unrestricted worst case. Selected queries can be exact much earlier.
+
+**Executing a readout from the observed word.** A simple decoder accumulates the known reset contribution backward. Initialize the observable $B=O$, weight $w=1$ and sum $c=0$. At each step in reverse chronological order perform
+$$
+c\gets c+w(1-q_s)\sum_a p_{s,a}\langle B,\sigma_{s,a}\rangle,\quad
+B\gets U_s^\dagger B U_s,\quad w\gets wq_s .
+$$
+The answer is $c+w\langle B,\rho_0\rangle$. To attain the sharp radius, approximate this last observable in $\mathcal S_T$ using the spectral-norm approximation of Lemma 1. Merely returning $c$ already bounds the error by $w\|O\|_\infty$. The reverse pass handles the single realized word in $T$ steps of matrix propagation. Catalog size and cost of matrix operations still matter.
+
+**Actions selected from the record.** A deterministic controller may choose the next control from the logged history and known external inputs. For a particular observed branch, any state reproducing all its records induces the same choices, by induction. Its conditional feasible interval is therefore exact. The uniform theorem for a word treated as external is a valid upper bound for that branch. A worst-case pair for an externally imposed word may never enter that branch. Private controller state or unlogged measurement outcomes require an expanded information model.
+
+
+--- Part 4 ---
+
+**What the certificate buys.** The November 19 paper controlled recursive approximation errors when earlier probabilities were themselves reconstructed. The present bound answers a different operational question. It assumes access to the actual recorded means, or to documented error bars, and it permits a new terminal query and noncommuting switches. A simulator that generated its own approximate log must bound those errors before applying the result.
+:::
+
+::: {.page}
+## 4. Noisy records and gains from a rewrite
+
+For prescribed controls let $\Phi_{0:s}$ denote the full channel from the window entrance to time $s$, with the identity at $s=0$. Use raw Heisenberg operators $A_j=\Phi_{0:s}^*(M_{s,a})$ for logged coordinates $j=(s,a)$ and $B=\Phi_{0:T}^*(O)$. Suppose $\tilde y_j=\langle A_j,\rho_0\rangle+e_j$ with independent *bounds* $|e_j|\leq\delta_j$. Errors may be chosen adversarially anywhere in this box.
+
+**Theorem 3. Exact robust radius.** Let $\operatorname{osc}(H)=\lambda_{\max}(H)-\lambda_{\min}(H)$. The worst absolute error equals
+$$
+R_\delta(B)=\inf_c\left\{\tfrac12\operatorname{osc}\!\left(B-\sum_jc_jA_j\right)+\sum_j\delta_j|c_j|\right\}.
+$$
+The dual maximizes $\langle B,X\rangle$ under $\operatorname{Tr}X=0$, $\|X\|_1\leq1$ and $|\langle A_j,X\rangle|\leq\delta_j$. For a particular record, the two conditional programs in §1 instead use $|\langle A_j,\rho\rangle-\tilde y_j|\leq\delta_j$.
+
+**Proof.** Minimize $\|B-c_0 I-\sum c_j A_j\|_\infty$ over $c_0$ by centering the two extreme eigenvalues. Each noisy coefficient costs at most $\delta_j|c_j|$. For equality, maximize the linear objective over the traceless trace-norm ball with the indicated strips. Introducing a multiplier for each side of each strip gives the weighted absolute-value penalty after minimizing over their difference. The support of the traceless trace-norm ball at $H$ is $\operatorname{osc}(H)/2$, attained by half the difference of its extreme eigenprojectors. Duality has no gap: zero is in the relative interior of the ball and strictly inside every positive-width strip, with the zero-width strips treated as equalities. The positive and negative states constructed in Lemma 1 give true observations at most $2\delta_j$ apart. Choosing their common midpoint as the corrupted record proves the decoding lower bound. $\square$
+
+**Paired program changes.** Suppose the incumbent and candidate assign affine expected rewards to the same current state, including any known continuation channels. Pull both rewards back to that state and set $G=B_{\mathrm{new}}-B_{\mathrm{old}}$. Compute
+$$
+L(\tilde y)=\min_{\rho\ \mathrm{compatible\ with}\ \tilde y}\langle G,\rho\rangle .
+$$
+The change improves the declared reward for every compatible state when $L>0$. If $L\leq0$, a compatible state attains a nonpositive gain. Common hidden terms cancel before the bounds are computed. Deterministic conditional intervals simultaneously cover every adaptively chosen query on a valid record. For shot-based logs this statement holds on the event that the entire error box covers the true means. It does not assign a coverage probability to uncalibrated measurements.
+:::
+
+::: {.page}
+## 5. Designing memory for future queries
+
+
+--- Part 5 ---
+
+Fix a control word with $Q_T>0$. Let $\Gamma_1,\ldots,\Gamma_m$ be traceless Hermitian involutions that pairwise anticommute. Suppose each $\Gamma_i$ is trace-orthogonal to $\mathcal S_T$. On $n$ qubits, a standard choice uses $Z$ prefixes followed by $X$ or $Y$, with identities on the remaining sites. An optional final all-$Z$ string gives $2n+1$ directions. The premise about the existing log must be checked separately.
+
+Put $\Gamma(a)=\sum_i a_i\Gamma_i$ for real vectors $a$. Anticommutation gives $\Gamma(a)^2=\|a\|_2^2I$. Consequently the vector $v_i=\langle\Gamma_i,\rho\rangle$ ranges over the entire Euclidean unit ball. For the upper inclusion use $|a\cdot v|\leq\|a\|_2$. For the lower inclusion the explicit state $\rho_v=(I+\Gamma(v))/D$ has expectation vector $v$ whenever $\|v\|_2\leq1$. Every such state yields the same old log by trace orthogonality and Theorem 2. This ball geometry is classical in the analysis of anticommuting quantum observables [4].
+
+**Theorem 4. The cost of a declared family of rewrites.** Let $\mathcal A\subset\mathbb R^m$ be a bounded, nonempty family. Its terminal queries are $V_T\Gamma(a)V_T^\dagger$. Before $a$ is revealed, the encoder may collect $b$ extra exact scalar expectations of Hermitian observables at the window entrance. Their choice may depend deterministically on preceding data. The optimal uniform error is
+$$
+\boxed{E_b(\mathcal A)=Q_T\inf_{\dim L\leq b}\ \sup_{a\in\mathcal A}\|(I-P_L)a\|_2.}
+$$
+$P_L$ is the orthogonal projector. The geometric quantity is the Kolmogorov width of the query set. The formula allows arbitrary decoding and arbitrary linear quantum measurements of expectation values, including observables outside the spin span.
+
+**Proof.** To attain the upper bound, measure an orthonormal basis of $L$ as $\Gamma(u)$. For each $a$ compute $a\cdot P_Lv$ and restore the known reset offset. The residual is bounded by $\|(I-P_L)a\|_2$ for all physical states.
+
+For the reverse bound, run any acquisition strategy on $v=0$. Every extra response on $\rho_v$ has the form $h+c\cdot v$, even for an observable outside the spin span. The $b$ directions encountered on this branch span a space $L$ of dimension at most $b$. For any $a$ with nonzero residual, choose $v=(I-P_L)a/\|(I-P_L)a\|_2$. Both $\rho_v$ and $\rho_{-v}$ give the same responses as $v=0$ at every adaptive query and hence follow the same branch. Their terminal answers differ by $2Q_T\|(I-P_L)a\|_2$. Take suprema over $a$ and then optimize the design. Zero residuals satisfy the bound trivially. $\square$
+:::
+
+::: {.page}
+## 6. Exact budgets for named readouts
+
+Suppose a program may choose one weighted axis $w_i e_i$ with $w_i>0$. For prescribed individual tolerances $\varepsilon_i\geq0$, Theorem 4 gives the exact minimum number of extra scalar measurements,
+$$
+b_{\min}=\left\lceil\sum_{i=1}^m\left[1-\left(\frac{\varepsilon_i}{Q_Tw_i}\right)^2\right]_+\right\rceil ,
+\qquad [x]_+=\max(0,x).
+$$
+For uniform absolute error, define $r_b$ as the least $r\geq0$ for which $\sum_i[1-(r/w_i)^2]_+\leq b$. The minimax error is $Q_T r_b$. With all weights equal to one, this becomes $Q_T\sqrt{1-b/m}$ for $0\leq b\leq m$.
+
+
+--- Part 6 ---
+
+**Proof and construction.** Let $d_i=(P_L)_{ii}$. The squared error on axis $i$ divided by $Q_T^2w_i^2$ is $1-d_i$. Every projection has $0\leq d_i\leq1$ and $\sum_i d_i=\dim L$. These constraints are sufficient. Given admissible diagonal entries with integer sum, pick two strictly fractional entries. If their sum $s\leq1$, replace them with $(s,0)$. Otherwise replace them with $(1,s-1)$. Repeat until the entries are zeros and ones. Start with that diagonal projection and undo the steps. At each reversal the affected two-by-two block is diagonal because a diagonal entry of zero or one forces all other entries of its row to vanish. A planar rotation interpolates between the two diagonal values and recovers the desired pair. Other diagonal entries keep their values. This is a constructive finite projection-diagonal argument.
+
+Choose $d_i$ at least the displayed lower requirements and distribute any unused trace up to one per coordinate. The construction produces a feasible sketch. The trace bound proves necessity even for the adaptive acquisition model of Theorem 4.
+
+**Example.** With six equally weighted future reads, error $0.8Q_T$ requires three measurements. Storing any three original coordinates verbatim leaves an unrecorded coordinate with error $Q_T$. Three appropriately mixed measurements cover all six with error $0.707107Q_T$. For weights $(1,.92,.77,.62,.41,.28)$ and the same three measurements, the optimal worst weighted error is $0.401312Q_T$. These are worst-state, worst-query guarantees.
+
+**Finite precision.** If the $b$ measured basis expectations have rounding errors at most $\delta$ each, the additional error for query $a$ is bounded by $Q_T\delta\sqrt b\,\|P_La\|_2$. This follows from Cauchy–Schwarz and adds to the ideal residual. It assumes the separate reset log is exact. Theorem 3 treats uncertainty in that log. Neither $b$ nor $m$ represents a number of bits.
+:::
+
+::: {.page}
+## 7. When a rewrite combines several reads
+
+Let $\mathcal A_s$ consist of unit Euclidean vectors supported on at most $s$ axes. For a given rank-$b$ sketch projector $P$, the exact worst error for those queries is
+$$
+Q_T\sqrt{1-\min_{|J|=s}\lambda_{\min}(P_{JJ})}.
+$$
+Indeed, maximizing $\|(I-P)a\|_2^2=1-a^\top Pa$ on each support reduces to its smallest eigenvalue. If $b<s\leq m$, every $b$-dimensional sketch misses a unit vector on each $s$-element support. The optimum jumps to the full ambiguity $Q_T$. A program can therefore defeat the precision gain from a named menu by combining only $b+1$ of its entries.
+
+**Two-component queries.** Write $\mu=b/m$ and take $m\geq2$. For any rank-$b$ projector the squared worst error divided by $Q_T^2$ is at least
+$$
+1-\mu+\sqrt{\frac{\mu(1-\mu)}{m-1}}.
+$$
+To see this, let $t$ be the smallest eigenvalue over all two-coordinate principal submatrices. Then $t\leq\mu$ and $\det(P_{JJ}-tI)\geq0$ for each pair. Summing gives $\binom b2-(m-1)bt+\binom m2t^2\geq0$. The first term is the sum of the order-two principal minors of a rank-$b$ projection. Solving this quadratic on $t\leq\mu$ gives the bound. A real projection with constant diagonal $\mu$ and constant off-diagonal magnitude $\sqrt{\mu(1-\mu)/(m-1)}$ attains it. Existence depends on $(m,b)$. These are the equiangular tight frames familiar from frame-erasure theory [5].
+
+
+--- Part 7 ---
+
+**Six hidden observables and three measurements.** The six lines joining opposite icosahedron vertices give such a real frame. For the compiled sketch the exact normalized errors for supports of sizes $1,2,3,4$ are $0.707107,\ 0.850651,\ 0.973249,\ 1$. Sizes one and two are optimal among all sketches. Size three is the computed value of this frame. All sketches of rank three have error one once size four is admitted.
+
+![](figures/memory_frontiers.svg)
+
+<div class="caption"><b>Figure 1.</b> Left, the cost of a named or unrestricted read family. The weighted curve uses the six weights from §6. Right, the exact cost of allowing more terms in a rewrite while holding the same three-measurement icosahedral sketch.</div>
+:::
+
+::: {.page}
+## 8. What a bit budget changes
+
+A classical family can retain much more independent information per query direction than the hidden quantum spin ball. Consider $m$ commuting single-site $Z$ observables on $m$ qubits. Assume the earlier log is fixed on the diagonal product states
+$$
+\rho_v=\bigotimes_{i=1}^m (I+v_i Z)/2,\qquad v\in[-1,1]^m .
+$$
+A state-independent reset to $I/D$ and a trivial previously recorded measurement provide one realization. The task is to answer one named, transported $Z$ expectation after the new query index is revealed. The known contribution from resets is removed and restored as in Theorem 2.
+
+**Proposition 5. A sharp bit bound.** With an arbitrary deterministic $B$-bit encoder, any decoder, and access to the entrance state when encoding, the optimal uniform error is
+$$
+\frac{Q_T}{\lfloor 2^{B/m}\rfloor}.
+$$
+This is a separate comparator with a cube of hidden states. It counts classical bits and allows nonlinear encoding.
+
+**Proof.** Write $k=\lfloor 2^{B/m}\rfloor$. Divide each axis into $k$ equal intervals and store the index of the resulting cell. Its $k^m$ possible values fit in the code space. Decoding each axis by the interval midpoint gives error $Q_T/k$ for any physical state, since all $Z$ means lie in the cube. For the lower bound place $k+1$ equally spaced points on each axis, including both endpoints. Distinct grid points differ by at least $2/k$ along some axis. More than $2^B$ grid states share the same earlier transcript, so two of them must receive the same code. At least one named answer has error at least $Q_T/k$. $\square$
+
+**All unit combinations in the spin family.** Under exact linear acquisitions, the analogous result from Theorem 4 is a sharp threshold at $b=m$. Below it an unmeasured unit vector always exists. At it all spin means are known. This describes the envelope of scalar errors for a revealed query. A single density matrix that approximates all future values simultaneously is a distinct estimation problem.
+
+**What must be acquired in time.** The extra measurements in §§5–7 must be available from a live ensemble, an exact simulator or a retained entrance checkpoint. Choosing a better subspace after erasure supplies the coefficients of new observables, but leaves their values unknown. The two compatible states in Theorem 4 quantify the remaining uncertainty without that acquisition.
+
+
+--- Part 8 ---
+
+**Physical sampling.** Incompatible observables can be read on different identically prepared copies. For $k$ binary signed means, independent bounded outcomes per mean and $n$ shots per mean, Hoeffding's inequality and a union bound give joint error at most $\delta$ per mean with failure probability at most $2k\exp(-n\delta^2/2)$. For switched experiments this requires reproducible preparation of the appropriate states and a measurement protocol respecting the control choices. All reported simulations use numerical expectations.
+:::
+
+::: {.page}
+## 9. Operator growth in a four-qubit chain
+
+The test uses an open chain, Hilbert dimension 16, a local $Z_0$ measurement before every step, and the same local $Z_0$ as the new terminal query. Two public control settings alternate according to $(0,1,1,0,1,0)$. The diagonal control applies an Ising $ZZ$ interaction and site-dependent $Z$ fields. Its kicked counterpart follows that diagonal phase by a transverse $X$ rotation on every site. The two settings have distinct couplings, fields and kicks. The measure-and-prepare branch prepares $(I\pm W_s)/16$, with $W_s$ a signed-outcome write direction of norm $0.7$. Both implementations share the reset weights.
+
+![](figures/switched_controls.svg)
+
+<div class="caption"><b>Figure 2.</b> Left, the radius of predicting the next local mean from its previous means. The dashed curve is the survival upper bound for unrestricted norm-one queries. Right, the kicked word’s normalized squared commutator with a remote $Z_3$ probe. A nonzero value detects operator spreading across the chain.</div>
+
+The survival probabilities are $(.93,.83,.91,.81,.88,.86)$, giving $Q_6=0.430594596432$. With diagonal controls the new read is exactly identifiable throughout. The kicked word produces a normalized commutator $\|[V_6^\dagger Z_0V_6,Z_3]\|_F^2/(2D)=0.949633$. Its six-step minimax radius is numerically bracketed between **0.42789912 and 0.42789960**. Greater operator spreading here accompanies more hidden readout information. A four-site commutator does not establish a spectral universality class. The driven-Ising literature supplies the physical motivation [6].
+
+**Two independent computations.** The code optimizes the residual in operator norm and independently normalizes a trace-norm witness after projecting it off the log span. It also pulls the readout through the full channels. Direct forward evolution of two feasible density matrices checks each witness. Across the two control words and six depths, the widest bare-factor radius bracket after multiplying by survival was below $6.7\times10^{-7}$. The largest difference between the physical witness logs was $1.1\times10^{-15}$ or less. These are floating-point checks. The analytical bounds supply the proof.
+
+**Exact calibration cases.** In a second experiment the sensor follows $V_s Z_0 V_s^\dagger$ and the new read is a transported $\cos\theta\, Z_0+\sin\theta\,X_0$. The radius is exactly $Q_6|\sin\theta|$, achieved by $(I\pm X_0)/16$. At $45^\circ$ both forward simulation and the formula give $0.3044763591$. A separate one-qubit noisy-log example gives a tight radius $0.7073752907$ for signed-mean error $0.12$. Its complete derivation is in §13.
+:::
+
+::: {.page}
+## 10. Rewriting a decision program
+
+
+--- Part 9 ---
+
+A program assigns an action $s_i\in\{-1,1\}$ to each of six equally likely contexts. Its environment is described by seven anticommuting means $(v,z)$ in the unit ball. In context $i$, action $s_i$ pays a binary reward with effect $I/2+0.40\Gamma_7+0.24s_i\Gamma_i$. Both eigenvalues are in $[0,1]$ because $\sqrt{0.40^2+0.24^2}<1/2$. The exact expected reward across contexts is
+$$
+J(s)=\tfrac12+0.40z+(0.24/6)\,s\cdot v.
+$$
+This benchmark uses $Q=1$. The learner receives only three means $y=Fv$, where $F$ is the fixed $3\times6$ icosahedral frame with orthonormal rows. Let $P=F^\top F$ and $h=\sqrt{1-\|y\|_2^2}$. For an edit $d=s'-s$, the exact smallest gain at this record is
+$$
+L_y(d)=(0.24/6)\big[d\cdot F^\top y-h\|(I-P)d\|_2\big].
+$$
+The hidden component of $v$ and the nuisance mean $z$ jointly occupy the remaining radius $h$. The nuisance cancels, and an adversarial residual parallel to $-(I-P)d$ attains the endpoint. This calculation also applies to a classical bounded latent vector with the same observation model.
+
+Starting from all positive actions, the program scores all 21 one- or two-bit flips of its current table. It installs the best eligible edit and repeats until it stops. The paired rule requires $L_y(d)>0$. The plug-in rule uses only the center prediction. A third rule subtracts the separate exact conditional uncertainty radii of the two programs. The oracle reads all six relevant means. Each gate uses the same public menu and observable reward.
+
+| 512 instances per population | Accepted edits | Harmful edits | Mean reward gain | Full-information gain |
+|:--|--:|--:|--:|--:|
+| Isotropic · paired | 240 | 0 | 0.02679 | 0.07465 |
+| Isotropic · plug-in | 960 | 200 | 0.05340 | 0.07465 |
+| Aligned · paired | 562 | 0 | 0.06472 | 0.08108 |
+| Aligned · plug-in | 945 | 94 | 0.07659 | 0.08108 |
+
+The separate-interval rule installed zero edits on both populations. Paired comparisons installed at least two successive edits on 19 isotropic and 143 aligned instances. The plug-in rule ended below the initial policy on 50 and 11 instances respectively. Its higher average reward shows the cost of requiring improvement on *every* compatible state. The aligned population has retained-vector length uniform on $[.80,.98]$. The isotropic population is uniformly oriented on the unit sphere in $\mathbb R^7$. All scores use exact expected rewards.
+:::
+
+::: {.page}
+## 11. A proposer rewrites its proposal rule
+
+The proposal rule is a dictionary of six linearly independent six-bit words. A word edits a decision table by bitwise XOR. The proposer applies exactly the same operation to its own dictionary, replacing one word $g_i$ with $g_i\oplus g_j$ for $i\ne j$. The edited dictionary generates both subsequent table edits and subsequent dictionary edits. Each replacement preserves binary rank by elementary row addition. Its reachable tables are the same, while the proposals reachable within a fixed search budget change.
+
+
+--- Part 10 ---
+
+A deployed dictionary gets three rounds of six candidate evaluations per instance. It installs a table edit only if its paired lower gain is positive. To compare two dictionaries on the same 512 calibration records, the compiler runs each and evaluates the paired difference of their terminal policies on each record. A replacement must have positive **mean lower gain** on that panel. Since the states on separate panel entries may vary independently, the mean bound is sharp for that panel. Individual tasks can regress when the proposer changes.
+
+Four search rules each receive 30 candidate dictionaries per generation for eight generations. One enumerates all elementary self-edits. Two others sample chains of exactly two or three legal self-edits per candidate. An external baseline proposes uniformly sampled ordered binary bases. All start from the six singleton words. Isotropic and shifted test panels, each with 2,048 fresh states, take no part in promotion.
+
+| Search rule | Installs | Held-out mean Δ | Shifted mean Δ | Held-out regressions |
+|:--|--:|--:|--:|--:|
+| One elementary self-edit | 0 | 0.00000 | 0.00000 | 0 |
+| Two successive self-edits | 4 | +0.02433 | +0.00749 | 91 |
+| Three successive self-edits | 2 | +0.01303 | +0.00615 | 68 |
+| External random basis | 1 | +0.02005 | +0.00256 | 150 |
+
+Each Δ compares the final proposer with its initial singleton dictionary. The two-edit proposer improved the held-out mean task gain from $0.01355$ to $0.03789$ above the initial all-positive decision policy. Its final words, encoded as integers with context 0 in the least-significant bit, were $(12,2,23,8,13,52)$. They alter which groups of decisions the proposer can reach using one evaluation.
+
+**Interpretation.** The one-edit experiment stalled. The two- and three-edit comparisons were added to investigate that result and are exploratory. The test panels were reused across reported variants. On the shifted panel the two-edit proposer had 401 regressions and its mean lower bound was negative, despite a positive observed mean. This is bounded improvement of a proposal mechanism on a synthetic utility task. The calibration guarantee applies to its own panel. The experiments establish neither open-ended capability growth nor superiority to general search algorithms.
+:::
+
+
+::: {.page}
+## 11.1. Twenty fresh trials of proposal search
+
+The four search rules, memory interface, promotion threshold, candidate budget and state generators were frozen after the exploratory run. Each of 20 subsequent trials drew a new calibration panel of 512 states, independent isotropic and shifted panels of 2,048 states each, and a new proposal seed. The four methods shared the panels within a trial. Each plotted point represents a full trial.
+
+![](figures/proposer_replications.svg)
+
+<div class="caption"><b>Figure 3.</b> Change in held-out mean reward relative to the initial singleton proposer. Each dot is one trial and each diamond is the mean over 20 trials. The horizontal scales differ to show the smaller changes after the shift.</div>
+
+
+--- Part 11 ---
+
+| Search rule | Mean installs | Isotropic gain | Shifted gain | Isotropic trials improved |
+|:--|--:|--:|--:|--:|
+| One elementary self-edit | 0.25 | +0.00145 | +0.00059 | 3/20 |
+| Two successive self-edits | 2.30 | +0.01907 | +0.00554 | 20/20 |
+| Three successive self-edits | 1.85 | +0.01767 | +0.00530 | 20/20 |
+| External random basis | 1.00 | +0.02078 | +0.00212 | 20/20 |
+
+The two-edit proposer improved the held-out isotropic mean in every trial, with gains from $0.01224$ to $0.02657$ on the 0–1 reward scale. It exceeded the random-basis baseline on 9 of 20 isotropic panels and 16 of 20 shifted panels. The mean paired difference against random search was $-0.00171$ with standard error $0.00108$ on the isotropic panels and $+0.00342$ with standard error $0.00077$ after the shift. Standard errors use paired trial differences.
+
+Across replications, the two-edit gate had a positive mean certified lower bound on all 20 isotropic test panels. On all 20 shifted panels its mean lower bound was negative even though the observed mean gain was positive each time. On an average isotropic panel, 81.55 of 2,048 individual tasks earned less from the final proposer than from the initial one. Individual task edits retain their per-instance guarantee.
+
+The two search algorithms exchange their average ranking across these distributions.
+:::
+
+::: {.page}
+## 12. Nonlinear writes and classical learners
+
+**Feedback in the quantum preparation.** In Theorem 2 the entire preparation term $\sum_a p_{s,a}\sigma_{s,a}$ can be replaced by an arbitrary, known density-valued function $S_s(p_0,\ldots,p_s)$ of the available history. With external $q_s,U_s,M_{s,a}$ the same sharp formula holds for every initial state. The proof reconstructs each $C_s$ from earlier probabilities alone. The triangular mapping and both indistinguishable witnesses therefore survive this change. On an ensemble, estimating expectations and feeding them into a classical controller is an additional physical operation. A nonlinear expectation-dependent update generally has no interpretation as a linear channel acting on one unknown copy. The raw-channel noise theorem in §4 assumes prescribed linear channels.
+
+
+--- Part 12 ---
+
+**Classical analogue.** A recurrent learner can keep its unpredictable writes entirely within a logged interface. Let its initial state $x_0$ be in the Euclidean ball of radius $r$. Fix public matrices $T_s,M_s$ and known functions $f_s$. Consider the logged updates
+$$
+y_s=M_s x_s,\qquad x_{s+1}=T_s x_s+f_s(y_0,\ldots,y_s).
+$$
+The functions can generate nonlinear write vectors or use training rules whose complete inputs and controller state are available in the log. Define $D_0=I$, $D_s=T_{s-1}\cdots T_0$ and $\mathcal W=\operatorname{span}_{s<T}\operatorname{im}(D_s^\top M_s^\top)$. For any new linear read $a^\top x_T$ the exact minimax error is
+$$
+r\,\|(I-P_{\mathcal W})D_T^\top a\|_2 .
+$$
+Indeed write $x_s=c_s+D_s x_0$ with $c_s$ computable recursively from the observed history. Subtracting $M_s c_s$ exposes exactly the linear measurements of $x_0$ spanning $\mathcal W$, and conversely recovers the original record in order. Projection onto this space gives a decoder. The two initial vectors with length $r$ along opposite residual directions give the matching lower bound. No inverse of $T_s$ is required. In a 24-dimensional check with five nonlinear writes, two initial states matched every recorded scalar within $2.5\times10^{-16}$ and attained half a query gap of $0.7806841360$, equal to the predicted radius.
+
+**Which AI state this covers.** The calculation applies to logged linear reads of recurrent state and arbitrary writes controlled by that history, including a changed terminal read head or a difference of two such heads. If an update newly branches on an unlogged quantity, two states previously giving the same record can take different paths. If the reward is nonlinear in unknown state, its conditional extrema still define the right decision problem, but the scalar spectral formula generally requires a different optimization. The classical specialization makes the computational claim independent of access to quantum hardware.
+
+**Relation to the original architecture.** Version 1 described exact observability closure, compatible nonlinear training and a conserved component plus a finite renewal history. Its update gate required new evidence when an erased coordinate became visible. The present results assign an exact price to proceeding with the record already held, construct states that attain that price, and show when comparing two proposed programs needs fewer retained distinctions than evaluating each program in isolation.
+:::
+
+::: {.page}
+## 13. Audit details and resource costs
+
+**A noisy witness in closed form.** Take one qubit, $q=.8$, identity unitary, and a $Z$ measurement whose outcomes prepare the corresponding $Z$ eigenstates. The target $0.8X+0.6Z$ pulls back to $0.64X+0.6Z$. With signed-mean error bounded by $\delta=.12$, §4 minimizes $\sqrt{0.64^2+(0.6-c)^2}+\delta|c|$. The optimum has $c=0.6-0.64\delta/\sqrt{1-\delta^2}$. Its value $0.64\sqrt{1-\delta^2}+0.6\delta$ is attained by opposite Bloch vectors $(\sqrt{1-\delta^2},0,\delta)$. Their true records are $\pm\delta$, both compatible with a logged zero.
+
+
+--- Part 13 ---
+
+**Scientific computation.** The independent quantum checks use a smoothed spectral-norm objective to find coefficients. Each set of coefficients gives an operator-norm upper estimate regardless of optimization convergence. A Hermitian dual candidate is separately projected off the measured span and normalized in trace norm. Its objective gives a lower estimate. The resulting states are checked for trace, positivity, matching records and terminal gap. The reusable compiler returns affine coefficients, an uncertainty interval and a pair of ambiguity witnesses for a supplied sequence of channels. The script also tests all 63 nonempty supports of the six-direction frame, constructs physical witnesses for each support, and exercises the weighted-budget formula at every rank.
+
+| Quantity | Representation or cost |
+|:--|:--|
+| Per decision instance, gain-relevant baseline | Six float64 means, 48 bytes |
+| Per decision instance, compressed record | Three float64 means, 24 bytes |
+| Shared icosahedral read matrix | 18 float64 entries, 144 bytes |
+| Decision policy | Six bits of content, one packed byte is sufficient |
+| Proposal dictionary | Six six-bit words, six bytes if each is stored in one byte |
+| General quantum log | $\sum_s(k_s-1)$ independent probabilities, plus the realized control choices where required |
+| Generic quantum certificate | Dense $D\times D$ operators, spectral decompositions and optimization workspace |
+
+For $N$ task instances the gain-relevant signal-payload ratio, charging the fixed frame only to the compressed side, is $48N/(24N+144)$. It exceeds one at $N=7$ and approaches two. At 1,024 instances the ratio is 1.99. Policies, solver workspace and evaluation buffers are excluded from this selected ratio. The NumPy reference code uses unpacked tables and retains scoring states offline. No process or GPU peak-memory reduction was measured. A simulator that must generate the observed probabilities may still need a dense state. The generic certificate is attractive only where its cost can be justified or structure permits a cheaper implementation.
+
+**Accounting for search.** Each meta-search rule was allowed 240 candidate-dictionary evaluations, each across 512 calibration instances. With 18 task candidate checks per deployment, this is 2,211,840 task checks for candidate dictionaries, plus incumbent initialization, panel comparisons, test scoring and proposal generation. The search counts match across methods. Constructing a random basis, a one-edit neighbor and a chain of edits has different computational cost. The fresh-seed repetitions and their paired comparisons appear in §11.1.
+:::
+
+::: {.page}
+## 14. Provenance and references
+
+The contributions developed here are the sharp post-hoc formula for a switched and fully observed renewal record, its operational width law for pre-rewrite memory, and a paired program-change test with physical ambiguity witnesses. The geometric ingredients have prior literature. The equal-axis width and the two-erasure frame optimum are known mathematical facts. The contribution is their exact realization as the memory requirement of this query-and-update model. The literature search does not establish priority for the full combination.
+
+
+--- Part 14 ---
+
+The driving research question came from the November 19 Xyrenū ∥ Qhal-Σ manuscript and its theme of retained invariants. Current results require only the finite-dimensional definitions and assumptions specified here. The successor study, simulations and executable verification were generated by an AI assistant under the author credit shown on the first page. All numerical evidence is classical simulation or synthetic policy evaluation.
+
+<div class="refs">
+
+**[1]** S. Foucart. *Optimal Prediction of Vector-Valued Functions from Point Samples*, §2.1. The overview distinguishes scalar global and local optimal recovery and describes optimal affine estimators on convex classes. [Author manuscript](https://foucart.github.io/publi/OR_Multivalued_v_final.pdf)
+
+**[2]** A. C. Keith, C. H. Baldwin, S. Glancy and E. Knill. *Joint Quantum-State and Measurement Tomography with Incomplete Measurements*. Physical Review A 98, 042318 (2018). Compatible-state semidefinite bounds on expectation values. [DOI](https://doi.org/10.1103/PhysRevA.98.042318)
+
+**[3]** A. Czerwiński. *Quantum state tomography with informationally complete POVMs generated in the time domain*. Quantum Information Processing (2021). [DOI](https://doi.org/10.1007/s11128-021-03045-9)
+
+**[4]** S. Wehner and A. Winter. *Higher entropic uncertainty relations for anti-commuting observables*. Journal of Mathematical Physics 49, 062105 (2008). [arXiv](https://arxiv.org/abs/0710.1185)
+
+**[5]** B. G. Bodmann and V. I. Paulsen. *Frames, graphs and erasures*. Linear Algebra and its Applications 404, 118–146 (2005). [DOI](https://doi.org/10.1016/j.laa.2005.02.016)
+
+**[6]** B. Bertini, P. Kos and T. Prosen. *Exact Spectral Form Factor in a Minimal Model of Many-Body Quantum Chaos*. Physical Review Letters 121, 264101 (2018). The present four-site switching experiment uses a different finite circuit and diagnostic. [DOI](https://doi.org/10.1103/PhysRevLett.121.264101)
+
+**[7]** B. Vacchini. *Quantum renewal processes*. Scientific Reports 10, 5592 (2020). Background on completely positive renewal dynamics. [DOI](https://doi.org/10.1038/s41598-020-62260-z)
+
+**[8]** T. Grigoletto, L. Viola and F. Ticozzi. *Model Reduction for Controlled Quantum Markov Dynamics*. Background on exact reduction for controlled channels. [arXiv](https://arxiv.org/abs/2510.25546)
+
+**[9]** A. Olevskii and A. Ulanovskii. *Approximation of discrete functions and size of spectrum* (2009). Includes the classical octahedron width used in the equal-axis case. [Manuscript](https://www.mathnet.ru/links/1457b518e3f59c426e357be034e99134/aa1168.pdf)
+
+</div>
+
+**Reproduction.** The companion archive contains this manuscript, its editable source, the experiment and replication scripts, numerical outputs and figure sources. The included README gives the exact commands and dependencies. No external training set, proprietary model or quantum device is needed.
+:::

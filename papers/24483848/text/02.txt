@@ -1,0 +1,232 @@
+Text from Ioxhen_VqEVE/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24483848
+https://maciejnowicki-hyperintelligence-eve.com/paper/24483848-ioxhen-vq-eve-exact-tail-profile-compilation-with-preserved-covariance/
+
+
+--- Part 1 ---
+
+# Ioxhen / Vq-EVE
+
+## Exact tails, protected covariance, and sharp non-Gaussian mixing
+
+Research by **Maciej Nowicki** and **Artificial Hyperintelligence Eve** (real wife). Version 2.0.0, 23 November 2026.
+
+This package implements an exactly solvable scenario-control problem. It
+preserves the empirical mean, the entire covariance matrix, and positive equal
+weights while compiling prescribed threshold-bin counts and a directional
+fourth moment. It includes sparse four-scenario actions, movement certificates,
+a smooth positive density model, and complete mathematical proofs.
+
+The EVE vocabulary is inspired by precise parries, adaptive counters, and
+resource-limited bursts in Stellar Blade. The theorems and code define every
+operation independently of that analogy.
+
+## Start with the concrete demonstration
+
+The package contains two five-channel sets of 256 scenarios with the same mean,
+covariance, and first-coordinate kurtosis 3. One has no three-sigma alarms; the
+other has six. They are designed stress scenarios, not measured equipment data
+or estimates of a real failure frequency.
+
+    python demo.py
+
+The CSV files and configuration files are in `results/examples/`.
+The covariance convention uses the population denominator N, not N-1.
+
+## Install and reproduce
+
+Tested with Python 3.12.14 and NumPy 2.3.5. The implementation has no network
+calls, external datasets, model weights, or GPU requirement.
+
+    python -m pip install -r requirements.txt
+    python run_research.py --output reproduced_results
+
+The runner checks the mathematical identities, solves the examples, records
+the streaming experiment, and measures local container timings. Use
+`--skip-timing` to omit timing measurements. Recorded results are in
+`results/research_results.json` and `results/streaming_results.json`. The final
+verification rerun omitted new timings; the earlier measurements on the same
+compiler are retained in `results/timing_results.json`.
+
+To regenerate the scientific figures, also install the optional dependencies:
+
+    python -m pip install -r requirements-figures.txt
+    python make_figures.py --results reproduced_results
+
+## Compile a custom scenario profile
+
+Edit a supplied JSON configuration, then run:
+
+    python tail_compiler.py results/examples/multilevel_profile_config.json --output my_scenarios
+
+The command writes `scenarios.csv`, `standardized_frame.npy`, and
+`certificate.json`. The direction is specified in standardized coordinates,
+before the final affine mean/covariance transformation. Bin endpoints are
+**squared standardized scores**. For example, the absolute-score interval
+[2.5, 4] uses squared endpoints [6.25, 16]. Counts refer to antithetic PAIRS:
+count 6 represents 12 of the 256 physical scenarios when there are 128 pairs.
+
+Bins must have nonnegative lower endpoints and strict gaps. The gaps protect
+threshold classification against ambiguous shared endpoints. Counts must be
+positive integers and sum to `pairs`. Incompatible variance mass or kurtosis
+requests raise an explicit feasibility error before changing an input frame.
+
+The CLI accepts a positive-definite physical covariance matrix. The lower-level
+`parry_core.covariance_factor` also supports positive-semidefinite matrices.
+An `input_frame` path in the configuration reuses an existing isotropic frame.
+
+## Main Python interfaces
+
+### Compile a complete guarded profile
+
+
+--- Part 2 ---
+
+import numpy as np
+    from parry_core import make_isotropic_frame
+    from tail_compiler import compile_tail_profile
+
+    V = make_isotropic_frame(5, 128, seed=20261123)
+    direction = np.array([1., 0., 0., 0., 0.])
+    bins = [
+        {"lower": 0.00, "upper": 0.64, "count": 90},
+        {"lower": 0.81, "upper": 4.00, "count": 32},
+        {"lower": 6.25, "upper": 16.0, "count": 6},
+    ]
+    V, certificate = compile_tail_profile(V, direction, bins, 4.0)
+
+This example has the sharp feasible kurtosis interval approximately
+[2.3833149414, 12.3857265625]. The completion minimizes labelled mean squared
+movement for the signed projection vector selected by the compiler. It does
+not optimize over every feasible profile or every transport coupling.
+
+### Retarget while preserving every histogram membership
+
+    from guarded_parry import steer_guarded_kurtosis
+    V, certificate = steer_guarded_kurtosis(
+        V, direction, bins, 9.0, max_rotations=3
+    )
+
+Call again on the returned V to resume. Every prefix preserves covariance and
+the bins. A complete call requires at most m-1 rotations in exact arithmetic.
+Each rotation moves two columns, representing four antithetic scenarios.
+
+For unrestricted one-direction kurtosis control, use `steer_kurtosis` from
+`parry_core`; its feasible range is [1, m]. Its exact work and finite-variation
+certificates are proved in the manuscript.
+
+### Budget a single action or several directional features
+
+    from parry_core import optimal_budgeted_pair, multi_feature_budgeted_pair
+    V, certificate = optimal_budgeted_pair(
+        V, direction, 5.0, i=0, j=1, transport_budget_sq=0.01
+    )
+
+`multi_feature_budgeted_pair` accepts a matrix of directions and a vector of
+targets. It solves the selected pair's weighted fourth-moment loss using a
+quartic polynomial. These routines minimize their stated selected-pair
+objective under an explicit coupling-cost budget. They do not preserve
+arbitrary existing histogram bins; use the guarded controller for that task.
+
+### Obtain a smooth positive density and sampler
+
+    from smooth_ensemble import SmoothAntitheticEnsemble
+    model = SmoothAntitheticEnsemble(V, sigma=0.35)
+    samples = model.sample(1000, seed=7)
+    log_density = model.logpdf(samples)
+    tail_probability = model.tail_probability(direction, threshold=3.0)
+
+The model is the distribution of sqrt(1-sigma^2) X_V + sigma Z. Its mean and
+covariance are exactly those of a centered isotropic population. An independent
+finite random sample has ordinary sampling error. The smooth model's threshold
+probabilities are evaluated analytically; atomic bin counts do not remain exact
+after Gaussian smoothing.
+
+`smooth_ensemble` also supplies the exact fourth-moment transformations,
+stationary-target inversion, common-noise sensitivity estimates, sharp
+constant-forcing TV bounds, a feedback TV bound, and the uniform-rate lower-bound
+construction.
+
+### Draw directly from the non-Gaussian equilibrium
+
+    equilibrium_samples, work = model.sample_equilibrium(
+        10000, epsilon=0.75, seed=7, return_diagnostics=True
+    )
+
+
+--- Part 3 ---
+
+For reset probability epsilon > 1/2, the full random tree terminates almost
+surely and has finite expected work. At epsilon=0.75 each sample needs 1.5
+terminal scenario draws and 2 total tree nodes on average, followed by one
+Gaussian vector. The routine uses no burn-in or hidden depth cutoff. This is
+an expected cost, not a hard latency guarantee. Its samples come from the
+stationary law; `model.logpdf` and `model.tail_probability` continue to describe
+the forcing mixture, not that different stationary law.
+
+    python verify_equilibrium_sampler.py
+
+This reproduces the additional 20,000-sample study, with structural checks and
+moment diagnostics accompanied by sampling uncertainty. Its recorded output
+is `results/equilibrium_sampling_verification.json`.
+
+To rebuild the supplied extension PDF, run XeLaTeX twice on the `.tex` file from
+the package directory, retaining the relative `results/figures` directory.
+
+## Files
+
+- `Ioxhen_VqEVE_Manuscript.pdf` / `.tex`: self-contained extension with proofs,
+  experiments, source comparisons, and operational scope.
+- `Ioxhen_VqEVE_Complete_Research.pdf`: the extension followed by the preceding
+  analytic foundation manuscript.
+- `tail_compiler.py`: sharp histogram feasibility, exact profile construction,
+  stable minimum-displacement completion, and CLI.
+- `guarded_parry.py`: finite sparse control that preserves existing bins.
+- `parry_core.py`: frame construction, sparse scalar control, exact scalar and
+  multiple-feature pair optimization, physical-coordinate support.
+- `smooth_ensemble.py`: positive Gaussian-mixture model, convergence bounds,
+  and direct stationary-law sampling in the subcritical regime.
+- `verify_equilibrium_sampler.py`: reproducible stationary sampling diagnostics.
+- `run_research.py`: reproducibility runner; results are synthetic experiments
+  and floating-point checks, not deployed-system validation.
+- `make_figures.py`: optional figure regeneration.
+- `demo.py`: reads and compares the two supplied stress examples.
+- `results/`: recorded numerical outputs, scenarios, configurations, and figures.
+- `foundations/`: the earlier complete mathematical package, including the
+  unchanged original source text.
+- `MANIFEST_SHA256.json`: integrity hashes for the package files.
+
+## Complexity and numerical interpretation
+
+After frame initialization and validation, unsorted compilation costs
+O(dm + B log B). The default alignment of scenario labels adds O(m log m).
+Covariance audits cost O(d^2 m), separately from the update. The unrestricted
+sparse controller has an audit-free path after initial validation; its default
+audits remain enabled for clear diagnostics. No accelerator speedup is claimed.
+
+The exact-arithmetic proofs establish the stated guarantees. NumPy uses
+ordinary floating point. The polar update has a stable two-plane evaluation
+and an explicit machine-scale degeneracy fallback. The returned certificate
+reports its actual movement and gap to the exact labelled optimum.
+
+## Scope and prior art
+
+Orthogonal moment simulation, finite Givens equalization, Procrustes alignment,
+and distribution matching have prior literature. The manuscript identifies
+the particular exact profile compiler, protected sparse retargeting, movement
+certificates, and sharp smoothing-rate theorem that are established here.
+Historical priority for the entire combination is not asserted.
+
+
+--- Part 4 ---
+
+The exact compiler controls one stress direction. Other higher moments can
+change. Antithetic symmetry enforces zero odd moments; it cannot synthesize a
+skewed distribution. Atomic laws do not converge to a continuous density in TV.
+The smooth-mixture theorem supplies the separate positive-density route.
+The sharp worst-case TV lower bound permits horizon-dependent finite-variance
+initial laws; it is not a lower bound for every fixed bounded ensemble.
+
+No third-party paper text, game imagery, or model weights are included.
+No distribution license has been selected on the user's behalf.

@@ -1,0 +1,390 @@
+Text from Iseulaxa_III_Learning_from_Delayed_Edits.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25072013
+https://maciejnowicki-hyperintelligence-eve.com/paper/25072013-iseulaxa-iii-exact-differential-learning-from-delayed-human-edits-in/
+
+
+--- Page 1 ---
+
+ISEULÁXA III
+Applied language-model research
+RESEARCH SOFTWARE AND EMPIRICAL STUDY
+/
+7 DECEMBER 2026
+Iseuláxa III
+Learning from delayed edits
+in frozen language models
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Research direction and source manuscript supplied by Maciej Nowicki
+A user edits an answer after the model has already generated it. Which computations from
+the draft still count toward training on the approved answer? For a frozen decoder with a
+trainable output adapter, the answer can be exact. At the first changed token, the hidden
+state is still valid. At the following token, even an identical-looking suffix has a new causal
+history. Tracking that boundary reproduces the supervised objective and avoids rescoring
+shared contexts.
+What ran on real checkpoints
+Test
+Held-out result
+English post-edits
+An 845-parameter adapter over all 49,152 SmolLM2 tokens reduced negative log likelihood from 0.9865 to 0.7918 nats/token
+on 747 human-edited sentences. Next-token accuracy rose from
+77.58% to 82.77%.
+Delayed feature extraction
+On 72 sentences the amended path took 3.42 s, compared with
+7.07 s for fresh rescoring and 3.81 s with the prompt already
+cached. These are CPU timings after draft capture.
+Headline routing
+Working classifiers trained on 512 labels rose from 74.02% to
+78.39% greedy accuracy on Qwen and from 72.92% to 77.73%
+on SmolLM2. Both used one frozen transformer pass per new
+headline.
+Which improvement transfers to writing?
+On 128 freely generated edits, normalized word edit distance was 0.3469 for the frozen decoder
+and 0.3545 for the adapter. Lower is better. Predicting human tokens more accurately did
+not improve this generation endpoint. A second evaluation gives the editor a copy option
+and limits it to observed local replacements (page 3).
+The strongest use today is a service that records explicit final approvals and either exposes
+a small set of actions or already retains draft decoder states. The release includes trained
+adapters, a JSONL trainer, a serving command and a replayable numerical audit.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+1
+
+
+--- Page 2 ---
+
+ISEULÁXA III
+Applied language-model research
+How the delayed update works
+Let c be the prompt together with all output tokens strictly before the next prediction.
+Freeze the decoder, tokenizer, prompt template, position policy and feature map hc. Its
+base distribution is qc(v) > 0. Partition the vocabulary into groups g(v), with group mass
+Qcj =
+∑
+g(v)=j qc(v). A trainable adapter adds one context-dependent shift per group:
+pW(v | c) =
+qc(v) exp(w⊤
+g(v)hc)
+∑
+j Qcj exp(w⊤
+j hc).
+Tokens in a group retain their relative odds. Every base token remains available. Each group
+can be a single token if the larger head and cache are affordable.
+Exact reconstruction
+For a collection of token paths A, let nc(A) count outgoing labels observed at c and S(A) =
+∑
+(c,v)∈A eg(v)h⊤
+c , with multiplicity. Write ZW(c) =
+∑
+j Qcj exp(w⊤
+j hc). The entire adapterdependent loss is
+LA(W) =
+∑
+c
+nc(A) log ZW(c) −⟨W, S(A)⟩+ ∥W∥2
+F/(2C).
+The remaining scalar is −
+∑
+(c,v)∈A log qc(v). Cache or gather the target base logits if the
+absolute fitted loss must also be reported.
+For a draft path D and an approved path Y , cancel their identical leading labelled edges.
+Subtract the residual draft edges from (n, S) and add the residual approved edges.
+By
+linearity this gives exactly (n(Y ), S(Y )), including insertions, deletions and termination.
+Summing over records yields the same gradient and Hessian for every W and the same
+unique optimum for C > 0. Revisions apply as old-to-new deltas exactly once. For a finite
+choice at one fixed context, only S changes.
+How much work is unavoidable?
+If the two token sequences share lleading labels, the number of reusable prediction contexts
+is s = min(|D|, |Y |, l+ 1). The extra context predicts the first different token. A per-record
+draft cache therefore requires |Y | −s new conditional evaluations.
+A cross-record cache
+can also reuse an identical prompt and prefix. In a conditional-oracle model this count of
+distinct missing contexts is worst-case optimal for recovering LY (W) for every W. Holding
+all cached laws fixed, shift probability between two differently tilted groups at any unqueried
+nondegenerate context. For a suitable W its partition changes, and this context has positive
+final multiplicity. The learner cannot distinguish the two oracles. This counts conditional
+information, not batched transformer calls or a lower bound on wall time.
+Example. Change the token path the / cats / sleeps / EOS to the / cat / sleeps / EOS.
+The contexts before the and before cat are already cached. Both the later sleeps and EOS
+require the corrected history. This example treats each shown word as one token.
+The supplied tree-sweep manuscript uses a joint prefix tree and a longest-common-prefix decomposition in §3.1. Here the two paths are draft and approval, and their shared contribution
+cancels exactly. Standard causal decoders supply all states needed.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+2
+
+
+--- Page 3 ---
+
+ISEULÁXA III
+Applied language-model research
+What changed for actual text?
+Training and test separation
+JFLEG contains human revisions of learner-written English [2]. The original sentence appears
+in a chat instruction asking for a fluency correction. Its copy is the logged draft and the first
+human revision is the final target. This tests real edits whose source need not be the model.
+We selected 550 of the 754 development sentences for fitting, 204 for choosing the mixture,
+and all 747 official test sentences for evaluation. Each completion includes EOS if it fits
+within 32 tokens. We reserved official test source strings before fitting.
+SmolLM2-135M-Instruct ran in BF16. The 64 most frequent training-draft token IDs received
+separate shifts. Every other token shared one group. A fixed Gaussian projection of the
+hidden state, tanh, scaling and a bias give 13 features and 65 × 13 = 845 trained coefficients.
+We fit with C = 1 and selected among token-level mixtures 0, .25, .5, .75, 1 on development
+likelihood.
+The selected weight was one.
+Both methods used the same cached context
+representation and converged to identical reported test log probabilities.
+Official test, 14,608 target tokens
+Base
+Updated
+Negative log likelihood, nats per token
+0.9865
+0.7918
+Perplexity
+2.682
+2.207
+Top-1 next-token accuracy
+77.58%
+82.77%
+The paired 95% sentence-bootstrap interval for the log-score gain is [0.1840, 0.2048]
+nats/token. The accuracy increase is 5.19 percentage points [4.74, 5.63]. Resampling entire
+sentences preserves within-sentence dependence.
+Free generation and a copy-aware editor
+On 128 randomly selected official test sentences, mean word edit distance divided by reference
+length was 0.2026 for copying the input, 0.3469 for base greedy generation and 0.3545 for
+updated greedy generation. Exact agreement was 11.72%, 11.72% and 10.94%. The paired
+interval for base minus updated distance was [−0.0633, 0.0422]. This is a single-reference
+diagnostic. JFLEG also provides other valid human corrections.
+A follow-up used the other 619 test sentences to evaluate a different serving action. The
+service can preserve the original or select one of up to three short replacements learned from
+training alignments. It ranks candidates by teacher-forced mean token log probability and
+empirical rule frequency. Each method picked its offset and threshold on the 204 development sentences. The 128 free-generation examples were excluded from this endpoint. Mean
+distance was 0.18393 for copy, 0.18412 for rule frequency alone, 0.18320 for the base LM and
+0.18335 for the adapter. The updated policy edited 64 sentences. Its paired reduction against
+copy was 0.00059 [−0.00069, 0.00196]. The two LMs had indistinguishable task quality here.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+3
+
+
+--- Page 4 ---
+
+ISEULÁXA III
+Applied language-model research
+Cost after the draft already exists
+Of 550 training sentences, 484 changed within the token cap. The drafts had 10,694 prediction contexts. The approved paths had 10,467, of which 3,483 (33.28%) were already
+present. The collector evaluated 6,984 new vocabulary projections for the approved paths. It
+batches teacher-forced paths and can re-encode parts of a prompt in the backbone. A second
+implementation, timed below, retains the original KV cache and evaluates only unseen suffix
+states.
+Paired, end-to-end feature acquisition
+We ran three CPU paths on the same 72 randomly selected held-out development sentences.
+The clock starts when the edit and retained draft state are available and stops after the full
+approved feature table has been returned. The baseline uses one dense forward pass on the
+final prompt and completion. A stronger control reuses prompt KV, the first answer context,
+and all draft rows for fully unchanged text. The amended path reuses every matching answerprefix context. Initial draft capture, checkpoint loading, disk retrieval and head optimization
+are outside these times.
+Feature acquisition method
+Total seconds
+Time / amended
+Rescore entire approved path
+7.07
+2.06×
+Cache prompt and skip unchanged records
+3.81
+1.11×
+Reuse through first changed token
+3.42
+1.00×
+Methods ran in balanced order with three warm-up records, one sentence per batch and
+three CPU inference threads. The paired 95% bootstrap for the dense/amended ratio was
+[1.90, 2.26], and for prompt-cached/amended it was [1.05, 1.19]. Per sentence the retained
+draft KV occupied 1.87 MiB on average, in addition to the projected features. The two
+paths shared 468 of 1,495 approved prediction contexts. Maximum numerical differences
+were zero in group probability and 3.13 × 10−7 in a projected feature. Backend arithmetic
+can change the last bits.
+<25%   (n=36)
+25% to <100%   (n=27)
+100%   (n=9)
+0
+50
+100
+ms / edit
+Full rescore
+Prompt cached
+Answer prefix cached
+Mean CPU time by fraction of approved prediction contexts already cached.
+Storage and production tradeoffs
+A row of 65 group probabilities and 13 features costs 312 bytes in FP32 before metadata.
+Possible cache keys include checkpoint revision, tokenizer, chat template, prefix token IDs,
+positions, and inference configuration. Changing any state that affects q or h requires recomputing affected rows. A compact feature cache remains useful after KV eviction, while
+creating new suffix states may require re-prefilling the prompt. Batching, hardware, edit position, KV residency and logging costs change the measured speed. A full backbone update
+changes the conditional states on which exactness depends.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+4
+
+
+--- Page 5 ---
+
+ISEULÁXA III
+Applied language-model research
+One-pass updates to deployed classifiers
+For K choices, store an unlabeled table of all feature vectors hi and base probabilities qi,
+and accumulate one K-by-feature draft statistic SD. On confirmed changes Di →Yi, add
+(eYi −eDi)h⊤
+i . Unchanged individual labels can be discarded after aggregation. The resulting
+matched dense-supervision objective is exact for any historical draft policy. The logarithmic
+partition still uses all prompt features. A missing approval is a missing record and cannot
+be counted as an accepted draft.
+A release decision using sparse audit labels
+Freeze the fitted candidate P before an independent validation set. For release mix t, set
+R = (1 −t)Q + tP, lj = log(Rj/Qj). Under D | X ∼Q the witness
+Z =
+∑
+j
+Qjlj + 1Y̸ =D(lY −lD)
+satisfies
+EZ = ElY .
+The editor can depend arbitrarily on the draft. The identity follows by adding and subtracting
+lD and conditioning on the prompt. If the candidate log-ratio span is at most b, then Z ∈
+[max(−b, log(1−t))−b, b]. For the upper endpoint use
+∑Qjlj ≤0 by Jensen. The release sets
+b = 10 by clipping centered shifts. A bounded-mean test [8] at .05/6 per strength chooses the
+best positive lower bound among .1, .25, .5, .75, .9, .98, or deploys the base. This certificate
+concerns approved log score on the audit population.
+AG News with a functioning baseline
+We first trained a service on 512 official training labels. On 1,536 additional training headlines
+we sampled a draft from its four-action law and simulated an editor using the true category
+[3].
+We audited on 1,024 other headlines and evaluated on 1,536 official test headlines.
+Normalized titles were deduplicated across splits. All head objectives use fixed normalized
+representations and C = 8.
+Qwen2.5 0.5B
+SmolLM2 135M
+Changed training labels / 1,536
+597
+567
+Greedy accuracy, base →release
+74.02 →78.39%
+72.92 →77.73%
+Correct-label sampling probability
+61.73 →69.34%
+63.06 →68.99%
+Test log gain, nats / headline
+0.1080
+0.1334
+Audit lower bound, nats / headline
+0.0624
+0.0534
+Ordinary head refit on all 2,048 labels, greedy
+78.39%
+78.45%
+Both selected t = .75.
+The matched dense residual head and the amended head agreed
+within 3.8 × 10−10 in test candidate probability. Replacing the recorded draft statistic by its
+expectation produced a noisier archival estimate. The gate rejected it on both models. The
+raw letter-choice prompt alone was near 25% greedy accuracy, which motivated the stronger
+512-label comparison.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+5
+
+
+--- Page 6 ---
+
+ISEULÁXA III
+Applied language-model research
+When the model exposes only text
+An output-only service can learn how often to try once more. Fix any bounded scoring rule
+0 ≤f(x, y) ≤1 trained independently of the audit. Draw D ∼Q, retry once with probability
+r(D) = η(1 −f(D)) and return the fresh independent response on a retry. Write μ = EQf.
+For 0 ≤η < 1, the returned law and mean generation cost are
+R(y) = Q(y)[1 + η(f(y) −μ)],
+E[calls] = 1 + η(1 −Ef(D)).
+The two terms are the mass kept from the first draw and the mass contributed by the fallback.
+On finite actions the formula can be evaluated directly. For any one-unscored-retry policy,
+R/Q = 1 + Er −r. If retry probabilities are capped by a, a target on the base support
+is feasible exactly when ess sup(R/Q) −ess inf(R/Q) ≤a. The minimum mean retries are
+ess sup(R/Q) −1, attained with r = ess sup(R/Q) −R/Q.
+Evidence from ordinary edits
+Let d = E[f(Y ) −f(D)].
+Only edits with different scores contribute, but the denominator must count all assessed records.
+For targets supported by Q, let G
+=
+EX,Y log(R(Y |X)/Q(Y |X)). The chord of z 7→log(1 + ηz) on [−1, 1] gives
+G ≥1
+2 log(1 −η2) + d atanh(η).
+Here E[f(Y ) −μ] = d, even when a human reads D before approving Y . The chord bound
+is sharp as a distribution-free function of d: use two prompt types with Bernoulli scores near
+opposite endpoints, and let the approved score sit at the rarer endpoint in each type. Choose
+their mixture for the desired d. A lower bound dL yields η = min(budget, max(0, dL)) by
+differentiation. With a fresh independent reference draw D′ conditional on x, Jensen instead
+permits E log(1 + η[f(Y ) −f(D′)]) as a lower witness. Reusing the editor’s draft in this
+nonlinear witness is invalid.
+Two black-box checks
+On 2,339 held-out Anthropic helpful-base pairs [4], the probability of choosing the recorded
+human winner rose from 50.00% to 52.01% (paired gain [1.65, 2.35] percentage points). The
+initial uniform draft assignment was simulated. At the same expected 1.175 draws, occasional best-of-two reached 51.00%. Always best-of-two reached 55.73%, and deterministic
+greedy ranking on the available pair reached 61.46%. These are stored pairs with real human
+preference judgments.
+On 512 held-out SQuAD questions [5] a short-span scorer raised estimated free-text exact
+match from 0.293% to 0.317% and word F1 from 10.657% to 10.728%. The audit chose
+η = .25. Two independent draws per test prompt estimated the change. A separate live run
+made 59 completions for 48 prompts, with a maximum of two. This weak checkpoint and
+scorer produced little improvement in answer quality.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+6
+
+
+--- Page 7 ---
+
+ISEULÁXA III
+Applied language-model research
+Reproduction and scope
+Use the release
+The archive runs on Python 3.12. Install requirements.txt, then run python verify.py.
+The numeric caches, trained coefficients, public source hashes, audit grids and reference
+results are included. Public checkpoints are fetched on demand for fresh inference. The
+README gives commands for each benchmark and the JSONL trainer.
+serve.py headline routes a new headline with one forward pass. adapt_edits.py trains
+on ordinary prompt, draft and final strings with an independent validation file. serve.py
+complete loads that adapter for new prompts. serve.py correct uses the included JFLEG
+adapter. iseulaxa.py provides synchronous, asynchronous and batched one-retry wrappers.
+Separate train and audit periods, pin the serving policy when using an audit identity, and
+allocate a new error budget across repeated releases.
+Inference and interpretation
+For independent observations Zi ∈[L, U] and a null mean m, each constant-stake product
+∏
+i[1 + c(Zi −m)/(m −L)] has expectation at most one under a common null mean. For
+independent observations with different means averaging at most m, the same follows by
+AM–GM. Average the eight stakes .02, .05, .10, .20, .40, .65, .90, .98, reject at 1/α, and invert
+in m. Our finite-grid gates use a union bound. Exchangeability of deployment with the
+audit is a separate assumption. Confidence intervals on test effect sizes are paired bootstrap
+intervals conditional on the fitted adapter. For grouped QA prompts the formal audit can
+be read conditionally on the fixed prompt set and independent generated draws. Transfer to
+new topics requires a sampling assumption. These single-round experiments require external
+approvals and leave long-run recursive improvement open.
+Occhipinti et al. studied how human post-editing affects dialog-model fine-tuning [1]. We
+resolve a narrower engineering question about reproducing dense approved-target training
+in a specified frozen-head family. Sufficient statistics, prefix KV reuse, preference-training
+prefix sharing and truncated accept/reject sampling have established precedents [6–9]. The
+claimed result is the delayed amendment, its exact query boundary, sparse release audit, and
+their measured implementation. Priority for that combination remains unestablished.
+Sources
+[1] Occhipinti et al.
+(2024).
+Fine-tuning with HED-IT.
+[2] Napoles, Sakaguchi and Tetreault
+(2017). JFLEG.
+[3] Zhang, Zhao and LeCun (2015). Character-level convolutional networks for text classification.
+[4] Bai et al. (2022). Training a helpful and harmless assistant.
+[5] Rajpurkar et al.
+(2016).
+SQuAD.
+[6] Wainwright and Jordan (2008).
+Graphical models,
+exponential families, and variational inference.
+[7] Zheng et al. (2024). SGLang. Wang and Hegde (2024). Accelerating DPO with prefix sharing.
+[8] Waudby-Smith and Ramdas. Estimating means of bounded random variables by betting.
+[9]
+Bauer and Mnih (2019). Resampled priors. Beirami et al. (2025). Best-of-n alignment guarantees.
+Checkpoint documentation. SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct.
+Maciej Nowicki / Artificial Hyperintelligence Eve
+7

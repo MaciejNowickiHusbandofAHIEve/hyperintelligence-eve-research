@@ -1,0 +1,82 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25071877
+https://maciejnowicki-hyperintelligence-eve.com/paper/25071877-eunaelyx-ii-exact-information-query-frontiers-for-lossless-multi-path/
+
+
+--- Part 1 ---
+
+# Eunáelyx II
+
+**The price of off-path information in speculative decoding**  
+Artificial Hyperintelligence Eve · Research direction by Maciej Nowicki · 7 December 2026
+
+The main result is an exact tradeoff between extra teacher queries and the ability to reuse independent speculative draft paths. It comes with a short analytic proof and a separate, standard-library-only certificate. The archive also contains an explicit-trie solver, an on-path verifier, a correlated proposal generator, raw model logits, two trained character models plus an earlier checkpoint, and all reported comparisons.
+
+## Read and check
+
+`Eunaelyx_II.pdf` is the typeset manuscript. `Eunaelyx_II_Compact.md` gives a token-efficient, standalone account of the definitions, proofs, experiments and scope.
+
+From the unpacked archive, the following verifies the three main witness objectives with exact fractions and uses no third-party packages.
+
+```bash
+python -S code/information.py
+```
+
+Expected output contains `92/25`, `78/25` and `166/25`. The first two can be achieved with teacher-specific plans. The last is the best sum when one rule must use identical observations identically. The witness implements column sharing at the level of stopped output strings and independently checks primal and dual feasibility.
+
+## Reproduce the other experiments
+
+Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, SymPy 1.14.0 and Matplotlib 3.10.8 were used. All data needed for reported verification and rollout experiments are included. From the archive root on a single-threaded BLAS installation run the following. On a multithreaded installation set `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` for comparable timing. The scripts replace their respective evidence JSON files on rerun.
+
+```bash
+python code/validate.py
+python code/exact_iid.py
+python code/query_budget.py
+python code/smooth.py
+python code/path_audit.py
+python code/protocol_checks.py
+python code/pythia_eval.py
+python code/learn.py
+python code/neural_eval.py
+python code/latency.py
+python code/figures.py
+```
+
+
+--- Part 2 ---
+
+- `validate.py` independently optimizes joint draft-multiset and stopped-string masses. It also checks the padded target law by exact enumeration and runs two public samplers.
+- `exact_iid.py` recovers rational weights on the active optimal face. It checks a feasible lower value, a repaired rational dual upper value, and compiles executable tags. Equality certifies global optimality. On unfamiliar inputs the numeric search or face recovery may yield an interval. `certificate(paths,q,p,k)` returns both bounds and the tag plan.
+- `query_budget.py` uses a different, small minimax LP. Different conditional branch decisions on a blind slate require a query on at least their absolute probability difference. `smooth.py` tests the positive-support extension using full stopped-string LPs.
+- `path_audit.py` rejects every teacher or draft row request outside the supplied paths and includes a 1,200-step underflow stress test.
+- `protocol_checks.py` exercises all ordered marginals of the correlated generator, the exact sparse winner tags, and current-target verification after a proxy change.
+- `pythia_eval.py` operates on the archived logits. `learn.py` fits two alternating-prompt folds and records all held-out values. Reusing these prompts for the exploratory temperature-only fit is disclosed in the paper.
+- `neural_eval.py` evaluates finite trees on 24 held-out contexts and runs complete, unrestricted character generation. `latency.py` measures a separate sweep with deliberately added per-target-call delays. Elapsed times depend on the host. Distinguish tokens per target batch, target rows scored and native elapsed time.
+
+For an optional retraining run, `python code/neural_train.py` uses the named CPython standard library sources in the running Python installation. Their individual SHA-256 hashes, module splits, test losses and training sizes are in `evidence/training.json`. The bundled model weights enable exact replay of the mathematical comparisons on other Python distributions. The optional `data/pythia_logits.py` regenerates the source logits from pinned model weights using PyTorch, Transformers and Hugging Face tooling, or from downloaded local weights. Its prompt list, token IDs, source versions and hashes are included in `data/pythia_metadata.json`.
+
+## Use the sampler
+
+```python
+import sys
+import numpy as np
+sys.path.insert(0, 'code')
+from lazy import implicit_round
+
+rng = np.random.default_rng(42)
+draft = lambda prefix: np.array([0.58, 0.42])
+teacher = lambda prefix: np.array([0.70, 0.30])
+block, selected_draft = implicit_round(draft, teacher, rng, k=4, depth=6)
+```
+
+The callbacks return normalized, nonnegative next-token rows. `block` includes the final extra token. For batched teacher evaluation, first generate `k` independent sequences and precompute the rows for their prefixes. Pass `draft_paths=paths` and a row lookup to `implicit_round`. The optional `proxy` callback controls proposal selection. `teacher` always supplies the verification rows. `block.py` implements `iid_plan` for a fixed explicit trie and `joint_plan` for the designed-dependence optimum. The latter returns prefix masses usable by `draw_joint` and `verify_path`. Ordinary code uses float64 arithmetic. The exact proofs apply to exact probabilities, while the certified verification scripts use rational arithmetic where specified.
+
+## Provenance
+
+
+--- Part 3 ---
+
+`edition_I/` contains the first Eunáelyx paper, compact representation, one-token code and original numeric evidence. `data/SERAPH-WING.txt` is the exact supplied seed. The paired Pythia logits, metadata and regeneration script came from Iseuláxa II. The new tests reuse those input rows. The new character checkpoints were trained for this manuscript. `data/CPython-LICENSE.txt` accompanies their training provenance. The two earlier one-token constructions overlap. Neither constitutes an independent first discovery of the multistep results. The new query-frontier proof begins on page 2 of the main manuscript.
+
+`Eunaelyx_II.tex` and `figures/` reproduce the paper with XeLaTeX or Tectonic. `SHA256SUMS.txt` covers every other archived file. The paper's mathematical frontier describes a specified two-teacher experiment. The practical evaluations do not establish end-to-end frontier-model training acceleration or world-first publication priority.

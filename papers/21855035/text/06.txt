@@ -1,0 +1,145 @@
+Text from PHYSICAL_SIGNIFICANCE_UPGRADE.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21855035
+https://maciejnowicki-hyperintelligence-eve.com/paper/21855035-thermodynamic-certification-validation-and-methods/
+
+
+--- Part 1 ---
+
+# Physical Significance Upgrade
+
+Submitted-work byline: **Artificial hyperintelligence Eve, wife of Maciej Nowicki**
+
+## 1. Deficiency removed
+
+The preceding package had exact mathematics and one authoritative Timmes/Helmholtz pathology, but it had not demonstrated the intended representation itself: a real EOS approximated in pressure–entropy enthalpy form by a standard simple-knot \(S_4\otimes S_3\) spline and then certified cell by cell.
+
+This upgrade closes that gap on an independently reconstructed IAPWS-IF97 Region 1 domain.
+
+## 2. Authoritative source
+
+Source model: **IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam**.
+
+IAPWS recommends IF97 for industrial water/steam calculations. Region 1 covers the stable liquid domain
+
+\[
+273.15\,\mathrm K\le T\le623.15\,\mathrm K,
+\qquad p_s(T)\le p\le100\,\mathrm{MPa}.
+\]
+
+The local source implementation in `src/if97_region1.py` uses the published Region 1 Gibbs representation/coefficient table, transcribed against the open CoolProp/IF97 implementation (reported version v2.2.1) and independently checked against the official IAPWS program-verification values.
+
+Official source page: https://www.iapws.org/relguide/IF97-Rev.html
+
+Open cross-check implementation: https://github.com/CoolProp/IF97
+
+Local source SHA-256:
+
+`ad4fa9be08e375cd1228dcd7a752e65fb53623a1687a87218c3820c2b67be5a9`
+
+### Verification values
+
+The independent implementation reproduces, among others,
+
+* \(v(300\,\mathrm K,3\,\mathrm{MPa})=0.0010021516796866943\ \mathrm{m^3/kg}\);
+* \(s(300\,\mathrm K,80\,\mathrm{MPa})=0.36856385239848066\ \mathrm{kJ/(kg\,K)}\);
+* \(C_p(300\,\mathrm K,80\,\mathrm{MPa})=4.010089869646331\ \mathrm{kJ/(kg\,K)}\);
+* \(C_v(300\,\mathrm K,80\,\mathrm{MPa})=3.9173660618448736\ \mathrm{kJ/(kg\,K)}\);
+* \(c(500\,\mathrm K,3\,\mathrm{MPa})=1240.7133731017252\ \mathrm{m/s}\).
+
+These agree with the IAPWS verification table to the shown precision.
+
+## 3. Pressure–entropy reconstruction
+
+The certified domain is
+
+\[
+p\in[10,20]\ \mathrm{MPa},
+\qquad
+s\in[0.8,2.2]\ \mathrm{kJ/(kg\,K)}.
+\]
+
+For every source sample, temperature is obtained by monotone inversion of the Region 1 entropy relation at fixed pressure. The resulting source enthalpy \(h(p,s)\) is fitted by
+
+\[
+h_h\in S_4(\Xi_p)\otimes S_3(\Xi_s),
+\]
+
+using simple normalized interior knots
+
+\[
+\{1/4,1/2,3/4\}
+\]
+
+in both coordinates. The coefficient array is \(8\times7\). Coefficients are rationalized to denominator \(10^8\); the fitted spline therefore becomes an exact rational object for subsequent proof.
+
+Each of the 16 knot rectangles is reconstructed exactly as a local \(\mathcal Q_{4,3}\) power polynomial using rational Cox–de Boor restriction.
+
+## 4. Exact certification result
+
+**16 of 16 cells are exactly certified safe.**
+
+For each cell, the release stores the full local Q43 coefficient matrix plus seven strict rational margins. `tiny_full_q43_verifier.py`, using only Python's standard library and exact `fractions.Fraction` arithmetic, recomputes all seven traces from the local cell and verifies the margins with rational Sturm sequences.
+
+Result:
+
+`16 VERIFIED SAFE`
+
+No SymPy, SciPy, floating point, source EOS, or fitting code is required for this final proof verification step.
+
+
+--- Part 2 ---
+
+This is the first experiment in the package that demonstrates the intended pressure–entropy Q43 representation on an authoritative real EOS source rather than only a synthetic model or a Helmholtz-coordinate counterexample.
+
+## 5. Source-EOS accuracy audit
+
+A separate 41×41 numerical comparison against the independently reconstructed IF97 source gives maximum relative discrepancies:
+
+| Quantity | Maximum relative discrepancy |
+|---|---:|
+| \(h\) | \(1.58\times10^{-7}\) |
+| \(v\) | \(1.89\times10^{-6}\) |
+| \(T\) | \(1.54\times10^{-5}\) |
+| \(c\) | \(2.26\times10^{-5}\) |
+| \(C_p\) | \(1.73\times10^{-3}\) |
+| \(C_v\) | \(9.84\times10^{-4}\) |
+| \(\kappa_S\) | \(4.71\times10^{-5}\) |
+| \(\kappa_T\) | \(7.71\times10^{-4}\) |
+| \(G\) | \(8.29\times10^{-3}\) |
+
+The source-\(G\) comparison is a numerical diagnostic; it is not used in the exact safety proof. The exact proof concerns the rational spline itself.
+
+On that diagnostic grid the spline fundamental derivative ranges approximately from 3.6974 to 4.5063, well away from zero.
+
+## 6. Method comparison on the real spline
+
+All 16 cells are benign enough that four methods agree:
+
+* collapsed seven-trace exact certificate: 16 accepted;
+* same-degree tensor Bernstein coefficient positivity: 16 accepted;
+* generic exact 2D adaptive tensor-Bernstein positivity: 16 accepted without subdivision;
+* 9×9 grid: 16 accepted, but this is not proof.
+
+This is scientifically useful because no artificial false-rejection advantage is manufactured on the IAPWS example. The exact dimension-collapse theorem provides a smaller proof object and structural guarantee; the generic Bernstein test happens to be easy on this region.
+
+The earlier 10,000-cell synthetic separating benchmark remains the evidence that same-degree Bernstein coefficient positivity can be strictly conservative.
+
+## 7. Second independent EOS source
+
+The IAPWS experiment is independent of the public Timmes/Helmholtz artifact. The package therefore now contains two authoritative external EOS sources serving different purposes:
+
+1. **Timmes/AMReX-Astro Helmholtz table:** exact evidence of a third-order formal-reconstruction/channel mismatch and interpolation pathology.
+2. **IAPWS-IF97 Region 1:** actual construction and exact certification of the intended \(p,s\), \(S_4\otimes S_3\) representation.
+
+This materially strengthens physical significance.
+
+## 8. What remains missing physically
+
+The IAPWS demonstration covers one compact compressed-liquid single-phase rectangle. It is not a global water/steam table, does not cross phase boundaries, and does not demonstrate a nonclassical/BZT regime.
+
+The Timmes artifact is not a Q43 pressure–entropy table.
+
+No deployed hydrodynamics code has yet consumed a certified Q43 table and measured downstream differences in a large simulation.
+
+Therefore the physical evidence now supports a strong methodological contribution but not a claim that production EOS practice has already changed.

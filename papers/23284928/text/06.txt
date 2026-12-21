@@ -1,0 +1,92 @@
+Text from aelyrion_neryth_p8/docs/REVISION_REPRODUCIBILITY_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Part 1 ---
+
+# v1.1 reproducibility and release audit
+
+## Scope and outcome
+
+This audit addresses whether engineers can install and run the numerical project, distinguish current evidence from stale files, propagate qualification failures, reconstruct supplied current data without inventing measurements, and package one internally consistent release. It does not replace the mathematical/physical model audits or a fabricated-device qualification campaign.
+
+The executable changes were checked using **21 isolated release-regression cases**, with **21 successful cases, zero failures, zero errors and zero skips** on the available Linux/Python 3.12.14 environment. These cases are part of `tests/test_release_revision.py` and are rerun by the full project suite. The complete release's total test count, run ID and artifact hashes come from `results/test_results.json` and `results/reproduction_run.json`; this document does not substitute a fixed historical count for those receipts.
+
+The release-regression fixtures intentionally create broken imports, empty/skipped suites, interrupted processes, stale reports and changed files in temporary projects. Their deliberately generated test data is confined to those fixtures. They do not overwrite the actual project results or represent a photonic measurement.
+
+The final complete run executed `sh run_demo.sh` in a fresh isolated project copy whose path contained spaces. It passed **137/137 regression cases and all 11 workflow stages**, with zero failures, errors or skips. After the generated artifacts were copied back, all **56 recorded artifact hashes** and the unchanged source digest were reverified. The execution context is recorded in [numerical_reproduction_context.json](numerical_reproduction_context.json); its run ID is `427c7360-81cf-44f6-a6b7-fc867a5b9066`.
+
+## Corrected reproducibility failures
+
+
+--- Part 2 ---
+
+| Finding | v1.1 correction and evidence |
+|---|---|
+| An empty `unittest` discovery could report PASS | `run_tests.py` requires at least one discovered and executed case. A zero-test fixture returns nonzero and replaces the previous PASS. |
+| An entirely skipped suite could report PASS | An all-skipped fixture is `INCOMPLETE` and returns nonzero. Partial skips are separately counted and labeled `PASS_WITH_SKIPS`. |
+| Discovery errors or interruption could leave a previous PASS ledger | The runner writes its current lifecycle state before discovery, atomically finalizes failures/interruption, and assigns a new run ID. Broken-import and interrupted fixtures verify this. |
+| Assertions could disappear under Python optimization | Direct `-O`/`-OO` test/audit orchestration is rejected; launchers remove inherited optimization flags for their child processes. An assertion-erasure fixture verifies the rejection. |
+| An independent audit could return exit zero with a `FOUND_BUG` payload | The common runner requires both a successful process and its expected semantic status, with positive executed-check counts. An exit-zero failure fixture is rejected. |
+| A failed audit could leave its old PASS under the canonical report filename | Current reports start `PENDING`/`RUNNING` and become `FAIL` or `INTERRUPTED` on failure. Raw stdout/stderr remain in stage logs. |
+| A producer could silently reuse an old expected output | Reserved canonical outputs are cleared before their producer. An exit-zero producer that omits its output fails. Experiments must enumerate their generated files. |
+| A symbolic-link output could redirect reserved-output cleanup into an input | Cleanup rejects symbolic links in generated-output paths. A symlink fixture verifies that the original input is retained. On a platform/account unable to create symlinks, that one fixture reports a platform skip explicitly. |
+| Results were not bound to a common source snapshot | Every successful stage carries the same UUID and source digest. The final receipt hashes each artifact and rechecks relevant source/configuration. Prose and output edits are distinguished from executable/input edits. |
+| An output could change after its producing stage | Final artifact-hash checks detect changed or deleted evidence before the overall runner can PASS. |
+| A stalled child process could leave an ambiguous current report | A finite per-stage timeout stops the child, leaves failed current evidence and prevents later stages. The timeout fixture confirms this behavior. |
+| A new run could coexist with an old apparently current manual/release receipt | Starting numerical reproduction marks those receipts `STALE` and preserves the existing PDF file for reference. |
+| A shortened workflow could claim completeness by lowering its own required-stage count | The release checker compares names, order and count against the actual `workflow_stages()` definition. A self-consistent but shortened fixture is rejected. |
+| A failing normal release check could retain its previous PASS | The normal checker writes `RUNNING`, then a current failure/interruption outcome. Its explicitly read-only manifest mode preserves the old receipt while returning nonzero on a detected problem. Both modes have regression coverage. |
+
+
+--- Part 3 ---
+
+The common runner is `scripts/reproduce.py`; the shell and batch files select an interpreter and call it. This avoids separate Windows/Unix implementations of qualification and failure logic. The generated smoke-test profile is under `examples/compiled/`, so the demo does not replace a user's uncompiled calibration input.
+
+A mixed suite can establish successful execution of its non-skipped checks. The **complete-release gate requires zero skipped cases**, in addition to a complete workflow, matching hashes and a reviewed manual. These are different scopes, and the receipts retain that distinction.
+
+## Corrected provenance and qualification gaps
+
+The v1.1 CLI uses profile-bound bundles and automatic segment banks. Compilation and loading bind the polynomial, calibration profile, domain, error allocations and serialized program. Current qualification is recalculated; a stored PASS string is insufficient. Normal evaluation refuses rejected programs, while explicitly requested diagnostic evaluation preserves their rejected status.
+
+The audit demonstrated a stale in-memory API result when a caller changed a profile's gate-error allocation and used `validate(recertify=False)`. A cubic's old accepted budget remained visible until recertification. That escape hatch was removed, and the `accepted`/bank-status properties now recalculate current qualification. The CLI already recertified in the earlier implementation; the correction removes the misleading public API path as well.
+
+A second demonstrated issue concerned current-data provenance. The earlier reconstruction function parsed a CSV and later hashed the live file again. If an acquisition/export process changed the input between those actions, the report could attach the wrong input hash to the reconstructed values. Reconstruction now reads an immutable byte snapshot and parses and hashes that same snapshot. An injected edit from input `x=0.25` to live-file `x=0.75` after parsing confirmed that the reported hash remained the hash of the bytes actually reconstructed.
+
+The original reconstruction also discarded an evaluator CSV's explicit synthetic marker. Current output retains `source_kind`, the report counts observed source markers, and synthetic inputs remain identified as `SYNTHETIC_MODEL`. Unverified user-supplied currents are not promoted to measured-device evidence. The target polynomial remains a separately reported validation oracle; reconstruction uses the supplied current channels.
+
+The CLI's return-code contract is documented in `REPRODUCTION.md`: success `0`, operational I/O errors `1`, invalid input `2`, and qualification/readout/sampled-precision rejection `3`. A rejected compile may save a clearly rejected diagnostic bundle. Reconstruction requires valid records and a sampled maximum error within tolerance for `CURRENTS_RECONSTRUCTED`; otherwise it records the corresponding rejection and returns nonzero. This sampled test does not establish a continuum guarantee or measured-device qualification.
+
+## Archive and manual freshness
+
+A concrete archive race was reproduced during this audit. The earlier packager made a manifest, then wrote ZIP members from live files, then compared archived bytes with those later live files. Editing a file after manifest creation could therefore produce a ZIP that passed its byte check while disagreeing with its own manifest.
+
+
+--- Part 4 ---
+
+The corrected packager takes one immutable byte snapshot and creates both the manifest and ZIP from that snapshot. It verifies the archived bytes, rechecks current release evidence and live file inventory/contents, and only then publishes the archive. Its regression injects a source edit during ZIP writing: the operation rejects the changed project and leaves a previously published archive untouched. A separate positive fixture independently hashes every archived member and compares it with the archived manifest. These are file-integrity checks; they do not authenticate authors or establish laboratory origin.
+
+The manual builder now validates numerical evidence before and after compilation. It freezes document inputs after refreshing generated tables/references and checks that they remain unchanged through LaTeX processing. It also binds the PDF to the current numerical receipt and source digest. A successfully compiled PDF remains `COMPILED_REQUIRES_VISUAL_REVIEW` until an actual complete rendered-page review is recorded. The supported `scripts/review_manual.py` command records that review attestation; it does not perform visual inspection automatically.
+
+The release checker requires a current reviewed PDF with unchanged bytes and document inputs. It therefore cannot treat an old PDF, edited result table or obsolete review record as the manual for a new numerical run. Exact commands for building, recording review, packaging and read-only manifest verification are in `REPRODUCTION.md`.
+
+## Installation and platform evidence
+
+An independent local packaging audit built a v1.1.0 wheel with `--no-index --no-build-isolation --no-deps`, installed it into an isolated Linux virtual environment while reusing already available scientific dependencies, and invoked it outside the source tree. It verified the installed import location, matching `1.1.0` package/runtime versions, console-script and `python -m` entry points, profile-template generation, and invalid-input exit code `2` without creating a compiled bundle. No network dependency installation was performed during that audit.
+
+The available environment was Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. Python 3.10 grammar parsing passed for the package source at the packaging audit checkpoint, but no Python 3.10 interpreter was available for runtime execution. The pinned NumPy/SciPy versions themselves require Python 3.11 or newer. The dependency files and reproduction guide state that boundary rather than implying that the tested pins install on every declared Python version.
+
+The numerical demo requires NumPy, SciPy and Matplotlib. The core installed package requires NumPy/SciPy; plotting is a `demo` extra. PDF rebuilding additionally requires pypdf and an external LaTeX installation. The optional document requirements provide pypdf; ReportLab is not used by this TeX build.
+
+The Windows launcher uses quoted paths, disables delayed expansion, preserves the Python process's exit code and pauses on completion/error for double-click use. It received static review, but no native Windows runtime was available. Native Windows and macOS execution remain explicit platform qualification steps. This audit does not describe those unavailable runs as passed tests.
+
+## Remaining gates
+
+
+--- Part 5 ---
+
+The remaining qualification work is concrete: execute the supported workflow on target engineering workstations, supply and validate actual calibration/acquisition data, complete the licensed foundry/circuit implementation, fabricate/package the device, and measure its operating envelope, precision, timing and energy. Those tasks require the hardware and evidence listed in the handoff checklist.
+
+Passing every software and release check establishes consistency and reproducibility of this pre-fabrication model and its engineering files. It does not establish that a silicon chip has been fabricated, that the nominal allocations have been achieved, or that this architecture outperforms experimental photonic systems.

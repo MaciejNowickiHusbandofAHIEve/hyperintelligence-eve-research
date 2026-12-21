@@ -1,0 +1,70 @@
+Text from Xeqorin_M17_Complete_Release/code/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24355346
+https://maciejnowicki-hyperintelligence-eve.com/paper/24355346-xeqorin-m17-exactly-gc-balanced-dna-codes-correcting-one-edit/
+
+
+--- Part 1 ---
+
+# Exact GC-balanced codes: reference implementation
+
+These scripts accompany the mathematical manuscript. They require Python 3.10 or newer and use only its standard library. No network access, API key, external dataset, or package installation is needed.
+
+The alphabet is `A=0, T=1, C=2, G=3`. A word is a tuple of integers. Python offsets are zero-based; positions in the manuscript are one-based.
+
+## Reproduce the recorded checks
+
+Run these commands from the release directory:
+
+```sh
+python3 code/validate.py --output validation/results.json
+python3 code/validate_partitions.py
+```
+
+On Windows, `py -3` can replace `python3`, or run `code/run_validation.bat`.
+
+The first command checks the original parameterization. The second checks the explicitly labelled arbitrary-partition refinement. The second command does not silently change the original theorem or its constants. Both commands overwrite their own result JSON files with newly observed results.
+
+## Minimal example
+
+```python
+from gc_codes import IndelEnumerator, decode_indel
+
+encoder = IndelEnumerator(8)
+word = encoder.unrank(10)
+received = word[:3] + word[4:]  # one deletion
+restored = decode_indel(received, 8, encoder.syndrome)
+assert restored == word
+assert encoder.rank(restored) == 10
+```
+
+Running `python3 code/gc_codes.py` executes this example directly.
+
+## Public functions
+
+| API | Purpose |
+| --- | --- |
+| `signature(word)` | Weak-ascent signature: equality counts as an ascent. |
+| `indel_syndrome(word)` | Signature sum modulo word length and intra-class parity. |
+| `edit_syndrome(word, B)` | Four syndromes with original modulus `10*B+15`. |
+| `decode_indel(received, n, syndrome)` | Zero or one insertion/deletion. |
+| `decode_edit(received, n, B, syndrome)` | Zero or one insertion/deletion/substitution. |
+| `IndelEnumerator(n, syndrome=None)` | Exact forward counts, backward counts, rank and unrank. |
+| `EditEnumerator(n, B, syndrome=None)` | Exact small-instance edit-family enumerator. |
+| `theorem_parameters(n)` | Check the original high-density parameter prescription. |
+| `balanced_partition(n, B)` | Supplemental partition with all lengths between `B` and `2*B-1`. |
+| `partition_edit_syndrome(word, lengths)` | Supplemental syndromes with `U=max(lengths)-1`. |
+| `decode_partition_edit(received, lengths, syndrome)` | Supplemental arbitrary-partition decoder. |
+
+The mathematical decoder is implemented as a linear candidate scan using exact local checksum changes. It creates one output word, not every candidate word. Multiple error locations in a constant run are recognized as one candidate word.
+
+## Scope
+
+The recorded checks are finite experiments, not a proof-assistant certificate. The original validation covers all balanced words at lengths 2, 4, 6, and 8 for indels; all words in the stated short deterministic block sets for full edits; exact short-instance histograms and rank/unrank; and fixed-seed longer words with every one-error event. See the manuscript and JSON files for exact counts and domains.
+
+Small block parameters test deterministic correction. They do not instantiate the separate logarithmic-block high-density theorem. The parameter check near six million symbols is only an arithmetic admissibility check; no encoder was run at that length.
+
+
+--- Part 2 ---
+
+The memoized enumerators are intentionally straightforward reference code for small cases. Their mathematical state spaces are polynomial, but large tables and Python recursion make this implementation unsuitable as a production encoder at large blocklengths. Decoder acceptance outside the promised at-most-one-error channel does not establish which original word was transmitted.

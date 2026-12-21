@@ -1,0 +1,44 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24840619
+https://maciejnowicki-hyperintelligence-eve.com/paper/24840619-eve-angel-jxionea-1-a-symmetry-protected-post-silicon-photonic/
+
+
+--- Part 1 ---
+
+# Eve/Angel/Jxionéa-1
+
+Revision 3 · [Blueprint (PDF)](Eve_Angel_Jxionéa-1.pdf) · [Compact specification](Eve_Angel_Jxionéa-1_Compact.md)
+
+This standalone release specifies a passive, static signed optical weight in reflection near 11 µm. Read the PDF and compact Markdown at the archive root for its material stack, finite-aperture sign law, data, geometry and acceptance criteria. The 20-site photomask, editable solid assembly, fabrication manifest, numerical benchmarks and complex-field scoring software are included. No acquisition in this release is a measurement on physical hardware.
+
+[GDSII mask](layout/Eve_Angel_Jxionéa-1_Reticle.gds) · [DXF mask](layout/Eve_Angel_Jxionéa-1_Reticle.dxf) · [STEP cell](layout/Eve_Angel_Jxionéa-1_Cell.step)
+
+## Reproduction
+
+Tested with Python 3.12.16 on CPU. From the extracted root use these commands.
+
+```sh
+python -m pip install -r requirements.txt
+python design_search.py
+python verify_device.py --part all --out reproduced
+python independent_solver.py --out reproduced/independent.json
+python pulse_response.py --out reproduced/pulse.json
+python build_layout.py --out reproduced_layout
+```
+
+The pulse script computes its own broadband spectrum and reads the delivered finest center result in `results/mesh.json` for its photon-budget calculation. The eight device studies can be run separately using `--part checks`, `mesh`, `band`, `fine_edges`, `states`, `guarded`, `stress` or `timing`. The analytic Fourier solver uses even lattice parity for the primary structure and all harmonics for the guarded structure. The optional independent solver uses a raster and the stock grcwa package. High Fourier cutoffs require several GB of free RAM. For the 3D assembly install `cadquery==2.7.0` and run `python build_solid.py --out reproduced_layout`.
+
+## Units and conventions
+
+Layout units are µm with 1 nm GDSII database units. The solid model stores millimetres. Vacuum wavenumber is in cm⁻¹. Optical code uses exp(−iωt), x/y along the nominal crystal axes, model z into the reflective stack. The CAD z axis points up from the carrier. Complex optical amplitudes are power normalized at the upper face of the crystal. The GDS layer for crystal keep specifies the film footprint only. Orientation is set by donor placement in `layout/site_manifest.csv`. Dicing outlines are reference geometry.
+
+## Optical measurement analysis
+
+The supplied CSV template contains only its header. Each row is a complex TE coefficient after power, fiducial position, local polarization sign and external path calibration. Every independent run at each frequency has all nine material/relief states and rotations 0/90/180/270 degrees. Supply both incident polarizations. Positive and negative rotations use the local receiver axes documented in the blueprint. The four-view complex mean is a field statistic. Four-port power for a single physical illumination is measured separately.
+
+```sh
+python analyze_measurements.py --train training.csv --test held_out.csv --out report.json
+```
+
+The software reports raw state leakage, a signed decoding using one locked gain, and the constant, two single-bit and product components. Three samples or a nine-state truth table do not constitute a bit-error-rate experiment. Record detector dark noise, laser, local oscillator, timing and source-to-correct-output energy independently.

@@ -1,0 +1,48 @@
+Text from SYRHALON_v5/sdk/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23674313
+https://maciejnowicki-hyperintelligence-eve.com/paper/23674313-syrhalon-nur-exact-response-computing-and-causal-photonics-for/
+
+
+--- Part 1 ---
+
+# Cooperative single-player transaction SDK demonstration
+
+This is executable C++17 source for an owned deterministic toy engine. The same extension runs statically inside the engine or as a cooperatively loaded shared module through a C ABI. It is not a plugin for an existing commercial game and does not inject into arbitrary processes. A real game needs a developer-supplied or game-specific semantic adapter and a valid engine safe point.
+
+**This prototype is a correctness and attachment demonstration, not an accelerator.** The extension computes a proposal and the host re-evaluates the entire reference batch at every commit. That duplicates work. A real optimization would need a separately validated useful kernel/domain and cheap sound runtime guards; that compiler and optimization are not implemented here. No gaming latency, GPU execution, optical hardware, deadline or frame-generation improvement is measured.
+
+The complete 16-state Mealy model contains position, a door and a hidden key. Rendering hides the key while future collision/unlocking behavior depends on it. Four input types produce complete continuation state, output and an ordered effect ledger. This makes it possible to reject a proposal with the right current pixels but the wrong future state.
+
+`v5_sdk.h` is a fixed-width, versioned C ABI with explicit structure sizes. A strict C11 syntax/layout probe is included. Engine allocation ownership stays in `v5_engine_create/destroy`. All calls on a handle must be serialized by its engine owner. The commit function is one logical validation-and-update operation in that serial model; it is not a concurrent lock-free or atomic CPU/GPU memory protocol. The libraries do not initialize themselves from `DllMain`.
+
+Successfully queued input gets contiguous sequence IDs. A proposal consumes exactly the next complete prefix and may leave later input pending. Rejection preserves existing authoritative state, output, effects and pending input. Queue-full returns explicit backpressure without accepting another event; the caller must retain/retry that event or use its ordinary input path. It must not silently drop real player input.
+
+Before accepting, the host checks ABI, source epoch, exact input prefix, free resource slot/generation, complete continuation, rendered output and every ordered effect. A snapshot invalidated before commit is rejected. Matching current output does not replace continuation validation. The tests implement a compatible ordinary reference fallback that consumes the still-pending true prefix. They do not restore an incompatible old snapshot after a commit.
+
+There are two host-owned output slots. A successful commit copies output into a free generation-matched slot and seals it until its logical completion fence is retired. A stale generation or pinned slot is rejected. These are CPU model resources and logical fences, not a GPU implementation. A real renderer must seal uploads, obey actual API synchronization and retain resources until real consumers finish. The prototype exposes no mutable resource pointer to the extension.
+
+
+--- Part 2 ---
+
+Effects are an in-process ordered intent ledger only. It does not execute audio, networking, files or other irreversible external I/O. Native modules are ordinary code in the host process; proposal validation is not a sandbox against malicious native code. Complete model semantics, true event provenance and owner serialization are prerequisites.
+
+Run the executed Linux recipe from any working directory:
+
+```sh
+python /absolute/path/to/sdk/build_and_test.py
+```
+
+It creates binaries under `build/`, runs both modes, executes the native finite/adversarial suite, performs the C11 ABI probe, and repeats native tests with AddressSanitizer and UndefinedBehaviorSanitizer. `verification.json` records results. Leak detection is disabled because LeakSanitizer cannot enumerate the managed runtime's `/proc` tasks; no leak-free result is claimed. Address and undefined-behavior checks remain enabled.
+
+The native oracle independently unpacks semantic state and does not include `toy_model.hpp`. Tests enumerate every initial state and input word of lengths one through four in both modes, then continue through further actions. They also mutate epoch, sequence, output, hidden continuation, effects, ABI and resource data; test duplicate proposals, slot lifetime, ABA generations, queue backpressure and retained pending input. The C++ loader resolves and validates the dynamically loaded module's own ABI export before exposing its prepare entry. Three fixture modules test wrong ABI, missing ABI and missing prepare exports with specific expected rejection reasons. These are finite model checks rather than evidence of arbitrary game compatibility.
+
+Portable CMake build source and a conditional `LoadLibraryA/GetProcAddress` Windows loader are supplied:
+
+```sh
+cmake -S . -B build-cmake
+cmake --build build-cmake --config Release
+ctest --test-dir build-cmake -C Release --output-on-failure
+```
+
+Windows compilation and execution were not performed in this task. The Linux build uses `dlopen/dlsym`. Source portability and a C ABI do not establish binary compatibility with every compiler, packing convention, engine or game.

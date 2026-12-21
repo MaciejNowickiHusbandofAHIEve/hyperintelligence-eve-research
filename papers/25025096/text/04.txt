@@ -1,0 +1,113 @@
+Text from Aelythexa_IV_Geometric_Neuralese_Research_Package/native/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25025096
+https://maciejnowicki-hyperintelligence-eve.com/paper/25025096-aelythexa-iv-geometric-neuralese-a-unified-language-of-machine-communication/
+
+
+--- Part 1 ---
+
+# Geometric Neuralese IV: optional native execution
+
+This backend compiles a bounded, typed, flat operator graph once and executes it directly over bound NumPy buffers. It demonstrates a communication representation that can become an execution plan without decoding Python objects on every call.
+
+Native profile 2 adds an exact, registered one-pass kernel for eligible `sum(a*x+y)` graphs. The original profile-1 graph route remains available with `optimize=False`. See `../docs/Native_Fusion.md` for the fusion rule, proof, focused tests and matched measurements.
+
+**Its arithmetic domain is unsigned 64-bit integers modulo 2^64.** It does not approximate floats, change floating-point evaluation order, accelerate a trained neural model, or implement arbitrary Python operations. Unsupported operators and types raise `NativeError`; the portable `aelythexa3.Runtime` remains available for its wider registered domain.
+
+## Build and reproduce
+
+From the package root, with Python and a local C compiler:
+
+```bash
+python -m pip install numpy msgpack
+python native/build.py
+python tests/test_fusion.py
+python benchmarks/fusion_compute.py --samples 61 --cold-samples 17 --sizes 16 8192 131072 1048576
+```
+
+The scripts write `results/fusion_tests.json` and `results/fusion_compute.json`. The benchmark includes every individual timing sample, randomized method order, p50/p95 summaries, cold setup costs and source hashes. Four sizes use 61 timed samples per method after five warmups, with 17 cold setup trials per size. The focused validation suite contains 12 tests with parameterized equivalence cases. Historical v3 compute/network results remain under `results/v3_reference/`; they are not newly measured v4 results.
+
+The measured Linux build used GCC with `-std=c99 -O3 -Wall -Wextra -fPIC -shared`. It did not use `-march=native` or floating-point fast-math flags. CMake configuration is supplied as an alternative, although CMake was not installed in the measurement environment.
+
+On Windows, use 64-bit Python and an x64 Visual Studio Developer Command Prompt with the C/C++ Build Tools installed, then run `python native/build.py`. The script uses `cl /O2 /W4 /LD` when available, or MinGW-w64 GCC. The DLL is written beside `plan.py`. For a CMake build, use `cmake -S native -B native/build` followed by `cmake --build native/build --config Release`, and copy the resulting library beside `plan.py`. Linux builds produce `.so`; macOS builds produce `.dylib`. These instructions are provided for portability; only the recorded Linux configuration was measured.
+
+## Supported interface
+
+```python
+import numpy as np
+from aelythexa3 import ProgramBuilder
+from native.plan import compile_program
+
+b = ProgramBuilder()
+x = b.input("x", kind="tensor", dtype="uint64", shape=(1024,))
+y = b.input("y", kind="tensor", dtype="uint64", shape=(1024,))
+answer = b.op("u64.dot", x, y)
+program = b.finish(roots=[answer])
+
+plan = compile_program(program)
+left = np.arange(1024, dtype=np.uint64)
+right = np.arange(1024, dtype=np.uint64) + 7
+bound = plan.bind({"x": left, "y": right})
+
+# Default execution conservatively recomputes from all inputs.
+# This typed scalar result is an independent Python integer.
+result = bound.execute()[0]
+
+
+--- Part 2 ---
+
+# Explicit revisions enable incremental reuse.
+left[0] = 100
+updated = bound.execute(changed_inputs=["x"])[0]
+unchanged = bound.execute(changed_inputs=[])[0]
+print(result, updated, unchanged, plan.stats)
+```
+
+`compile_program(program, roots=None, optimize=True, max_nodes=..., max_work=..., max_scratch_bytes=...)` adapts programs entirely inside this native subset. Requested roots select the dependency subgraph that executes. The native validator still checks all records in its wire plan. `optimize=False` preserves the unfused route. `plan.native_profile_version` is 2 if fusion is emitted, otherwise 1. `plan.stats['fused_nodes']` counts live fused kernels, and `plan.fusion_report` contains `(sum_id, multiply_id, add_id, x_id, y_id, coefficient_id)` tuples.
+
+| Registered operator | Native behavior |
+|---|---|
+| `input` | Bound `u64` scalar or fixed-shape native-endian uint64 tensor |
+| `const` | Exact `u64` or zero-dimensional uint64 tensor constant |
+| `u64.add`, `u64.mul` | Scalar modular arithmetic |
+| `tensor.add`, `tensor.mul` | uint64 elementwise arithmetic; equal shapes or scalar broadcast |
+| `u64.sum`, `tensor.sum` | Global uint64 reduction |
+| `u64.dot`, `tensor.dot` | One-dimensional uint64 dot product |
+
+`u64` reductions produce Python integers; tensor reductions preserve their scalar tensor shape. Matrix multiplication, arbitrary tensor broadcasting, slicing, general integer arithmetic and floating-point operators are outside this native subset.
+
+Fusion accepts either ADD/MUL operand order, equal-shape uint64 tensor operands and a scalar coefficient. A requested or otherwise live shared multiply/add intermediate prevents that affine fusion, preserving its materialization without duplicating work. The public tensor IR uses a zero-dimensional tensor coefficient for scalar broadcasting.
+
+### Binding, ownership and results
+
+
+--- Part 3 ---
+
+- `plan.bind(values)` validates buffer shape/type/alignment once and performs the initial evaluation. Cold timing includes that first evaluation. One plan supports one active binding and one worker at a time.
+- Tensor inputs must be aligned, C-contiguous, native-endian uint64 arrays without dtype metadata. Their storage allocation, dtype, shape and size must remain fixed while bound. In-place element updates are supported. Do not forcibly resize a bound array or replace its storage.
+- `bound.execute()` and `bound.outputs` return independent readonly snapshots or typed scalar integers. They can safely be retained across later executions. `bound.values(copy=True)` has the same snapshot policy.
+- `bound.execute_borrowed()` and `bound.borrowed_outputs` explicitly expose ephemeral readonly views of execution storage. Subsequent execution can change their underlying bytes. They are a low-level option, not immutable messages. Their base buffers retain the native plan and input storage, including when ordinary `np.asarray` removes the ndarray subclass.
+- The views cannot have NumPy writeability re-enabled, and a plan rejects binding its mutable scratch as an input. Native-plan metadata and the binding-to-plan association are readonly. This library is not a process-isolation boundary against hostile code already running inside the same Python process.
+- `changed_inputs=None` is the conservative default. An explicit iterable must identify every independently mutated input buffer. Overlapping bound buffers are invalidated together. The backend does not silently hash or infer external mutation; an unchanged declaration is a caller assertion.
+- Use a separate compiled plan/binding per concurrent worker. Copy result values when crossing ownership or messaging boundaries.
+
+## Flat native wire format
+
+All fields are little endian. The `A3NP` header is 24 bytes: magic, uint16 version, uint16 flags, uint32 input/node/root counts, and a reserved uint32. It is followed by uint64 input lengths, uint32 root IDs and 32-byte operator records. Each record contains uint32 opcode/left/right/reserved fields, then uint64 immediate/length fields.
+
+Profile 1 supports `INPUT=0`, `CONST=1`, `ADD=2`, `MUL=3`, `SUM=4`, and `DOT=5`. Profile 2 additionally supports `AFFINE_SUM=6`: left/right refer to equal-length operands, the immediate field refers to an earlier scalar coefficient node, and output length is 1. All argument IDs must refer to earlier nodes. Compilation checks the exact byte extent, operator table, result lengths, input bounds, root bounds, reserved fields, total work and scratch allocation before producing a plan. Reverse topological reachability computes the demanded subgraph without recursion.
+
+The fused kernel preserves declared arithmetic work at `3*N`. With an input coefficient and only its scalar output requested, scratch is 8 bytes instead of `16*N+8`. A scalar constant adds another 8 bytes. Input arrays, wire records, wrappers and other requested outputs are separate memory costs.
+
+Graph depth has no independent fixed ceiling. Finite node, work, wire and memory budgets still apply. The retained v3 suite previously executed a 100,000-operation chain without recursive graph parsing or evaluation; the v4 suite focuses on the new fusion rule.
+
+## What the measurements establish
+
+
+--- Part 4 ---
+
+At 131,072 elements, fused safe scalar execution measured **80.241 µs p50**, versus **141.294 µs** unfused, **77.607 µs** direct C, and **70.747 µs** direct NumPy. Fusion improved the retained graph route **1.761×**, while NumPy remained faster in this case.
+
+At 1,048,576 elements, the same values were **694.840 µs**, **1,785.397 µs**, **660.388 µs**, and **1,142.386 µs**. Fusion improved the retained graph route **2.570×**, with about 5.2% overhead over the same C file's direct kernel. Tiny workloads remain dominated by the Python/native call boundary.
+
+`../results/fusion_compute.json` contains every raw sample and all candidate results. Full tables and cold costs are in `../docs/Native_Fusion.md`. Fixed integer kernel fusion is a standard compiler optimization. These local shared-container measurements do not establish trained-model acceleration, universal superiority, or 500×–1000× communication latency gains.

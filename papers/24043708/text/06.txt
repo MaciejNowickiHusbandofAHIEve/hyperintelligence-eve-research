@@ -1,0 +1,379 @@
+Text from Namari_Research_v3/theory/protected_module_theorems.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24043708
+https://maciejnowicki-hyperintelligence-eve.com/paper/24043708-namari-recursive-operator-discovery-with-protected-learning-reusable-experiments-and/
+
+
+--- Part 1 ---
+
+# Protected module sensing: independent theorem audit for v3
+
+This note distinguishes proved algebraic statements, exact-oracle statements, and fixed-design Gaussian BLUE statements. It does not assert a new identity where the argument uses matrix probing, generated algebras, matrix units, or Cramér–Rao theory already established in the literature. The possible research contribution is a joint adaptive protected sensing mechanism and the sharp comparison of its observation interfaces.
+
+## 1. Exact protected action identification in real repeated blocks
+
+Let
+
+\[
+\mathcal A=U\left[\bigoplus_{j=1}^s(I_{m_j}\otimes M_{d_j}(\mathbb R))\right]U^T
+\]
+
+be a known real matrix star-algebra representation, and let the unknown current Hessian be
+
+\[
+H=U\left[\bigoplus_j(I_{m_j}\otimes A_j)\right]U^T,
+\qquad A_j\in\operatorname{Sym}_{++}(d_j).
+\]
+
+Let \(N\in\mathbb R^{n\times k}\), \(N^TN=I\), be the known safe-coordinate map. Write the copy row slices of \(U^TN\) as \(R_{j,a}\in\mathbb R^{d_j\times k}\). Put
+
+\[
+W_j=\sum_{a=1}^{m_j}\operatorname{range}R_{j,a}.
+\]
+
+A safe full-response probe has the form \(HNz\), and its copy responses are \(A_jR_{j,a}z\). A reduced-response probe retains only \(N^THNz\).
+
+### Theorem 1: exact identification criterion
+
+For a fixed probe matrix \(Z\in\mathbb R^{k\times q}\), exact identification of the action \(HN\) for every allowed \(H\) is possible if and only if
+
+\[
+V_j(Z):=\operatorname{span}_{a}\operatorname{range}(R_{j,a}Z)=W_j
+\quad\text{for all }j. \tag{1}
+\]
+
+The same criterion is necessary and sufficient if the requested target is only \(N^THN\).
+
+**Proof.** Define the horizontal block matrix
+
+\[
+X_j(Z)=[R_{j,1}Z\ \cdots\ R_{j,m_j}Z].
+\]
+
+Its response \(A_jX_j(Z)\) is directly available from the queried full responses. If (1) holds, every column of every \(R_{j,a}\) belongs to \(\operatorname{range}X_j\), and therefore
+
+\[
+A_jR_{j,a}=(A_jX_j)X_j^\dagger R_{j,a}. \tag{2}
+\]
+
+This recovers the action and hence its compression.
+
+Conversely, if \(V_j\subsetneq W_j\), choose nonzero \(v\in W_j\cap V_j^\perp\). The perturbation \(A_j\mapsto A_j+t vv^T\), for sufficiently small nonzero \(t\), stays positive definite and leaves every observed response unchanged. Its reduced-target change is
+
+\[
+t\sum_a R_{j,a}^Tvv^TR_{j,a}.
+\]
+
+This matrix is nonzero: each summand is positive semidefinite, and if every summand vanished then \(v\) would be orthogonal to \(W_j\), contrary to its construction. Thus even the compressed target is not identified. \(\square\)
+
+### Exact number of safe queries
+
+Define
+
+\[
+q_*:=\min\left\{q:\max_{Z\in\mathbb R^{k\times q}}
+\operatorname{rank}X_j(Z)=\dim W_j\ \text{for all }j\right\}. \tag{3}
+\]
+
+For continuously distributed generic \(Z\), all ranks in (3) attain their maximum almost surely, because rank deficiency is the simultaneous vanishing of polynomial minors and a nonzero maximal minor exists. Finitely many blocks can be treated simultaneously. Thus \(q_*\) safe full-response probes identify the target almost surely for every fixed current Hessian. Moreover, no deterministic adaptive algorithm can identify every target using fewer than \(q_*\) queries: run it on any positive definite block tuple, form its resulting \(Z\), and apply the indistinguishable perturbation in the preceding proof. The transcript, and therefore every adaptive query, remains identical on the perturbed tuple.
+
+
+--- Part 2 ---
+
+The same lower bound holds for measurable randomized adaptive policies that must be exactly correct almost surely for every fixed admissible block tuple. The prior argument below supplies this stronger claim; a per-seed adversarial matrix alone would not suffice.
+
+The value \(q_*\) is computable from the already known representation and \(N\) without any Hessian-vector query. Draw a generic orthogonal basis of \(\mathbb R^k\), examine its nested prefixes, and find the first prefix for which all local rank tests saturate. Each prefix has the same almost-sure generic-rank property as an unconstrained generic matrix. In exact arithmetic this is an exact Monte Carlo rank certificate with failure probability zero. Floating-point implementations require explicit rank thresholds and conditioning diagnostics.
+
+The elementary bounds are
+
+\[
+\max_j\left\lceil\frac{\dim W_j}{m_j}\right\rceil
+\le q_*\le k.
+\]
+
+The lower bound is not generally an equality. If \(R_{1,1}=R_{1,2}=I/\sqrt2\), then \(N\) is an isometry, \(W_1=\mathbb R^k\), and two repeated copies return the same input action; \(q_*=k\), even though \(\lceil k/2\rceil\) may be much smaller. Multiplicity is useful only when the safe-input geometry feeds independent directions into its copies.
+
+A useful stronger obstruction is available for any proper subspace \(V\subset W_j\): let
+
+\[
+\rho_j(V)=\max_z\dim\operatorname{span}_a\{\pi_{W_j/V}R_{j,a}z\}.
+\]
+
+Then \(q_*\ge\lceil(\dim W_j-\dim V)/\rho_j(V)\rceil\), with a zero denominator indicating that \(W_j\) was not actually the span. This is a lower bound, not a claimed universal closed formula. Shared-input constraints make such a formula nontrivial.
+
+For independent unrepeated blocks \(m_j=1\), (3) reduces to the explicit sharp formula
+
+\[
+q_*=\max_j\operatorname{rank}R_{j,1}.
+\]
+
+### Measurable randomized adaptive lower-bound lemma
+
+Let a finite-dimensional unknown parameter \(\theta\in\mathbb R^p\) range over a nonempty open set \(\Omega\), with linear target \(T\theta\). A measurable adaptive procedure has internal randomness independent of \(\theta\). At step \(t\), its history determines a linear measurement matrix \(F_t\), and it observes \(F_t\theta\). Suppose that, on every transcript using at most \(q\) measurements, the stacked matrix \(F\) satisfies
+
+\[
+\ker F\not\subseteq\ker T.
+\]
+
+Then no such randomized procedure can be exactly correct almost surely for every fixed \(\theta\in\Omega\).
+
+**Proof.** Give \(\theta\) a nonsingular Gaussian prior, independent of the algorithm's internal randomness; this prior assigns positive probability to \(\Omega\). Condition on the internal randomness. Initially the posterior is a nonsingular Gaussian. Inductively, conditional on any past history, the next measurement matrix is fixed, and conditioning the current Gaussian on its exact linear observation gives a possibly degenerate Gaussian supported on the corresponding affine fiber. After the final observation, the posterior covariance has range exactly \(\ker F\). This assertion follows either by the usual Gaussian linear-conditioning formula, with a pseudoinverse when needed, or by restricting the positive Gaussian density to the successive affine fibers. Adaptive choices add no information beyond the observations on which they depend.
+
+
+--- Part 3 ---
+
+By the kernel assumption, the conditional distribution of \(T\theta\) has a nonzero covariance direction. It therefore has no atom at any proposed vector output. The procedure's conditional probability of exact recovery is zero, and so is its probability integrated over the Gaussian prior and internal randomness. In particular, the integrated probability of exact recovery jointly with \(\theta\in\Omega\) is zero. If the algorithm were almost surely correct for every fixed \(\theta\in\Omega\), Tonelli's theorem would make that integrated probability equal to the positive prior probability of \(\Omega\), a contradiction. \(\square\)
+
+For the repeated-block theorem, parameterize each symmetric block by its independent entries. The product SPD cone is an open parameter set. With fewer than \(q_*\) queries, Theorem 1 supplies a direction in the stacked measurement kernel on which the compressed target changes. The lemma therefore applies, including to adaptive randomized queries. The result is an exact, zero-error identification bound; it does not address approximation under a restricted prior or noisy, biased estimation.
+
+## 2. Exact 1 / 2 / d oracle hierarchy from skew channels
+
+Fix \(d\ge3\), \(m=d(d-1)/2\), and
+
+\[
+L_{ab}=\frac{e_ae_b^T-e_be_a^T}{\sqrt{d-1}},\quad 1\le a<b\le d,
+\qquad N=\begin{bmatrix}L_{12}\\L_{13}\\\vdots\end{bmatrix}.
+\]
+
+The ambient dimension is \(n=md=d^2(d-1)/2\). Let \(H=I_m\otimes A\), where \(A\in\operatorname{Sym}_{++}(d)\) is arbitrary.
+
+### Lemma 2: channel identities
+
+\[
+N^TN=I_d,
+\qquad T(A):=N^THN=\frac{\operatorname{tr}(A)I-A}{d-1}. \tag{4}
+\]
+
+**Proof.** Each unscaled generator \(J_{ab}=e_ae_b^T-e_be_a^T\) satisfies \(J_{ab}^TJ_{ab}=e_ae_a^T+e_be_b^T\). Every coordinate occurs in \(d-1\) pairs, proving the isometry. For symmetric \(A\), the \(a,b\) contribution to \(J_{ab}^TAJ_{ab}\) has diagonal entries \(A_{bb}\) and \(A_{aa}\), and off-diagonal entries \(-A_{ab}\) at positions \(a,b\) and \(b,a\). Summing yields \(\operatorname{tr}(A)I-A\), proving (4). \(\square\)
+
+The map \(T\) is invertible on \(\operatorname{Sym}(d)\): \(\operatorname{tr}T(A)=\operatorname{tr}A\), so \(A=\operatorname{tr}(T(A))I-(d-1)T(A)\). Its image of the SPD cone is an open cone of SPD matrices. It preserves noncommutativity up to scale: \([T(A),T(B)]=[A,B]/(d-1)^2\).
+
+### Theorem 3: sharp hierarchy
+
+For exact recovery of \(T(A)\), the following query complexities hold:
+
+1. **Unrestricted ambient input, full response:** one query.
+2. **Safe input \(Nz\), full response:** two queries.
+3. **Safe input, reduced response \(T(A)z\):** \(d\) queries.
+
+**Proof.** An unrestricted ambient input has \(m\) independently chosen copy subvectors. Since \(m\ge d\), choose the first \(d\) to be a basis of \(\mathbb R^d\); the response contains \(Ae_i\), identifying \(A\).
+
+For a nonzero safe input \(z\),
+
+\[
+\operatorname{span}\{L_{ab}z:a<b\}=z^\perp. \tag{5}
+\]
+
+
+--- Part 4 ---
+
+Inclusion follows because every generator is skew symmetric. For the converse, if \(w\perp z\), the skew matrix \((wz^T-zw^T)/\|z\|^2\), a linear combination of the generators, sends \(z\) to \(w\). Hence one safe query leaves precisely a one-dimensional unobserved direction at the input-span level. The perturbation \(A+tzz^T\) is invisible but changes \(T(A)\), so one cannot suffice. Two nonparallel vectors \(z_1,z_2\) have \(z_1^\perp+z_2^\perp=\mathbb R^d\); Theorem 1 therefore identifies \(A\). Choosing orthogonal vectors is sufficient.
+
+Finally, \(T(A)\) ranges over an open subset of \(\operatorname{Sym}(d)\). Fewer than \(d\) reduced probes leave a nonzero vector \(v\) orthogonal to the probed inputs, and a sufficiently small perturbation \(T(A)+t vv^T\) remains in that open image while giving the same transcript. Querying a basis attains \(d\). The measurable randomized adaptive lower-bound lemma in Section 1 applies here as well. \(\square\)
+
+The three interfaces have different information content. In particular, the full response contains \(n\), rather than \(d\), scalar measurements per query. A theorem about HVP counts must retain that cost distinction.
+
+## 3. Skew-channel Gaussian noise: exact BLUE risks
+
+Assume a fixed, noise-independent safe design \(Z=[z_1,\ldots,z_q]\), \(Q=ZZ^T\succeq0\), and total input energy \(E=\operatorname{tr}Q>0\). Since \(N\) is an isometry, this is also total ambient safe-input energy. Each full response has independent additive Gaussian noise \(N(0,\sigma^2I_n)\), independent across queries. The parameter \(A\) varies in an open SPD neighborhood and the target is \(T(A)\). Compare linear unbiased estimators, or regular unbiased estimators to which the local Cramér–Rao bound applies. No adaptive-design or biased-minimax claim is made.
+
+### Theorem 4: optimal full-response and reduced-response target risks
+
+With unrestricted design length and fixed energy \(E\), the optimal full-response BLUE Frobenius risk is
+
+\[
+\mathcal R_{\mathrm{full}}^*
+=\frac{3\sigma^2d^2}{2E(d-1)}. \tag{6}
+\]
+
+The optimal reduced-response BLUE risk is
+
+\[
+\mathcal R_{\mathrm{red}}^*
+=\frac{\sigma^2d^2(d+1)}{2E}. \tag{7}
+\]
+
+Thus their exact ratio is \((d^2-1)/3\). Both are attained by an isotropic safe design \(Q=(E/d)I\), requiring at least \(d\) design columns.
+
+**Proof.** A symmetric perturbation \(D\) changes the full mean by the blocks \(DL_{ab}Z\). Its Fisher quadratic form is
+
+\[
+\mathcal F_Q(D,D)=\sigma^{-2}\operatorname{tr}(D^2K),
+\qquad K=\sum_{a<b}L_{ab}QL_{ab}^T=\frac{EI-Q}{d-1}. \tag{8}
+\]
+
+As an operator on the Frobenius Hilbert space \(\operatorname{Sym}(d)\),
+
+\[
+\mathcal F_Q(D)=(KD+DK)/(2\sigma^2).
+\]
+
+At isotropy \(K=(E/d)I\), so Fisher is \(E/(d\sigma^2)\) times the identity. The target map \(T\) has eigenvalue 1 on the scalar subspace and eigenvalue \(-1/(d-1)\) on the traceless subspace of dimension \(p-1\), \(p=d(d+1)/2\). Hence
+
+\[
+\|T\|_{\mathrm{HS},\operatorname{Sym}}^2
+=1+\frac{p-1}{(d-1)^2}=\frac{3d}{2(d-1)},
+\]
+
+
+--- Part 5 ---
+
+which proves (6) for isotropic design. For optimality, the BLUE risk \(\operatorname{tr}(T\mathcal F_Q^{-1}T^*)\) is convex in \(Q\) on identifiable designs: Fisher depends linearly on \(Q\), and matrix inverse is operator convex. The risk is unchanged by \(Q\mapsto OQO^T\), because (8) and \(T\) are orthogonally covariant. Averaging over orthogonal conjugations yields \((E/d)I\); Jensen gives its optimality.
+
+For the reduced interface, \(C=T(A)\) is a locally unrestricted symmetric parameter. At isotropy its Fisher is again \(E/(d\sigma^2)\) times the identity, but the target is now the identity map on a space of dimension \(p\). This gives (7), with the same invariance and convexity argument proving optimality. Projecting ambient isotropic noise through the isometry \(N\) indeed produces \(N(0,\sigma^2I_d)\), so the two noise specifications are consistent. \(\square\)
+
+### Exact risk for a general design
+
+If \(w_1,\ldots,w_d\) are the eigenvalues of \(Q\), then the full-response Fisher is nonsingular iff \(\max_iw_i<E\), equivalently \(\operatorname{rank}Q\ge2\). Its target BLUE risk is
+
+\[
+\mathcal R_{\mathrm{full}}(Q)
+=\sigma^2\left[
+\sum_i\frac1{E-w_i}
++\frac{2}{d-1}\sum_{i<j}\frac1{2E-w_i-w_j}
+\right]. \tag{9}
+\]
+
+To verify (9), diagonalize \(K\), with eigenvalues \(\kappa_i=(E-w_i)/(d-1)\). Fisher eigenvalues are \(\kappa_i/\sigma^2\) on diagonal basis elements and \((\kappa_i+\kappa_j)/(2\sigma^2)\) on normalized symmetric off-diagonal elements. The squared norms of their target images are respectively \(1/(d-1)\) and \(1/(d-1)^2\). Summing gives (9).
+
+### Theorem 5: two queries are within 9.723 percent of optimal noise precision
+
+Among designs with at most two safe queries and energy \(E\), an optimal design consists of two orthogonal inputs of equal squared norm \(E/2\). Its exact BLUE risk is
+
+\[
+\mathcal R_2^*
+=\frac{\sigma^2(9d^2+7d-14)}{6E(d-1)}
+=\mathcal R_{\mathrm{full}}^*
+\left[1+\frac{7(d-2)}{9d^2}\right]. \tag{10}
+\]
+
+Consequently
+
+\[
+1<\mathcal R_2^*/\mathcal R_{\mathrm{full}}^*\le79/72,
+\]
+
+with equality on the right at \(d=4\); the ratio tends to one as \(d\to\infty\).
+
+**Proof.** Every identifiable two-query design has rank two. Orthogonal invariance makes its orientation immaterial. Average the two nonzero eigenvalues over swaps within its support; convexity yields equal nonzero eigenvalues \(E/2,E/2\). Substitution into (9) gives a diagonal contribution \((d+2)/E\) and an off-diagonal contribution
+
+\[
+\frac{2}{E(d-1)}\left[1+\frac{4(d-2)}3+\frac{(d-2)(d-3)}4\right],
+\]
+
+which sum to (10). The function \((d-2)/d^2\) is maximized at \(d=4\). \(\square\)
+
+This joins the minimal exact safe-query count and a quantitative noise guarantee in one design. It must not be confused with exact attainment of (6), which needs isotropic rank \(d\).
+
+### Corollary 5.1: the complete query–precision frontier
+
+For any integer \(2\le q\le d\), among fixed safe designs using at most \(q\) queries and total energy \(E\), an optimal design has \(q\) orthogonal columns of squared norm \(E/q\). Its risk obeys
+
+\[
+\boxed{\frac{\mathcal R_q^*}{\mathcal R_{\mathrm{full}}^*}
+=1+\frac{(d-q)(5q-3)}{3d^2(q-1)(2q-1)}.} \tag{10a}
+\]
+
+Uniformly over \(d\ge q\),
+
+\[
+\frac{\mathcal R_q^*}{\mathcal R_{\mathrm{full}}^*}
+\le 1+\frac{5q-3}{12q(q-1)(2q-1)}, \tag{10b}
+\]
+
+
+--- Part 6 ---
+
+with equality at \(d=2q\). In particular, three safe queries have risk at most \(31/30\) times the optimum over arbitrary query counts.
+
+**Proof.** Given any rank-at-most-\(q\) design matrix \(Q\), choose a \(q\)-dimensional subspace containing its range. Average \(Q\) over orthogonal conjugations within that subspace. Orthogonal invariance and convexity of the full target risk imply that the averaged matrix \((E/q)P\), where \(P\) projects onto that subspace, has no greater risk. This averaging argument permits rank-deficient starting designs; unidentifiable rank-one designs have infinite risk. The resulting matrix is implemented by \(q\) orthogonal equal-energy columns.
+
+Substitute the eigenvalues \(E/q\), with multiplicity \(q\), and zero, with multiplicity \(d-q\), into (9). The result is
+
+\[
+\frac{\mathcal R_q^*}{\sigma^2/E}
+=d+\frac{q}{q-1}
++\frac{2}{d-1}\left[
+\frac{q^2}{4}
++\frac{q^2(d-q)}{2q-1}
++\frac{(d-q)(d-q-1)}4
+\right].
+\]
+
+Dividing by \(\mathcal R_{\mathrm{full}}^*/(\sigma^2/E)=3d^2/[2(d-1)]\) and simplifying gives (10a). The function \((d-q)/d^2\) on \(d\ge q\) is maximized at \(d=2q\), with value \(1/(4q)\), proving (10b). \(\square\)
+
+This corollary concerns the same fixed-design Gaussian BLUE experiment as Theorem 4. It does not replace the accounting of output coordinates: its \(q\) full responses contain \(nq\) scalar observations, with \(n=d^2(d-1)/2\).
+
+## 4. A universal precision ceiling for bistochastic real channels
+
+Let \(L_a\in\mathbb R^{d\times d}\) satisfy
+
+\[
+\sum_aL_a^TL_a=\sum_aL_aL_a^T=I.
+\]
+
+Let \(N\) stack these maps, \(H=I_m\otimes A\), and
+
+\[
+T(A)=\sum_aL_a^TAL_a.
+\]
+
+The full and reduced Gaussian experiments use the same energy and noise conventions as Section 3. Assume \(T\) is invertible on \(\operatorname{Sym}(d)\).
+
+### Theorem 6: ceiling and asymptotic sharpness
+
+Writing \(p=d(d+1)/2\), the ratio of the optimal reduced-response BLUE risk to the optimal full-response target BLUE risk satisfies
+
+\[
+\frac{\mathcal R_{\mathrm{red}}^*}{\mathcal R_{\mathrm{full}}^*}\le p. \tag{11}
+\]
+
+For \(d>1\), equality is not attained by an invertible \(T\) with a finite identifiable design; it is approachable arbitrarily closely.
+
+**Proof.** For general design \(Q\), the full Fisher is determined by
+
+\[
+K=\sum_aL_a QL_a^T,\qquad \operatorname{tr}K=E.
+\]
+
+Since \(T\) is trace preserving, the scalar component of the target equals \(f(A)=\operatorname{tr}(A)/\sqrt d\). Any unbiased target estimator induces an unbiased estimator of \(f\). On an identifiable design the scalar Cramér–Rao variance bound is
+
+\[
+\langle I/\sqrt d,\mathcal F_K^{-1}(I/\sqrt d)\rangle
+=\frac{\sigma^2}{d}\operatorname{tr}K^{-1}
+\ge\frac{\sigma^2d}{E}, \tag{12}
+\]
+
+where the last inequality is the arithmetic–harmonic mean inequality. Frobenius target risk is at least its scalar-component risk. Because \(T\) is invertible, the reduced parameter ranges over an open subset of \(\operatorname{Sym}(d)\), and the reduced optimum is \(\sigma^2dp/E\). Dividing by (12) proves (11). For an invertible \(T\), the traceless target has positive covariance under any finite nonsingular Fisher, so the scalar-only lower bound cannot be attained.
+
+For sharpness, choose \(0<\epsilon<1\) and
+
+\[
+T_\epsilon(A)=\epsilon A+(1-\epsilon)\operatorname{tr}(A)I/d.
+\]
+
+
+--- Part 7 ---
+
+A real Kraus representation is \(L_0=\sqrt\epsilon I\) and \(L_{ab}=\sqrt{(1-\epsilon)/d}\,E_{ab}\) for all \(a,b\). Both normalization identities hold. The channel is invertible, with scalar eigenvalue 1 and traceless eigenvalue \(\epsilon\). Orthogonal covariance and convexity again make isotropic design optimal, giving
+
+\[
+\mathcal R_{\mathrm{full},\epsilon}^*
+=\frac{\sigma^2d}{E}[1+\epsilon^2(p-1)],
+\quad
+\frac{\mathcal R_{\mathrm{red}}^*}{\mathcal R_{\mathrm{full},\epsilon}^*}
+=\frac{p}{1+\epsilon^2(p-1)}\longrightarrow p. \tag{13}
+\]
+
+The example uses \(m=d^2+1\) copies and ambient dimension \(d(d^2+1)\). \(\square\)
+
+For any nonzero safe input \(z\), the set \(\{E_{ab}z\}_{a,b}\) spans \(\mathbb R^d\). Thus this sharpness family is exactly identifiable from one safe full-response query. Isotropic optimal risk (13) still requires rank-\(d\) design, but one-query risk tends to the same scalar floor as \(\epsilon\to0\).
+
+### Necessary interpretation limits
+
+1. This is a target-specific unbiased-estimation statement. As \(\epsilon\to0\), the protected Hessian becomes nearly scalar; its traceless part is attenuated. The gain is not a claim that all equally difficult raw matrices can be estimated for free.
+2. At \(\epsilon=0\), \(T\) ceases to be invertible, so the reduced parameter is one-dimensional and its optimal risk changes. One cannot substitute \(\epsilon=0\) into the locally unrestricted reduced-risk formula.
+3. Biased estimators exploiting a bounded parameter class can outperform BLUE. No general minimax ratio follows without a separate decision-theoretic theorem.
+4. The full response has \(md\) noisy scalar observations, while the reduced response has \(d\). Arithmetic, memory, communication, and response acquisition costs must be reported.
+5. The full noise guarantee assumes a known, exactly correct representation and safe map. Learning a noisy representation requires additional analysis.
+6. For real matrix star-algebras, complex and quaternionic representation types exist. Sections 1–4 cover the explicit real repeated-block model and do not silently claim a full real Wedderburn implementation.

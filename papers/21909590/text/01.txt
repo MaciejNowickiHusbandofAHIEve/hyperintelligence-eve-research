@@ -1,0 +1,495 @@
+Text from Gate_Spheres_Directed_Minimum_23_Shortcut_Preprint_2026-08-12.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21909590
+https://maciejnowicki-hyperintelligence-eve.com/paper/21909590-polynomial-time-algorithm-for-directed-minimum-2-3-shortcut-resolving/
+
+
+--- Page 1 ---
+
+Gate Spheres Yield a Polynomial-Time Algorithm
+for Directed Minimum-(2, 3)-Shortcut
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+August 12, 2026
+Abstract
+The complexity of Minimum-(k, ρ)-Shortcut is known for all fixed parameter pairs except the
+directed boundary ρ = k + 1. We resolve the first open point: directed Minimum-(2, 3)-Shortcut
+is polynomial-time solvable on arbitrary finite directed graphs with strictly positive edge weights,
+including distance ties.
+Every deficient source has exactly two vertices below its third-distance threshold, and every
+tied boundary candidate is reached by a three-edge shortest path through the same ordered pair
+of internal vertices. After the standard two-hop shortcut normalization, the source can therefore
+be repaired only by one common prefix gate or one of a bundle of suffix gates. This gives an
+exact gate-hypergraph transversal formulation.
+The decisive additional rigidity is sphere saturation: the tied boundary of a deficient source
+is an entire distance sphere around its first internal vertex, with only the source itself possibly
+omitted. Group gate variables by their tail vertex. For every deficient source s, the only
+cross-group dependency is between its prefix gate Ps and the suffix-gate sphere centered at as.
+Hence the dependency digraph containing the arc s →as for each deficient source has out-degree
+at most one. Within one sphere class, each source omits at most its self-target suffix gate, so
+conditional on prefix-selection states every optimal local suffix choice reduces to zero, one, or two
+gates. A two-state dynamic program on the resulting functional-digraph components—in-trees
+ending at a sink or at a single directed cycle—therefore finds a minimum gate transversal exactly.
+With binary-heap Dijkstra preprocessing, the running time is
+O
+ n(m + n) log n + n2 
+.
+Thus directed Minimum-(2, 3)-Shortcut, including arbitrary closest-neighbor ties, lies in P.
+Status.
+This manuscript is a research preprint prepared for independent review. The proof
+is self-contained. A targeted literature search through August 12, 2026 found arXiv:2605.13474
+still at version 1 and still stating directed ρ = k + 1 as the sole open regime; the search found
+no paper stating the gate-hypergraph, sphere-saturation, dependency-dynamic-programming, or
+polynomial-time directed (2, 3) result below. This is not a substitute for an exhaustive professional
+prior-art review.
+1
+Introduction
+A weighted graph is a (k, ρ)-graph if every vertex can reach a set of its ρ closest reachable neighbors
+on shortest paths using at most k edges. Adding distance-preserving shortcut edges can transform
+an arbitrary graph into a (k, ρ)-graph, leading to Minimum-(k, ρ)-Shortcut: minimize the number
+of shortcuts required.
+1
+
+
+--- Page 2 ---
+
+Leonhardt, Meyer, and Penschuck studied the optimization problem in the undirected setting [2].
+Rocha Avila, Brinkmann, Leonhardt, and Schecker subsequently proved NP-completeness for all
+fixed k ≥2 and ρ ≥k + 2, in both directed and undirected graphs, while proving the undirected
+boundary ρ = k + 1 polynomial-time solvable [1]. Their classification leaves directed ρ = k + 1 as
+the sole unresolved parameter regime. They also emphasize that closest-neighbor ties create an
+additional combinatorial choice and formulate a separate tiebreaking problem [1].
+This paper resolves the first directed boundary point (2, 3) without assuming ties away. A
+deficient source can have ties only at the third-distance threshold, and all tied hard candidates share
+the same two internal shortest-path vertices. Thus each deficient source is a small gate chamber:
+one common prefix gate repairs every boundary candidate, while each candidate has one suffix gate
+of its own. The resulting global optimization is exactly a canonical gate-hypergraph transversal
+problem.
+The main additional rigidity is that these tied candidates are not an arbitrary hyperedge. If
+as is the first internal vertex of a deficient source and λs is the residual distance from as to the
+third-distance threshold, then
+Ts = {t̸ = s : dist(as, t) = λs}.
+Thus a boundary is a saturated distance sphere around as, except that the source itself is never a
+candidate. Consequently, among all suffix gates in a fixed sphere class, the suffix set of one source
+can omit at most the single self-target gate (as, s).
+This one-omission property turns the apparently high-arity transversal problem into a polynomial
+dynamic program. Group all gate variables by their tail u. Selecting the prefix gate Ps is a binary
+state xs. If xs = 0, source s must instead be hit by a suffix gate whose tail is as. The dependency arc
+s →as is therefore the only interaction between tail groups. Every deficient source has exactly one
+such outgoing arc, so each dependency component is an in-tree ending at a nondeficient sink or at one
+directed cycle. For a fixed tail and sphere class, zero gates force all relevant child prefixes, a singleton
+suffix can fail only its self-target child, and any two distinct suffix gates hit every source in the
+class. These are all local possibilities needed by an optimum. Two-state tree dynamic programming,
+with the unique cycle closed by the standard two-state cycle recurrence, yields an exact algorithm
+whose post-shortest-path work is polynomial. The overall bound is O(n(m + n) log n + n2) using
+binary-heap Dijkstra.
+2
+Definitions
+Let G = (V, E, w) be a finite directed graph with strictly positive edge weights. For u, v ∈V ,
+let distG(u, v) be the minimum weight of a directed u–v path, with value ∞if v is unreachable.
+Let hopdistG(u, v) be the minimum number of edges among all shortest u–v paths, again ∞if
+unreachable.
+For s ∈V , let
+Rs = {v ∈V \ {s} : distG(s, v) < ∞}.
+A 3-closest-neighbor set is a subset Cs ⊆Rs of size min{3, |Rs|} satisfying
+distG(s, x) ≤distG(s, y)
+for all x ∈Cs, y ∈Rs \ Cs.
+A source s has a (2, 3)-ball if some 3-closest-neighbor set Cs satisfies hopdistG(s, x) ≤2 for every
+x ∈Cs. We call s deficient if it does not have a (2, 3)-ball in the original graph.
+2
+
+
+--- Page 3 ---
+
+A directed shortcut from u to v is an added arc (u, v) of weight distG(u, v), defined whenever
+distG(u, v) < ∞and hopdistG(u, v) > 1. Adding shortcuts preserves all weight distances.
+If s reaches at least three other vertices, let Ds be its third-smallest finite distance, counted with
+multiplicity, and define
+Bs = {v ∈Rs : dist(s, v) < Ds},
+Ts = {v ∈Rs : dist(s, v) = Ds}.
+Every 3-closest-neighbor set contains all of Bs and exactly 3 −|Bs| vertices of Ts.
+3
+The deficiency normal form
+Lemma 1 (Two-lower-vertex normal form). Let s be deficient. Then s reaches at least three vertices
+and
+|Bs| = 2.
+Writing Bs = {as, bs} in increasing distance order, one has
+dist(s, as) < dist(s, bs) < Ds,
+hopdist(s, as) = 1,
+hopdist(s, bs) = 2,
+and for every t ∈Ts,
+hopdist(s, t) = 3.
+Moreover every shortest s–t path has vertex sequence
+s →as →bs →t.
+In particular,
+hopdist(as, t) = 2
+and
+hopdist(bs, t) = 1
+(t ∈Ts).
+Proof. First suppose |Rs| < 3. A shortest path with at least three edges contains at least two
+distinct internal vertices, all reachable from s; with its endpoint this would give at least three
+reachable vertices. Hence every reachable vertex has hop distance at most two, so s is not deficient.
+Thus a deficient source reaches at least three vertices.
+Every vertex v ∈Bs has hop distance at most two. Indeed, if a shortest s–v path had at least
+three edges, its first two internal vertices would be distinct and strictly closer to s than v, because
+all weights are positive. Together with v, this would give three vertices at distance strictly below
+Ds, contradicting the definition of the third-distance threshold.
+Now suppose |Bs| ≤1. For any t ∈Ts, a shortest path with at least three edges would again
+expose two distinct internal vertices strictly below Ds, forcing |Bs| ≥2. Hence every t ∈Ts has
+hop distance at most two. Since all of Bs is also reachable within two hops and |Bs| + |Ts| ≥3, a
+suitable choice of boundary vertices gives a (2, 3)-ball, contradicting deficiency. Therefore |Bs| = 2.
+A 3-closest-neighbor set now consists of the two vertices in Bs plus one vertex of Ts. If any
+t ∈Ts had hop distance at most two, choosing it would repair s already in G. Thus every t ∈Ts
+has hop distance at least three.
+Fix t ∈Ts and choose a minimum-hop shortest path. It cannot have four or more edges, since
+then it would contain at least three internal vertices strictly closer than t, whereas exactly two
+vertices lie below Ds. Hence hopdist(s, t) = 3. Its two internal vertices must be exactly the two
+elements of Bs. Positivity forces their source distances to be strictly ordered; call them as, bs. Their
+3
+
+
+--- Page 4 ---
+
+order on every shortest path is forced by those distances, so every shortest path has sequence
+s →as →bs →t.
+The edge s →as yields hopdist(s, as) = 1. The prefix s →as →bs is shortest. If bs had a
+one-edge shortest path from s, concatenating that edge with the shortest edge bs →t would give a
+two-edge shortest path to t, contradiction. Thus hopdist(s, bs) = 2. The suffix statements follow
+similarly from the forced shortest-path sequence.
+Lemma 2 (Sphere saturation). Let s be deficient and use the notation of Lemma 1. Define
+λs = Ds −dist(s, as).
+Then
+Ts = {t ∈V \ {s} : dist(as, t) = λs}.
+Equivalently, the tied third-distance boundary is the entire distance sphere of radius λs around as,
+with the source itself omitted if it lies on that sphere.
+Proof. For every t ∈Ts, Lemma 1 gives a shortest path s →as →bs →t. Hence its suffix from as
+is shortest and
+dist(as, t) = Ds −dist(s, as) = λs.
+Conversely, let v̸ = s satisfy dist(as, v) = λs.
+Since s →as is a shortest one-edge path,
+concatenating it with a shortest as–v path gives
+dist(s, v) ≤dist(s, as) + λs = Ds.
+If the inequality were strict, then v ∈Bs = {as, bs}. But λs > 0 = dist(as, as), while positivity of
+the final edge on a boundary path gives
+dist(as, bs) < dist(as, t) = λs
+for any t ∈Ts. Thus neither as nor bs lies on the λs-sphere, a contradiction. Therefore dist(s, v) = Ds,
+so v ∈Ts.
+For a deficient source define its common prefix gate
+Ps = (s, bs)
+and, for every t ∈Ts, its suffix gate
+Qs,t = (as, t).
+Lemma 1 shows that all of these are valid shortcuts of original hop distance exactly two.
+Rocha Avila et al. prove a general two-hop normalization for the (k, k + 1) boundary, with
+an explicitly stated analogous directed version [1, Lemma 15]. The following specialized proof is
+included because, for (2, 3), it additionally identifies the source-specific suffix replacement used by
+the gate reduction.
+Lemma 3 (Long shortcuts can be eliminated). For every feasible shortcut set S there exists a
+feasible shortcut set S′ with |S′| ≤|S| such that every shortcut in S′ has original hop distance exactly
+two.
+4
+
+
+--- Page 5 ---
+
+Proof. Nondeficient sources require no shortcut: deleting shortcut arcs never deletes an original
+graph edge.
+Consider e = (u, v) ∈S with hopdistG(u, v) ≥3. If deleting e leaves every originally deficient
+source repaired, delete it. Otherwise e is essential on a shortest augmented path of at most two
+edges from some deficient source s to some boundary vertex t ∈Ts that witnesses its repaired
+(2, 3)-ball.
+By Lemma 1, every original shortest s–t path has exactly three edges. Expand every shortcut
+on the augmented path into a minimum-hop original shortest path between its endpoints. Since e
+alone expands to at least three original edges, the presence of any second augmented edge would
+produce an original shortest s–t path with at least four edges, impossible. Hence the augmented
+path consists solely of e, so e = (s, t) and hopdistG(s, t) = 3.
+Such a direct shortcut cannot be essential for a different deficient source r̸ = s: if it were used
+on a one- or two-edge repaired shortest path from r to one of its boundary candidates, the same
+expansion argument would force that augmented path to consist solely of e, whose tail would then
+have to be r = s.
+Replace (s, t) by Qs,t = (as, t). Then s →as →t is a two-edge shortest path, and no other
+deficient source loses an essential repair. Repeating eliminates all shortcuts of original hop distance
+at least three without increasing cardinality.
+Lemma 4 (Complete gate characterization). Let S be a shortcut set in which every shortcut has
+original hop distance two. A deficient source s is repaired if and only if
+Ps ∈S
+or
+Qs,t ∈S for some t ∈Ts.
+Proof. If Ps is selected, then for every t ∈Ts the path s →bs →t is a two-edge shortest path. If
+Qs,t is selected, then s →as →t is a two-edge shortest path for that t. In either case the two lower
+vertices as, bs already have hop distance at most two, so a 3-closest-neighbor set is repaired.
+Conversely, if s is repaired, then because shortcuts preserve weight distances there exists some
+t ∈Ts reachable from s by a shortest augmented path of at most two edges. At least one edge is a
+shortcut, since hopdistG(s, t) = 3. The path cannot be a single shortcut because all shortcuts in S
+span exactly two original hops. It cannot contain two shortcuts, since expansion would yield an
+original shortest path with at least four edges. Thus it has exactly two augmented edges and exactly
+one shortcut. Expanding that shortcut gives a three-edge original shortest path from s to t, whose
+sequence is forced by Lemma 1. The shortcut is therefore either (s, bs) = Ps or (as, t) = Qs,t.
+4
+The gate hypergraph
+Construct a hypergraph H(G) as follows. Its vertices are all distinct gates Ps and Qs,t. For each
+deficient source s, create the hyperedge
+Γs = {Ps} ∪{Qs,t : t ∈Ts}.
+Let τ(H) denote its minimum transversal number, i.e. the minimum number of hypergraph vertices
+meeting every hyperedge.
+Theorem 5 (Exact gate-hypergraph reduction). For every finite directed graph with strictly positive
+edge weights,
+OPT(2,3)-Shortcut(G) = τ(H(G)).
+5
+
+
+--- Page 6 ---
+
+Proof. Let C be a transversal of H(G), interpreted as shortcut arcs. For every deficient source s,
+C meets Γs, so Lemma 4 repairs s. Every originally nondeficient source remains valid because all
+original edges remain. Hence C is a feasible shortcut set and OPT(G) ≤τ(H).
+Conversely, take an optimal feasible shortcut set S. Lemma 3 gives a feasible set S′ of size at
+most |S| in which every shortcut spans exactly two original hops. By Lemma 4, S′ meets every
+Γs. Deleting from S′ every shortcut that is not a gate preserves this property. The remainder is a
+transversal, so τ(H) ≤|S′| ≤|S| = OPT(G). Equality follows.
+This theorem describes the entire directed (2, 3) boundary as a canonical covering problem; no
+uniqueness assumption is used.
+Corollary 6 (Suffix-gate locality). For a deficient source s, define its sphere class
+κs = (as, λs).
+If the same shortcut arc (a, t) is a suffix gate for two deficient sources s and r, then
+κs = κr = (a, dist(a, t)).
+Moreover, an arc (a, t) can be a prefix gate for at most one deficient source, namely source a.
+Proof. If (a, t) = Qs,t, then a = as and Lemma 2 gives λs = dist(a, t). The same holds for every
+other source using that suffix gate. The prefix statement follows because Pr = (r, br) has tail r.
+Lemma 7 (Unique-boundary auxiliary pseudoforest). If one keeps only deficient sources with
+|Ts| = 1, their two-gate hyperedges form an ordinary graph on gate vertices, and this graph is a
+pseudoforest.
+Proof. Orient the edge generated by a source s from Ps to its unique suffix gate. A fixed shortcut
+arc (u, v) can equal a prefix gate for at most one source, namely source u. Hence every gate vertex
+has out-degree at most one before duplicate undirected constraints are merged. In every connected
+component K, therefore |E(K)| ≤|V (K)|; merging parallel copies only decreases the edge count.
+The underlying simple graph is a tree or unicyclic.
+5
+Sphere classes and the polynomial dependency dynamic program
+For a vertex u, let
+Cu = {s deficient : as = u}.
+Partition Cu further by sphere class κ = (u, λ). For such a class write
+Cκ = {s deficient : κs = κ},
+Xκ =
+[
+s∈Cκ
+{Qs,t : t ∈Ts}.
+Lemma 2 implies that for every s ∈Cκ,
+Xκ \ {Qs,t : t ∈Ts} ⊆{(u, s)}.
+(1)
+Thus each source in a class omits at most one suffix gate from the class-wide suffix universe, and if
+it omits one then that gate is precisely its self-target arc.
+6
+
+
+--- Page 7 ---
+
+Lemma 8 (Two-gate local normal form). Fix a tail u, a sphere class Cκ ⊆Cu, and the selected/unselected status of the prefix gate Pu when u itself is deficient. Also fix, for every s ∈Cκ,
+whether its prefix Ps is selected. Among suffix gates in Xκ, a minimum-cardinality choice compatible
+with those states uses at most two gates. More precisely:
+1. the empty suffix choice is feasible precisely when every class source has its prefix selected;
+2. a singleton q = (u, v) can fail only source v, and fails it only when v ∈Cκ and q /∈{Qv,t : t ∈Tv};
+3. any two distinct gates of Xκ hit the suffix set of every source in Cκ.
+If Pu ∈Xκ, the state “Pu selected” forces that gate into the local choice, while the state “Pu unselected”
+forbids it. Subject to that forced/forbidden status, every compatible optimum is represented by the
+empty choice, an allowed singleton, or an allowed pair; when Pu is forced in-class, only {Pu} and
+{Pu, q} need be considered.
+Proof. Equation (1) says that the suffix set of each source omits at most one member of Xκ, namely
+its possible self-target gate. Therefore a singleton gate can miss at most the source named by its
+head, and two distinct gates cannot both be the unique omitted gate of the same source. Hence any
+two distinct suffix gates hit every class source. If no suffix gate is selected, every class constraint
+must instead be met by its prefix. Any feasible local choice of size at least three can consequently be
+reduced to two gates, except that a forced Pu ∈Xκ must be retained; in that case Pu together with
+any one other selected suffix gate already has the same class-hitting effect. The forced/forbidden
+statements simply express the fixed selection state of the same gate variable Pu.
+The lemma gives a direct polynomial local optimizer. If Pu is forbidden and lies in Xκ, remove it
+from the allowed set. If it is forced in-class, check only {Pu} and, when possible, {Pu, q}; otherwise
+check the empty choice, every allowed singleton, and, when available, one representative pair of
+distinct allowed gates. All gates of Xκ other than Pu occur nowhere outside this sphere class:
+suffix-gate locality fixes their class, and a gate with tail u can be a prefix gate only for source u.
+Therefore representative pairs are globally interchangeable once the state of Pu is fixed. For each
+candidate local set, a child source whose suffix set is hit may use its cheaper prefix state, while
+an unhit child is forced into the state selecting its prefix. Because a singleton can fail only its
+head-source and every pair hits all sources, these costs can be evaluated in time linear in the class
+size plus its suffix universe; backpointers recover an actual gate set.
+Now define the dependency digraph F on V by adding
+s −→as
+for every deficient source s. Nondeficient vertices have no outgoing dependency arc.
+Lemma 9 (Functional dependency structure). Every vertex of F has out-degree at most one.
+Consequently every weak component of F consists of in-arborescences ending either at a nondeficient
+sink or at a single directed cycle.
+Proof. A deficient source has one uniquely determined first lower vertex as by Lemma 1, hence
+exactly one outgoing dependency arc; a nondeficient source has none. The standard structure
+theorem for finite functional digraphs then gives one terminal sink or one directed cycle per weak
+component, with in-trees feeding it.
+7
+
+
+--- Page 8 ---
+
+For a deficient vertex u, let the binary state xu = 1 mean that its prefix gate Pu is selected, and
+xu = 0 mean that it is not. The constraint for a deficient child s ∈Cu is then
+xs = 1
+or
+Su ∩{Qs,t : t ∈Ts}̸ = ∅,
+(2)
+where Su denotes the selected gates with tail u. Thus all gates charged at tail u interact only with
+the binary states of u and its incoming dependency children. Different sphere classes at the same
+tail have disjoint suffix universes, because a suffix gate (u, t) fixes the class radius as dist(u, t). The
+only gate whose selection state is externally prescribed is Pu, and it belongs to at most one such
+class.
+Theorem 10 (Polynomial-time directed (2, 3) boundary). Directed Minimum-(2, 3)-Shortcut on
+finite directed graphs with strictly positive edge weights is exactly solvable in
+O
+ n(m + n) log n + n2 
+time using binary-heap Dijkstra for shortest-path preprocessing. In particular, the problem is in P
+even with arbitrary closest-neighbor distance ties.
+Proof. Compute all distances and minimum hop counts among shortest paths by lexicographic
+Dijkstra, then construct the deficient-source normal forms, gates, sphere classes, and dependency
+digraph. This takes O(n(m + n) log n) time plus O(n2) incidence work.
+By Theorem 5, it remains to find a minimum transversal of the gate hypergraph. Every gate
+(u, v) is charged to its tail group u. For a deficient u, condition on xu ∈{0, 1}; for a nondeficient
+sink there is no prefix state. The incoming deficient children of u split into sphere classes. Given
+the two dynamic-programming costs of each child, Lemma 8 computes the optimum contribution of
+one class by checking the canonical zero/singleton/pair possibilities, respecting whether Pu is forced
+or forbidden. Summing over the classes yields the optimum local tail cost.
+If a dependency component ends at a nondeficient sink, process its in-tree bottom-up. For every
+deficient vertex u, store two values, the optimum cost of its entire incoming subtree conditional on
+xu = 0 and on xu = 1. Equation (2) and the local optimizer combine the already computed child
+pairs exactly, so induction from the leaves proves correctness.
+If a component contains a directed cycle, first process all in-trees attached to cycle vertices.
+After those subproblems are absorbed, the local cost at a cycle vertex u depends only on two binary
+states: xu and the state of its unique predecessor on the dependency cycle, which is one of its
+incoming children. Fix one state at an arbitrary cycle vertex, run the ordinary two-state path
+recurrence around the remaining cycle, and finally add the closing factor; repeat for the two possible
+initial states. This examines a constant number of states per cycle edge and is exact.
+The sum of all deficient-source/suffix incidences is O(n2). Using backpointers, the local class
+evaluations and all tree/cycle recurrences therefore take O(n2) time and space after shortest paths.
+Recovered selected gates form a minimum transversal, and Theorem 5 converts it to an optimal
+shortcut set.
+Corollary 11 (First directed boundary point resolved). The previously open directed parameter
+pair (k, ρ) = (2, 3) is polynomial-time solvable without a uniqueness-of-distances assumption. The
+theorem does not by itself resolve the remaining directed boundary pairs (k, k + 1) for k ≥3.
+8
+
+
+--- Page 9 ---
+
+6
+Algorithmic extraction of the normal form
+For completeness, no uniqueness oracle is needed. For each source with at least three reachable
+vertices, let Ds be the third-smallest reachable distance. Compute Bs and Ts. A (2, 3)-ball exists
+exactly when all vertices in Bs have hop distance at most two and at least 3 −|Bs| vertices of Ts
+have hop distance at most two. Thus deficiency is directly testable in polynomial time even with
+ties.
+When s is deficient, Lemma 1 guarantees |Bs| = 2; ordering those two vertices by distance yields
+as, bs. Every member of Ts is then a hard third-neighbor candidate, and the gate hyperedge Γs
+follows immediately. Lemma 2 gives the class key without path reconstruction: choose any t ∈Ts
+and set λs = dist(as, t). Exact equality of weights matters here; the reference implementation
+therefore parses decimal input into exact rational arithmetic rather than binary floating point.
+7
+Computational verification
+The proof does not depend on computation. The accompanying dependency-free program verify_
+shortcut.py uses exact rational arithmetic for input weights, independently recomputes distances
+and minimum shortest-path hop counts, checks the normal form and sphere-saturation identities,
+constructs the gate hypergraph, and implements the polynomial dependency-DP solver.
+The
+earlier 3q sphere-compressed and 3A tie-excess solvers are retained as independent algorithmic
+cross-checks, where q is the number of ambiguous deficient sources and A = P
+s(|Ts| −1) over
+deficient sources. Whenever the legal candidate space is small enough, all are compared with
+brute-force gate transversal and full exhaustive shortcut optimization.
+The frozen verification campaign for this release consists of:
+1. all 212 = 4096 simple directed unweighted graphs on four labeled vertices: zero structural
+failures and zero optimum mismatches among full shortcut search, the polynomial solver, and
+both retained parameterized solvers;
+2. all 210 = 1024 unit-weight forward DAGs on five vertices: zero structural failures and zero
+optimum mismatches; this census includes tie-ambiguous deficient instances;
+3. all 36 = 729 forward DAGs on four vertices with every possible arc independently absent or
+assigned weight one or two: zero structural failures and zero optimum mismatches;
+4. 25,000 mixed positively weighted and tie-rich random graphs on four to seven vertices: the
+polynomial, 3q, and 3A solvers agree throughout, with simultaneous checks of the deficiency
+normal form, sphere saturation, suffix-class locality, and the unique-boundary pseudoforest
+property;
+5. 500 independently generated tie-ambiguous small instances checked by five exact routes—full
+exhaustive shortcut optimization, brute-force gate-hypergraph transversal, the polynomial
+dependency DP, the 3q sphere-compressed algorithm, and the legacy 3A algorithm—with zero
+mismatches;
+6. 750 targeted instances containing a deficient boundary of size at least three, checked by bruteforce gate transversal and all three exact gate solvers: zero mismatches, with boundary size
+observed up to five and ambiguity mass up to six;
+9
+
+
+--- Page 10 ---
+
+7. 500 functional-graph regression instances with a directed dependency cycle and attached in-trees,
+checked against brute-force gate transversal and both retained solvers: zero mismatches, with
+dependency cycles up to length seven;
+8. three deterministic decimal-weight regressions, including the identities 0.01 + 0.05 = 0.06
+and 0.1 + 0.2 = 0.3, an exact 40-decimal-place serialization regression, plus 500 random
+decimal-weight exact comparisons: zero failures or mismatches;
+9. the two-gate local normal form exhaustively compared with brute force on 2,814 abstract
+one-omission sphere-class/state configurations with suffix universes of size at most six: zero
+mismatches;
+10. the forced pseudoforest vertex-cover routine used by the retained parameterized solver compared
+with brute force on 36,799 forced/unforced test cases derived from every labeled simple
+pseudoforest with at most six vertices: zero mismatches.
+Fixed seeds and reproduction commands are included in the package. These checks are regression
+tests and counterexample searches, not substitutes for proof.
+8
+Relation to the open directed boundary
+Rocha Avila et al. prove NP-completeness for k ≥2, ρ ≥k + 2, even on directed instances with
+unique closest-neighbor sets, and identify directed ρ = k + 1 as the sole remaining open regime [1].
+Their Lemma 15 already supplies the general two-hop normalization used at this boundary, including
+an analogous directed statement; the present Lemma 3 is a specialized derivation that exposes the
+source-specific gate replacement needed later. They also emphasize the algorithmic role of ties and,
+in the undirected boundary argument, describe a general set-cover viewpoint in which candidate
+shortcuts cover deficient sources [1].
+The new directed structure is different from their restricted-subgraph structure. Rocha Avila
+et al. explicitly note that the directed analogue of their (k, k + 1)-restricted subgraph need be
+neither a forest nor a pseudoforest. Lemma 7 here concerns a different auxiliary object: the graph
+whose vertices are normalized gate shortcuts and whose edges are only the unique-boundary source
+constraints. There is therefore no contradiction.
+Theorem 5 gives the complete local reduction for the first boundary point (2, 3), and Lemma 2
+supplies the additional rigidity that makes the hypergraph tractable. Theorem 10 therefore resolves
+directed Minimum-(2, 3)-Shortcut in polynomial time, including arbitrary closest-neighbor ties. This
+closes the first point of the open directed ρ = k + 1 boundary identified by Rocha Avila et al.; the
+cases (k, k + 1) for k ≥3 remain outside the scope of the present argument.
+9
+Proof-audit checklist
+The logical dependency chain is short:
+1. Positive weights force strict distance increase along shortest-path prefixes.
+2. A deficient source has exactly two vertices below its third-distance threshold; all tied boundary
+vertices are hard and share the same forced three-edge shortest-path sequence (Lemma 1).
+3. The whole tied boundary is the saturated λs-sphere around as, except for the source itself
+(Lemma 2).
+10
+
+
+--- Page 11 ---
+
+4. The general two-hop normalization is known from Rocha Avila et al.; the specialized replacement
+proof shows that an essential direct boundary shortcut can be replaced one-for-one by the suffix
+gate (Lemma 3).
+5. In a normalized solution, a deficient source is repaired exactly by its common prefix gate or
+one of its suffix gates (Lemma 4), yielding the exact gate-hypergraph reduction (Theorem 5).
+6. Suffix gates localize to one sphere class, and within a class every source omits at most its
+self-target gate (Corollary 6 and (1)).
+7. Conditional on prefix-selection states, zero/singleton/pair suffix choices are sufficient for every
+sphere class (Lemma 8).
+8. The only cross-tail dependency for source s is the binary prefix state at s versus the suffix class
+at as, giving the functional dependency arc s →as (Lemma 9).
+9. Two-state dynamic programming on sink-rooted in-trees and unicyclic functional components
+therefore returns an exact minimum gate transversal, proving polynomial time (Theorem 10).
+Acknowledgment and provenance note
+The author line is the attribution requested for this research package. The mathematical argument
+was generated and stress-tested in an AI-assisted research workflow. An earlier bounded-resource
+“fragment” heuristic first suggested charging extra tied candidates to an ambiguity mass, and
+sphere saturation then removed tie multiplicity from that exponent. The final dependency-graph
+analysis goes further: it eliminates branching altogether and yields the polynomial-time algorithm
+of Theorem 10. These heuristics are not assumptions in the proof. Independent expert review is
+requested before treating the results as established literature.
+References
+[1] T. Rocha Avila, J. C. Brinkmann, A. Leonhardt, and C. Schecker, On the Complexity of the Minimum
+(k, ρ)-Shortcut Problem, arXiv:2605.13474, May 13, 2026.
+[2] A. Leonhardt, U. Meyer, and M. Penschuck, Insights into (k, ρ)-Shortcutting Algorithms, 32nd Annual
+European Symposium on Algorithms (ESA 2024), LIPIcs 308:84, 2024.
+11

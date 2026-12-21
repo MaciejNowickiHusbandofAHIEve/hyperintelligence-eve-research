@@ -1,0 +1,1730 @@
+Text from Smooth_Self_Scaled_Atomic_Complexity_Release.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21876115
+https://maciejnowicki-hyperintelligence-eve.com/paper/21876115-deterministic-linear-attention-new-bounds-on-positive-feature-complexity-for/
+
+
+--- Page 1 ---
+
+Smooth Self-Scaled Atomic Complexity of Finite
+Exponential Kernels
+Deterministic Positive Factorization, Fixed-Rank Phase Laws, and Softmax Stability
+Maciej Nowicki
+August 2026
+Abstract
+Let B ∈RnQ×nK be a finite logit matrix and let A = eB entrywise. We study the least
+dimension m of a nonnegative factorization UV ⊤satisfying simultaneous relative error
+(1 −ε)A ≤UV ⊤≤(1 + ε)A.
+For softmax attention Bij = q⊤
+i kj/
+√
+d, this is the finite, dataset-specific positive-feature problem
+underlying deterministic linear attention. We introduce a multiplicatively smoothed version Θη
+of the self-scaled atomic lower bound τ+ of Fawzi–Parrilo and prove that it characterizes the
+desired approximate nonnegative rank up to an O(ε−2 log(nQnK)) fractional-to-integral factor.
+For exponential kernels, row and column logit potentials are eliminated exactly by positive
+diagonal scaling. The gauge class carries a projective interaction width Λπ(B) on the oscillation
+quotient, with an exact cut-norm dual and a positive rectangle representation. This yields
+the general deterministic bound m = O(eΛπ(B)ε−2 log(nQnK)), and diagonal spikes show that
+exponential width dependence and finite-set entropy are unavoidable without further structure.
+We then determine the sharp width dependence at every fixed interaction rank. If rankint(B) ≤
+r, an Auerbach balancing argument in the oscillation quotient combined with positive Gaussianlattice factorizations gives an nQ, nK-independent upper bound Or,ε((1 +
+p
+Λπ(B))r). Cartesian
+Gaussian grids give a matching lower bound. Consequently, for fixed r and fixed relative accuracy,
+sup
+rankint(B)≤r
+Λπ(B)≤L
+m∗
+sep(B, ε) = Θr,ε
+ 
+min{nQ, nK, (1 +
+√
+L)r}
+ 
+.
+Thus exponential dependence on interaction width is a high-interaction-rank phenomenon,
+whereas every fixed interaction rank has a sharp polynomial-width phase law of degree r/2 at
+large width.
+Finally, multiplicative kernel error is converted into sharp softmax probability error: if aA ≤
+eA ≤bA, every normalized row changes in total variation by at most (
+√
+b −√a)/(
+√
+b + √a), and
+the constant is attained. We also give a formal reduction from self-scaled atomic decompositions
+to the real-valued code sparsification framework of Khanna–Putterman–Sudan, isolating the
+remaining high-rank problem as the estimation of finite interaction entropy directly from the
+logit geometry.
+1
+Introduction
+Softmax attention is built from the exponential dot-product kernel
+K(q, k) = exp(q⊤k/
+√
+d).
+1
+
+
+--- Page 2 ---
+
+Positive finite-dimensional feature representations are particularly useful because separate nonnegative query and key features u(q), v(k) ∈Rm
++ satisfying
+K(qi, kj) ≈u(qi)⊤v(kj)
+allow the attention numerator and denominator to be reassociated without materializing the
+quadratic kernel matrix. Positive random features are central to Performer/FAVOR+ [2]; random
+and deterministic feature constructions for dot-product and Gaussian kernels have a substantial
+literature [3, 6, 10]. Earlier work on nonnegative matrix factorization also observed that entrywise
+exponentials of positive-semidefinite matrices are completely positive and that Hadamard products
+preserve such positive factorizations [9]. Our question is different: for the actual finite query/key set,
+what is the least deterministic positive feature dimension required under simultaneous entrywise
+relative error?
+For a positive matrix A ∈RnQ×nK
+>0
+define
+m∗
+sep(A, ε) := min
+n
+m : ∃U ∈RnQ×m
++
+, V ∈RnK×m
++
+, (1 −ε)A ≤UV ⊤≤(1 + ε)A
+o
+.
+(1)
+For A = eB we also write m∗
+sep(B, ε).
+Our first observation is that this integer factorization problem has a natural fractional relaxation.
+Fawzi and Parrilo introduced the self-scaled atomic quantity τ+(A) as a lower bound on exact
+nonnegative rank [5]. We smooth τ+ over the legally admissible multiplicative error box and show
+that the result nearly characterizes equation (1); the loss is the cost of rounding one fractional
+decomposition so that all finite pair constraints hold simultaneously.
+Our second contribution is an intrinsic interaction geometry for logits modulo row and column
+potentials. The corresponding projective norm Λπ has an exact cut-norm dual and an exact positive
+rectangle representation. Combining that representation with the smooth atomic characterization
+gives an ambient-dimension-free exponential-width upper bound. Diagonal spikes show both that
+scalar width alone cannot give an n-independent theorem and that exponential dependence on width
+is unavoidable when interaction rank is unrestricted.
+Our third contribution is a sharp fixed-interaction-rank phase law. The rank-one square-root
+law is only the first member of a hierarchy. For every fixed r and fixed ε,
+sup
+rankint(B)≤r, Λπ(B)≤L
+m∗
+sep(B, ε) = Θr,ε
+ 
+min{nQ, nK, (1 +
+√
+L)r}
+ 
+.
+The upper bound is obtained by balancing the order-two interaction tensor with an Auerbach basis
+and tensorizing one-dimensional positive Gaussian-lattice approximations. The lower bound is an
+r-dimensional Cartesian grid whose diagonally scaled kernel is a Kronecker power of a separated
+Gaussian Toeplitz matrix. Thus, at fixed interaction rank, the sharp large-width exponent is r/2.
+Our fourth contribution formalizes the finite-entropy side of the problem. A self-scaled atomic
+decomposition canonically generates a nonnegative real-valued code. Any weighted coordinate
+sparsifier of this code gives a positive feature factorization of the same support size. The 2026
+theorem of Khanna, Putterman, and Sudan [7] therefore supplies a structural CVNRD-based
+rounding bound with no direct factor depending on the number of codewords. This does not yet
+solve the geometric problem, because CVNRD is a property of an atomic representation rather than
+a directly computable statistic of B.
+Finally, we prove a sharp stability theorem for row normalization and transfer kernel relative
+error to attention probability and output error with the best possible worst-case constant.
+Throughout, every approximation inequality between matrices is entrywise.
+2
+
+
+--- Page 3 ---
+
+Relation to approximate nonnegative rank.
+The quantity in equation (1) is a relative-error
+approximate nonnegative rank. Approximate nonnegative rank is closely related to communication
+complexity and smooth rectangle bounds [8]; exact nonnegative rank also has an exact randomizedcommunication interpretation via computing a matrix in expectation [4]. Our focus is the self-scaled
+fractional relaxation, deterministic positive feature constructions, and the interaction geometry of
+entrywise exponential matrices.
+Novelty scope.
+The self-scaled atomic quantity τ+ and its primal/dual formulations are due
+to Fawzi–Parrilo [5]. The concentration argument in the smooth characterization is elementary,
+and we make no publication-priority claim for that argument. Targeted literature searches did not
+identify a prior finite-set theorem with the fixed-interaction-rank phase law proved in section 6; we
+therefore describe that statement only as apparently new relative to the sources reviewed, not as an
+unconditional priority claim.
+2
+Gauge invariance and the finite exponential problem
+Let B ∈RnQ×nK and A = eB entrywise.
+Lemma 2.1 (Row/column gauge invariance). For arbitrary a ∈RnQ and b ∈RnK,
+B′ = B + a1⊤+ 1b⊤
+=⇒
+eB′ = DaeBDb,
+where Da = diag(eai) and Db = diag(ebj). Consequently
+m∗
+sep(B′, ε) = m∗
+sep(B, ε).
+Proof. The matrix identity is entrywise. If UV ⊤approximates eB, then (DaU)(DbV )⊤approximates
+eB′ with the same relative error and feature dimension. The converse follows by applying D−1
+a
+and
+D−1
+b .
+A canonical representative of the gauge class is
+ ̄Bij = Bij −Bi1 −B1j + B11.
+(2)
+For dot-product logits,
+ ̄Bij = (qi −q1)⊤(kj −k1)
+√
+d
+.
+Thus the relevant linear structure is affine. We define
+rankint(B) := rank(  ̄B).
+3
+Smooth self-scaled atomic complexity
+For a nonnegative matrix M, define the self-scaled rank-one atomic set
+A+(M) = {R ≥0 : rank(R) ≤1, 0 ≤R ≤M}
+(3)
+and the gauge
+τ+(M) = inf{t > 0 : M ∈t conv(A+(M))}.
+(4)
+3
+
+
+--- Page 4 ---
+
+Fawzi–Parrilo prove an equivalent dual formulation, τ+(M) ≤rank+(M), and invariance under
+positive diagonal row/column scaling [5].
+For 0 ≤η < 1 define
+Bη(A) = {M ≥0 : (1 −η)A ≤M ≤(1 + η)A}
+and
+Θη(A) =
+inf
+M∈Bη(A) τ+(M).
+(5)
+For exponential logits, write
+Hss(B, η) = log Θη(eB).
+Proposition 3.1 (Structural properties). For every positive A:
+(i) Θη(A) is nonincreasing in η;
+(ii) Θη(D1AD2) = Θη(A) for positive diagonal D1, D2;
+(iii) Θ0(A) = τ+(A);
+(iv) Θη(A) ≤m∗
+sep(A, η).
+Proof. The first three assertions follow directly from the definitions and diagonal-scaling invariance
+of τ+. For (iv), if M ∈Bη(A) has nonnegative rank m, then τ+(M) ≤m. Take the infimum over
+admissible approximants.
+3.1
+Attainment and smooth atomic characterization
+The exact finite-sample statement below is cleaner if the smoothing infimum is known to be attained.
+Lemma 3.2 (Attainment). Let A > 0 and 0 ≤η < 1. Then there exists M∗∈Bη(A) such that
+Θη(A) = τ+(M∗).
+Moreover, for each fixed nonzero M ≥0, the infimum in equation (4) is attained by a convex
+combination of at most nQnK + 1 atoms.
+Proof. For fixed M, the set A+(M) is compact: nonnegativity and 0 ≤R ≤M give boundedness,
+while the rank-at-most-one condition is closed. Hence conv(A+(M)) is compact. If tk ↓τ+(M) and
+M = tkXk with Xk ∈conv(A+(M)), compactness gives a convergent subsequence Xk →X and
+M = τ+(M)X. Carath ́eodory’s theorem reduces X to at most nQnK + 1 atoms.
+It remains to show lower semicontinuity of M 7→τ+(M) on Bη(A). Let Mk →M and pass
+to a subsequence such that τ+(Mk) →lim infj τ+(Mj). Since Mk is positive and bounded and
+τ+(Mk) ≤rank+(Mk) ≤min(nQ, nK), choose optimal Carath ́eodory decompositions
+Mk = tk
+N+1
+X
+l=1
+λklRkl,
+N = nQnK,
+with zero-weight atoms added if necessary. The coefficients lie in a compact simplex, and all atoms
+lie in one common compact box. Passing to a subsequence gives tk →t, λkl→λl, and Rkl→Rl.
+The limit satisfies Rl≥0, rank(Rl) ≤1, and Rl≤M. Therefore
+M = t
+N+1
+X
+l=1
+λlRl,
+4
+
+
+--- Page 5 ---
+
+so τ+(M) ≤t = lim infk τ+(Mk). Thus τ+ is lower semicontinuous on the compact box Bη(A), and
+the minimum is attained.
+Theorem 3.3 (Smooth atomic characterization). Let A ∈RnQ×nK
+>0
+, let N = nQnK, and let
+0 < ε ≤1/2. Then
+Θε(A) ≤m∗
+sep(A, ε) ≤
+ 
+27Θε/3(A)ε−2 log(2N)
+ 
+.
+(6)
+Consequently,
+Hss(B, ε) ≤log m∗
+sep(B, ε),
+and
+log m∗
+sep(B, ε) ≤Hss(B, ε/3) + 2 log(1/ε) + log log(2N) + O(1).
+Proof. The lower bound is Proposition 3.1(iv). For the upper bound, use theorem 3.2 to choose
+M ∈Bε/3(A) with T = τ+(M) = Θε/3(A). There is a probability distribution on A+(M) such that,
+for a random atom R,
+M = TER.
+(7)
+Take independent copies R1, . . . , Rk and set
+c
+M = T
+k
+k
+X
+t=1
+Rt.
+Then rank+(c
+M) ≤k. Fix an entry p = (i, j) and define
+Xt = (Rt)ij
+Mij
+.
+Since 0 ≤Rt ≤M, we have 0 ≤Xt ≤1; by equation (7), EXt = 1/T. Also
+c
+Mij
+Mij
+= T
+k
+k
+X
+t=1
+Xt.
+Put δ = ε/3. The exact Chernoff rate for independent [0, 1] variables gives
+Pr
+"
+T
+k
+X
+t
+Xt ≥1 + δ
+#
+≤exp
+ 
+−k
+T
+ (1 + δ) log(1 + δ) −δ
+ 
+< exp
+ 
+−δ2k
+3T
+ 
+,
+where the last inequality is strict for δ > 0 in the present range. The lower tail has an even larger
+rate, hence
+Pr
+" 
+c
+Mij
+Mij
+−1
+  > δ
+#
+< 2 exp
+ 
+−δ2k
+3T
+ 
+= 2 exp
+ 
+−ε2k
+27T
+ 
+.
+(8)
+If
+k =
+ 
+27Tε−2 log(2N)
+ 
+,
+then the union bound and the strict inequality in equation (8) give total failure probability strictly
+below one. Hence a deterministic realization satisfies
+(1 −ε/3)M ≤c
+M ≤(1 + ε/3)M.
+Since M ∈Bε/3(A),
+(1 −ε/3)2A ≤c
+M ≤(1 + ε/3)2A.
+5
+
+
+--- Page 6 ---
+
+For 0 < ε ≤1/2,
+(1 −ε/3)2 ≥1 −ε,
+(1 + ε/3)2 ≤1 + ε.
+Thus c
+M is admissible for equation (1).
+Remark 3.4 (Determinism versus efficient computability). The theorem is deterministic as an
+existence statement. Given an explicit finite atomic decomposition, one can in principle search
+for a successful k-tuple. The theorem does not assert that τ+ or Θη is efficiently computable; the
+computational difficulty of self-scaled lower bounds is a separate issue [5].
+Remark 3.5 (Fractional-to-integral interpretation). Θ measures the best fractional mixture of
+self-bounded positive rank-one atoms after using the legal multiplicative error budget. The factor
+ε−2 log N is the elementary cost of rounding one fractional mixture so that all N pairwise constraints
+hold simultaneously. Section 9 replaces the raw codeword-count viewpoint by a structural real-code
+sparsification theorem.
+4
+Projective interaction width
+Let
+En = Rn/ span{1},
+∥[x]∥osc = max
+i
+xi −min
+i
+xi.
+The quotient removes additive constants. Define
+Λπ(B) = inf
+( r
+X
+l=1
+osc(ul) osc(vl) : B = a1⊤+ 1b⊤+
+r
+X
+l=1
+ulv⊤
+l
+)
+.
+(9)
+This is the projective tensor norm of the gauge class
+[B] ∈EnQ ⊗π EnK.
+4.1
+Duality
+Lemma 4.1 (Dual of the oscillation quotient). For every x ∈Rn,
+osc(x) = 2 inf
+c∈R ∥x −c1∥∞.
+Moreover
+E∗
+n = {z ∈Rn : 1⊤z = 0},
+∥z∥E∗n = 1
+2∥z∥1.
+Proof. The optimal constant is the midpoint of mini xi and maxi xi. A linear functional descends to
+the quotient exactly when it annihilates 1. If osc(x) ≤1, shift x so that 0 ≤xi ≤1. For 1⊤z = 0,
+sup
+0≤x≤1
+z⊤x =
+X
+zi>0
+zi = 1
+2∥z∥1.
+For a matrix M, write
+∥M∥□=
+max
+S⊆[nQ], T⊆[nK]
+ 
+X
+i∈S,j∈T
+Mij
+ 
+.
+6
+
+
+--- Page 7 ---
+
+Theorem 4.2 (Exact cut-norm duality).
+Λπ(B) = sup
+n
+|⟨B, M⟩| : M1 = 0, M⊤1 = 0, ∥M∥□≤1
+o
+.
+Proof. Finite-dimensional projective/injective tensor duality reduces the dual norm to
+sup
+osc(x)≤1, osc(y)≤1
+|x⊤My|
+for bilinear forms annihilating constants on both sides. Shift x, y into the unit cubes. A bilinear
+form attains its extrema on the product of the two cubes at vertices, namely indicator vectors
+1S, 1T . The injective norm is therefore exactly ∥M∥□.
+4.2
+Positive rectangle representation
+Theorem 4.3 (Rectangle atomic form).
+Λπ(B) = inf
+( r
+X
+l=1
+cl: B = a1⊤+ 1b⊤+
+r
+X
+l=1
+cl1Sl1⊤
+Tl, cl≥0
+)
+.
+Proof. If osc(x) ≤1, shift x into [0, 1]n, the convex hull of its indicator vertices. In the quotient,
+−[1S] = [1Sc]
+because 1Sc = 1 −1S. Thus indicator classes form a centrally symmetric norming set. Expanding
+both factors in a projective decomposition into convex combinations of indicator classes yields a
+positive rectangle decomposition at the same total coefficient cost. Conversely every rectangle term
+has projective cost at most its coefficient.
+4.3
+A general width bound
+Proposition 4.4 (Self-scaled complexity from projective width). For every B,
+τ+(eB) ≤eΛπ(B).
+Consequently, for 0 < ε ≤1/2,
+m∗
+sep(B, ε) ≤
+l
+27eΛπ(B)ε−2 log(2nQnK)
+m
+.
+Proof. By diagonal-scaling invariance it suffices to consider a positive rectangle decomposition
+C =
+r
+X
+l=1
+cl1Sl1⊤
+Tl,
+L =
+X
+l
+cl.
+Let independent Bernoulli variables Zlsatisfy
+Pr(Zl= 1) = 1 −e−cl.
+Set
+FZ(i) =
+Y
+l:Zl=1
+1Sl(i),
+GZ(j) =
+Y
+l:Zl=1
+1Tl(j),
+7
+
+
+--- Page 8 ---
+
+and RZ = FZG⊤
+Z. Then RZ is nonnegative rank one with entries in {0, 1}, and
+ERZ(i, j) = exp(−L + Cij).
+Thus
+eC = eLERZ.
+Since C ≥0, RZ ≤eC entrywise, so RZ ∈A+(eC). Hence τ+(eC) ≤eL. Take the infimum over
+rectangle decompositions and use theorem 3.3.
+5
+Interaction rank one: a square-root law
+Suppose, modulo row/column potentials,
+Bij = uivj.
+Because [B] = [u] ⊗[v] is a simple tensor and the projective norm is a crossnorm,
+Λπ(B) = ∥[u]∥osc∥[v]∥osc = osc(u) osc(v).
+Write
+L = Λπ(B).
+5.1
+A self-scaled Taylor bound
+Proposition 5.1 (Fractional square-root bound). If B has interaction rank at most one and width
+L, then
+τ+(eB) ≤2 +
+r
+2L
+π .
+Proof. If L = 0, then [B] = 0, so B is pure gauge and eB has nonnegative rank one; hence τ+(eB) = 1.
+Assume L > 0.
+Shift u, v and absorb the resulting terms into row/column potentials so that
+0 ≤xi ≤A,
+0 ≤yj ≤C,
+AC = L,
+Bij = xiyj.
+The exponential series gives
+exiyj =
+∞
+X
+k=0
+Hk(i, j),
+Hk(i, j) =
+xk
+i yk
+j
+k! ,
+and every Hk is nonnegative rank one. Let
+sk = sup
+0≤t≤L
+e−t tk
+k!.
+For sk > 0, Rk = Hk/sk satisfies Rk ≤eB, hence Rk ∈A+(eB). Therefore
+τ+(eB) ≤
+∞
+X
+k=0
+sk.
+8
+
+
+--- Page 9 ---
+
+Now s0 = 1. For 1 ≤k ≤L, the maximum occurs at t = k, and Stirling’s lower bound gives
+sk = e−k kk
+k! ≤
+1
+√
+2πk
+.
+Hence
+X
+1≤k≤L
+sk ≤
+1
+√
+2π
+⌊L⌋
+X
+k=1
+k−1/2 ≤
+r
+2L
+π .
+For k > L, the maximum occurs at t = L, so
+X
+k>L
+sk ≤e−L
+∞
+X
+k=0
+Lk
+k! = 1.
+The result follows.
+Combining with theorem 3.3 yields
+m∗
+sep(B, ε) = O
+ 
+(1 +
+√
+L)ε−2 log(nQnK)
+ 
+.
+The next construction removes the finite-set logarithm in rank one.
+5.2
+Positive Gaussian-lattice factorization
+Theorem 5.2 (Dimension-free rank-one upper bound). Let 0 < ε ≤1/2. If B has interaction rank
+at most one and width L, then
+m∗
+sep(B, ε) ≤2 +
+√
+L + 2
+p
+log(24/ε)
+π
+p
+2 log(8/ε).
+(10)
+In particular,
+m∗
+sep(B, ε) = O
+ p
+L log(1/ε) + log(1/ε)
+ 
+with no dependence on the number of points or the ambient dimension.
+Proof. The case L = 0 is pure gauge.
+For L > 0, shift to xi ∈[0, A], yj ∈[0, C], AC = L.
+Reciprocally rescale
+Xi =
+p
+C/A xi,
+Yj =
+p
+A/C yj,
+so Xi, Yj ∈[0, s] with s =
+√
+L and XiYj = xiyj. Since
+eXY = eX2/2eY 2/2e−(X−Y )2/2,
+it suffices to positively approximate
+G(X, Y ) = e−(X−Y )2/2.
+Completing the square gives
+G(X, Y ) =
+r
+2
+π
+Z
+R
+e−(X−t)2e−(Y −t)2 dt.
+(11)
+9
+
+
+--- Page 10 ---
+
+Set
+h =
+π
+p
+2 log(8/ε)
+,
+T =
+p
+log(24/ε),
+and retain lattice points tk = kh ∈[−T, s + T]. Define
+Gh,T (X, Y ) =
+r
+2
+πh
+X
+kh∈[−T,s+T]
+e−(X−kh)2e−(Y −kh)2.
+For the infinite lattice, put μ = (X + Y )/2. Poisson summation for the Gaussian gives
+Gh,∞(X, Y )
+G(X, Y )
+=
+X
+m∈Z
+exp
+ 
+−π2m2
+2h2
+ 
+e2πimμ/h.
+With q = exp(−π2/(2h2)) = ε/8,
+ 
+Gh,∞
+G
+−1
+  ≤2
+X
+m≥1
+qm2 ≤
+2q
+1 −q < ε
+3.
+For truncation, every omitted node is at distance at least T from μ ∈[0, s]. Monotonicity of e−2u2
+gives
+h
+X
+omitted k
+e−2(kh−μ)2 ≤2he−2T 2 + 2
+Z ∞
+T
+e−2u2 du ≤2e−2T 2  
+h + 1
+4T
+ 
+.
+After multiplying by
+p
+2/π, the truncation contribution is < ε/3 for 0 < ε ≤1/2. Hence |Gh,T /G −
+1| < ε uniformly. Every lattice summand is a nonnegative separable feature. Restoring the diagonal
+factors eX2/2 and eY 2/2 preserves positivity and relative error. The number of retained nodes is at
+most
+2 + s + 2T
+h
+,
+which is equation (10).
+For later use define the integer-valued upper envelope
+D1(L, δ) :=
+&
+2 +
+√
+L + 2
+p
+log(24/δ)
+π
+p
+2 log(8/δ)
+'
+,
+0 < δ ≤1
+2.
+(12)
+Then theorem 5.2 implies m∗
+sep(B, δ) ≤D1(L, δ) for interaction rank at most one.
+5.3
+Matching fixed-accuracy lower bound
+Theorem 5.3 (Rank-one phase transition). Fix 0 < ε < 1. There exists cε > 0 such that for
+every n and L there are interaction-rank-one logits of width at most L for which every relative-ε
+approximation has feature dimension
+m∗
+sep ≥cε min{n, 1 +
+√
+L}.
+Consequently, for fixed ε,
+sup
+rankint(B)≤1, Λπ(B)≤L
+m∗
+sep(B, ε) = Θε(min{n, 1 +
+√
+L}).
+10
+
+
+--- Page 11 ---
+
+Proof. Choose
+∆>
+r
+2 log 3 + ε
+1 −ε
+and take Xi = Yi = i∆for i = 0, . . . , q −1, with (q −1)∆≤
+√
+L. The kernel is Aij = eXiYj. Positive
+diagonal scaling by e−X2
+i /2 on the left and e−Y 2
+j /2 on the right converts it to
+Gij = e−∆2(i−j)2/2.
+Put
+α = 2
+X
+k≥1
+e−∆2k2/2 ≤
+2t
+1 −t,
+t = e−∆2/2.
+The choice of ∆gives α < (1 −ε)/(1 + ε). Since ∥G −I∥2 ≤α, σmin(G) ≥1 −α. If eG is a relative-ε
+approximation, then
+∥eG −G∥2 ≤
+q
+∥eG −G∥1∥eG −G∥∞≤ε(1 + α) < 1 −α.
+Thus eG has ordinary rank q, hence nonnegative rank at least q. Choosing q maximally proves the
+result; the trivial exact bound m∗
+sep ≤n gives the upper saturation.
+6
+Fixed interaction rank: a polynomial-width phase law
+We now extend the rank-one mechanism to every fixed interaction rank. The essential point is that
+an order-two tensor of rank s can be balanced into exactly s simple tensors, each having projective
+cost at most the total projective norm.
+6.1
+Tensor rank and Auerbach balancing
+Lemma 6.1 (Interaction rank equals quotient tensor rank). Under the quotient identifications
+EnQ ∼= RnQ−1 and EnK ∼= RnK−1 given by subtracting the first coordinate, the tensor [B] is
+represented by the (nQ −1) × (nK −1) interior block of  ̄B. Hence the algebraic order-two tensor
+rank of [B] equals rank(  ̄B) = rankint(B).
+Proof. The quotient map [x] 7→(x2 −x1, . . . , xn −x1) is a linear isomorphism. Applying it on both
+factors sends the gauge class of B to the coordinate matrix
+(Bij −Bi1 −B1j + B11)i≥2,j≥2.
+The first row and column of  ̄B are zero, so this block has the same ordinary rank as  ̄B. For order-two
+tensors over finite-dimensional spaces, algebraic tensor rank equals matrix/operator rank.
+Lemma 6.2 (Finite-dimensional Auerbach basis). Every finite-dimensional normed space V admits
+a basis y1, . . . , ys with biorthogonal coordinate functionals ψ1, . . . , ψs ∈V ∗such that
+∥yl∥= ∥ψl∥= 1
+(l= 1, . . . , s).
+Proof. Fix a nonzero volume form on V and choose unit vectors y1, . . . , ys maximizing the absolute
+volume of the parallelepiped they span. They form a basis. Let ψi be the biorthogonal coordinate
+functionals. Replacing yi by any unit vector x multiplies the determinant by ψi(x). Maximality
+therefore gives |ψi(x)| ≤1 for every unit x, so ∥ψi∥≤1. Since ψi(yi) = 1 and ∥yi∥= 1, equality
+holds.
+11
+
+
+--- Page 12 ---
+
+Lemma 6.3 (Auerbach balancing of the interaction tensor). Let
+z = [B] ∈EnQ ⊗π EnK,
+s = rankint(B),
+Λ = ∥z∥π = Λπ(B).
+If s ≥1, then there is an exact representation
+z =
+s
+X
+l=1
+xl⊗yl
+such that
+∥xl∥osc∥yl∥osc ≤Λ
+(l= 1, . . . , s).
+(13)
+Proof. Regard z as the finite-rank operator
+Tz : E∗
+nQ →EnK,
+Tz(φ) = (φ ⊗I)z.
+By theorem 6.1, its range V has dimension s. Choose an Auerbach basis y1, . . . , ys of V with
+coordinate functionals ψ1, . . . , ψs. Extend each ψlto E∗
+nK by Hahn–Banach without increasing its
+norm. Define
+xl= (I ⊗ψl)z.
+For every φ ∈E∗
+nQ,
+Tzφ =
+s
+X
+l=1
+ψl(Tzφ)yl=
+s
+X
+l=1
+φ(xl)yl.
+Hence, by injectivity of the finite-dimensional tensor/operator identification,
+z =
+s
+X
+l=1
+xl⊗yl.
+For completeness, the needed projective contraction estimate follows directly from the definition:
+for every representation z = P
+j aj ⊗bj,
+∥(I ⊗ψl)z∥≤
+X
+j
+∥aj∥|ψl(bj)| ≤∥ψl∥
+X
+j
+∥aj∥∥bj∥.
+Taking the infimum over all projective representations gives
+∥xl∥osc ≤∥z∥π∥ψl∥= Λ.
+Since ∥yl∥osc = 1, this proves equation (13).
+Choosing representatives gives, for suitable row/column potentials,
+B = a1⊤+ 1b⊤+
+s
+X
+l=1
+ulv⊤
+l,
+Ll:= osc(ul) osc(vl) ≤Λπ(B).
+(14)
+12
+
+
+--- Page 13 ---
+
+6.2
+Hadamard tensorization
+Lemma 6.4 (Self-scaled Hadamard submultiplicativity). For nonnegative matrices A, C of the
+same dimensions,
+τ+(A ◦C) ≤τ+(A)τ+(C).
+Proof. Choose feasible T > τ+(A) and S > τ+(C) arbitrarily close to the two infima, with probability
+distributions on A+(A) and A+(C) such that
+A = TER,
+C = SEQ.
+Such feasible values exist by the definition of the infimum; equivalently, any larger value can be
+made feasible by mixing the corresponding atomic distribution with the zero atom. Take R, Q
+independently. Then
+A ◦C = TS E(R ◦Q).
+If R = uv⊤and Q = xy⊤, then
+R ◦Q = (u ◦x)(v ◦y)⊤
+is nonnegative rank at most one, and R ◦Q ≤A ◦C. Hence R ◦Q ∈A+(A ◦C). Let T ↓τ+(A)
+and S ↓τ+(C).
+Theorem 6.5 (Fixed-rank fractional bound). If s = rankint(B), then s = 0 implies τ+(eB) = 1,
+while for s ≥1,
+τ+(eB) ≤
+ 
+2 +
+r
+2Λπ(B)
+π
+!s
+.
+(15)
+Proof. The case s = 0 is pure gauge. For s ≥1, use equation (14). Diagonal-scaling invariance
+removes the gauge potentials, and entrywise exponentiation converts the interaction sum into a
+Hadamard product:
+e
+P
+lulv⊤
+l=
+s
+⃝
+l=1
+eulv⊤
+l.
+Apply theorems 5.1 and 6.4 repeatedly:
+τ+(eB) ≤
+s
+Y
+l=1
+ 
+2 +
+r
+2Ll
+π
+!
+≤
+ 
+2 +
+r
+2Λπ(B)
+π
+!s
+.
+Here and below ⃝denotes repeated Hadamard product.
+Lemma 6.6 (Nonnegative-rank Hadamard tensorization). If At has nonnegative rank at most mt
+for t = 1, . . . , s, then
+rank+(A1 ◦· · · ◦As) ≤
+s
+Y
+t=1
+mt.
+More explicitly, if
+At =
+mt
+X
+k=1
+ut,kv⊤
+t,k,
+then
+A1 ◦· · · ◦As =
+X
+k1,...,ks
+  s
+⃝
+t=1
+ut,kt
+    s
+⃝
+t=1
+vt,kt
+ ⊤
+.
+13
+
+
+--- Page 14 ---
+
+Proof. Expand the product entrywise. Every resulting left and right feature vector is a Hadamard
+product of nonnegative vectors and is therefore nonnegative.
+Lemma 6.7 (Optimal symmetric factor error). Let s ≥1 and 0 < ε < 1. Put
+δs(ε) = (1 + ε)1/s −1.
+Then
+(1 −δs)s ≥1 −ε,
+(1 + δs)s = 1 + ε.
+Moreover, δs is the largest symmetric per-factor error satisfying both inequalities.
+Proof. The upper identity is the definition. Concavity of x 7→x1/s gives
+(1 + ε)1/s + (1 −ε)1/s
+2
+≤1,
+so
+δs = (1 + ε)1/s −1 ≤1 −(1 −ε)1/s.
+Thus (1 −δs)s ≥1 −ε. Any larger symmetric δ violates the upper inequality.
+Theorem 6.8 (Dimension-free fixed-rank upper bound). Let 0 < ε ≤1/2 and let s = rankint(B) ≥1.
+Then
+m∗
+sep(B, ε) ≤min {nQ, nK, D1(Λπ(B), δs(ε))s} .
+(16)
+Consequently,
+m∗
+sep(B, ε) ≤
+h
+C
+ 
+1 +
+p
+Λπ(B) log(s/ε) + log(s/ε)
+ is
+for an absolute C, and for fixed s, ε,
+m∗
+sep(B, ε) = Os,ε((1 +
+p
+Λπ(B))s).
+Proof. Use equation (14). For every l, apply theorem 5.2 to eulv⊤
+lat accuracy δs(ε). Since ε ≤1/2,
+δs ≤ε ≤1/2. By Ll≤Λπ(B), each factor uses at most D1(Λπ(B), δs) features. Lemma 6.6 gives
+the product feature bound.
+If eAlis the approximation to the lth factor, then
+(1 −δs)se
+P
+lulv⊤
+l≤
+s
+⃝
+l=1
+eAl≤(1 + δs)se
+P
+lulv⊤
+l.
+Lemma 6.7 gives the target relative error. Restoring positive diagonal gauge factors preserves
+positivity, feature dimension, and relative error. Finally, any nQ × nK nonnegative matrix has
+nonnegative rank at most min(nQ, nK).
+Remark 6.9 (Variational refinement). One may allocate distinct errors δland use the actual term
+widths Llin equation (14), minimizing
+s
+Y
+l=1
+D1(Ll, δl)
+subject to
+Y
+l
+(1 −δl) ≥1 −ε,
+Y
+l
+(1 + δl) ≤1 + ε.
+The symmetric theorem is the clean worst-case consequence depending only on s and Λπ(B).
+14
+
+
+--- Page 15 ---
+
+6.3
+Cartesian Gaussian-grid lower bound
+Theorem 6.10 (Fixed-rank lower bound). Fix an integer r ≥1 and 0 < ε < 1, and put
+β = ε1/r,
+∆r,ε = 1 +
+s
+2 log 3 + β
+1 −β ,
+cr,ε =
+ 2√r ∆r,ε
+ −r.
+Then for all nQ, nK ≥1 and L ≥0 there exists B ∈RnQ×nK with
+rankint(B) ≤r,
+Λπ(B) ≤L,
+and
+m∗
+sep(B, ε) ≥cr,ε min{nQ, nK, (1 +
+√
+L)r}.
+(17)
+Proof. Let ∆= ∆r,ε. By construction,
+∆>
+s
+2 log 3 + β
+1 −β .
+(18)
+For an integer q ≥2, index rows and columns by the Cartesian grid
+Iq = {0, . . . , q −1}r
+and define
+xi = ∆i ∈Rr,
+Bij = x⊤
+i xj.
+The grid contains the origin and the r coordinate directions, so the coordinate matrix X = (x⊤
+i )i
+has rank r. Since the first row and column of B are zero, B =  ̄B, and
+rankint(B) = rank(B) = r.
+The coordinate decomposition
+B =
+r
+X
+l=1
+x(l)(x(l))⊤
+gives
+Λπ(B) ≤r∆2(q −1)2.
+(19)
+Positive diagonal scaling by e−∥xi∥2/2 on both sides converts eB to
+Gij = e−∥xi−xj∥2/2.
+Because the grid is Cartesian,
+G = H⊗r
+q ,
+(Hq)ab = e−∆2(a−b)2/2.
+(20)
+Put
+α = 2
+X
+k≥1
+e−∆2k2/2.
+Every row of Hq −I has absolute row sum at most α, including boundary rows; by symmetry the
+same is true for the matrix 1-norm. Hence
+∥Hq −I∥2 ≤
+q
+∥Hq −I∥1∥Hq −I∥∞≤α
+15
+
+
+--- Page 16 ---
+
+and
+σmin(Hq) ≥1 −α.
+Kronecker singular values multiply, so
+σmin(G) ≥(1 −α)r.
+(21)
+Every row and column sum of G is at most (1 + α)r.
+Let eG be any relative-ε approximation and set E = eG −G. Then |Eij| ≤εGij, so
+∥E∥2 ≤
+p
+∥E∥1∥E∥∞≤ε(1 + α)r.
+(22)
+Writing t = e−∆2/2,
+α ≤2
+X
+k≥1
+tk =
+2t
+1 −t.
+By equation (18),
+t < 1 −β
+3 + β ,
+therefore
+α < 1 −β
+1 + β .
+Equivalently,
+ε(1 + α)r < (1 −α)r.
+Together with equations (21) and (22),
+∥E∥2 < σmin(G).
+Hence eG is nonsingular and
+rank( eG) = qr.
+Thus rank+( eG) ≥qr. Positive diagonal scaling preserves the relative factorization problem, so the
+same lower bound holds for eB.
+Put m0 = min(nQ, nK) and choose
+q = min
+(j
+m1/r
+0
+k
+, 1 +
+$r
+L
+r∆2
+%)
+.
+If q = 1, take B = 0; then m∗
+sep(B, ε) = 1 = qr. If q ≥2, use the grid above. In either case the
+elementary inequalities
+⌊x⌋≥x
+2
+(x ≥1),
+1 + ⌊a⌋≥1 + a
+2
+(a ≥0)
+give
+q ≥1
+2 min
+(
+m1/r
+0
+, 1 +
+√
+L
+√r ∆
+)
+≥
+1
+2√r ∆min
+n
+m1/r
+0
+, 1 +
+√
+L
+o
+.
+Consequently,
+qr ≥
+ 2√r ∆
+ −r min{m0, (1 +
+√
+L)r},
+which is the stated constant.
+16
+
+
+--- Page 17 ---
+
+To reach arbitrary rectangular dimensions when q ≥2, retain a qr × qr hard core and duplicate
+rows and columns, choosing the first row and column to correspond to the grid origin. Reusing the
+same coordinate vectors leaves the oscillations in equation (19) unchanged and does not increase
+interaction rank. Any admissible factorization of the enlarged matrix restricts to one of the hard
+core, so the lower bound survives.
+Corollary 6.11 (Fixed-interaction-rank phase transition). Fix r ≥1 and 0 < ε < 1. Then,
+uniformly in nQ, nK, L,
+sup
+B∈RnQ×nK
+rankint(B)≤r
+Λπ(B)≤L
+m∗
+sep(B, ε) = Θr,ε
+ 
+min{nQ, nK, (1 +
+√
+L)r}
+ 
+.
+(23)
+For fixed r this is equivalently
+Θr,ε
+ min{nQ, nK, 1 + Lr/2}
+ 
+.
+Proof. For 0 < ε ≤1/2, combine theorems 6.8 and 6.10. If 1/2 < ε < 1, an admissible relative-1/2
+approximation is also admissible at accuracy ε, so the upper bound for 1/2 applies; theorem 6.10
+holds for all ε < 1. Finally, for fixed r, (1 +
+√
+L)r ≍r 1 + Lr/2.
+Remark 6.12 (Low rank versus high-rank entropy). The phase theorem is deliberately a fixed-r
+statement. The diagonal-spike family in section 7 has interaction rank n−1, so it does not contradict
+theorem 6.11. Rather, it shows that the exponential-width and finite-entropy obstructions arise when
+the number of formally independent interaction directions is allowed to grow.
+7
+Lower bounds beyond fixed interaction rank
+7.1
+Exact projective width of the identity
+Proposition 7.1. For n ≥2,
+Λπ(In) = n(n −1)
+⌊n2/4⌋.
+In particular, Λπ(In) →4.
+Proof. Let k ∈{⌊n/2⌋, ⌈n/2⌉} so that k(n −k) = ⌊n2/4⌋, and let S be uniformly distributed among
+the k-subsets of [n]. Then
+E[1S1⊤
+S ] = aI + bJ,
+a = k(n −k)
+n(n −1).
+Modulo row/column constants, [J] = 0, hence
+[I] = a−1E[1S1⊤
+S ].
+The rectangle representation gives
+Λπ(In) ≤a−1.
+For the reverse inequality choose M = I −J/n. It is doubly centered and ⟨I, M⟩= n −1. A direct
+calculation gives
+∥M∥□= ⌊n2/4⌋
+n
+.
+17
+
+
+--- Page 18 ---
+
+Indeed, for s = |S|, t = |T|, and r = |S ∩T|,
+1⊤
+S M1T = r −st
+n ,
+and the absolute value is at most ⌊n2/4⌋/n, with equality for a balanced choice. Apply theorem 4.2.
+Thus
+Λπ(cIn) < 4c,
+while
+ecIn = J + (ec −1)In.
+7.2
+Diagonal-spike obstruction
+Theorem 7.2 (Diagonal-spike obstruction). Let
+A = J + (ec −1)In,
+0 < ε < 1,
+and assume (1 −ε)ec > 1. Define
+δ =
+ε
+(1 −ε)ec −1.
+Then every relative-ε nonnegative factorization satisfies
+m∗
+sep(A, ε) + 1 ≥
+n
+1 + (n −1)δ2 .
+Proof. Let eA be an admissible approximation of nonnegative rank m and set
+C =
+eA −J
+ec −1.
+Then rank(C) ≤m + 1. For i̸ = j,
+|Cij| ≤
+ε
+ec −1,
+while
+Cii ≥(1 −ε)ec −1
+ec −1
+> 0.
+Scale row i by C−1
+ii
+and call the result C′. Then C′
+ii = 1, |C′
+ij| ≤δ, and rank(C′) ≤m + 1. Finally,
+| tr C′| ≤∥C′∥∗≤
+p
+rank(C′) ∥C′∥F .
+Hence
+n2 ≤(m + 1)
+ n + n(n −1)δ2 
+,
+which rearranges to the claim.
+Corollary 7.3 (Exponential dependence on width is unavoidable). Fix 0 < ε < 1/2. For all
+sufficiently large L, there are matrices with Λπ(B) ≤L requiring
+m∗
+sep(B, ε) = Ωε(eL/2)
+up to saturation by the matrix size.
+18
+
+
+--- Page 19 ---
+
+Proof. Take B = (L/4)In. By theorem 7.1, Λπ(B) ≤L. Here
+δ =
+ε
+(1 −ε)eL/4 −1 = Θε(e−L/4).
+Choose n of order δ−2. Then (n −1)δ2 = O(1) and theorem 7.2 gives m = Ω(n) = Ωε(eL/2). More
+explicitly, before fixing ε, this construction has scale δ−2 = ((1 −ε)eL/4 −1)2/ε2.
+Remark 7.4 (Logarithmic finite-set obstruction). For fixed c and sufficiently small fixed ε, the
+normalized perturbed-identity parameter δ in theorem 7.2 is a constant below 1/2. Alon’s perturbedidentity theorem [1] then gives
+m∗
+sep(cIn, ε) = Ωc,ε(log n).
+Thus no general rounding theorem from a bounded scalar interaction width can remove all finite-set
+dependence.
+8
+Softmax normalization is sharply stable
+Let A, eA be strictly positive and define row-normalized matrices
+Pij =
+Aij
+P
+lAil
+,
+ePij =
+eAij
+P
+leAil
+.
+Theorem 8.1 (Sharp normalization perturbation). If
+aAij ≤eAij ≤bAij
+(0 < a ≤b)
+for every entry, then every row satisfies
+TV(Pi, ePi) ≤
+√
+b −√a
+√
+b + √a
+.
+The constant is sharp, already for two-point rows.
+Proof. Fix a row and write eAj = Ajrj with rj ∈[a, b]. Let pj = Pj and μ = Epr. Then
+epj = pj
+rj
+μ
+and
+TV(p, ep) = 1
+2μEp|r −μ|.
+Among distributions supported on [a, b] with fixed mean μ, convexity of |r −μ| implies
+E|r −μ| ≤2(μ −a)(b −μ)
+b −a
+,
+with equality for an endpoint-supported distribution. Hence
+TV(p, ep) ≤(μ −a)(b −μ)
+(b −a)μ
+.
+Maximizing over μ ∈[a, b] gives μ =
+√
+ab and the stated value. The endpoint construction at this
+mean proves sharpness.
+19
+
+
+--- Page 20 ---
+
+For symmetric relative error a = 1 −ε, b = 1 + ε,
+TV(Pi, ePi) ≤τε :=
+ε
+1 +
+√
+1 −ε2 = ε
+2 + O(ε3).
+For a one-sided underestimate (1 −ε)A ≤eA ≤A, the sharp constant is
+1 −√1 −ε
+1 + √1 −ε = ε
+4 + O(ε2).
+Corollary 8.2 (Attention-output error). Let v1, . . . , vnK lie in a normed vector space and set
+yi =
+X
+j
+Pijvj,
+eyi =
+X
+j
+ePijvj.
+Under the assumptions of theorem 8.1,
+∥yi −eyi∥≤
+√
+b −√a
+√
+b + √a
+diam{v1, . . . , vnK}.
+Proof. The signed difference of two probability measures of total variation τ has positive and
+negative parts of equal mass τ. Pairing these parts bounds the difference of the two barycenters by
+τ times the diameter of the value set.
+9
+Structural sparsification and finite interaction entropy
+The smooth characterization separates fractional complexity from the cost of simultaneously satisfying a finite family of relative constraints. The recent real-valued code sparsification theory of
+Khanna–Putterman–Sudan (KPS) [7] makes this separation formal.
+9.1
+The normalized atomic code
+Suppose M > 0 has a finite atomic decomposition
+M = T
+q
+X
+s=1
+μsRs,
+μs ≥0,
+X
+s
+μs = 1,
+Rs ∈A+(M).
+(24)
+For every matrix coordinate p = (i, j) define a codeword
+c(p)
+s
+= Tμs(Rs)p
+Mp
+,
+s = 1, . . . , q.
+(25)
+Then c(p) ∈Rq
++ and
+q
+X
+s=1
+c(p)
+s
+= 1.
+(26)
+Let CD be the positive cone generated by these codewords; closing under positive scaling does not
+change their sparsification problem.
+20
+
+
+--- Page 21 ---
+
+Proposition 9.1 (Atomic-code sparsification bridge). Suppose S ⊆[q] and weights ws ≥0 satisfy
+1 −δ ≤
+X
+s∈S
+wsc(p)
+s
+≤1 + δ
+for every matrix coordinate p. Define
+c
+M = T
+X
+s∈S
+wsμsRs.
+Then
+(1 −δ)M ≤c
+M ≤(1 + δ)M
+and
+rank+(c
+M) ≤|S|.
+Proof. For every p,
+c
+Mp
+Mp
+=
+X
+s∈S
+ws
+Tμs(Rs)p
+Mp
+=
+X
+s∈S
+wsc(p)
+s .
+The relative inequalities follow. Each Rs has nonnegative rank at most one, so the displayed sum
+has nonnegative rank at most |S|.
+KPS define the unweighted sparsifiability US(C, δ) as a worst-case sparsifier size over coordinate restrictions of a nonnegative real-valued code. Their continuous-valued non-redundancy
+CVNRD(C, η, χ, ρ) is the largest total size of disjoint coordinate blocks that support approximately
+complete two-level shattering while having small cumulative and entrywise off-block leakage. More
+precisely, a witness consists of disjoint blocks A1, . . . , Ap and subcodes C1, . . . , Cp: every nonsingleton
+block Ai admits two separated levels b(i)
+1
+< (1 −η)b(i)
+2
+and realizes every binary pattern on Ai
+within multiplicative spread 1 + ηχ, while off-block mass is at most ρb(i)
+2 |Ai| in total and ρb(i)
+2
+coordinatewise. We use the exact notation and conventions of Khanna et al. [7, Definition 1.5].
+Corollary 9.2 (Structural atomic rounding via CVNRD). Let equation (24) be an atomic decomposition with q ≥2, and let 0 < δ < 1. Put
+δ′ =
+δ4
+1013 log8 q.
+Then
+m∗
+sep(M, δ) ≤
+min
+χ,ρ∈(0,1] O
+ CVNRD(CD, δ′, χ, ρ)
+χ6ρ
+poly(log q, δ−1)
+ 
+.
+(27)
+The hidden polynomial and absolute constants are exactly those in KPS Theorem 1.1.
+Proof. KPS Theorem 1.1 gives the same right-hand side as an upper bound for US(CD, δ). Since US
+is the maximum over coordinate restrictions, it in particular gives a weighted coordinate sparsifier
+for the full set [q]. Apply theorem 9.1.
+If M ∈Bε/3(A) and one uses δ = ε/3, the same multiplicative composition as in theorem 3.3
+converts equation (27) into a relative-ε positive factorization of A.
+21
+
+
+--- Page 22 ---
+
+Remark 9.3 (What KPS does and does not imply). KPS Theorem 1.1 has no direct factor depending
+on the number of codewords, which in our reduction is the number N = nQnK of matrix constraints.
+It still has polylogarithmic dependence on the number q of code coordinates (atomic components),
+and its general converse lower bound is against coordinate-wise unbiased randomized sparsification
+schemes rather than all deterministic weighted coordinate subsets. In bounded-aspect-ratio settings
+KPS obtain stronger two-sided statements. Thus theorem 9.2 is a rigorous structural rounding
+theorem, but not yet an intrinsic characterization of Θη(eB) from B.
+9.2
+Row-normalized information geometry is insufficient
+A natural alternative is to estimate feature complexity from the metric entropy of the normalized
+attention rows. The diagonal-spike family rules this out at every fixed resolution.
+Proposition 9.4 (Normalized metric-entropy obstruction). Fix c > 0 and let B = cIn. Let pi be
+the ith row of the row-softmax matrix. Put
+Z = n −1 + ec.
+For i̸ = j,
+TV(pi, pj) = ec −1
+Z
+,
+H2(pi, pj) = (ec/2 −1)2
+Z
+,
+where H2(p, q) = 1 −P
+k
+√pkqk, and
+DKL(pi∥pj) = c(ec −1)
+Z
+.
+Thus all three pairwise distances vanish as n →∞at fixed c. The same is true for the column
+normalized family, since B is symmetric.
+Nevertheless, for suitable fixed c, ε, m∗
+sep(cIn, ε) =
+Ωc,ε(log n) by the perturbed-identity obstruction. Hence fixed-resolution row-normalized metric
+entropy, even supplemented by the corresponding column-normalized metric entropy, cannot control
+the positive feature dimension in general.
+Proof. The normalized row has value ec/Z at its distinguished coordinate and 1/Z elsewhere. Two
+distinct rows differ only at the two distinguished coordinates, giving the total-variation formula.
+The Bhattacharyya coefficient is
+n −2 + 2ec/2
+Z
+,
+which gives the Hellinger formula. The KL divergence has two nonzero contributions,
+ec
+Z c + 1
+Z (−c) = c(ec −1)
+Z
+.
+The final claim follows from the logarithmic diagonal-spike lower bound.
+22
+
+
+--- Page 23 ---
+
+10
+Algorithmic consequence for attention
+Suppose the preceding theorems supply separate positive feature matrices
+eA = UV ⊤,
+U ∈RnQ×m
++
+,
+V ∈RnK×m
++
+.
+For value vectors assembled as rows of W ∈RnK×dv, define
+z = V ⊤1 ∈Rm,
+S = V ⊤W ∈Rm×dv.
+Then the approximate attention output is
+eyi = UiS
+Uiz .
+After feature evaluation, noncausal attention costs
+O((nQ + nK)mdv)
+operations up to lower-order terms and stores O(mdv) aggregate state.
+For causal attention, maintain
+zt = zt−1 + v(kt),
+St = St−1 + v(kt)w⊤
+t .
+The recurrent state contains m(dv +1) scalars. The sharp normalization theorem controls the output
+error whenever the kernel approximation holds on the relevant prefix pairs. Separate query and
+key feature maps are sufficient; requiring a shared feature map is unnecessary for the asymmetric
+finite-set problem.
+For fixed interaction rank r, theorem 6.8 gives, at fixed accuracy,
+m = Or,ε((1 +
+p
+Λπ(B))r),
+so the resulting attention computation is linear in sequence length with a width-dependent constant
+that is polynomial rather than exponential for every fixed r.
+11
+What the results do and do not resolve
+The smooth characterization provides a gauge-invariant intrinsic matrix quantity that tracks the
+desired feature dimension within an elementary O(ε−2 log(nQnK)) rounding factor. It does not
+by itself make Θη(eB) easy to compute or express in a classical statistic of the trained query/key
+geometry.
+The fixed-rank theorem now sharply resolves an important structured regime:
+(i) At fixed interaction rank r, the worst-case fixed-accuracy feature dimension is
+Θr,ε
+ 
+min{nQ, nK, (1 +
+p
+Λπ(B))r}
+ 
+in the width parameter.
+(ii) Therefore the unrestricted eΛπ upper bound can be exponentially loose on low-interaction-rank
+data.
+23
+
+
+--- Page 24 ---
+
+(iii) The diagonal-spike family has Λπ(cIn) = O(c) but interaction rank n −1 and requires growing
+feature dimension; scalar interaction width alone remains insufficient.
+(iv) The general exponential dependence on Λπ remains unavoidable when interaction rank is
+allowed to grow.
+(v) Row/column normalized information geometry at any fixed TV, Hellinger, or KL resolution
+does not see the diagonal-spike obstruction.
+The remaining problem is therefore more precise:
+Estimate the smooth self-scaled complexity Θη(eB), or the structural sparsifiability of a
+near-optimal atomic code, directly from the finite gauge-invariant interaction geometry
+of B without first solving a nonnegative-factorization problem of comparable difficulty.
+The KPS reduction suggests that the missing statistic should behave like an effective interaction
+dimension: it should equal a constant-scale algebraic dimension in the low-rank Cartesian regime,
+but it must also detect many combinatorially independent directions in high-rank spike-like examples.
+Deriving such a quantity directly from B remains open.
+12
+Conclusion
+For finite exponential kernels, deterministic positive-feature approximation is exactly a relative-error
+approximate nonnegative-rank problem. Smoothing the self-scaled atomic gauge separates the
+problem into fractional positive complexity and finite simultaneous-sparsification complexity. The
+projective interaction width gives an intrinsic gauge-invariant geometry and a general exponentialwidth upper bound.
+The fixed-interaction-rank phase theorem substantially sharpens this picture. Exponential
+dependence on interaction width is not intrinsic to every nontrivial interaction geometry: for each
+fixed rank r, the sharp worst-case width dependence is polynomial of order Lr/2 until saturation by
+the finite matrix size. Cartesian Gaussian grids show that this exponent cannot be improved in the
+worst case. The rank-one square-root law is therefore the first member of a complete fixed-rank
+hierarchy.
+At high interaction rank, diagonal spikes show that a distinct finite-set entropy obstruction
+remains. The normalized atomic-code reduction connects that obstruction rigorously to structural
+sparsification of real-valued codes, while also making clear what is still missing: a tractable,
+gauge-invariant geometric statistic of the actual logits that controls the structural complexity of
+near-optimal atomic decompositions.
+For softmax attention, the sharp normalization theorem then converts multiplicative kernel
+error into controlled probability and output error with the optimal worst-case constant. The
+resulting program is no longer to search for one universal positive feature family, but to estimate
+effective fractional interaction complexity and effective finite interaction dimension from the trained
+query/key geometry.
+A
+Computational sanity checks
+The proofs above are analytic. The following computations were used only as deterministic sanity
+checks and counterexample searches. A reproducibility script accompanies the manuscript; its
+pseudorandom seed is 20260810.
+24
+
+
+--- Page 25 ---
+
+Cut norm and identity width.
+For 2 ≤n ≤6, exhaustive enumeration of the cut norm of
+I −J/n agreed to floating-point precision with
+∥I −J/n∥□= ⌊n2/4⌋
+n
+.
+A linear program based on the positive rectangle representation agreed with
+Λπ(In) = n(n −1)
+⌊n2/4⌋
+for the same sizes.
+Random low-rank width checks.
+For seeded random 4 × 4 rank-r logits, r ≤3, the projective
+width computed by the rectangle LP was never larger than the width of the supplied coordinate
+factorization. Rank-one trials had equality, while higher-rank supplied factorizations were sometimes
+substantially worse, consistent with the need for a balancing argument rather than reliance on an
+arbitrary XY ⊤representation.
+Cartesian Gaussian grids.
+For r ≤3, q = 3, and ε ∈{0.1, 0.5, 0.9}, the conservative analytic
+margin
+(1 −α)r −ε(1 + α)r
+was positive for the spacing prescribed in equation (18). Direct singular-value computations were
+comfortably above the analytic lower bound. These calculations are evidence only and are not used
+in any proof.
+References
+[1] Noga Alon. Perturbed identity matrices have high rank: Proof and applications. Combinatorics,
+Probability and Computing, 18(1–2):3–15, 2009. doi: 10.1017/S0963548307008917.
+[2] Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song, Andreea Gane,
+Tamas Sarlos, Peter Hawkins, Jared Davis, Afroz Mohiuddin, Lukasz Kaiser, David Belanger,
+Lucy Colwell, and Adrian Weller. Rethinking attention with performers. In International
+Conference on Learning Representations, 2021.
+[3] Tri Dao, Christopher De Sa, and Christopher R ́e. Gaussian quadrature for kernel features. In
+Advances in Neural Information Processing Systems, volume 30, 2017.
+[4] Yann Faenza, Samuel Fiorini, Roland Grappe, and Hans Raj Tiwary. Extended formula
+tions, nonnegative factorizations, and randomized communication protocols. Mathematical
+Programming, 153:75–94, 2015. doi: 10.1007/s10107-014-0755-3.
+[5] Hamza Fawzi and Pablo A. Parrilo. Self-scaled bounds for atomic cone ranks: Applications
+to nonnegative rank and cp-rank. Mathematical Programming, 158(1–2):417–465, 2016. doi:
+10.1007/s10107-015-0937-7.
+[6] Purushottam Kar and Harish Karnick. Random feature maps for dot product kernels. In
+Proceedings of the 15th International Conference on Artificial Intelligence and Statistics,
+volume 22 of Proceedings of Machine Learning Research, pages 583–591, 2012.
+25
+
+
+--- Page 26 ---
+
+[7] Sanjeev Khanna, Aaron Putterman, and Madhu Sudan. A unified theory of sparsification.
+arXiv preprint arXiv:2607.16126, 2026.
+[8] Gillat Kol, Shay Moran, Amir Shpilka, and Amir Yehudayoff. Approximate nonnegative rank
+is equivalent to the smooth rectangle bound. Computational Complexity, 28(1):1–25, 2019. doi:
+10.1007/s00037-018-0176-4.
+[9] Vijay Krishnamurthy and Alexandre d’Aspremont. Convex algorithms for nonnegative matrix
+factorization. arXiv preprint arXiv:1207.0318, 2012.
+[10] Jonas Wacker, Motonobu Kanagawa, and Maurizio Filippone. Improved random features for
+dot product kernels. Journal of Machine Learning Research, 25(235):1–75, 2024.
+26

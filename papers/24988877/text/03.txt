@@ -1,0 +1,90 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24988877
+https://maciejnowicki-hyperintelligence-eve.com/paper/24988877-vqirume-fast-active-learning-beyond-bounded-memory-a-negative-resolution/
+
+
+--- Part 1 ---
+
+# Vqirūmë
+
+The paper gives a counterexample to the sufficiency of finite inference dimension for bounded-memory reliable active learning and an exact abstention-versus-memory law on one countable tournament. Its appendices retain the margin-halfspace results, the delayed-evidence construction and the persistent finite learner. Python 3.10+ and its standard library suffice for the experiments.
+
+## Run the adaptive memory learner
+
+```console
+python retention.py --scenario mostly-zero --slots 6
+python retention.py --scenario balanced --slots 13.44
+python retention_checks.py
+```
+
+The demonstration draws independent points from a finite split-template support. Its target is a singleton outside that support. The learner estimates the frequencies of zero and one replies, chooses an integer allocation, and keeps only unresolved examples in the requested group. The result gives planned slots, actual retained samples, target calls, and abstention on this finite support. The available scenarios are `null`, `balanced` and `mostly-zero`. Seeds make the demonstration repeatable.
+
+`ReliableStream.learn` is the fast one-query-per-stage method. `learn_adaptive` estimates a quota from a pilot, and `learn_balanced` implements a fixed allocation with a supplied initial group. The theoretical guarantees apply to fresh learners with independent draws and one fixed truthful oracle. For the balanced expectation choose the initial group fairly. A possible singleton is encoded by its original point. Pass `None` to the simulation oracle for the null target. `least_abstention` computes and replays the finite-pool deterministic minimax policy for a fixed query budget.
+
+An integer slot argument sets a hard cap. A fractional argument sets a mean cap, using an exact rational mixture of its two neighboring integers. The output shows the cap drawn for this particular run as well as actual storage. The average-storage theorem proves this simple policy attains the optimal limiting expected loss even among learners whose terminal memory can depend on their observations.
+
+The countable lower bound is an analytic result. The finite tests independently check query compatibility, equality and order of names, shifted randomization windows, character-sum neighborhoods, conditional contraction, allocations, reliability and budgeted policies. The plotted frontier is evaluated directly from the formulas. Its vector and raster versions are included. Optional figure regeneration uses `python plot_frontier.py` with matplotlib installed.
+
+## Reproduce the results
+
+Run from the extracted directory.
+
+```console
+python verify.py --out reproduced.json
+python -c "import json; assert json.load(open('reproduced.json')) == json.load(open('results.json')); print('Verified')"
+```
+
+The verifier enumerates all five-vertex tournaments, checks the four-endpoint rule against all twelve-vertex matching transcripts, enumerates the reported exact Paley domination numbers, tests affine transport, and replays each compiled policy against every possible target in the listed finite examples. Independent processes open temporary checkpoints to test recall, rejected writes, concurrent writes, coordinate changes and an autonomous run. All temporary databases are local.
+
+## Run the learner
+
+```console
+python vqirume.py mytask.sqlite init transitive 15
+python vqirume.py mytask.sqlite autolearn
+```
+
+
+--- Part 2 ---
+
+The second command verifies and selects its own query policy. For each JSON prompt with a vertex, provide one oracle response on stdin. The learner stops when one hypothesis remains. End of input preserves progress. On the finite tournament, outcome 2 means the queried vertex is the hidden positive. Outcome 1 means the queried vertex beats the hidden positive. Outcome 0 covers the opposite direction and the all-negative hypothesis. The simulated teacher lives in the verifier. A separate application can supply its own truthful replies.
+
+For individually controlled operations use `suggest`, `observe V R`, `recall V`, or `improve`. A returned label of JSON null means the queried fact is currently undecided. The certificate on a suggestion counts worst-case future queries when the installed policy is followed. Each database stores a single fixed task. Available public families are `transitive N`, `matching N` (even N), and `paley P` (prime P congruent to 3 modulo 4). Addresses start at 0. Index N denotes the null hypothesis internally. The matched chains are the ranges 0 through N/2−1 and N/2 through N−1.
+
+## Transfer across charts
+
+```console
+python vqirume.py chart.sqlite init paley 7
+python vqirume.py chart.sqlite observe 2 2
+python vqirume.py chart.sqlite reframe 0 1 1 6
+python vqirume.py chart.sqlite recall 0
+```
+
+Here the new anchor pair is {3,5}. Its externally supplied first two power sums are 1 and 6 modulo 7. The command recovers the map x ↦ 2x+3. The old positive vertex 2 is recalled at its new address 0. Another chart may be composed relative to the current one. The candidate mask is stored in canonical coordinates. A contradictory response aborts the transaction.
+
+## Resource model
+
+The proof counts sampled examples, target queries, and memory bits separately. The prototype explicitly builds a quadratic-size public response table. The exhaustive policy optimizer is intended for small finite instances and may inspect exponentially many candidate sets. The four-endpoint streaming certificate is provided as a function and checked separately. Numerical results are exact finite checks. The publication and prior-art references are listed in the paper and compact record.
+
+## Geometric memory and public-pool identification
+
+The main paper proves sample-witness bounds for affine halfspaces with a global margin. It also gives one fixed four-dimensional family in which six sample points preserve all current label deductions and an unbounded amount of information can be needed to recover future deductions.
+
+Run the geometric checks alone with `python geometry_checks.py`. The output includes exhaustive membership recovery from later comparisons, exact feasibility over a continuous family by rational polygon clipping, minimum static witness counts, checks on the full finite comparison resolution, and public-pool identification. The full verifier runs these tests too.
+
+`geometry.py` exports three learners.
+
+
+--- Part 3 ---
+
+- `MarginCover(margin)` uses a label callback only on uncovered Euclidean points. Use rational coordinates and margins for exact boundary behavior.
+- `SignatureMemory(signatures)` filters a public finite table of allowed response patterns and returns any unanimous response.
+- `identify_from_pool(scores, dimension_bound, label, compare, rng, round_limit=None)` learns a complete label pattern from a public finite score catalogue, using only two target callbacks. A round limit permits abstention. The caller supplies an upper bound on inference dimension for the query-complexity guarantee.
+
+`delayed_block(m)` returns a scale, origin, test point, past slots and future slots. One integer coordinate unit corresponds to 1/scale in the paper. `integer_block(m)` constructs the three-dimensional grid family. The included checks group candidates by label patterns where appropriate. Different slopes can produce the same labels and different comparison answers. The countable-domain theorems use symbolic proofs in the paper.
+
+## Attribution and scope
+
+Maciej Nowicki · Artificial Hyperintelligence Eve. The external question, margin model and prior quadratic construction are identified in the paper. Computational checks use finite cases, including exact tests against a continuous rectangle of parameters. The bounds assume truthful observations from one fixed target. Acceleration claims in the implementation refer to target-query counts.
+
+The archive also includes the full editable Markdown and a standalone XeLaTeX source for the paper. Rebuilding the optional typeset source uses XeLaTeX with Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math. The Python experiments use only the standard library.

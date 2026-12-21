@@ -1,0 +1,172 @@
+Text from type-i-56-shadow-parity/docs/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22686921
+https://maciejnowicki-hyperintelligence-eve.com/paper/22686921-binary-type-i-self-dual-56-28-12-codes-a/
+
+
+--- Part 1 ---
+
+# Reproducing the exact calculations
+
+[Repository home](../README.md) · [Proof guide](PROOF_GUIDE.md) · [Manuscript](../manuscript/proof.pdf)
+
+## Environment and commands
+
+Python 3.10 or later is sufficient. All mathematical verification and regression tests use the standard library. No installation, online lookup, random seed, proprietary package, or floating-point tolerance is needed.
+
+Run from the repository root:
+
+```bash
+python verification/verify.py
+python -m unittest discover -s tests -v
+```
+
+The first command prints a JSON report whose status is `PASS`. Any failed identity or artifact comparison exits unsuccessfully instead. Do not use `-O`, `-OO`, or an optimization-enabled `PYTHONOPTIMIZE`: the verifier explicitly rejects these modes because assertions are part of its checks.
+
+Regenerate every data file and compare it with the committed version:
+
+```bash
+python verification/verify.py --write
+git diff --exit-code -- data
+python scripts/integrity.py
+```
+
+In an extracted archive without Git, omit the `git diff` command. The integrity check still works. Regeneration is slower than checking the existing certificates because it performs rational Gaussian elimination while recording the row combinations.
+
+The JSON and CSV generators write canonical UTF-8 bytes with LF line endings on every platform. JSON has two-space indentation and a final newline. Fractions are represented as strings, never approximate decimals.
+
+## Data inventory
+
+| File | Meaning |
+| :--- | :--- |
+| [enumerators_B4_0.csv](../data/enumerators_B4_0.csv) | Weight coefficients for the formal branch $B_4=0$ |
+| [enumerators_B4_1.csv](../data/enumerators_B4_1.csv) | Weight coefficients for the formal branch $B_4=1$ |
+| [coordinate_certificate_B4_0.json](../data/coordinate_certificate_B4_0.json) | Rational combination proving $q_8+10q_4=11$ from the listed equations |
+| [coordinate_certificate_B4_1.json](../data/coordinate_certificate_B4_1.json) | Rational combination proving $q_8+10q_4=10$ from the listed equations |
+| [verification_results.json](../data/verification_results.json) | Computed report with the tested identities and explicit scope |
+
+Each CSV has a header `weight,code_Aw,shadow_Bw` and 57 data rows, one for every weight from 0 to 56. These are formal candidate distributions, not data from constructed length-56 codes.
+
+## What the verifier recomputes
+
+The verifier reconstructs the first six Gleason coefficients from a triangular coefficient system and expands all code and shadow coefficients exactly. It checks the prescribed low weights, nonnegativity, integrality, complement symmetry, and both totals $2^{28}=268435456$.
+
+It independently obtains the shadow coefficients from the ordinary MacWilliams transform of the doubly even subcode, subtracting the code enumerator. It checks the two stored certificates, compares the CSVs and result report with freshly computed canonical content, and checks the low coefficients of the weighted shadow polynomial.
+
+A genuine small code, $\operatorname{RM}(1,3)\oplus\langle11\rangle$, provides a nonuniform control. The program checks self-duality, the doubly even subcode and shadow, the shadow's affine-coset structure, and the weighted MacWilliams transform for coordinates in two different summands. Nonuniformity prevents the sign check from being vacuous because of identically zero weighted enumerators.
+
+
+--- Part 2 ---
+
+## The certificate equations
+
+Fix a coordinate $i$. Write $r_w$ and $q_w$ for code and shadow incidence counts there. Variables are ordered as
+
+$$
+r_0,r_2,\ldots,r_{56},q_0,q_4,\ldots,q_{56}.
+$$
+
+There are 44 variables. Let
+
+$$
+K_t^{55}(w)=\sum_{j=0}^t(-1)^j\binom wj\binom{55-w}{t-j}.
+$$
+
+The code shortened at coordinate $i$ has dimension 27. Its dual is the punctured code, whose weight-$t$ coefficient is
+
+$$
+P_C(t)=
+\begin{cases}
+A_t-r_t,&t\text{ even},\\
+r_{t+1},&t\text{ odd}.
+\end{cases}
+$$
+
+For $0\leq t\leq55$, the first family of rows expresses
+
+$$
+\sum_{\substack{0\leq w\leq54\\w\text{ even}}}
+K_t^{55}(w)(A_w-r_w)=2^{27}P_C(t).
+$$
+
+The doubly even subcode shortened at $i$ has dimension 26. Its dual is the puncturing of $C_0^\perp=C\sqcup S$. Define
+
+$$
+P_S(t)=
+\begin{cases}
+B_t-q_t,&t\equiv0\pmod4,\\
+q_{t+1},&t\equiv3\pmod4,\\
+0,&t\equiv1,2\pmod4.
+\end{cases}
+$$
+
+The second family of rows expresses
+
+$$
+\sum_{\substack{0\leq w\leq52\\w\equiv0\pmod4}}
+K_t^{55}(w)(A_w-r_w)=2^{26}\bigl(P_C(t)+P_S(t)\bigr).
+$$
+
+The remaining rows set counts in absent layers to zero and impose $r_0=0$, $r_{56}=1$. Section 8 of the manuscript explains the shortening dimensions, the injectivity of the relevant puncturing, and why these equations apply to a hypothetical code.
+
+## Checking a certificate without discovering one
+
+Each `combination` entry supplies a zero-based row index, a human-readable row label, and an exact rational multiplier. A row is represented as its 44 variable coefficients followed by its right-hand side. The `equations` function rebuilds the rows from the formal enumerators.
+
+The checker adds the specified multiples and compares all 45 entries with the target row. The only nonzero variable entries of that target are 10 at $q_4$ and 1 at $q_8$; its right side is $11-b$. Labels, ordering, branch, bounds, duplicate indices, and declared metadata are also checked.
+
+No row reduction is needed to validate the supplied combination. The `certificate` function discovers it by exact elimination when `--write` is used. The reported ranks, 44 and 43, are recomputed during discovery and are not used to establish the target equality during checking. Each stored combination has 29 nonzero multipliers.
+
+For a separate implementation, rebuild the rows from the two displayed families, read the multipliers as reduced rational numbers, and add them. A matching result validates the finite consequence of those equations; deciding that the equations apply requires the corresponding mathematical argument.
+
+## Expected mathematical results
+
+| Quantity | $B_4=0$ | $B_4=1$ |
+| :--- | ---: | ---: |
+| $A_{12}$ | 4606 | 4862 |
+| $A_{14}$ | 45056 | 43008 |
+| $B_8$ | 77 | 65 |
+| Total code coefficients | 268435456 | 268435456 |
+| Total shadow coefficients | 268435456 | 268435456 |
+| Equation rank | 44 | 43 |
+| Certificate terms | 29 | 29 |
+| Right side of $q_8+10q_4$ | 11 | 10 |
+
+## Automated workflow
+
+[verify.yml](../.github/workflows/verify.yml) runs on pushes, pull requests, and manual dispatch. It checks hashes before executing the verifier, runs the corruption tests, regenerates the data, requires a clean data diff, and rechecks hashes. The matrix covers Linux/Python 3.10, Linux/Python 3.13, and Windows/Python 3.12.
+
+
+--- Part 3 ---
+
+The workflow requests read-only repository contents, has a ten-minute job timeout, and does not publish artifacts or releases. It uses the official checkout and Python setup actions. Workflow setup follows [GitHub's Python workflow documentation](https://docs.github.com/en/actions/tutorials/build-and-test-code/python).
+
+Configured platforms are not the same as locally tested platforms. See [the repository check record](../review/REPOSITORY_CHECKS.md) for what was actually run before delivery.
+
+## Rebuild the manuscript
+
+The reviewed PDF and its LaTeX source are included. A TeX installation needs `pdflatex`, `geometry`, `lmodern`, `microtype`, AMS packages, `booktabs`, `longtable`, `array`, `xcolor`, `hyperref`, and `fancyhdr`.
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=manuscript manuscript/proof.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=manuscript manuscript/proof.tex
+```
+
+The bibliography is embedded in the source; a BibTeX run is unnecessary. `references.bib` is provided for reuse. TeX engines, font versions, and PDF metadata can change the rebuilt PDF bytes, so PDF compilation is not a byte-reproducibility claim. Review a rebuilt PDF visually before replacing the committed version.
+
+## Updating hashes
+
+After deliberate source, documentation, or artifact edits:
+
+```bash
+git add .
+python scripts/integrity.py --write
+git add SHA256SUMS.txt
+python scripts/integrity.py
+```
+
+The manifest covers every Git-tracked file except itself. It detects byte changes and, in a checkout, omitted tracked files. In an archive it verifies the listed paths only; it does not reject additional unlisted local files. Hashes are integrity evidence, not signatures or mathematical proof.
+
+## Limits
+
+Finite calculation checks do not prove that every line of the manuscript is valid. The repository contains no proof-assistant formalization, no exhaustive enumeration of length-56 codes, and no independently certified priority claim. The expected `PASS` result must be read within this scope.

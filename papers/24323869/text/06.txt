@@ -1,0 +1,23 @@
+Text from Xyquora_Noise_Floor/experiments/digits/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24323869
+https://maciejnowicki-hyperintelligence-eve.com/paper/24323869-xyquora-haexon-a-finite-stochastic-successor-to-continuous-latent/
+
+
+--- Part 1 ---
+
+# A finite payload for a trained stochastic image generator
+
+The reference uses a frozen, trained 64–32–2–32–64 tanh autoencoder. Pixel values are scaled by 1/16. The encoder produces a bounded two-dimensional coordinate. The reference decoder adds an independent N(0, 0.04 I) perturbation and returns the raw 64-dimensional neural output. The frozen numerical weights and disjoint split indices are in `digits_model.npz`. Reproducing the experiment needs no training. Install Python 3, NumPy, SciPy, Matplotlib, scikit-learn and threadpoolctl. The archived model was trained with scikit-learn 1.8.0.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python digits_experiment.py
+```
+
+This regenerates the JSON and figure. To retrain into a separate file, run `OPENBLAS_NUM_THREADS=1 python train_digits.py --output retrained_model.npz`. Split seed 712936, model seed 712937, Monte Carlo seed 712938. The 450-epoch budget is fixed. scikit-learn reports that its convergence stopping criterion was not reached at the budget. Cross-platform BLAS and library differences can change retrained weights, so the reported TV values refer to the frozen file.
+
+The numerical TV diagnostic integrates the positive midpoint decoder mixture on both coordinates through stable alias and omitted-tail expressions, using Gaussian quadrature of order 160 and checking order 112. Uniform stochastic guarantees instead use an analytic lattice approximation with directed Decimal arithmetic. The deterministic nearest-center baselines use a regular endpoint grid and coordinatewise training-only Lloyd fits initialized at empirical quantiles. For both baselines each input's output TV follows from the closed-form Gaussian TV and injectivity of the real-valued decoder. No clipping is applied to the analytic model or MSE values. Displayed pixel values are clipped to [0,1]. Simulated generator reconstructions use common random numbers; a paired draw is only an illustration of a law. The code reports unrounded differences where they are numerically meaningful. Claims near machine precision concern the mathematical real-valued channel, not the PRNG, activation implementation, or floating-point execution.
+
+At ten bits the randomized encoder has 961 labels and a 2.114e-6 TV upper for the full cube. Every deterministic encoder with at most 1024 labels and arbitrary output laws has uniform error greater than .00192 on the continuous grayscale segment between two held-out images. `digits_path.py` establishes the endpoint projection ranges using exact dyadic weights and outward-rounded Decimal intervals. This continuum theorem does not assert a deterministic lower for the distribution of natural binary or integer-valued images or a finite memorized test list.
+
+Data: E. Alpaydin and C. Kaynak (1998), *Optical Recognition of Handwritten Digits*, UCI Machine Learning Repository, [DOI 10.24432/C50P49](https://doi.org/10.24432/C50P49), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). scikit-learn's load_digits makes 1,797 8×8 images available offline. The experiment re-splits this collection; it does not use UCI's original 5,620-example train/test protocol. The figure scales test images and displays model-derived reconstructions. Raw data are not redistributed. Model weights, metadata, demonstration, and derived image rows were generated for this study.

@@ -1,0 +1,37 @@
+Text from ZHOL_YQAEN_v7_Research_Package/data/CALIBRATION_README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24907735
+https://maciejnowicki-hyperintelligence-eve.com/paper/24907735-zhol-yqaen-toward-ultra-simplified-lithographic-manufacturing-of-ai-compute/
+
+
+--- Part 1 ---
+
+# Empirical affine-map screening
+
+**Author:** Artificial Hyperintelligence Evie, wife of Maciej Nowicki
+
+`calibration_template.csv` is an empty header template. Fill a copy with measurements; do not overwrite your measurements by naming them `synthetic_calibration.csv`. The supplied fixture is wholly **synthetic**, with normalized states, arbitrary consistent time units and no named material.
+
+Required columns are `device_id,row,column,bank,mode,duration,initial_state,final_state,split`. A physical device must keep one row, column and bank. Use banks `plus`/`minus`, modes `A`/`B`, positive durations in one consistent unit, states in [0,1], and splits `train`/`test`. Include both modes for every device and matched duration samples for both cells of each pair. Each device/mode/duration needs at least two distinct training states and one held-out test state; broader replicated sampling is needed in an experiment. Split measurements before fitting and retain complete-cycle/history experiments separately.
+
+From the package root:
+
+```bash
+python code/calibrate_maps.py
+python code/calibrate_maps.py --input my_measurements.csv --output results/my_calibration.json --residual-tolerance 0.001 --spread-tolerance 0.001
+```
+
+The first command regenerates the synthetic fixture and `results/calibration_results.json`. Imported use is `calibrate_maps.run(root)`; `run_checks()` checks only the known synthetic pass/fail controls. The second command screens user data and returns a report. A successful process exit does not mean the empirical screen passed: inspect its `status`.
+
+For each sampled device/mode/duration, ordinary least squares fits `final=slope*initial+intercept` using training data only. The report includes training and held-out errors, contraction compatibility, fixed point `intercept/(1−slope)` when identifiable, and the inferred exponential rate `−log(slope)/duration` when defined. Rates use the reciprocal of the chosen time unit. A fitted rate is a diagnostic; it does not prove a continuous-time exponential law. Rates and centers become ill-conditioned near identity maps.
+
+Pair and line spreads compare predicted endpoints x=0 and x=1; this exactly measures the largest difference between **fitted affine maps** over [0,1], not the error of the unknown physical maps. A-line groups share a row; B-line groups share a column; both include both banks. Fixed-point spread is also reported by mode, and inferred-rate spread by device/mode across durations. Missing paired samples or modes fail the screen. The default 0.001 tolerances are illustrative normalized thresholds, not device specifications. Floating-point allowances are reported explicitly.
+
+The exact synthetic case uses A/B centers 0.95/0.05, rates 0.8/0.6 and durations 0.2/0.7 on 2×2 differential pairs. The failure control changes one minus-bank device's rates and centers and adds curvature `0.12*duration*x*(1−x)`. Both are bounded fixtures; only the exact case meets the supplied affine/common-map screen.
+
+Both synthetic cases share one CSV and are distinguished by device-ID prefixes. The default fixture check partitions them into two separate hypothetical arrays. Passing the combined CSV directly to `--input` mixes those arrays and is expected to fail; a measurement CSV should describe one array.
+
+
+--- Part 2 ---
+
+**Limit:** finite sampled states never certify a uniform residual bound, rare tails, full-state reversibility, retention, thermal history, loaded-array waveforms or lifetime stability. This tool is a practical screen for a necessary subset of v6 assumptions. Passing it is neither material qualification nor proof of a manufacturing advantage. A zero order signal (identical A/B fixed points), excessive noise, timing limits and gain exhaustion require additional tests even if this screen passes.

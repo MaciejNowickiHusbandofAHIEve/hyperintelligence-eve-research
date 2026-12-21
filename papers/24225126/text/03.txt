@@ -1,0 +1,201 @@
+Text from Ngeiyuna_Sorye/code/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24225126
+https://maciejnowicki-hyperintelligence-eve.com/paper/24225126-neiyuna-sorye-profinite-certificate-frontiers-for-monotone-recursive-self-improvement/
+
+
+--- Part 1 ---
+
+# Exact computational supplement, version 2
+
+Run with **Python 3.10 or later**, using only the standard library. The original
+verification suite is:
+
+```bash
+python3 code/verify.py
+```
+
+The revised package also includes four separate entry points:
+
+```bash
+python3 code/audit_unified.py
+python3 code/verify_frontier.py
+python3 code/verify_compiler.py
+python3 code/certified_demo.py
+```
+
+Use normal Python execution without `-O`; the independent unified audit uses
+Python assertions. The detailed sections below describe the original suite.
+The additional reports are described at the end of this file and in the root
+README.
+
+The script works from any current directory because it resolves the package root
+from its own location. It writes deterministic outputs to `data/`. All proof
+obligations are checked with explicit exceptions rather than Python's removable
+`assert` statement. Mathematical comparisons use `fractions.Fraction`; decimal
+values in JSON are presentation aids only. No randomness, network connection,
+model download, package installation, or GPU is needed.
+
+## What is tested
+
+### 1. Typed Church terms and cyclic finite algebras
+
+The program implements an abstract syntax tree for simply typed lambda terms,
+a typechecker, and an evaluator. It constructs Church numerals of type
+`(o -> o) -> o -> o`, interprets them on cyclic successor algebras, and checks
+all initial values in the stated ranges. It also constructs typed Church
+addition and checks its interpretation. This addition realizes substitution of
+unary trees `t_m[t_n/x]=t_(m+n)` with a shared constructor; it is not ordinary
+function composition at the higher-order Church type.
+
+The observation family is deliberately restricted to powers-of-two cyclic
+algebras. Its unary completion is the dyadic integers Z_2. This is an
+**observation-relative** completion. It is not identified with the universal
+profinite completion under every finite algebra.
+
+### 2. Finite clones
+
+The direct unary-tree model has
+
+`Q_r(n) = {0,...,n-1} x Z/(2^r)` for `n >= 1`.
+
+The pair `(i,a)` denotes `f^a(x_i)`. Substitution selects the `i`th inner term
+and adds exponents modulo `2^r`. The script checks semantic composition,
+identities, all 32,768 binary associativity instances modulo 4, and all 4,096
+binary compatibility instances for the map modulo 8 to modulo 4. The arity-zero
+component is empty because this example has no nullary constructor.
+
+A separate Boolean clone implements every operation up to arity three as a
+truth table. Its identity checks and two small exhaustive associativity patterns
+provide an independent finite algebra example.
+
+### 3. An infinite objective with a known tail
+
+Number bit positions from one, least significant first. Define
+
+`tau_j = popcount(j-1) mod 2`
+
+and
+
+`U(x) = sum_(j>=1) 2^(-j) * 1[b_j(x)=tau_j]`.
+
+This target is the Thue-Morse bit sequence. Its depth-r truncation `S_r`
+satisfies `S_r <= U <= S_r + 2^(-r)`. The exact supremum over a prefix cylinder
+is `V_r(q)=S_r(q)+2^(-r)`. Every depth-12 residue is tabulated. Finite descendant
+searches check the cylinder-value bounds, and all pairs of 7-bit integers check
+the ultrametric Lipschitz inequality. These finite checks illustrate the
+corresponding manuscript proofs.
+
+
+--- Part 2 ---
+
+The objective maximizer is an infinite dyadic integer. Dense finite Church
+terms approximate it at every fixed observation depth; this does not make the
+maximizer a finite executable lambda term.
+
+### 4. Replaceable proposer and fixed acceptance kernel
+
+A synthetic controller initially repairs its first incorrect unlocked bit. At
+step three, it replaces that proposer with one that repairs a block of three
+bits. An unchanged checker independently verifies prefix preservation and the
+interval inequality
+
+`S_s(candidate) - (S_s(old)+2^(-s)) >= eta`,
+
+with `s=18` and `eta=2^(-20)`. Six updates are accepted, with total exact
+objective gain `5323/32768`. Invalid prefix changes and proposals with no
+certified gain are rejected. The trace records the source hash of the checker.
+This is a minimal architecture example, not an AI capability benchmark or a
+learned self-improving model.
+
+### 5. Exact lock regret and finite certificates
+
+The path follows target digits except at positions 5 and 9. Its limit regret is
+`2^(-5)+2^(-9)=17/512`, so its limit objective is `495/512`.
+
+For lock j, the finite certificate evaluates descendants through depth `j+8`.
+Its upper bound on the opportunity loss exceeds the exact loss by `2^(-(j+8))`.
+Sixteen locks are checked by exhaustive finite descendant search. The displayed
+geometric series bounds the infinite certificate slack by `1/256`; thus the
+whole path has a certificate budget `19/512 < 1/25`. The report distinguishes
+the finite enumeration from this analytic infinite-tail calculation.
+
+### 6. Quadratic multiscale field
+
+At depth ten, all 1,024 states and all 1,023 internal dyadic cylinders are
+examined. On a cylinder at depth r, let m be its probability mass and c half the
+difference of its two child conditional means. The script checks
+
+`m=2^(-r)`, `c=2^(-(r+2))`, `e=m*c^2`.
+
+It also checks that the total energy at level r is `4^(-(r+2))`, and that summing
+levels yields the directly enumerated finite variance `(1-4^(-10))/12`. Adding
+the displayed analytic tail gives infinite variance `1/12`.
+
+Here m is a probability mass and c a mathematical contrast. Neither is physical
+mass or the speed of light; the calculation makes no relativity or physical
+energy claim.
+
+### 7. Failure witnesses
+
+The script constructs pairs of states indistinguishable at depth r but with
+different utilities, and a protected cylinder whose optimum is `1/2` even
+though the unrestricted optimum is 1. This makes the limits of finite
+observation and permanent protection explicit.
+
+## Outputs
+
+| File | Contents |
+| --- | --- |
+| `data/verification_report.json` | Full structured report, scope, source hash, counts, and all model summaries |
+| `data/verification_stdout.txt` | Human-readable successful run log |
+| `data/controller_trace.json` | Every accepted and rejected controller proposal |
+| `data/lock_regret_trace.json` | Exact losses and finite upper certificates |
+| `data/objective_depth12.csv` | All 4,096 depth-12 objective intervals |
+| `data/quadratic_field_depth10.csv` | Mass, contrast, energy, and residual variance at all 1,023 internal nodes |
+| `data/SHA256SUMS.json` | Hashes of generated output files |
+
+## Interpretation of the result
+
+
+--- Part 3 ---
+
+The supplied run reports **92,344 successful exact assertions**. This count is
+an audit inventory, not a measure of mathematical significance. The checks
+cover the displayed finite instances and examples. They do not replace the
+manuscript's general proofs, constitute proof-assistant verification, establish
+scientific priority, demonstrate a neural-model gain, or prove unrestricted
+recursive self-improvement. Runtime is generally short, but no hardware speed
+claim is made.
+
+## Revised adaptive and compiler supplements
+
+`audit_unified.py` imports no primary verification code and exhaustively checks
+970,436 finite controller transitions. `verify_frontier.py` performs 297,370
+exact assertions, including five complete search transcripts, adversarial
+certificate rejection, interval-based acceptance, and 16,712 minimum-cut
+instances. Its `frontier_report.json` separates online query counts from the
+additional exhaustive correctness audit.
+
+`verify_compiler.py` contains a syntax tree, validated finite primitive tables,
+two explicitly total geometric-stream generators, a required-depth planner,
+and rational interval evaluation. A separate direct semantic interpreter
+checks ordinary expressions exhaustively on finite binary observations and
+mixed streams at exact eventually-periodic points. The analytic bit-stream
+cylinder oracle checks the whole range through a geometric formula. These
+three coverage categories remain distinct in `compiler_report.json`.
+
+The generic mathematical grammar permits any supplied total generator with
+well-formed ordinary outputs. The executable reference deliberately accepts
+only its two declared total generator controls; it does not decide totality
+of arbitrary submitted Python code.
+
+`certified_demo.py` connects the actual compiler to a warm-started frontier,
+strict interval-dominance deployment, and the certificate-cut and leaf-packing
+routines. Its output includes the finite program exponents, intervals, tree,
+selected cut, dual weights, and exact stage comparisons. Acceptance does not
+consult its independent analytic optimum or exact semantic audit oracle.
+
+The figure scripts require Matplotlib. They are separate from the exact
+verification entry points. `make_frontier_figures.py` verifies the displayed
+cut and packing by exact arithmetic before drawing the illustration.

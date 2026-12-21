@@ -1,0 +1,280 @@
+Text from aelyrion_neryth_p8/docs/REPRODUCTION.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Part 1 ---
+
+# Reproducing AELYRION–NERYTH P8 v1.2
+
+This guide runs the numerical prototype, its independent checks, profile-bound compilation, segmented evaluation and current-data reconstruction. These commands do not operate instruments. The physical assembly and commissioning procedure is in [BENCH_BUILD_GUIDE.md](../hardware/BENCH_BUILD_GUIDE.md); fabrication and qualification gates are in [HANDOFF_CHECKLIST.md](../hardware/HANDOFF_CHECKLIST.md).
+
+## 1. Prepare an environment
+
+Extract the entire archive into a writable folder. Run the commands from the folder containing `pyproject.toml`, `src/`, `scripts/` and the two launchers. Do not execute files inside a ZIP viewer. Paths containing spaces are supported. The launchers select a project `.venv` first, then an active virtual environment, then a Python executable on the command path.
+
+The declared runtime floor is **Python 3.10**. The release environment is **Python 3.12.14**, NumPy **2.3.5**, SciPy **1.17.0** and Matplotlib **3.10.8**. Only that available Python runtime was executed during this release audit. Python 3.10 syntax compatibility was checked separately; that is not a claim that every permitted dependency/platform combination was tested.
+
+`requirements.txt` provides the full numerical demo dependencies: NumPy `>=1.23,<3`, SciPy `>=1.9,<2` and Matplotlib `>=3.6,<4`. `requirements-tested.txt` pins the three direct scientific dependencies used for the supplied results. Those particular NumPy/SciPy pins require Python 3.11 or newer. The pin file is a version record, not a complete operating-system-specific wheel lock; transitive dependencies and numerical-library builds can differ.
+
+### Windows
+
+In PowerShell, from the extracted project folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\run_demo.bat
+```
+
+In Command Prompt, omit `./`-style prefixes where appropriate:
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+run_demo.bat
+```
+
+If `py` is unavailable but `python` is an installed Python 3.10 or newer, use `python -m venv .venv` for the first command. The launcher checks `.venv\Scripts\python.exe`, an active `VIRTUAL_ENV`, `py -3`, then `python`. It pauses on success and on errors so a double-clicked window remains readable. To automate without a pause, invoke the common Python runner directly:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\reproduce.py
+```
+
+The Windows batch file received static review. No native Windows runtime was available for execution during this release audit, so Windows execution remains a platform qualification step.
+
+### Linux and macOS
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+sh run_demo.sh
+```
+
+For automated execution use `.venv/bin/python scripts/reproduce.py`. The Unix launcher propagates the runner's exit code. A local Linux wheel-build/install audit also exercised the installed command outside the source tree; native macOS execution was not available.
+
+### Offline and package-only use
+
+The setup commands above explicitly request installation. The demo itself never installs anything and requires no network connection once dependencies are present. Administrators can prepare platform-matched wheels in an approved local directory:
+
+
+--- Part 2 ---
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --no-index --find-links C:\approved_wheels -r requirements.txt
+```
+
+The project does not bundle third-party wheels or a foundry PDK.
+
+Create-only profile publication uses no-overwrite rename on Windows and a same-directory hard link on POSIX. The POSIX working filesystem must support hard links; unsupported removable or network filesystems fail without replacing an existing profile. Run the project on a supported local filesystem and copy the finished artifacts to removable media. The Windows path relies on the documented [Python rename contract](https://docs.python.org/3/library/os.html#os.rename); native Windows execution has not been performed in this release environment. For a library/CLI installation from the source folder:
+
+```bash
+python -m pip install .
+```
+
+This installs the `neryth` command and the NumPy/SciPy core dependency requirements. Use `python -m pip install ".[demo]"` for plotting dependencies as well. The wheel contains the Python package; the full archive supplies examples, tests, hardware descriptions and the engineering manual. For the editable workflow used in the manual, explicitly prepare the build backend first:
+
+```bash
+python -m pip install -r requirements-build.txt
+python -m pip install --no-deps --no-build-isolation -e .
+```
+
+A clean Python 3.12 environment may lack setuptools; the second command does not fetch its build backend. For an offline installation, provision the build requirements and their transitive dependencies from the approved wheel directory as well. A local wheel build without network resolution is possible after those build prerequisites are installed:
+
+```bash
+python -m pip wheel --no-index --no-build-isolation --no-deps --wheel-dir dist .
+```
+
+`setuptools>=64` is the declared build prerequisite. The release audit used locally installed setuptools 84.0.0 and wheel 0.48.0. Building a wheel does not qualify a physical implementation.
+
+## 2. The common reproduction runner
+
+Both launchers call `scripts/reproduce.py`, so they use the same stage ordering, JSON parsing, semantic-status checks and failure rules. The runner sets UTF-8 Python I/O, supplies local `src` through `PYTHONPATH`, uses Matplotlib's noninteractive backend and removes inherited `PYTHONOPTIMIZE` for child processes. Direct execution with `python -O` or `-OO` is rejected because independent audit assertions must remain active.
+
+
+--- Part 3 ---
+
+| Stage | Operation | Principal result |
+|---|---|---|
+| Preflight | Import/version checks for Python and scientific dependencies | Environment in the run receipt |
+| 1 | Regression suite | `results/test_results.json` |
+| 2 | Independent mathematical audit | `results/independent_math_audit.json` |
+| 3 | Independent production-model audit | `results/independent_production_audit.json` |
+| 4 | Numerical experiments | Benchmark summary, comparison CSVs, programs and figures |
+| 5 | Functional hardware validation | `results/hardware_validation.json` |
+| 6 | Generate a commissioning-model profile | `examples/compiled/demo_device_profile.json` |
+| 7 | Compile the bounded cubic | `examples/compiled/benign_cubic.bundle.json` |
+| 8 | Evaluate the cubic at 257 inputs | `results/cli_bounded_cubic.csv` |
+| 9 | Reconstruct output from those synthetic SI currents | `results/cli_reconstructed.csv` and `cli_readout_report.json` |
+| 10 | Compile eight T7 domain segments | `examples/compiled/chebyshev7.bank.json` |
+| 11 | Route and evaluate 1,025 bank inputs | `results/cli_chebyshev7_bank.csv` |
+
+The runner stops on a failing process, an unexpected semantic status, a missing output or a timeout. The default limit is 900 seconds per stage; a slower machine can use `python scripts/reproduce.py --stage-timeout 1800`. A timeout stops the child stage and leaves a failed current report. A successful experiment may contain intentionally rejected precision cases: these are expected results that the checks preserve.
+
+### How current evidence is identified
+
+The authoritative receipt is `results/reproduction_run.json`. Every run has a UUID `run_id`, source SHA-256 digest, start/end times, environment, required/completed stage counts and per-stage artifact hashes. Its source snapshot covers executable source, tests, scripts, hardware/configuration inputs, uncompiled examples, dependency declarations and launchers. The supplied manuscript PDF is also a source input. Generated results, compiled programs, figures and prose are excluded. Thus a documentation edit does not invalidate numerical evidence, while a changed gain or compiler does.
+
+At a run's start, current stage reports become `PENDING`; the active report becomes `RUNNING`. Previous manual and release-verification receipts become `STALE`. A successful stage adds this run's ID/digest and hashes its outputs. Canonical generated outputs are replaced; preserve a separate copy before using those filenames for custom work. At the end, the runner checks the source snapshot and all recorded artifact hashes again. An edit during execution prevents an overall `PASS`.
+
+A process interruption leaves `INTERRUPTED` when it can be caught. An abrupt operating-system kill can leave `RUNNING`; that is incomplete, never a pass. An empty test suite fails. An entirely skipped suite is `INCOMPLETE` with a nonzero exit code. A mixed suite records `PASS_WITH_SKIPS`, the number of actual non-skipped cases and every skip reason. Do not present skipped native-platform checks as executed tests.
+
+The complete-release verifier applies the stricter gate of zero skipped regression cases. A successful local reproduction with a platform-specific skip therefore does not automatically meet the complete-release gate.
+
+
+--- Part 4 ---
+
+The stage logs are under `results/logs/`. Failed audit output remains available there, while its current report says `FAIL`; the prior successful JSON is not reused. Read the return code and current receipt together. Timeout handling terminates the process tree so child processes cannot continue rewriting evidence after a failed stage. Reserved reports and logs receive the same path-confinement checks as generated outputs. A source digest or bundle digest detects edits and binds files together; it is not a digital signature, independent review or evidence of laboratory origin.
+
+Running numerical reproduction deliberately marks the existing PDF's build receipt stale while preserving the PDF file itself. Rebuild/review the manual and run the release verifier before issuing an updated complete release. Do not interpret an earlier PDF or checksum manifest as matching modified outputs automatically.
+
+## 3. Run checks separately
+
+Use the same interpreter for all commands. These source-tree commands need `src` on `PYTHONPATH`.
+
+PowerShell:
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+$env:PYTHONUTF8 = '1'
+Remove-Item Env:PYTHONOPTIMIZE -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe scripts\run_tests.py
+.\.venv\Scripts\python.exe tests\independent_math_audit.py
+.\.venv\Scripts\python.exe tests\independent_production_audit.py
+.\.venv\Scripts\python.exe scripts\run_experiments.py
+.\.venv\Scripts\python.exe hardware\validate_hardware.py
+```
+
+Linux/macOS:
+
+```bash
+export PYTHONPATH="$PWD/src"
+unset PYTHONOPTIMIZE
+.venv/bin/python scripts/run_tests.py
+.venv/bin/python tests/independent_math_audit.py
+.venv/bin/python tests/independent_production_audit.py
+.venv/bin/python scripts/run_experiments.py
+.venv/bin/python hardware/validate_hardware.py
+```
+
+Stop after a failed command. The independent audits print their JSON; these manual invocations do not build the complete linked reproduction receipt. The common runner handles saving JSON as UTF-8 and checking its status, avoiding differences in Windows shell redirection encodings. A successful standalone test run is useful evidence about those tests, but does not replace the full workflow receipt.
+
+## 4. Profiles, compilation and evaluation
+
+The v1.2 CLI uses named options and **profile-bound bundles**. Recompile an original specification to migrate an older bundle or raw compiled program; the CLI does not silently infer missing calibration context from a legacy file. Raw programs under `examples/compiled/` remain useful for the low-level numerical API and historical comparisons.
+
+Polynomial coefficients are in ascending powers. `[0.1, 0.7, -0.2, 0.1]` means `0.1 + 0.7x - 0.2x² + 0.1x³`. The declared domain is for `x`; the compiler maps it into local `u`. `full_scale` is an output interval width used when interpreting error tolerances, not the coefficient scale `C`.
+
+With `src` on `PYTHONPATH` or the package installed:
+
+```bash
+python -m neryth.cli profile-template --output examples/my_device_profile.json
+python -m neryth.cli compile --spec examples/benign_cubic.json --profile examples/my_device_profile.json --output examples/compiled/my_cubic.bundle.json
+python -m neryth.cli evaluate --program examples/compiled/my_cubic.bundle.json --x 0 0.25 0.5 0.75 1 --output results/my_cubic.csv
+```
+
+
+--- Part 5 ---
+
+Replace `python` with the explicit `.venv` interpreter as needed. The noiseless example yields approximately `0.1, 0.2640625, 0.4125, 0.5546875, 0.7`. Use `--points 257` for an evenly spaced domain grid, or add `--noise --seed 123` for a reproducible stochastic-model sample. `sigma_model` describes the declared noise model, not measured repeatability.
+
+The generated profile states all device parameters, extinction fractions, calibration identifiers, evidence class and error allocations. Every device parameter is mandatory; deleting one causes validation failure. Creating a profile template at an existing path is refused unless `--overwrite` explicitly requests replacement. Preserve measured profiles and create new model templates under different names. The v1.2 commissioning template uses **1e-4 gate and rail-command error allocations**. The historical nominal benchmark's 2e-5 allocation remains a separately labeled scenario; it is not automatically qualified by choosing a high-resolution DAC. The template remains `DESIGN_ALLOCATION`, with no laboratory certification.
+
+For custom calibration, save a separate profile, preserve its required fields, edit physically justified values and error bounds, and record the calibration context. Compilation embeds that complete validated profile. Evaluation uses the same embedded device parameters and recalculates qualification. Editing a serialized bundle directly is rejected if its digest or internal algebra/calibration no longer agrees. Never change an error allocation solely to obtain a pass.
+
+If a specification repeats an extinction fraction or device configuration, it must agree with the explicit profile. Update those repeated fields consistently or omit them from the specification when the profile provides them.
+
+| CLI return code | Meaning |
+|---|---|
+| `0` | Requested command completed; inspect its stated model/qualification/provenance fields |
+| `1` | Operational or file I/O failure |
+| `2` | Invalid arguments, malformed input or schema/calibration inconsistency |
+| `3` | Precision/operating-envelope rejection, rejected program evaluation, invalid readout records or failed sampled precision |
+
+A rejected compile can intentionally save a diagnostic bundle while returning `3`. Evaluation refuses that bundle by default. `--allow-rejected` is available for explicit diagnostic simulation and retains its rejected qualification status. It does not authorize hardware use. Malformed CLI arguments use the same JSON error contract; `--help` retains standard usage output. Python APIs require an actual boolean for `allow_rejected`. Reconstruction returns `CURRENTS_RECONSTRUCTED` only when every record is valid and the sampled maximum error meets the requested tolerance. Valid currents whose sampled error exceeds tolerance produce `SAMPLED_PRECISION_TARGET_REJECTED` and exit code `3`; the diagnostic output remains available. These decisions concern the supplied samples and retain the bundle's separate qualification status.
+
+## 5. Automatic domain segmentation
+
+```bash
+python -m neryth.cli compile-bank --spec examples/adversarial_chebyshev7.json --profile examples/my_device_profile.json --segments 8 --output examples/compiled/my_t7.bank.json
+python -m neryth.cli evaluate-bank --bank examples/compiled/my_t7.bank.json --points 1025 --output results/my_t7.csv
+```
+
+
+--- Part 6 ---
+
+The bank binds every local polynomial to its domain and profile. Its edges cover the declared domain exactly. Internal boundary points select the segment on their right; the final endpoint selects the last segment. Inputs outside the full domain are rejected. Each row records its selected `segment_index`.
+
+The resource contract is part of the bank: eight stored segments can occupy the eight P8 lanes, representing one segmented function when all lanes are allocated to it. More than eight segments require additional bank loading or additional hardware. The software's routing does not establish switching, loading or settling time. Any globally repeated device/extinction constraints are checked against all segment profiles. The API can use different calibrated profiles for different segments; the CLI's profile option applies one shared model profile.
+
+## 6. Reconstruct output from current records
+
+The minimum CSV header is:
+
+```csv
+x,plus_current_a,minus_current_a,reference_current_a
+```
+
+Values must be finite, dark-subtracted and gain-calibrated amperes in the embedded profile's convention. Raw ADC codes and volts require the independently calibrated conversion described in the bench guide. The reconstruction uses the three supplied current channels; it does not replace them with the polynomial oracle. The polynomial is evaluated separately to report a sampled residual.
+
+```bash
+python -m neryth.cli reconstruct --program examples/compiled/my_cubic.bundle.json --currents results/my_cubic.csv --output results/my_reconstructed.csv --report results/my_readout_report.json
+```
+
+The evaluator's CSV is a valid **synthetic** input for this smoke test. For bench work, substitute an exported calibrated-current file and retain the original. Input/output paths must be distinct. Supplied profile/calibration IDs or hashes must match the bundle; duplicate headers, malformed rows, nonfinite values and unsupported columns are rejected. Readout guards identify invalid records instead of silently clipping them. A residual outside the finite numeric range is rejected before output publication. The integrated two-TIA guard is distinct from a fiber acquisition with per-branch ADCs; qualify each branch before summing, as specified in the bench guide. Inspect the validity counts, rejection reasons, sampled residual and input/output hashes in the report.
+
+Even a successful sampled residual test does not demonstrate a uniform error bound, component calibration origin or chip fabrication. The report makes no such assertion. Preserve acquisition metadata and calibrations alongside real bench records.
+
+## 7. Numerical evidence and document rebuild
+
+`results/benchmark_summary.json` records the scientific environment, seed, device assumptions, generated-file list, numerical cases and qualification results. The CSVs separate ideal, historical nominal and commissioning-allowance comparisons. Other files cover transfer samples, eight independent lanes, segmentation, noise bandwidth, control precision and assumed thermal settling. The figures are generated from those scenarios. Both full-domain T7 and septic smoothstep must retain their rejected precision decisions where their budgets exceed the declared tolerances.
+
+After a successful numerical run, install the optional document-workflow dependency explicitly if needed, then rebuild the engineering PDF:
+
+
+--- Part 7 ---
+
+```bash
+python -m pip install -r requirements-report.txt
+python scripts/build_manual.py
+```
+
+The builder requires an independently installed LaTeX toolchain with `pdflatex` and the packages listed in `docs/tex/manual.tex`. Python requirements do not install LaTeX. The standard reproduction runner does not build the PDF. `requirements-report.txt` supplies pypdf, which the builder requires to read the compiled page count; the release environment used pypdf 6.10.0. ReportLab is not needed for this TeX manual.
+
+The builder refreshes generated tables/references and performs its LaTeX passes. It checks numerical evidence before and after the build and rejects changed document inputs. Review its build ledger and visually inspect every rendered page, including changed tables and equations. Numerical PNG/SVG files are regenerated by experiments; the supplied hardware PNGs can be regenerated from SVG with an appropriate renderer such as Inkscape. Poppler can render the PDF for layout review. Prose interpretations are not rewritten automatically when physical assumptions change.
+
+After performing the actual page review, record it with the supported helper, replacing `PAGE_COUNT` with the complete page count in `results/manual_build.json` and supplying a factual description of the inspection:
+
+```bash
+python scripts/review_manual.py --pages-reviewed PAGE_COUNT --notes "Actual inspection performed"
+python scripts/check_release.py --package ../P8_release.zip
+```
+
+The review helper records an attestation; it does not visually inspect pages for you. Packaging verifies the current numerical/manual evidence, constructs the archive and its manifest from one frozen byte snapshot, and checks the archive before publication. Store the ZIP outside the project folder, as shown. To check an untouched supplied release without rewriting its release receipt:
+
+```bash
+python scripts/check_release.py --verify-manifest
+```
+
+Use the final release verifier and manifest described in the project README before redistributing a rebuilt archive. A previously supplied `MANIFEST.sha256` verifies that supplied release; rerunning calculations intentionally changes some files, timestamps and receipts. For identical serialized inputs, rational objective comparisons and tie selection are deterministic. Library-dependent parameter calculations or floating-point diagnostics may change a final displayed digit. Failed invariants, stale evidence, domain errors or rejected qualifications are not acceptable platform differences.
+
+## 8. Troubleshooting
+
+
+--- Part 8 ---
+
+| Symptom | What to check |
+|---|---|
+| Missing dependency or wrong Python selected | Use the full project `.venv` interpreter path and explicit installation instructions; the launcher installs nothing |
+| `No module named neryth` | Install the package or set source-tree `PYTHONPATH` as shown above |
+| Legacy program rejected | Recompile its original specification into a current v1.2 profile-bound bundle |
+| Precision or envelope rejection | Read the budget/headroom diagnostic; change the implementation or justified operating domain/assumptions |
+| Mixed file versions or changed source digest | Finish edits and rerun the full workflow; do not reuse an earlier PASS |
+| A generated output path is a symbolic link | Use ordinary output files/directories in the project; reserved-output cleanup refuses symbolic links |
+| Current CSV rejected | Check SI units, exact headers, profile identifiers, finite values and input domain |
+| A stage exceeds its timeout | Inspect its logs first; increase the finite per-stage limit only when the workload explains the delay |
+| Windows window waits for a key | Intended double-click behavior; invoke the Python runner directly for automation |
+| PDF receipt says STALE | Rebuild and visually review the manual after the numerical run |
+
+The current revision-specific reproducibility findings are documented in [REVISION_RELEASE_SECOND_AUDIT.md](REVISION_RELEASE_SECOND_AUDIT.md); the [earlier audit](REVISION_REPRODUCIBILITY_AUDIT.md) remains release history. Remaining physical qualification work is in the hardware handoff checklist.

@@ -1,0 +1,3752 @@
+Text from Aelyrion_Neryth_P8_Engineering_Manual.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Page 1 ---
+
+SILICON
+PHOTONICS
+/
+MATHEMATICS
+/
+REPRODUCIBLE
+ENGINEERING
+AELYRION
+NERYTH P8
+Multi-Wavelength Photonic
+Polynomial Evaluator
+Oriented power routing, exact loss-aware compilation,
+and explicit precision qualification
+Artificial Hyperintelligence Eve
+AI research persona; mathematical and engineering construction
+Engineering brief and research direction: Maciej Nowicki
+What this release is. An executable behavioral prototype, proved finite-dimensional compiler
+results, a silicon circuit specification, component and interface files, a physical bench construction
+guide, reproducible simulations and a fabrication handoff.
+What is verified. The defined software and mathematical checks passed; their scope, counts and
+numerical reproduction evidence are recorded in this manual.
+What remains open. A licensed foundry implementation, fabrication, packaging, measured device
+performance and an experimental advantage over existing photonic systems.
+Version 1.2.0
+/
+9 October 2026
+Source theory: the supplied 68-page Aelyrion–Vaelith, Density-Stratified Mirror Calculus, version 2.0.
+
+
+--- Page 2 ---
+
+Executive engineering assessment
+AELYRION–NERYTH P8 is a concrete proposal for evaluating eight independently programmed
+real polynomials on a silicon photonic integrated circuit. Each polynomial has degree at most seven
+and a declared bounded input interval. Eight continuous-wave wavelengths supply eight spatial computation lanes. Each lane contains seven input-controlled power splitters, eight coefficient-controlled
+splitters, sixteen signal photodiodes and an input-reference photodiode. The optical functions are
+executed by a finite feed-forward network. The output is an electrical value reconstructed from two
+summed photocurrents and a monitored input power.
+The central engineering choice is to preserve a nonnegative partition of optical power. A photon, or
+a classical power fraction, continues through a sequence of gates and leaves at one of eight exits.
+Each gate can continue with probability or power fraction u, or with its complement 1 −u. Both
+choices are available by changing the calibrated drive. Every one of the 27 = 128 orientation words
+gives a polynomial basis. The compiler converts the target polynomial into each basis, compensates
+supplied calibrated asymmetric path and detector gains, and chooses the word requiring the smallest
+computed readout scale.
+This is a useful solution to a well-defined constrained design problem. It avoids coherent recombination of the exit branches, supports signed coefficients through two nonnegative detector rails,
+tolerates calibrated constant path losses, and exposes coefficient-conditioning failures before an
+experiment. The mathematics establishes global minimum scale within the enumerated architecture
+family in exact arithmetic. Version 1.1 compares every candidate objective using exact rational
+arithmetic for the supplied binary64 parameters, then separately bounds the serialized output
+encoding. This is not a formal proof-assistant verification of the implementation. The result does
+not establish a universal optimum among photonic processors.
+A result worth testing
+For the septic smoothstep polynomial 35u4 −84u5 + 70u6 −20u7, the ideal equal-gain ladder needs
+scale 42 when every continuation is u. Choosing complementary continuation at selected stages
+reduces that scale to 10. The conservative squared-scale factor decreases by 17.64.
+Under the release’s nominal lossy component model, the corresponding scales are approximately
+71.2502 and 19.1406, a squared-scale factor of 13.8567. These comparisons hold the circuit resources
+and nominal physical parameters fixed. They measure a compiler improvement over the all-U
+reference. They are simulated mathematical comparisons, and the release separately reports the
+actual modeled noise variance. The same polynomial still fails the default 0.005 absolute precision
+budget. Improvement and qualification are separate conclusions.
+Pre-fabrication design / simulated results
+i
+
+
+--- Page 3 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+The physical implementation path
+Revision A uses thermo-optic silicon Mach–Zehnder interferometers and targets 1,000 settled
+evaluations per second per lane. That is an engineering target contingent on measured heater
+settling, calibrated drive codes and acquisition timing.
+It is intentionally compatible with a
+laboratory development cycle. A fiber implementation of a single lane, built from electrically
+variable splitters and conventional receivers, provides a pre-silicon verification route for the same
+equations.
+Revision B replaces the data-gate actuation with qualified carrier-depletion or other fast phase
+shifters.
+A held-input target of 100 million evaluations per second per lane is a conditional
+development scenario. It would require up to 56 calibrated fast drive streams, a receiver and
+converter chain qualified for the complete step response, and a new radio-frequency layout. The
+low-loss assumptions used for Revision A cannot be presumed to hold for those fast cells. No
+measured speed is assigned to either revision.
+Release completeness
+Deliverable
+Status and scope
+Polynomial compiler and model
+Implemented, runnable, tested; no hardware interface is
+secretly simulated as a real connection.
+Mathematical results
+Analytic proofs plus separate exact-rational and numerical checks. No formal proof-assistant or external peerreview claim.
+Regression suite
+212 distinct regression cases pass in the released snapshot;
+the final machine-readable ledger records each executed
+result.
+Circuit and interfaces
+Functional netlist, connection tables, control map, budget
+calculations and conceptual floorplans provided.
+Bench construction
+Real component candidates, wiring procedure, calibration sequence and acceptance tests provided. Components have not been purchased or assembled.
+Foundry masks and final PCB
+Pending selected foundry PDK, final components, extracted models and engineering signoff. No generic geometry is represented as manufacturing-ready.
+Fabricated and measured prototype
+Zero devices fabricated or measured in this work.
+Superiority over laboratories
+Unestablished. The comparison is to explicitly defined
+model baselines.
+The user’s ambition is a field-changing device. This release makes one candidate precise enough
+to criticize, simulate, build and falsify. The most valuable next evidence is a calibrated one-lane
+optical experiment followed by a foundry-native silicon implementation. A successful experiment
+would establish a device result; historical novelty and broader impact would still require comparison
+with the substantial prior literature.
+Pre-fabrication design / simulated results
+ii
+
+
+--- Page 4 ---
+
+Notation, units and evidence
+conventions
+Symbol
+Meaning
+x
+External real input, constrained to the compiled interval [xmin, xmax].
+u
+Normalized input (x −xmin)/(xmax −xmin), in [0, 1].
+n
+Number of data gates; n = 7 in P8.
+tj(u)
+Calibrated through-power fraction of gate j, j = 1, . . . , n.
+hk, bk
+Surviving and first-exit fractions; dimensionless.
+ak, ck
+Power-basis and first-exit-basis coefficients.
+d, C
+Electronic offset and nonnegative output reconstruction scale.
+rk
+Interpolation command between the two measured coefficient-cell endpoints.
+g+
+k , g−
+k
+Positive normalized differential-current endpoint magnitudes.
+P0
+Optical power entering a lane after its reference tap, in watts.
+ρ
+Reference tap fraction of upstream lane power; nominally 0.02.
+I+, I−, Iref
+Dark-subtracted measured photocurrents, in amperes.
+ηj, ηw,k
+Data-gate and coefficient-cell power transmissions, not amplitude transmissions.
+Bs, Br
+Signal and reference equivalent noise bandwidths, in hertz.
+The manuscript uses zero-based exit indices k = 0, . . . , n, while stage indices in the proofs are
+j = 1, . . . , n. Source code uses zero-based Python arrays. U denotes continuation proportional to u;
+C denotes continuation proportional to 1 −u. The letter C without the typewriter orientation font
+denotes the output scale.
+Derived identifies a mathematical consequence proved for the stated model. Simulated identifies
+a computed result generated by the released programs. Vendor specification identifies a sourced
+component or foundry statement with its published conditions. Design allocation identifies a
+selected value that a physical implementation must meet. Pending identifies an unperformed
+fabrication, characterization or validation step.
+All numerical transfer data generated by this release are synthetic. Machine-precision agreement
+verifies implementation of the model; it is not the precision of a physical photonic device. A
+conditional precision pass assumes the stated component-error bounds and the declared noise model.
+It does not certify unmeasured hardware.
+Pre-fabrication design / simulated results
+iii
+
+
+--- Page 5 ---
+
+Contents
+Executive engineering assessment
+i
+Notation, units and evidence conventions
+iii
+1
+Version 1.2: corrections and operational guide
+1
+1.1
+What this revision closes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+Additional boundary and integration corrections
+. . . . . . . . . . . . . . . . . . . . . . . . .
+2
+1.3
+Three different readiness gates
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+1.4
+A device profile is part of a program . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+1.5
+Commands for a new polynomial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+1.6
+The segmented Chebyshev bank . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+1.7
+Reconstructing acquired currents . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+1.8
+Receiver and actuator operating contracts . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+1.9
+Separately digitized fiber-bench receiver . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+1.10 Reference receiver circuit exploration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+1.11 Reproduce and review a release . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+2
+From the supplied mathematics to a physical computation
+9
+2.1
+The exact inherited construction
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.2
+The input variable has a precise physical meaning . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.3
+Which source results are not transferred automatically . . . . . . . . . . . . . . . . . . . . . .
+10
+2.4
+The engineering objective
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+3
+Oriented first-exit polynomial bases
+11
+3.1
+A conserving cascade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+3.2
+Every orientation spans the polynomial space . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+3.3
+An explicit cubic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.4
+Domain normalization and segmentation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+4
+Exact compensation for passive asymmetric readout
+13
+4.1
+Attainable contrast intervals . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+4.2
+The minimax theorem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+4.3
+Finite coefficient extinction
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+4.4
+Why input-reference normalization is necessary . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+5
+Global compilation within a finite device family
+16
+5.1
+The finite optimization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+5.2
+What lower scale changes
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+5.3
+An adversarial polynomial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+6
+Error certificates and their exact scope
+18
+6.1
+A splitter perturbation bound . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+6.2
+Coefficient, calibration and reference terms
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+6.3
+Compilation arithmetic
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+Pre-fabrication design / simulated results
+iv
+
+
+--- Page 6 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+6.4
+A sample grid is not a uniform proof . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+6.5
+Probabilistic qualification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+7
+Photonic circuit and device-level specifications
+21
+7.1
+One lane . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+7.2
+A calibrated MZI transfer . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+7.3
+The insertion-loss convention
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+7.4
+Nominal optical design allocation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+8
+Wavelength plan, layout and packaging
+24
+8.1
+Eight wavelengths and eight independent inputs . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+8.2
+Component and interface counts
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+8.3
+Reference floorplan . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25
+8.4
+Foundry choice and the missing physical data . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25
+8.5
+Optical characterization requirements
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25
+9
+Photodetection, noise and numerical reconstruction
+28
+9.1
+Separate optical branches, summed electrical currents
+. . . . . . . . . . . . . . . . . . . . . .
+28
+9.2
+Receiver capacitance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+9.3
+Reference readout
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+9.4
+Noise equations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+9.5
+A complete precision report . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+10 Electronics, control and system power
+30
+10.1 Revision-A control architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+10.2 Thermal cross-talk compensation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+10.3 Drive quantization and reachable settings
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+10.4 Signal and reference acquisition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+10.5 Hardware-timed operation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+10.6 Complete power accounting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+11 Timing, sample identity and bandwidth
+33
+11.1 Revision A: a measured held-input aperture . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+11.2 Revision B: a separate fast design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+11.3 Why delay still matters
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+11.4 Input bandwidth is not output bandwidth . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+12 Physical prototype construction
+36
+12.1 Why begin with one lane . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+12.2 Assembly sequence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+12.3 Calibration sequence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+12.4 A first decisive experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+12.5 What the bench cannot establish . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+13 Foundry and manufacturing handoff
+39
+13.1 Deliverable interface . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+13.2 Required signoff gates
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+13.3 Cell characterization matrix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+13.4 Layout constraints to resolve
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+14 Executable prototype and reproducibility
+41
+14.1 What executes in this release
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+14.2 Run the delivered example . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+14.3 Eleven stages and their evidence
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+14.4 Failure behavior is part of the design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+43
+Pre-fabrication design / simulated results
+v
+
+
+--- Page 7 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+15 Numerical results and engineering interpretation
+44
+15.1 The declared model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+15.2 Matched legacy nominal comparison . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+15.3 Separate ideal comparison . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+15.4 Segment and control sensitivity results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+15.5 Default commissioning profile: all polynomial cases . . . . . . . . . . . . . . . . . . . . . . . .
+46
+15.6 What improves and what does not . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+15.7 The difficult counterexample and the cost of segmentation . . . . . . . . . . . . . . . . . . . .
+46
+15.8 Control precision must survive actual DAC codes . . . . . . . . . . . . . . . . . . . . . . . . .
+48
+15.9 Bandwidth scenarios and their missing hardware qualifications
+. . . . . . . . . . . . . . . . .
+49
+16 Physical acceptance and adversarial validation
+51
+16.1 Measure the assumptions that make the compiler valid . . . . . . . . . . . . . . . . . . . . . .
+51
+16.2 Static transfer and source variation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+51
+16.3 Dynamic and multichannel tests
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+52
+16.4 Energy and fair experimental comparison
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+52
+16.5 Acceptance record
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+52
+17 Prior art, comparison and the scope of the contribution
+53
+17.1 An established problem with a specific design opportunity . . . . . . . . . . . . . . . . . . . .
+53
+17.2 Related platforms require different comparison boundaries . . . . . . . . . . . . . . . . . . . .
+53
+17.3 What can be claimed now . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+54
+17.4 A comparison against electronic Horner evaluation . . . . . . . . . . . . . . . . . . . . . . . .
+55
+18 Useful applications and an evidence-based development path
+56
+18.1 Where a bounded polynomial block could be useful . . . . . . . . . . . . . . . . . . . . . . . .
+56
+18.2 A development sequence with informative stopping points . . . . . . . . . . . . . . . . . . . .
+57
+18.3 Extensions that would require new results . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+58
+A Programming examples and engineering interfaces
+59
+A.1 An exact worked cubic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+59
+A.2 Input specification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+60
+A.3 Python API . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+61
+A.4 Program contents and units . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+61
+A.5 Calibration helper contracts . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+62
+A.6 Functional connectivity handoff . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+62
+B Document build, provenance and release inventory
+64
+B.1
+Rebuilding this manual
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+64
+B.2
+Provenance and source separation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+64
+B.3 What is included . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+65
+B.4 What an engineering team must add . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+65
+C Source references
+66
+C.1 Supplied manuscript . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+66
+C.2 Research and foundry sources . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+66
+C.3 Component and standards sources
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+68
+Pre-fabrication design / simulated results
+vi
+
+
+--- Page 8 ---
+
+Chapter 1
+Version 1.2: corrections and
+operational guide
+1.1
+What this revision closes
+This release incorporates two rounds of mathematical, device and release-workflow audits. It
+supplies executable operations that previously required engineers to assemble several Python calls
+manually. The physical architecture remains a seven-stage first-exit lane replicated across eight
+wavelength-supplied spatial cores. No fabricated device, measured performance result or foundry
+signoff is inferred from the software revision. The following table records cumulative corrections
+introduced in version 1.1; the next section records the additional version 1.2 findings.
+Finding
+Correction and consequence
+Overflow in minimax arithmetic
+Exact rational differences, sums and comparisons replace
+overflow-prone binary64 intermediates. A representable offset
+and an outward scale produce passive serialized commands; an
+unrepresentable problem is rejected.
+Close orientation comparisons
+Every candidate’s exact objective is compared for the supplied binary64 parameters.
+Exact ties use a deterministic
+lexicographic rule. This optimizes the real-valued objective in
+the stated family; output serialization has a separate residual
+bound.
+Mutable program validation
+Structural and algebraic consistency checks run at use time as
+well as loading. A caller cannot change a scale, stage law or
+coefficient and bypass validation by retaining an in-memory
+object.
+Receiver guard applied to
+a difference
+Both signal ADC voltages and the reference ADC voltage are
+checked individually, including the declared zero, polarity and
+dark-current contribution. Two excessive rail signals cannot
+hide by cancellation.
+Sample-only
+operating
+check
+Passive full-domain current and ADC bounds now include
+the declared endpoint and reference uncertainty. Failure to
+establish sufficient headroom returns OPERATING_ENVELOPE_R
+EJECTED.
+Noise bound at nominal parameters only
+The conservative linearized noise bound now covers the declared
+endpoint/reference uncertainty box. The diagnostic samplegrid sigma remains separately identified.
+Pre-fabrication design / simulated results
+1
+
+
+--- Page 9 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Finding
+Correction and consequence
+Calibration-to-evaluation
+disconnect
+A portable program bundle embeds the device profile, calibration identifier, coefficients, domain and error allocations.
+Loading verifies its digest and recomputes qualification using
+the current implementation.
+Incomplete
+segmented
+workflow
+A segment-bank artifact stores domains, programs, profiles
+and its resource contract. Its evaluator selects the appropriate
+local program and rejects extrapolation.
+Current reconstruction left
+to user code
+The readout command accepts calibrated currents, shares the
+device’s guard logic, preserves invalid-record reasons and source
+markers, and hashes the exact input byte snapshot it parsed.
+Misleading
+release
+evidence
+One shared runner invalidates prior success reports before
+preflight, binds stages and outputs to a run identifier and
+source digest, rejects empty/all-skipped suites, and preserves
+failures and interruptions.
+The added regression tests exercise these failures directly. A passed test establishes the covered
+software behavior. It does not establish the true uncertainty of an unmeasured optical component.
+1.2
+Additional boundary and integration corrections
+The second audit reproduced further failures against the delivered version 1.1 source. These were
+corrected with focused regressions before the complete numerical run. The release notes and audit
+reports retain the reproductions.
+Version 1.1 finding
+Version 1.2 correction
+Nested numeric coercion
+Original NumPy values inside mixed containers are checked
+before promotion; a nested boolean or an integer beyond exact
+binary64 representation cannot silently become a different
+coefficient.
+Endpoint cancellation
+Effective rail endpoints use exact intermediate extinction mixing before final representation. A rounded difference near half
+extinction can no longer silently lose half of the remaining
+contrast.
+Incomplete device profiles
+Every device parameter must be present explicitly. A missing
+calibration value is rejected instead of being replaced with an
+unmarked nominal default.
+Template overwrote calibration
+Profile-template creation is atomic and refuses an existing
+destination. Only explicit --overwrite permits replacement
+with design allocations.
+Diagnostic flag coercion
+Python diagnostic workflows require an actual boolean. The
+string "false" cannot enable evaluation of a rejected program.
+Malformed CLI arguments now follow the JSON error contract.
+Bank metadata disagreement
+Global device or extinction declarations are checked against every segment profile. Recomputing a file digest cannot authorize
+an inconsistent declaration.
+Pre-fabrication design / simulated results
+2
+
+
+--- Page 10 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Version 1.1 finding
+Version 1.2 correction
+Unrepresentable
+residual
+export
+A finite estimate and finite target can still have an overflowing
+difference. That case is rejected before publishing a nonfinite
+result file. Numerically duplicate wavelength channels are also
+rejected.
+Rounded observation limit
+Exact-derived inward voltage/current thresholds prevent a
+rounded conversion from hiding an overload. Each branch is
+checked before any electrical summation.
+Output publication race
+A reconstruction report binds the bytes produced by its own
+operation. A competing replacement before the final check
+cannot inherit that report.
+Measured
+DAC
+interval
+edge
+Reachable code selection checks the actual represented code
+voltage against the measured interval; interpolation cannot
+silently extrapolate by substituting an endpoint.
+Asymmetric receiver calibration
+The two integrated signal TIAs may carry separate transimpedances. Their ADC conversions, noise contributions and
+conservative envelopes use the corresponding gains. Signed
+current limits use magnitude.
+Missing build backend
+The
+editable-install
+guide
+explicitly
+prepares
+build
+requirements,
+including
+setuptools,
+before
+using
+--no-build-isolation in a clean environment.
+Incomplete
+release
+evidence
+The release verifier requires canonical stage outputs and semantic report success, binds manuscript bytes to provenance,
+confines report/log paths and terminates timed-out process
+trees.
+Each improvement is bounded by its stated interface. In particular, a two-TIA integrated receiver
+and a fiber bench that digitizes individual branches have different saturation boundaries. Every
+branch ADC must be checked before software summation; two acceptable sums cannot establish
+that the individual acquisitions were valid.
+1.3
+Three different readiness gates
+Executable reference. The compiler, component power-flow model, uncertainty calculation,
+calibration utilities, segmented evaluator and current reconstruction can run using the delivered files.
+The completed numerical workflow and reviewed document are tied to the same source snapshot.
+Commissioning input set. The hardware folder supplies an editable measurement manifest,
+measurement schemas, complete-lane/module actuator-state requirements and documented acceptance procedures. Unknown measurements are intentionally empty. Filling a field is a declaration;
+engineers must supply and retain the evidence supporting it.
+Physical implementation. Foundry-native cells, electromagnetic and circuit verification, routed
+masks, extracted interconnect, PCB/package implementation, actuator drivers and acquisition
+adapters still require the selected process and actual hardware. They are explicit integration
+requirements. A software release cannot convert these unknowns into manufactured parts.
+Pre-fabrication design / simulated results
+3
+
+
+--- Page 11 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+1.4
+A device profile is part of a program
+The default v1.2 commissioning profile retains 10−4 bounds on both normalized gate-transfer and
+rail-command error. Endpoint and mean-reference relative bounds remain 2 × 10−4. The older
+2 × 10−5 case remains an explicitly labeled comparison and the low-level certificate API default,
+preserving earlier studies. The operational CLI always records the profile it used.
+The profile contains a profile_id, calibration_id, an evidence class, a calibration-context
+statement, all device parameters, seven data-gate extinction fractions or one common fraction,
+and the error-bound fields. Its default evidence class is DESIGN_ALLOCATION. The alternative
+USER_SUPPLIED_CALIBRATION describes the origin asserted by its author; it is not automatically
+verified by the program.
+Input coefficients are ascending powers of the external x, not local normalized u. A changed interval
+triggers a new coefficient conversion. A supplied specification’s extinction or embedded device
+values must agree with its explicit profile. Unknown keys, duplicate JSON keys, nonfinite numbers
+and boolean values in numeric fields are rejected.
+The program bundle contains the original specification, validated compiled program, complete
+profile, conditional qualification and a SHA-256 digest. The digest detects accidental changes. It is
+not a digital signature. The stored PASS text is not trusted: qualification is recalculated on load
+and before evaluation. An edited profile can therefore cause a previously acceptable program to
+be rejected. Every device field must be supplied; missing fields cannot silently inherit nominal
+calibration values.
+1.5
+Commands for a new polynomial
+After creating the scientific environment, explicitly install the build prerequisites and then the local
+package. A clean Python environment may not contain setuptools:
+python -m pip install -r requirements-build.txt
+python -m pip install --no-deps --no-build-isolation -e .
+python -m neryth.cli profile-template \
+--output examples/my_profile.json
+python -m neryth.cli compile \
+--spec examples/benign_cubic.json \
+--profile examples/my_profile.json \
+--output examples/compiled/my_cubic.bundle.json
+python -m neryth.cli evaluate \
+--program examples/compiled/my_cubic.bundle.json \
+--points 257 --output results/my_cubic.csv
+The displayed continuation character is a POSIX shell convention. On Windows, enter each
+complete command on one line or use the supplied launcher. Select the Python executable inside
+the prepared environment. The reproduction guide gives the full Windows and Unix paths without
+relying on activation.
+The evaluation CSV contains the actual observations used for reconstruction. With --noise, those
+are the noisy current draws; the device API separately retains nominal expected currents. Every
+generated row is labeled SYNTHETIC_MODEL. The deterministic direct polynomial value is retained
+only as a validation oracle.
+The CLI returns exit code zero for a successful requested operation, two for invalid input, three
+for a rejected precision/operating/readout condition, and one for an I/O failure.
+A rejected
+Pre-fabrication design / simulated results
+4
+
+
+--- Page 12 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+compilation still saves its structured diagnostic bundle. Ordinary evaluation refuses a rejected
+program; --allow-rejected enables explicit numerical inspection without changing its qualification
+status. Inputs and outputs must be different paths. Profile-template creation refuses an existing
+destination unless explicit --overwrite is supplied. Malformed arguments return a JSON error;
+--help prints usage. Python diagnostic flags must be booleans.
+Old unbundled program JSON files remain usable through CompiledProgram.load in the Python
+API. The v1.2 CLI requires a current profile-bound bundle; recompile original specifications to
+migrate a bundle from an earlier software release. Strict nominal-gain matching is retained when
+endpoint arithmetic changes.
+1.6
+The segmented Chebyshev bank
+python -m neryth.cli compile-bank \
+--spec examples/adversarial_chebyshev7.json \
+--profile examples/my_profile.json --segments 8 \
+--output examples/compiled/my_T7.bank.json
+python -m neryth.cli evaluate-bank \
+--bank examples/compiled/my_T7.bank.json \
+--points 1025 --output results/my_T7.csv
+Segments exactly cover the original closed domain. An interior boundary belongs to the interval on
+its right; the overall maximum belongs to the final interval. Only selected inputs are passed to
+each segment’s model, so inactive lanes are never evaluated outside their declared domains. Tests
+include endpoints and the representable floating-point neighbors on both sides of every interior
+boundary.
+An eight-segment bank occupies all eight P8 cores when every segment is simultaneously resident.
+It implements one piecewise-selected function with one active segment per input. A bank containing
+more than eight programs requires reprogramming or additional hardware. The file explicitly
+records this resource cost and makes no routing or bank-update throughput claim. The Python
+interface permits a separate profile per segment for separately calibrated physical lanes; a common
+synthetic profile is used in the demonstration.
+1.7
+Reconstructing acquired currents
+The current CSV requires these columns:
+x,plus_current_a,minus_current_a,reference_current_a
+The three current values must already be dark-subtracted and converted to amperes using the
+acquisition calibration matching the embedded profile. The optional profile identifier, calibration
+identifier and program/profile hashes are checked when present. Optional sample identifiers and
+source markers are preserved. A detector voltage or raw ADC code is not an interchangeable input.
+python -m neryth.cli reconstruct \
+--program examples/compiled/my_cubic.bundle.json \
+--currents results/my_cubic.csv \
+--output results/reconstructed.csv \
+--report results/reconstructed_report.json
+Pre-fabrication design / simulated results
+5
+
+
+--- Page 13 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+The same command accepts a properly calibrated physical acquisition export. Its result does not
+prove that the CSV came from an instrument. The output records the exact byte-snapshot digest,
+calibration identifiers, valid and invalid sample counts, per-record overload reasons and the sampled
+residual against the separate polynomial oracle. A model-generated input retains its synthetic label
+through reconstruction.
+Invalid readouts receive an empty estimate field and explicit reason. They never become plausible
+numeric results by clipping a current or dividing by an inadequate reference. The command returns
+a nonzero status if any record is invalid or if valid records exceed the requested sampled absolute
+tolerance. A finite set of valid observations remains a sampled result; establishing a uniform physical
+bound requires independently justified interpolation or derivative information and the applicable
+uncertainty evidence.
+1.8
+Receiver and actuator operating contracts
+A signal rail’s raw input-referred ADC voltage is reconstructed as
+V± = V0,± + s±ZT,±(I± + Idark,sum),
+with its calibrated zero V0, polarity s ∈{−1, +1}, and transimpedance ZT,±.
+The field
+transimpedance_ohm accepts one common value or two values in positive/negative rail order. The
+reference has its own parameters. Each channel must fit its allocated span. The certificate proves a
+conservative mean-current envelope at the declared core power; unbounded Gaussian tails are still
+subject to per-observation guards.
+For a shared signal ADC span Vspan, resolution b and allocated voltage-noise RMS vn, the independent differential-current ADC variance is
+σ2
+ADC,d =
+X
+s∈{+,−}
+ 
+ 1
+12
+ 
+Vspan
+2bZT,s
+!2
++
+ 
+vn
+ZT,s
+!2 
+ .
+The implementation uses each channel’s gain separately and exact rational intermediates for the
+conservative certificate. One common transimpedance recovers the earlier symmetric expression.
+Per-observation raw-current magnitude limits also apply before dark subtraction; extreme negative
+currents cannot evade a one-sided ceiling.
+A constant polynomial uses the electronic C = 0 bypass. It requires no reference division. Supplied
+illuminated receiver observations still undergo finite-value and overload checks; a dark inactive
+optical path can represent that constant electronically. These conditions are explicit so the bypass
+cannot hide a saturated illuminated receiver.
+The quantized monotone-LUT helper returns reachable DAC code proposals and interpolated
+transfer errors within the measured voltage interval. Its status calls for measurement at the actual
+selected codes. A sampled interpolation is not a continuum proof. Thermal identification requires a
+full-rank excitation design before regularization; negative heater powers and unidentifiable models
+are rejected. Frame-budget utilities keep settling, capture and overhead separate and check the
+required sampling and filter conditions.
+Electrical limits use the upper commanded voltage, including its error allowance, and a lower
+resistance bound. For V + = Vcommand + εV ,
+Imax = V +
+Rmin
+,
+Pmax = (V +)2
+Rmin
+.
+These worst-case quantities must meet the entered foundry, driver, lane and module limits. A
+nominal resistance and voltage alone no longer establish the result. Limits must be evaluated on a
+complete actuator state, not a subset hiding aggregate loading.
+Pre-fabrication design / simulated results
+6
+
+
+--- Page 14 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+1.9
+Separately digitized fiber-bench receiver
+The integrated circuit combines currents before its two signal TIAs. The fiber bench instead
+digitizes sixteen signal branches and the reference separately. Each of those seventeen ADC paths
+must be valid before electronic summation. The current-CSV CLI retains the integrated receiver
+contract; it cannot establish that an individual fiber detector ADC avoided clipping.
+Version 1.2 supplies neryth.device.reconstruct_branch_readout. Its last input axis has the
+fixed order P0, . . . , P7, N0, . . . , N7, REF. For each channel k, supplied calibration values define
+Ik = Vk −V0,k
+skZk
+−Idark,k,
+I+ =
+7
+X
+k=0
+IPk,
+I−=
+7
+X
+k=0
+INk.
+The routine checks every raw voltage and current against its own declared limits, then calls the same
+normalized-readout implementation used by the integrated model. One invalid branch invalidates its
+capture. A nonconstant program requires reference current strictly above its configured floor. That
+decision uses the original reference voltage and an exact calibration-derived threshold, including
+polarity, before rounded current conversion can alter the result. Finite-result checks remain active;
+constant bypass retains the branch guards.
+The package includes an executable synthetic example:
+python hardware/branch_readout_example.py
+Use the installed package or the source-tree PYTHONPATH instructions given earlier. The example
+uses unequal gains, offsets, dark currents and polarities, reconstructs five cubic points, and checks
+propagation of a deliberately overloaded branch. It reads no instrument and creates no measureddata claim. The separate lower-level neryth.calibration.convert_branch_receiver_voltages
+exposes guarded currents when reconstruction is not needed.
+The unfilled branch calibration and raw-voltage templates are in hardware/commissioning/.
+Preserve raw records, receiver/calibration identifiers and channel order. Calibration uncertainty
+margins, noise, simultaneity and reference timing must be established independently. In particular,
+the two-TIA noise certificate is not the noise certificate of seventeen separately amplified channels.
+The bench guide states the corresponding variance-summation requirement.
+1.10
+Reference receiver circuit exploration
+The release also includes hardware/reference_tia_model.py, its transfer-function derivation
+in hardware/REFERENCE_TIA_MODEL.md, and AC/step tables with a matching SPICE deck in
+hardware/reference_tia_example/. The model uses an explicitly assumed one-pole open-loop
+amplifier, input capacitance and feedback R/C network. Its nodal transfer is independently checked
+against a complex KCL solution. The supplied example predicts current-noise equivalent bandwidth
+near 1041.6 Hz for its chosen parameters; it does not validate the separate 1000 Hz receiver
+allocation. Actual filters and measured circuit parameters must establish that allocation or update
+the error budget.
+No manufacturer amplifier model, extracted interconnect or measured receiver data is loaded, and
+the exported SPICE deck has not been executed by a SPICE simulator in this project. The file is a
+reproducible circuit-analysis starting point. A final board must replace the assumptions, include
+input/output and supply limits and parasitics, and qualify noise, stability, alignment and settling
+under its actual detector and converter load.
+Pre-fabrication design / simulated results
+7
+
+
+--- Page 15 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+1.11
+Reproduce and review a release
+The shared runner executes 11 stages.
+Its UUID and source digest connect the test ledger,
+independent audits, numerical tables, CLI examples and hardware validator. It invalidates previous
+success reports before dependency checking. A crash, timeout, failed audit, zero-test discovery or
+change to source/configuration prevents a successful final receipt.
+After a complete numerical run, build this manual with scripts/build_manual.py. The builder
+requires the current source snapshot, records the numerical receipt hash, and initially reports
+COMPILED_REQUIRES_VISUAL_REVIEW. Review rendered pages and retain the review record;
+changing a figure or TeX source invalidates that record. The release checker verifies the evidence
+hashes, source snapshot, PDF bytes and review metadata before it creates an archive and manifest.
+The ZIP is then checked for CRC errors, complete file inventory and matching archived bytes.
+To record a review after it has actually been performed, replace the page-count placeholder with
+the count in the build report and describe the inspection truthfully:
+python scripts/review_manual.py --pages-reviewed PAGE_COUNT \
+--notes "Describe the actual rendered-page review"
+python scripts/check_release.py --package ../P8_release.zip
+The review command verifies current evidence and records an explicit attestation; it does not
+automatically inspect layout. Use --verify-manifest on the release checker for a read-only check
+of an already packaged snapshot.
+The released snapshot contains 212 passing regression cases and 11 completed numerical stages.
+The run identifier is cb9f7a99-8460-4a37-ad25-759a54af1ea3. These are counts of defined
+software checks; no percentage of fabricated-device completion is derived from them.
+Pre-fabrication design / simulated results
+8
+
+
+--- Page 16 ---
+
+Chapter 2
+From the supplied mathematics to a
+physical computation
+2.1
+The exact inherited construction
+Chapter 5 of the supplied Aelyrion–Vaelith manuscript defines an acyclic mirror relation
+B(u) = I −L(u),
+L(u)n+1 = 0,
+B(u)−1 =
+n
+X
+k=0
+L(u)k.
+An entry of this inverse is a sum of products along directed paths. When the programmed edge
+transfers depend polynomially on input variables, the resulting output is polynomial in those
+variables. The finite inverse is an algebraic identity; no infinite settling process is needed for a
+feed-forward realization.
+The physical realization here uses power as its state variable. Each splitter has a dark unused
+input, two spatially separate outputs and a calibrated nonnegative through fraction. Because exit
+branches do not recombine optically, their relative phases do not contribute cross terms to the
+measured power sums. This allows an ordinary positive flow graph to implement the manuscript’s
+nilpotent dependence structure.
+Let Lj,j−1 = tj(u) and set every other entry of L to zero. With e0 = (1, 0, . . . , 0)T, the normalized
+survivor vector obeys
+(I −L)h = e0,
+hk =
+k
+Y
+j=1
+tj(u).
+The optical circuit directly transports these powers through its forward paths. It does not solve a
+dense matrix electronically during each evaluation.
+2.2
+The input variable has a precise physical meaning
+The variable u controls splitter transmissions through voltages or heater powers. It is not an
+arbitrary optical input amplitude. With all programmed controls fixed, the passive optical network
+remains linear in field amplitude and homogeneous in input power. Increasing only the illumination
+power scales the photocurrents; reference normalization removes that scaling. Higher polynomial
+degree arises from repeating the encoding of u across the cascade.
+An implementation must therefore include the data-to-control conversion. Revision A uses calibrated
+voltage or power look-up tables. A fully electronic source of x requires data conversion and control
+Pre-fabrication design / simulated results
+9
+
+
+--- Page 17 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+electronics. An optical source of x would require a specified sensing and encoding stage, or a
+separately demonstrated physical nonlinear control mechanism. Neither resource is free.
+This distinction is also present in the source manuscript and is supported by prior work on nonlinear
+processing with linear optics [S06, S08, S09]. The design respects that distinction instead of treating
+linear optics as a general nonlinear amplitude gate.
+2.3
+Which source results are not transferred automatically
+The source theory’s completed energy
+E(x, h) = 1
+2x∗Sx + 1
+2(Bh −Ex)∗R(Bh −Ex)
+has an invariant eliminated static response under its specified compensation. Its exact density
+optimizer applies to the stipulated relaxation operator B∗RB. A forward silicon splitter ladder
+has neither that complete energy implementation nor that relaxation dynamics merely because the
+same inverse matrix appears in an algebraic description.
+Accordingly, this device does not claim that the density theorem increases optical group velocity,
+removes propagation delay, creates energy, or makes its scattering matrix invisible. The inputreference detector is a normalization resource, not an implementation of the source’s Schurcomplement shell. The source’s rank-changing residual quotient is also not a claim that a silicon
+waveguide dimension physically vanishes when a gate transmission approaches zero.
+2.4
+The engineering objective
+The design problem is to realize a specified real polynomial with passive optical power routing,
+signed readout, bounded controls, measurable losses and explicit precision. A physically useful
+solution must answer four questions: which basis the hardware generates, whether the target can
+be represented in that basis, whether the required detector contrasts are attainable, and whether
+noise and calibration errors allow the desired output tolerance.
+The following chapters answer those questions for a finite family of cascades. They do not assume
+that every polynomial of degree seven has acceptable analog conditioning.
+Pre-fabrication design / simulated results
+10
+
+
+--- Page 18 ---
+
+Chapter 3
+Oriented first-exit polynomial bases
+3.1
+A conserving cascade
+Definition 3.1. For tj(u) ∈[0, 1], define
+h0 = 1,
+hk =
+k
+Y
+j=1
+tj(u),
+bk = hk(1 −tk+1) = hk −hk+1
+(0 ≤k < n),
+bn = hn.
+The bk are the first-exit power fractions.
+Lemma 3.2 (Positive partition). For every u ∈[0, 1], bk(u) ≥0 and
+n
+X
+k=0
+bk(u) = 1.
+Proof. Every factor is nonnegative. The sum telescopes to h0 −h1 +h1 −h2 +· · ·+hn−1 −hn +hn =
+h0 = 1.
+The partition expresses conservation before component insertion losses. It does not duplicate optical
+power. Later exits contain fractions that survived every previous continuation. The same equations
+describe a classical survival process, a first-exit Markov chain, or the power flow in the specified
+splitter ladder. Those interpretations are established mathematical structures.
+3.2
+Every orientation spans the polynomial space
+For an ideal gate, choose tj = u or tj = 1 −u. More generally, allow calibrated finite-extinction
+affine laws
+tj(u) = αj + βju,
+0 ≤αj, αj + βj ≤1,
+βj̸ = 0.
+With a symmetric extinction floor ej, an ordinary stage has tj = ej + (1 −2ej)u; a complemented
+stage has tj = 1 −ej −(1 −2ej)u.
+Theorem 3.3 (Affine first-exit basis). For the affine stages above, b0, . . . , bn form a basis of the
+real polynomials of degree at most n.
+Pre-fabrication design / simulated results
+11
+
+
+--- Page 19 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Proof. The survivor hk has degree k and leading coefficient Qk
+j=1 βj̸ = 0. Therefore the matrix
+H whose k-th column contains the ascending power coefficients of hk is triangular with nonzero
+diagonal. The hk form a basis. The transformation bk = hk −hk+1, bn = hn, is invertible, so the bk
+also form a basis.
+Let a be the ascending power coefficients of a target p. Solve
+Hq = a,
+ck =
+k
+X
+j=0
+qj.
+Then
+p(u) =
+n
+X
+k=0
+qkhk(u) =
+n
+X
+k=0
+ckbk(u).
+This is exact coefficient conversion, not training on a finite sample of target values. For all-U ideal
+gates, hk = uk, so q = a and ck are ordinary cumulative coefficient sums.
+3.3
+An explicit cubic
+Consider
+p(u) = 0.1 + 0.7u −0.2u2 + 0.1u3.
+The all-U first-exit coefficients are
+c = (0.1, 0.8, 0.6, 0.7).
+For the word CUU, the survivor functions are
+1,
+1 −u,
+u(1 −u),
+u2(1 −u),
+and the first-exit coefficients are
+c = (0.7, 0.1, 0.2, 0.1).
+The coefficient interval becomes smaller. Nothing about the target polynomial has changed; only
+the passive basis and the placement of detector contrasts have changed.
+The practical P8 compiler always has seven physical data gates, even when the target degree is
+lower. Consequently, the best word in a lossy seven-stage circuit can differ from the shortest ideal
+cubic word. The release reports those two comparisons separately.
+3.4
+Domain normalization and segmentation
+For x ∈[a, b], write x = a + (b −a)u. The local power coefficients are
+eak =
+n
+X
+j=k
+aj
+ 
+j
+k
+!
+aj−k(b −a)k.
+The compiler performs this transformation before basis conversion. It rejects inputs outside the
+declared interval.
+Dividing a wide interval into smaller intervals can reduce the required coefficient scale. This uses a
+real resource. Either coefficients must be reprogrammed and settled when changing intervals, or
+several spatial lanes must retain different interval programs. In an eight-segment P8 bank, eight
+lanes store one full-domain function; there are not also eight independent full-domain streams. The
+input selector supplies the appropriate local u, and the output selector chooses the corresponding
+lane.
+Pre-fabrication design / simulated results
+12
+
+
+--- Page 20 ---
+
+Chapter 4
+Exact compensation for passive
+asymmetric readout
+4.1
+Attainable contrast intervals
+Each exit enters a coefficient splitter. Its outputs are absorbed by positive and negative rail
+photodiodes. After constant path loss, detector responsivity and coefficient-cell extinction are
+calibrated, the normalized differential contribution at exit k can vary in
+zk ∈[−g−
+k , g+
+k ],
+g±
+k > 0.
+Use rk ∈[0, 1] to interpolate across that measured interval:
+zk = −g−
+k + (g+
+k + g−
+k )rk.
+This is a normalized differential current interval. It is not a claim that either optical power becomes
+negative.
+We seek an offset d, scale C ≥0, and passive commands rk such that
+p(u) = d + C
+n
+X
+k=0
+bk(u)zk.
+Because the bk form a basis and sum to one, this is equivalent to
+ck = d + Czk
+for every k.
+4.2
+The minimax theorem
+Theorem 4.1 (Minimum passive output scale). For fixed basis coefficients ck and positive endpoint
+gains g±
+k , the smallest feasible scale is
+C∗= max
+ 
+0, max
+i,j
+ci −cj
+g+
+i + g−
+j
+!
+.
+Every offset in
+ 
+max
+i
+(ci −C∗g+
+i ), min
+j (cj + C∗g−
+j )
+ 
+Pre-fabrication design / simulated results
+13
+
+
+--- Page 21 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+is feasible. For C∗> 0, the corresponding commands are
+rk = (ck −d)/C∗+ g−
+k
+g+
+k + g−
+k
+.
+Proof. Attainability at exit k requires −Cg−
+k ≤ck −d ≤Cg+
+k , or
+ck −Cg+
+k ≤d ≤ck + Cg−
+k .
+The intervals have a common point exactly when every lower endpoint is at most every upper
+endpoint. Thus
+ci −Cg+
+i ≤cj + Cg−
+j
+for all i, j.
+Each inequality gives C ≥(ci −cj)/(g+
+i + g−
+j ). Taking their maximum and imposing C ≥0 proves
+necessity. At that maximum all pair inequalities hold, so the interval intersection is nonempty,
+proving sufficiency. Substituting any feasible d yields rk ∈[0, 1] and reproduces ck.
+If every ck is equal, C = 0 and the polynomial is the electronic constant d. The software marks
+this as a constant case; it does not count a constant readout as an optical speedup.
+For equal ideal endpoints g+
+k = g−
+k = 1, the theorem reduces to
+d = max c + min c
+2
+,
+C = max c −min c
+2
+.
+Centering is essential. Using only max |ck| can waste detector dynamic range on an offset that can
+be represented once electronically.
+4.3
+Finite coefficient extinction
+Let the physical positive and negative normalized gains before limited control range be G+
+k and
+G−
+k . If the physical positive-output fraction is restricted to f ∈[ew, 1 −ew], then
+g+
+k = (1 −ew)G+
+k −ewG−
+k ,
+g−
+k = (1 −ew)G−
+k −ewG+
+k .
+These effective endpoints must still bracket zero. A large asymmetry can violate this condition; the
+compiler then rejects the calibration.
+The normalized command is converted to physical splitter fraction by
+f = ew + (1 −2ew)r.
+Equivalently, for a desired contrast z,
+f =
+z + G−
+k
+G+
+k + G−
+k
+.
+The command r and the physical fraction f are different coordinates. Applying an extinction
+correction twice is an implementation error. The released device model and independent tests check
+this conversion explicitly.
+Pre-fabrication design / simulated results
+14
+
+
+--- Page 22 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+4.4
+Why input-reference normalization is necessary
+With unequal constant path transmissions wk, the sum of detected powers is
+Q(u) = P0
+X
+k
+wkbk(u).
+Usually Q(u) is not constant. Dividing a weighted differential current by Q(u) therefore gives a
+rational transfer. In the nominal cubic example, the naive ratio produces a clearly visible error
+even with otherwise noiseless components.
+The P8 architecture instead taps the illumination before the data cascade. With tap fraction ρ and
+reference responsivity Rref,
+Iref = Rref
+ρ
+1 −ρP0.
+The endpoint gains are normalized by Rref, so the exact reconstruction is
+bp = d + C
+ρ
+1 −ρ
+I+ −I−
+Iref
+.
+This removes common slow input-power drift and retains constant unequal path loss in the calibrated
+endpoints. Drift faster than the reference acquisition bandwidth is not automatically removed.
+Pre-fabrication design / simulated results
+15
+
+
+--- Page 23 ---
+
+Chapter 5
+Global compilation within a finite
+device family
+5.1
+The finite optimization
+For seven gates, the candidate set is {U, C}7. The compiler performs the following operations for
+each word:
+1. Construct the calibrated affine through functions.
+2. Construct the triangular product-basis matrix H.
+3. Convert the target polynomial at the coefficient level and bound the resulting arithmetic
+residual.
+4. Solve the closed-form asymmetric interval problem.
+5. Retain the word with smallest C, with a deterministic tie rule.
+Corollary 5.1. In exact real arithmetic, exhaustive enumeration returns the minimum output scale
+over the specified 128 orientation words, fixed component-gain model and passive two-rail readout
+class.
+Proof. The preceding theorem solves the continuous offset-and-contrast problem globally for each
+word. The remaining set is finite and every member is evaluated.
+Version 1.1 interprets the supplied binary64 coefficients, domain, gate laws and gains as exact
+rationals, solves each triangular basis exactly, and compares the exact minimax objectives. Exact
+ties are resolved lexicographically. The chosen word minimizes the unrounded real-valued scale over
+that supplied family. Rounding the offset can require an outward enlargement of the saved scale,
+and rounded rail commands introduce a separately certified residual. The saved floating-point scale
+is not asserted to minimize every alternative serialization. Exact arithmetic prevents intermediate
+overflow; a result outside representable binary64 output range is explicitly rejected.
+There is no claim of minimum total electrical energy, minimum detector count among all possible
+architectures, or minimum computational complexity of a general polynomial circuit. The finite
+family is a precise engineering search space. Its small size at degree seven makes a global comparison
+inexpensive.
+Pre-fabrication design / simulated results
+16
+
+
+--- Page 24 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+5.2
+What lower scale changes
+The detected contrast representing p −d is proportional to 1/C. Smaller C gives a larger useful
+signal for the same normalized output and a smaller amplification of additive readout noise. In an
+equal-gain conserving detector model with N detected events,
+Var(bp | N) = C2 −(p −d)2
+N
+.
+This follows by treating positive/negative detection as a Bernoulli contrast with mean (p −d)/C.
+The conservative variance upper bound is C2/N.
+Under unequal losses, total detected power depends on the orientation and input. Electronics,
+reference noise and converter noise also matter. Minimizing C alone then need not minimize the
+exact integrated noise variance or complete wall energy. The release computes both the squared-scale
+factor and the declared physical noise model, rather than equating them.
+5.3
+An adversarial polynomial
+The shifted Chebyshev polynomial
+T7(2u −1) = −1 + 98u −1568u2 + 9408u3 −26880u4 + 39424u5 −28672u6 + 8192u7
+stays in [−1, 1]. Its ideal all-U cumulative coefficients are
+(−1, 97, −1471, 7937, −18943, 20481, −8191, 1).
+The centered scale is 19,712. Orientation search reduces the ideal scale to 4,096, but this is still
+very large relative to the output range. The nominal lossy P8 model needs an even larger optimized
+scale, approximately 7,840.
+This counterexample is decisive: universal algebraic representation at degree seven does not
+imply universal high precision. The compiler must qualify the scale and error budget for each
+requested polynomial. The eight-interval version of this example is supplied to demonstrate a real
+spatial-conditioning trade, not a free removal of the difficulty.
+Pre-fabrication design / simulated results
+17
+
+
+--- Page 25 ---
+
+Chapter 6
+Error certificates and their exact scope
+6.1
+A splitter perturbation bound
+For independent through fractions t1, . . . , tn, define
+F(t) =
+n−1
+X
+k=0
+ck(1 −tk+1)
+k
+Y
+j=1
+tj + cn
+n
+Y
+j=1
+tj.
+Conditional on reaching gate j, its downstream continuation is a convex combination Vj of cj, . . . , cn.
+Differentiation gives
+∂F
+∂tj
+=
+ 
+ Y
+i<j
+ti
+ 
+ (Vj −cj−1).
+Define Rj = maxk≥j |ck −cj−1|. If the nominal fractions are t0
+j(u) and |tj −t0
+j| ≤εj, then
+|F(t) −F(t0)| ≤
+n
+X
+j=1
+εjRj
+Y
+i<j
+min(1, t0
+i (u) + εi) ≤
+n
+X
+j=1
+εjRj.
+The proof integrates the derivative along the segment joining nominal and perturbed fractions.
+Every intermediate fraction remains in [0, 1], which bounds the downstream convex combination
+and every prefix product.
+In the executable bound, the coefficient spans use the actually encoded offset, scale, gains and rail
+commands. Normalized inputs outside [0,1] and malformed bounds are rejected. This result applies
+to both orientations and to affine finite-extinction laws. It handles unequal independent gate errors.
+It does not include a time-varying loss factor that was omitted from the calibrated power model.
+6.2
+Coefficient, calibration and reference terms
+A coefficient command error |δrk| ≤εr changes normalized contrast by at most (g+
+k + g−
+k )εr. The
+partition gives the output bound
+Erail ≤C max
+k (g+
+k + g−
+k )εr.
+If each endpoint gain has a bounded relative calibration error εg, a conservative additional bound is
+Egain ≤C max
+k (g+
+k + g−
+k )εg.
+Pre-fabrication design / simulated results
+18
+
+
+--- Page 26 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Let Rc = maxk |ck −d|, and let the reference denominator have relative error at most εref < 1. For
+the preceding deterministic error sum E0,
+|bp −p| ≤E0 + εrefRc
+1 −εref
+.
+Additional bounded effects such as measured spectral leakage or insertion-loss residuals must be
+included in E0. The default examples do not certify arbitrary unmeasured cross-talk.
+6.3
+Compilation arithmetic
+The program file contains floating-point values for stage laws, gains, offset, scale and rail commands.
+The released certificate reconstructs the polynomial represented by those serialized numbers using
+exact rational arithmetic: each binary floating-point value is treated as its exact binary rational.
+The residual polynomial relative to the requested input polynomial is then bounded by the sum of
+the absolute residual power coefficients on u ∈[0, 1].
+The gate coefficient spans and reference radius use the actually encoded rational coefficients, not
+merely the intended intermediate coefficients. Positive rational bounds are rounded upward when
+converted to ordinary floating-point numbers. This closes a small but real distinction between a
+coefficient-solve diagnostic and a bound for the realized saved program.
+The calculation certifies the abstract polynomial described by the program numbers. Physical drive
+quantization, drift and input-normalization errors still require their own measured bounds. It is
+not a proof that arbitrary software or physical hardware executes exact rational arithmetic.
+6.4
+A sample grid is not a uniform proof
+A measured residual on a finite grid proves only a sampled result unless an additional regularity
+bound is supplied. If a residual r(u) has a justified Lipschitz constant L, a grid covering both
+endpoints has
+sup
+u∈[0,1]
+|r(u)| ≤max
+i
+|r(ui)| + L
+2 max
+i
+(ui+1 −ui).
+The software requires the grid to reach exactly 0 and 1. It rejects incomplete coverage rather than
+treating an approximately equal endpoint as a proof of the entire interval.
+6.5
+Probabilistic qualification
+The noise model gives an RMS standard deviation from shot noise, assumed TIA noise, converter
+noise, quantization-equivalent noise and residual relative intensity noise. A three-sigma term is
+a per-observation Gaussian-model design margin. It is neither an absolute error guarantee nor a
+simultaneous guarantee over an indefinitely long experiment. The ratio-noise expression uses a
+first-order expansion around a nonzero reference current; low-reference and saturation cases are
+blocked.
+Version 1.1 takes a conservative supremum of the linearized variance over the declared endpoint
+and mean-reference uncertainty box, including the larger permitted signal current and smaller
+permitted reference denominator. The noise allocations must remain valid across that box. Separate
+passive full-domain current and ADC bounds establish mean headroom; Gaussian tails still require
+observation-level rejection. The reported conditional budget combines a deterministic model bound
+Pre-fabrication design / simulated results
+19
+
+
+--- Page 27 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+with this probabilistic margin. It should be re-evaluated after replacing every design allocation
+with measured device and electronics parameters.
+Pre-fabrication design / simulated results
+20
+
+
+--- Page 28 ---
+
+Chapter 7
+Photonic circuit and device-level
+specifications
+7.1
+One lane
+A lane begins at a wavelength-demultiplexer output. A fixed reference coupler sends fraction
+ρ = 0.02 to a reference photodiode and the remainder to the computation cascade. Seven tunable
+data MZIs each send a drop output to a coefficient cell and a through output to the next data
+stage. The final survivor enters the eighth coefficient cell. Every coefficient cell has two photodiode
+outputs, one connected to the positive electrical summing node and one to the negative node.
+There is no coherent optical merger of exit branches. Eight photocurrents are summed electrically
+on each signal rail. The unused input of every MZI must have a low-reflection termination or an
+equivalent foundry-qualified treatment. The simple forward power model assumes that reflections
+do not produce significant recirculation. That assumption requires component characterization.
+Figure 7.1: Functional single-lane connectivity supplied with the hardware files. This is a connection
+drawing, not a mask layout or a fabricated chip image.
+Pre-fabrication design / simulated results
+21
+
+
+--- Page 29 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+The functional netlist is authoritative for logical connections. It identifies every component and
+port and is checked for nonexistent endpoints, duplicate use of an output, uncontrolled optical
+combining and directed cycles. These checks detect mistakes in the intended topology; they do not
+constitute electromagnetic simulation or foundry design-rule verification.
+7.2
+A calibrated MZI transfer
+An ideal balanced two-port MZI may be written, up to a common phase, as
+U(φ) =
+ 
+cos(φ/2)
+i sin(φ/2)
+i sin(φ/2)
+cos(φ/2)
+!
+.
+With one populated input, the through fraction is T = cos2(φ/2). A finite visibility model is
+T(φ) = e + (1 −2e) cos2(φ/2).
+To generate e + (1 −2e)u, the ideal phase command is
+φ(u) = 2 arccos √u.
+Complementing the orientation replaces u by 1 −u. This nonlinear input encoder belongs to the
+electronic control path. It can be tabulated during calibration.
+In a simple thermal phase model,
+φ = φ0 + πPh/Pπ,
+Ph = V 2/Rh.
+Actual heater resistance, phase offset, phase efficiency, mutual heating and wavelength response
+must be measured or obtained from the licensed PDK. The engineering software inverts a measured
+monotone branch.
+It refuses to extrapolate to an unattainable transmission or to choose an
+ambiguous transfer branch automatically.
+7.3
+The insertion-loss convention
+Let a data gate have common power transmission ηj. If Aj is its incident power, then
+Pdrop,j = ηj(1 −tj)Aj,
+Aj+1 = ηjtjAj,
+Ploss,j = (1 −ηj)Aj.
+The drop at exit k < n traverses data gates 1, . . . , k + 1; the final exit traverses all n gates. Thus
+wk =
+k+1
+Y
+j=1
+ηj
+(k < n),
+wn =
+n
+Y
+j=1
+ηj.
+Every coefficient cell contributes its additional transmission ηw,k. A loss specified in dB is converted
+by η = 10−dB/10, because these are powers.
+For a constant input and fixed coefficients, this model allows exact per-exit calibration. If the
+common data-gate insertion loss varies with input drive, the generated basis is no longer the simple
+constant-loss affine basis. That residual must be measured and budgeted, fitted with a justified
+error envelope, or removed by a different device choice. The reference monitor cannot correct a loss
+introduced after it that depends on u.
+Pre-fabrication design / simulated results
+22
+
+
+--- Page 30 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+7.4
+Nominal optical design allocation
+Quantity
+Nominal value
+Evidence class
+Lane input after reference tap
+50 μW
+Selected design power
+Reference fraction
+2%
+Selected topology
+Data-cell insertion loss
+0.35 dB per gate
+Design model, unmeasured
+Coefficient-cell insertion loss
+0.30 dB
+Design model, unmeasured
+Data and coefficient extinction floor
+0.001
+Calibrated-model target
+Signal/ref responsivity
+0.8 A/W
+Model allocation
+Minimum total detected signal power
+26.544 μW
+Calculated worst-depth envelope
+Maximum total detected signal power
+43.050 μW
+Calculated early-exit envelope
+Total signal photocurrent envelope
+21.235–34.440 μA
+Calculated at 0.8 A/W
+Reference power
+1.0204 μW
+Calculated from tap
+Reference current
+0.81633 μA
+Calculated from tap
+The envelope uses the shortest and longest optical paths and ideal reachable fractions; finite
+extinction can narrow it slightly. Every simulated branch obeys an explicit power ledger. Detected
+power plus modeled insertion loss equals injected core power to floating-point tolerance.
+The optical energy is supplied by the laser. Heater drive, receiver electronics and data conversion
+consume additional electrical power. There is no interpretation in which evaluating a polynomial
+or recirculating an amplitude generates energy.
+Pre-fabrication design / simulated results
+23
+
+
+--- Page 31 ---
+
+Chapter 8
+Wavelength plan, layout and packaging
+8.1
+Eight wavelengths and eight independent inputs
+The selected frequency grid is
+fl= 193.1 + 0.2lTHz,
+l= 0, . . . , 7,
+with wavelengths λl= c/fl. Exact numerical values are supplied in hardware/wavelength_grid.c
+sv. A bank of controlled continuous-wave sources is combined into a WDM bus and demultiplexed
+before computation.
+Lane
+Frequency (THz)
+Vacuum wavelength (nm)
+0
+193.1
+1552.524381
+1
+193.3
+1550.918044
+2
+193.5
+1549.315028
+3
+193.7
+1547.715323
+4
+193.9
+1546.118917
+5
+194.1
+1544.525801
+6
+194.3
+1542.935965
+7
+194.5
+1541.349398
+The selected 200 GHz frequency plan uses the DWDM grid anchor specified by ITU-T G.694.1
+[H09]. Channel isolation, polarization and passband performance still depend on the selected
+multiplexer and demultiplexer.
+Each resulting spatial lane has its own data and coefficient controls. This is how the design supports
+independent xland independent pl. It does not claim that a single broadband electrical control
+can encode eight arbitrary input values. WDM supplies the optical carriers; the eight independent
+polynomial computations use eight physical lanes.
+Leakage from the upstream demultiplexer is therefore a secondary carrier entering the same lane,
+not a previously computed neighboring polynomial. Its error mechanism is the difference in splitter
+transfer, responsivity and loss at the unwanted wavelength. The supplied spectral helper models the
+stage-transfer part while keeping detector and path gains identical. General wavelength-dependent
+loss and responsivity require separate bounds. A future common-input variant could share the
+seven data gates across wavelengths, but would require broadband transfer qualification and a
+different topology; that variant is not counted as the delivered independent-input P8 circuit.
+8.2
+Component and interface counts
+Pre-fabrication design / simulated results
+24
+
+
+--- Page 32 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Item
+Per lane
+Eight-lane P8
+Data MZIs
+7
+56
+Coefficient MZIs
+8
+64
+Signal photodiodes
+16
+128
+Reference photodiodes
+1
+8
+Signal current summing nodes
+2
+16
+Slow functional phase controls
+15
+120
+Extra fast data streams for Revision B
+7
+56
+The full functional description contains 393 optical connections and 512 electrical connections,
+including terminations and control relationships. It exports 168 functional Revision-A contact
+assignments. These are logical interconnect contracts, not a final package ball map or vendor pin
+numbering. Foundry pad cells, electrostatic protection, ground returns and package design can
+change the eventual physical pad count.
+8.3
+Reference floorplan
+The footprint is an allocation envelope, not a demonstrated compactness result. A foundry’s
+multi-project wafer slot, optical-fiber pitch, pad-ring rules and cell dimensions may require a
+different die shape or a staged one-lane test chip. The first tapeout should prioritize identifiable
+test structures over an unsupported area claim.
+Signal photodiodes should be grouped near their two TIA interfaces. It is generally preferable to
+route waveguides to a compact detector bank than to run long high-capacitance current buses.
+Reference photodiodes and their lower-bandwidth receivers should be kept electrically separate
+from the high-speed summing nodes. Thermal input and coefficient heaters need characterized
+spacing and return paths.
+8.4
+Foundry choice and the missing physical data
+Imec publicly describes a 220 nm silicon / 2000 nm buried-oxide platform with MZI phase shifters,
+germanium photodiodes, heaters and fiber interfaces [S13]. It distinguishes dedicated access from
+standardized MPW paths. AIM describes licensed PDKs with component libraries and design-rule
+tools [S14]. These are plausible routes to a silicon implementation.
+A genuine tapeout requires the selected PDK’s allowed waveguide sections, optical and electrical
+compact models, bends, couplers, heater resistances, detector capacitances, metal layers, pad
+structures and verification decks. Those files are not public constants and were not supplied.
+The release therefore provides the netlist, parameter requirements and signoff contract needed to
+instantiate a real PDK. It does not fabricate a substitute PDK or produce a dummy GDS file
+labeled as a finished mask.
+8.5
+Optical characterization requirements
+The engineering team must measure insertion loss and both splitter outputs over the full data-control
+range at each assigned wavelength. The required results include through/drop complementarity,
+finite extinction, dependence of total output on drive, polarization response, return loss and
+Pre-fabrication design / simulated results
+25
+
+
+--- Page 33 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Figure 8.1: A 16 × 12 mm allocation drawing for the Revision-A concept. Component rectangles
+and routing corridors reserve space for engineering; they are not foundry-native geometries. The
+Revision-B PN/RF design requires a new layout and extraction.
+Pre-fabrication design / simulated results
+26
+
+
+--- Page 34 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+temperature sensitivity. These measurements should be repeated while neighboring heaters execute
+their worst relevant transitions.
+For the wavelength distribution, measure the full demultiplexer transmission matrix at operating
+source powers. A single adjacent-channel isolation number is insufficient if several unwanted carriers
+contribute simultaneously. The resulting spectral error must be folded into the lane precision
+budget. Laser wavelength stabilization and polarization control are part of the experiment.
+Pre-fabrication design / simulated results
+27
+
+
+--- Page 35 ---
+
+Chapter 9
+Photodetection, noise and numerical
+reconstruction
+9.1
+Separate optical branches, summed electrical currents
+Every signal photodiode produces nonnegative average current. The positive and negative rail
+labels describe which electrical sum contains that current. Signed output is formed by subtracting
+the two dark-corrected measurements. Relative optical phases between different exit branches
+disappear because they are detected separately.
+Each MZI still uses local optical interference. Changes in its differential phase alter its through
+fraction and must be calibrated.
+The architecture removes a particular global branch-phase
+requirement; it does not remove all phase and temperature control from silicon photonics.
+9.2
+Receiver capacitance
+The candidate OPA857 has a published 125 MHz bandwidth condition at 5 kΩtransimpedance and
+1.5 pF external capacitance [H01]. Eight photodiodes on a rail must fit within that total external
+load, including routing, pads and package. The design allocation is:
+Contributor
+Capacitance allocation
+Eight junctions, 75 fF each
+0.60 pF
+Metal bus and pads
+0.25 pF
+Package or bump
+0.20 pF
+PCB trace
+0.25 pF
+Margin
+0.20 pF
+Total
+1.50 pF
+These numbers are requirements, not extracted parasitics. If the actual sum exceeds the allocation,
+options include a different TIA, individual receivers followed by electrical summing, or reduced
+bandwidth. Connecting eight nominally fast photodiodes does not guarantee a fast detector bank.
+At the maximum nominal total signal current, a 5 kΩreceiver sees about 0.1722 V of signal swing
+from dark. Headroom, input polarity, common-mode range, output loading and gain selection must
+be verified using the chosen evaluation module and the final receiver model.
+Pre-fabrication design / simulated results
+28
+
+
+--- Page 36 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+9.3
+Reference readout
+At the nominal 2% tap, reference shot noise alone has approximately 0.6265% relative RMS in
+100 MHz ENBW. A raw fast sample-by-sample ratio would therefore waste much of the precision
+budget. Revision A averages a slowly varying CW reference using approximately 1 kHz ENBW. A
+200 kΩreference TIA converts the nominal reference current to about 0.1633 V.
+The candidate ADS131M08 supports eight simultaneous reference channels. Its published gain-one,
+OSR-4096, 1 kSPS typical shorted-input noise is 3.38 μVRMS under the stated data-sheet conditions
+[H03]. The behavioral model includes that analog converter noise as well as ideal quantization. It
+is a candidate typical value, not measured noise of the assembled reference board.
+The ADS131M08’s 32 kSPS maximum output rate is not adequate for an arbitrary 50 kHz
+reference bandwidth [H03]. Any fast scenario in the simulation that uses that bandwidth requires a
+separately qualified faster converter or a lower reference bandwidth. The Revision-A component
+recommendation must not be silently reused as a demonstrated Revision-B reference chain.
+9.4
+Noise equations
+For signal rail +, the model includes
+σ2
++ = 2q(I+ + Idark)Bs + i2
+TIABs + ∆I2
+ADC
+12
++
+ vADC,rms
+ZTIA
+ 2
+,
+with a corresponding expression for the negative rail using its own transimpedance. Version 1.2
+permits separate calibrated positive and negative signal transimpedances; the nominal scenario uses
+5 kΩon both. Here Idark = 8Idark,PD for each eight-diode signal rail. The reference contains one
+diode and has its own bandwidth, dark current, TIA noise, ADC step and analog converter noise.
+Let ∆I = I+ −I−, K = Cρ/(1 −ρ), and Ir = Iref. The first-order ratio variance is
+σ2
+p ≃
+ K
+Ir
+ 2 "
+σ2
++ + σ2
+−+
+ ∆I
+Ir
+ 2
+σ2
+r + ∆I2 σ2
+RIN,res
+#
+.
+The model treats shot noise and the listed electronics terms as independent. Residual source
+fluctuations are included after accounting for the fraction canceled by reference normalization.
+Quantization is represented by an equivalent independent-noise term; static quantization bias and
+differential nonlinearity must also be assessed in a real converter.
+The nominal signal ADC allocation is 20 μVRMS per rail referred to the TIA output, in addition to
+ideal 16-bit quantization over a 1 V referred span. This is a selected noise allocation. It is not an
+asserted specification of the NI candidate acquisition board or of an arbitrary fast ADC.
+9.5
+A complete precision report
+Each compiled program carries the coefficient and gain data needed to reproduce its contrast
+settings. Its report states an output full-scale width, absolute tolerance, deterministic bound,
+sampled maximum noise, conservative global noise-model bound and conditional status. It does
+not call −log2(error) ADC ENOB.
+Laboratory reports should retain maximum absolute error, RMSE, repeated-sample variation,
+calibrated gain and offset error, and dynamic signal distortion as separate quantities.
+Small
+output error on a smooth polynomial does not establish general high-resolution multiplication or
+performance on ill-conditioned polynomials.
+Pre-fabrication design / simulated results
+29
+
+
+--- Page 37 ---
+
+Chapter 10
+Electronics, control and system power
+10.1
+Revision-A control architecture
+The baseline has fifteen slowly programmed MZI controls per lane. Seven encode the current input
+and eight encode the polynomial’s detector weights. Eight 16-channel DAC81416 evaluation paths
+provide a natural development partition: one board per lane, channels 0–14 active and channel 15
+reserved. The current vendor evaluation-board name is DAC81416-08EVM [H02, H04].
+The published DAC properties support a plausible development interface, but they do not determine
+heater feasibility. Each heater must have a measured resistance and a foundry-approved voltage
+and power limit. For a lower resistance bound Rmin, the reference guard limits the upper actual
+voltage V + = Vcommand + εV using
+Vboard = min
+ 
+5 V, 0.018 Rmin,
+p
+0.040 Rmin
+ 
+,
+Vmax = min
+ 
+Vboard, Vfoundry,max, Ifoundry,maxRmin,
+q
+Pfoundry,maxRmin
+ 
+.
+with Rmin in ohms and V + ≤Vmax. The 18 mA and 40 mW values are conservative engineering
+ceilings selected for this design, not foundry damage ratings. Lane-current and total-PIC-heater
+limits are checked separately. The supplied thermal_limits.py implements the arithmetic and
+requires the complete 120-actuator state, or an explicit complete 15-actuator lane scope with the
+other lanes off. Foundry voltage, current and power limits, the lower resistance bound, and the
+voltage-error bound are mandatory inputs. Worst-case current and power are summed at the lane
+and module levels.
+For the nominal illustration Rh = 500 Ω, a 25 mW heater uses 3.536 V and 7.071 mA. Fifteen such
+heaters draw about 106 mA per lane. A full 120-heater instance dissipates 3 W in the PIC. A
+different measured resistance or Pπ can make the chosen DAC insufficient; that is a component
+qualification gate.
+10.2
+Thermal cross-talk compensation
+Changing a data heater can shift coefficient MZIs even when their DAC codes do not change. For
+a local linearized model,
+φ = φ0 + KP,
+where P ≥0 contains heater powers and K includes self and mutual phase response. The calibration
+helper fits K from an identifiable measurement matrix and solves a bounded least-squares problem
+for the target phases. It rejects an unreachable target rather than using negative heater powers.
+Pre-fabrication design / simulated results
+30
+
+
+--- Page 38 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+The model must be validated over the full operating box.
+Heater resistance can vary with
+temperature, and distant channels can couple through the substrate or package. A phase-equivalent
+branch choice may help keep heater powers nonnegative, but it must be accompanied by a
+recalculated drive map and timing. A numerical inverse of K does not guarantee reachable or safe
+voltages.
+For streaming operation, all phase controls affected by thermal compensation may need coordinated
+updates, including coefficient controls. The number of logical input variables is eight; the number
+of electrical actuator settings is much larger. The control-channel tables retain that distinction.
+10.3
+Drive quantization and reachable settings
+A nominal 16-bit DAC does not establish 16-bit optical transmission accuracy. The voltage code
+must pass through the measured V 7→φ 7→T response. In the ideal heater model,
+ 
+dT
+dV
+  ≤(1 −2e)
+π|V |
+RminPπ
+.
+Thus the same voltage step produces different transfer errors at different operating points. Every
+data and coefficient LUT should be quantized to actual DAC codes before its error envelope is
+accepted.
+The calibration process should test the quantized, cross-talk-compensated command set, not only a
+floating continuous fit. If no available code meets the required error bound, possible responses are
+reduced precision, a different driver range, a higher-resolution actuation path or a revised optical
+transfer. Claiming a nominal DAC word length as effective optical accuracy is not acceptable.
+10.4
+Signal and reference acquisition
+The baseline requires sixteen signal-rail channels plus eight reference channels. Candidate NI
+acquisition hardware provides a practical laboratory route for the signal rails, but its input range
+must be matched to the model. If the available range is ±1 V, its total span is 2 V. Reproducing
+the model’s 1 V TIA-referred span requires a calibrated gain-two stage, or the model must be rerun
+with the actual 2 V span [H07].
+The reference channels may use the ADS131M08 development path at the specified slow settings.
+Converter input loading, anti-alias filtering, offset, integral nonlinearity, gain error, digital-filter
+delay and actual RMS noise must be measured. The reference converter’s typical data-sheet noise
+does not include every source of noise on the photonic receiver board.
+Dark current and electronic offset should be recorded at the same gains, detector bias and temperature as the illuminated measurement. Polarity must be established by steering light to a known rail.
+The normalized output is then computed from dark-subtracted currents, keeping both d and C.
+10.5
+Hardware-timed operation
+The vendor GUI is suitable for identification, static configuration and initial sweeps. It is not
+evidence that USB-hosted updates meet a 1 ms deterministic frame. The 1,000 evaluations/s/lane
+target requires a measured controller path that coordinates DAC updates, waits for optical and
+thermal settling, triggers acquisition and reports sample identity.
+Pre-fabrication design / simulated results
+31
+
+
+--- Page 39 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+The release provides the control contracts, logical channels, calibration calculations and replayable
+computational model. It does not invent a vendor serial protocol or pretend that an unconnected
+instrument driver was tested on hardware. A final controller implementation must use the selected
+board’s documented SPI, trigger and acquisition interfaces.
+10.6
+Complete power accounting
+The optical arithmetic energy is only one line in the system ledger. A complete steady-state
+measurement should report
+Pwall = Plaser/control + Ptemperature + PDAC/heaters + PRF + PTIA + PADC + Pdigital.
+Heater power must not be added twice when it is already included in the output-stage supply
+measurement.
+For an illustrative 9 V DAC supply and 120 heaters drawing 7.071 mA each, the output rail supplies
+about 7.637 W. Eight DACs at a quoted typical device baseline near 0.53 W add about 4.24 W
+in a planning calculation [H02]. Actual supply-current measurement is required to avoid double
+counting and to capture operating conditions. Sixteen OPA857 channels at 3.3 V and 23.4 mA
+each imply roughly 1.236 W before ADCs and other electronics [H01].
+At 1,000 evaluations/s/lane, the nominal 50 μW core input corresponds to 50 nJ of core illumination
+per lane evaluation. At a hypothetical 100 million evaluations/s/lane it would correspond to 0.5 pJ.
+Neither is wall energy. An illustrative 30 W system at 8,000 total evaluations/s would use 3.75
+mJ/evaluation. The actual system may differ; these calculations show why a low optical-energy
+number cannot substitute for a full power benchmark.
+Pre-fabrication design / simulated results
+32
+
+
+--- Page 40 ---
+
+Chapter 11
+Timing, sample identity and
+bandwidth
+11.1
+Revision A: a measured held-input aperture
+The baseline timing allocation is one 1 ms frame:
+1. Apply a coordinated input/control update.
+2. Allow 250 μs for the qualified control and settling path.
+3. Acquire a 500 μs settled sample window.
+4. Retain 250 μs for frame overhead and guard.
+A rectangular 500 μs average has white-noise ENBW 1/(2T) = 1 kHz. A faster qualified analog
+front end must settle before that window; a literal 1 kHz analog low-pass generally cannot meet
+the same rapid full-step precision. The anti-alias and capture response must be characterized as a
+complete chain.
+For a first-order phase response with time constant τ, a worst-case phase step of π gives
+|δT| ≤π
+2 e−Tsettle/τ.
+To bound the settling contribution to local transfer error by 2 × 10−5 at Tsettle = 250 μs, it is
+sufficient that
+τ ≤
+250 μs
+log
+ π/(4 × 10−5)
+  ≈22.2 μs.
+The bound is conditional on that first-order model and concerns the transient contribution only.
+DAC rounding, static fit error, thermal compensation residual and settling must collectively fit
+the total gate-error allocation. Real responses can have slow thermal tails, inter-heater coupling
+and acquisition delays. If the measured aperture does not meet the criterion, the sample rate must
+decrease.
+11.2
+Revision B: a separate fast design
+The conditional fast target is 100 million held evaluations/s/lane. It requires qualified fast phase
+shifters in the seven data positions. Coefficient controls can remain slow between polynomial
+changes, provided fast data modulation does not move their operating points outside calibration.
+Pre-fabrication design / simulated results
+33
+
+
+--- Page 41 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Figure 11.1: Synthetic held-input transition for phase time constants 12–20 μs. This scenario
+supports analysis of the capture window; it is not a measured silicon response.
+Seven independent calibrated drives per lane may be necessary. Sharing a single voltage waveform
+works only when the measured transfer maps agree to the required accuracy after permitted
+compensation. At 250 MS/s and 14 bits per drive, 56 independent streams would represent 196
+Gbit/s of raw payload before framing. DAC, FPGA and RF distribution costs are material parts of
+this revision.
+A 125 MHz first-order receiver has time constant about 1.27 ns; its 1% small-signal step settling
+is about 5.86 ns. Complete data-gate and optical transients, ADC aperture and pipeline, skew,
+ringing and reference alignment remain additional. The chosen 10 ns held frame cannot be declared
+validated from the receiver bandwidth alone.
+The nominal 0.35 dB per-data-gate loss is particularly important. Seven lossy carrier-depletion
+MZIs can produce a much larger cumulative loss than seven thermal cells. Revision B must use
+actual compact models and measured full-control-range loss; it cannot inherit the thermal loss
+model as a fact.
+11.3
+Why delay still matters
+Separate detection removes coherent branch-phase interference, but different gates and tap paths
+can still see different logical samples. Without holding or alignment, a path product may be
+t1(u(t −τ1)) t2(u(t −τ2)) · · · ,
+which is a system with memory, not p(u(t)).
+If |  ̇u| ≤M and the relevant skew is at most ∆τ, the local input error is bounded by M∆τ. The
+gate sensitivity theorem then gives
+Etiming ≤M∆τ
+X
+j
+Rj.
+For coefficients normalized to an interval of width two, the coarse bound is 2nM∆τ.
+That
+Pre-fabrication design / simulated results
+34
+
+
+--- Page 42 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+normalization is a statement about coefficient span, not a guarantee of the same error relative to a
+target function’s full-scale width.
+For a full-swing 100 MHz sinusoid, M = πf. Even a nominal 50 ps skew can be too large for a
+1% worst-case bound. The recommended mode is a measured settled aperture, rather than an
+unsupported assertion of instantaneous analog evaluation.
+11.4
+Input bandwidth is not output bandwidth
+A degree-seven polynomial of a sinusoidal input can produce harmonics up to seven times the
+input frequency. A 100 MHz receiver does not therefore imply a 100 MHz arbitrary nonlinear
+input bandwidth. Dynamic acceptance should include harmonic distortion and step response on
+the actual intended signal class. Approximately 10 MHz continuous-input experiments are a more
+conservative starting point for resolving all degree-seven harmonics with such a receiver, subject to
+measured response flatness.
+Report optical transit, control latency, coefficient programming time, settled throughput and
+complete input-to-output latency separately. The spacing of WDM carriers is not a computation
+clock frequency.
+Pre-fabrication design / simulated results
+35
+
+
+--- Page 43 ---
+
+Chapter 12
+Physical prototype construction
+12.1
+Why begin with one lane
+A single lane is sufficient to test the polynomial identity, signed readout, input-reference normalization, orientation compiler and calibration procedure. It avoids committing an eight-lane silicon
+layout before the detector contrast and loss model have been validated.
+The pre-silicon implementation uses fifteen electrically variable 1 × 2 optical splitters: seven for
+data and eight for coefficients. Agiltron offers electrically controlled variable splitter families and
+associated driver options, including polarization-maintaining telecom configurations [H05]. Exact
+interface and response details must be taken from the selected part’s current documentation. Their
+role is to provide a buildable laboratory realization of the topology, not to prove silicon performance.
+Use one fixed reference tap, a CW laser in the selected wavelength band, a reference detector
+and sixteen signal detectors. The signal currents can be summed on two qualified TIA nodes, or
+measured separately for initial calibration and summed electronically. Separate acquisition is valid
+for a slow proof-of-function but has different hardware cost and bandwidth from the integrated
+summing design.
+12.2
+Assembly sequence
+1. Identify and record the exact laser, splitters, detectors, drivers, acquisition boards and cables.
+Record serial numbers, calibration dates, permitted voltage ranges and detector bias limits.
+2. Build the source path with attenuation, polarization control and the reference tap. Establish
+the optical power at the lane input and verify the reference detector over the intended range.
+3. Connect the seven data splitters as a through cascade. Route every drop port to its assigned
+coefficient splitter; route the seventh survivor to coefficient cell seven.
+4. Connect the two outputs of each coefficient splitter to its assigned positive and negative
+photodiodes. Confirm port polarity using controlled optical steering.
+5. Connect or independently acquire the eight detector currents on each rail. Verify TIA stability
+with the real capacitive load and all cables in place.
+6. Connect the reference detector to its separate low-bandwidth receiver. Establish the darksubtracted conversion from voltage or ADC code to amperes for every readout channel.
+Pre-fabrication design / simulated results
+36
+
+
+--- Page 44 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+7. Power the control boards with output commands initially disabled. Apply only the measuredresistance and vendor-qualified limits.
+8. Verify every single splitter before attempting a composite polynomial. Log both through and
+drop power over the chosen monotone control interval.
+Laser handling, detector bias, heater power and electrical returns must follow the actual component
+documentation and the laboratory’s normal optical enclosure procedures. No high-power nonlinear
+medium is required for this experiment.
+12.3
+Calibration sequence
+1. Measure the source-reference relation and the detector/TIA offsets at the operating gains
+and temperature.
+2. Characterize each data gate independently: through fraction, total transmitted power,
+extinction and monotone control law. Test attainable DAC codes, not only a continuous fit.
+3. Fit input-drive LUTs so that each selected orientation realizes its intended affine law. Keep
+the measured residual, interpolation resolution and calibration interval.
+4. Characterize thermal coupling and generate coordinated controls where necessary. Repeat
+the data-gate measurements while coefficient controls vary.
+5. Determine each coefficient cell’s reachable differential-current interval relative to the input
+reference. The endpoints are signed response extrema, including finite extinction and detector
+asymmetry.
+6. Invert the measured coefficient transfer to obtain commands for arbitrary reachable contrast.
+For a nonideal nonlinear coefficient transfer, use its measured inverse curve rather than
+assuming a voltage is a linear power fraction.
+7. Compile a low-conditioning polynomial with the measured gains. Record the orientation,
+offset, scale, coefficient commands, calibration record and target precision.
+8. Evaluate on a held-out grid and on independent repeated acquisitions. Record maximum
+residual, RMSE and repeatability. Add a justified regularity bound if claiming a uniform
+interval error.
+Finite data-gate extinction prevents perfect isolation by simply setting upstream gates to one
+and an exit gate to zero. Calibration should either account for the small leakage explicitly or
+identify each exit contribution by toggling its coefficient response while other conditions remain
+fixed. Changes in heater cross-talk during those toggles must be compensated or included in the
+identification model.
+12.4
+A first decisive experiment
+Use p(u) = 0.1 + 0.7u −0.2u2 + 0.1u3, because it has a modest coefficient scale and both positive
+and negative power-basis terms. Test u = 0, 0.25, 0.5, 0.75, 1 first, then a finer grid.
+Repeat the sequence at several input powers while keeping the splitter program fixed. The correctly
+normalized output should retain the same polynomial within the measured error bounds. Next
+Pre-fabrication design / simulated results
+37
+
+
+--- Page 45 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+compare all-U and optimized orientation using the same physical lane, detector settings, input
+sequence and power. This matched comparison can test the compiler’s benefit without conflating it
+with a different detector or laser.
+Then introduce an intentionally incorrect output-sum normalization and show its deviation under
+unequal path losses. This is a useful validation of the reason for the input reference. Finally, test
+smoothstep and Chebyshev examples, recording precision failures rather than omitting them.
+12.5
+What the bench cannot establish
+A fiber demonstration would validate the routing and readout mechanism for the measured
+components. It would not establish silicon footprint, silicon heater cross-talk, PN phase-shifter
+speed, packaged detector capacitance or chip energy. The silicon test chip must repeat the relevant
+measurements. Eight wavelengths and simultaneous independent streams must also be measured
+on an eight-lane assembly before claiming an eight-lane hardware result.
+Pre-fabrication design / simulated results
+38
+
+
+--- Page 46 ---
+
+Chapter 13
+Foundry and manufacturing handoff
+13.1
+Deliverable interface
+The engineering files specify logical optical ports, electrical summing nodes, control identifiers and
+nominal parameter requirements. The PDK implementation should map each functional element
+to a qualified foundry cell or an explicitly simulated custom cell. The mapping record must retain
+exact PDK version, cell revision, operating polarization and wavelength, allowed bias, model file
+and design-rule deck.
+A foundry-native implementation should include these test structures: isolated data MZIs, isolated
+coefficient MZIs, paired PDs, eight-PD summed receiver banks, representative waveguide runs
+and bends, a demultiplexer characterization path, thermal coupling arrays and an entire one-lane
+cascade. A design without observable intermediate behavior would make a failed polynomial difficult
+to diagnose.
+13.2
+Required signoff gates
+Gate
+Required evidence
+Status in this release
+F1
+Selected licensed PDK and documented cell mapping
+Pending
+F2
+Optical/electrical compact models and electromagnetic
+qualification where needed
+Pending
+F3
+Full netlist extraction, electrical parasitics and thermal
+analysis
+Pending
+F4
+Foundry DRC and the available photonic/electrical
+connectivity signoff
+Pending
+F5
+Package, PD/TIA co-design, fiber attach and final
+PCB/manufacturing files
+Pending
+F6
+Fabrication, assembly and laboratory acceptance data
+Pending
+These are genuine missing dependencies. The reference floorplan, functional netlist and passing
+software checks do not turn any of these gates into completed work.
+Pre-fabrication design / simulated results
+39
+
+
+--- Page 47 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+13.3
+Cell characterization matrix
+For every data cell, capture wavelength, temperature, bias/control code, through power, drop
+power, total loss, phase-equivalent response and settling waveform. For coefficient cells, capture
+positive and negative rail current versus command at several input powers. For detectors, capture
+responsivity, dark current, saturation, capacitance and bias dependence. For the receiver bank,
+capture the complete transfer and noise with the actual package.
+Each characterization file should state whether the numbers came from a PDK model, electromagnetic simulation, a wafer measurement or a packaged measurement. Measured devices should retain
+identifiers and environmental conditions. A synthetic fixture must remain labeled synthetic even if
+it has the same file format.
+13.4
+Layout constraints to resolve
+Routing must obey foundry widths, bends and spacing rather than a generic assumed 450 nm
+waveguide.
+Optical crossings and extra path lengths contribute real loss.
+Heater placement
+influences both control range and thermal settling. Detector current buses influence capacitance
+and crosstalk. Grounding and return paths influence electronic noise.
+The final mask and PCB are therefore coupled design tasks. The release intentionally stops its
+geometric authority at a reference floorplan and explicit cell requirements. That boundary allows a
+foundry engineer to replace assumptions with the actual process rather than inheriting unverified
+polygons.
+Pre-fabrication design / simulated results
+40
+
+
+--- Page 48 ---
+
+Chapter 14
+Executable prototype and
+reproducibility
+14.1
+What executes in this release
+The project implements a complete behavioral evaluation path from an input polynomial specification
+to oriented gate transfers, calibrated two-rail weights, optical powers, detector currents, reference
+normalization and a precision report. The device simulator transports power through the specified
+components. It does not substitute a direct call to the target polynomial for its output. Direct
+polynomial evaluation is used separately as a test oracle.
+The compiler solves a static programming problem. It produces a program containing the input
+domain, orientation, affine gate models, basis coefficients, rail commands, detector endpoint gains,
+electronic offset and output scale. Reusing a program for a different device requires a matching
+calibration; the production API checks this condition by default. An explicit mismatch option
+exists for fault injection and marks the result as uncertified.
+File group
+Purpose
+src/neryth/basis.py
+Domain conversion, affine product basis, first-exit powers and
+polynomial range helpers.
+compiler.py
+Exhaustive orientation enumeration, asymmetric minimax programming, serialization and structural validation.
+device.py
+Component power flow, signed detector currents, reference reconstruction, noise and operating guards.
+certificates.py
+Bounded control/calibration errors, exact serialized arithmetic
+residual and conditional stochastic budget.
+calibration.py
+Measured monotone inverse LUTs, affine fits, thermal response
+identification and bounded command solving.
+dynamics.py; array.py
+Held-input thermal scenario and independently driven wavelength
+lanes, with an explicit spectral-leakage interface.
+cli.py
+Editable JSON specification, compile command and clearly labelled simulated evaluation.
+hardware/
+Functional connectivity, control and contact maps, wavelength
+plan, component candidates, limits and physical build instructions.
+tests/; scripts/
+Regression tests, separate mathematical audits, numerical experiments and document reproduction.
+Pre-fabrication design / simulated results
+41
+
+
+--- Page 49 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+14.2
+Run the delivered example
+Extract the full project before running it. The directory containing run_demo.bat, run_demo.sh
+and pyproject.toml is the project root. The Windows launcher keeps its window open after
+success or failure. Both launchers check dependencies, stop on a failed stage and avoid instrument
+communication.
+On Windows, prepare a local Python environment from a terminal in that directory:
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+run_demo.bat
+On Linux or macOS:
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+sh run_demo.sh
+Package installation requires an available package source. After installation, the numerical project
+has no network dependency. The launchers themselves never install packages. An offline engineering
+environment may use a previously prepared compatible wheel collection.
+The reference run used Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. The
+default requirements express supported version ranges; requirements-tested.txt records the
+scientific versions used for this release. The current compiler retains exact rational comparisons
+and deterministic tie selection; another supported environment may still change a final diagnostic
+floating-point digit. It cannot justify a failed consistency test or a changed physical interpretation.
+The Unix launcher was executed successfully on an isolated copy in a directory whose name
+contained spaces. Its missing-dependency path was also exercised. The Windows launcher received
+static review; a native Windows runtime was unavailable. Platform support is therefore described
+at the level actually checked.
+14.3
+Eleven stages and their evidence
+The shared launchers run tests, two independent audits, numerical experiments, the hardware
+validator, profile creation, cubic compilation/evaluation/current reconstruction, and segmentedbank compilation/evaluation. Previous reports become PENDING before preflight. Each completed
+stage receives the same run identifier and source digest; a final source and artifact-hash check is
+required. Failure or interruption produces an explicit unsuccessful current receipt.
+The release regression suite has 212 test cases, all passing. Its scope includes domain conversion,
+physical power conservation, passive asymmetric readout, finite coefficient extinction, programmedgain matching, dark-reference and saturation rejection, serialization integrity, independent lane
+inputs, continuum-grid safeguards and deliberately rejected precision requests.
+The separate rational-mathematics audit checks 432 orientation identities, 128 asymmetric-gain
+optimization cases against linear programming, 64 affine-extinction power-flow cases and 128
+splitter-error bounds. The separate production audit checks 128 minimax problems, 32 multidimensional physical identities, 32 combined fault bounds, 808 finite-extinction transfer points, eight
+calibration/budget regressions and a 100,000-sample Gaussian-noise realization.
+These checks were produced by separate analysis paths within the AI-assisted workflow. They
+Pre-fabrication design / simulated results
+42
+
+
+--- Page 50 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+are useful independent computations, not external human peer review or formal theorem-prover
+verification. The proofs in this manual state their assumptions explicitly; the test ledgers identify
+numerical scope and counts without turning synthetic samples into physical experiments.
+14.4
+Failure behavior is part of the design
+The implementation rejects out-of-domain inputs, nonfinite or malformed program values, inconsistent dimensions, invalid extinction parameters, nonpositive endpoint gains, a missing or insufficient
+reference signal and detector-current limits. Precision inputs must be finite and meaningful: negative error budgets and a reference-relative error of one or greater cannot produce a certificate.
+Calibration disagreement is an error unless the caller explicitly chooses the fault-injection interface.
+A polynomial may be algebraically representable while its requested precision is rejected. The
+CLI saves a diagnostic bundle, reports PRECISION_TARGET_REJECTED, and exits with code three.
+Insufficient conservative receiver headroom instead reports OPERATING_ENVELOPE_REJECTED.
+Engineers must inspect the certificate status before adopting a program. The successful regression
+suite deliberately includes such rejected cases; rejecting an unsuitable operating point is correct
+behavior.
+Pre-fabrication design / simulated results
+43
+
+
+--- Page 51 ---
+
+Chapter 15
+Numerical results and engineering
+interpretation
+15.1
+The declared model
+All results in this chapter are computed from the supplied model. They use seven physical stages
+even for lower-degree targets, 50 μW entering each core after the reference tap, 0.35 dB per data
+stage, 0.30 dB per coefficient cell, data and coefficient extinction floors of 0.001, and nominal
+responsivity 0.8 A/W. The physical-parameter record in results/benchmark_summary.json is
+the authoritative machine-readable specification.
+The retained legacy comparison allocation bounds each gate-transfer error and normalized railcommand error by 2 × 10−5, endpoint calibration error by 2 × 10−4, and reference gain error by
+2×10−4. These are design inputs. They have not been measured on a fabricated chip or established
+by the nominal word length of the selected DAC.
+Signal and reference equivalent noise bandwidths are each allocated 1 kHz in the slow model.
+Additional signal ADC noise is 20 μVRMS, referred to the TIA output, and additional reference
+ADC noise is 3.38 μVRMS.
+Ideal quantization is included separately.
+The first quantity is a
+design allocation, and the second comes from a specific typical vendor test condition; neither is
+a measurement of the proposed acquisition board. The actual cascaded analog and digital filters
+must determine the measured effective bandwidth. A reference ADC producing 1 kSPS does not
+reconstruct an arbitrary 1 kHz time-varying reference waveform.
+Each reported combined budget adds a deterministic error bound to three times a global upper
+bound on the declared Gaussian noise model. The probabilistic part is per observation under the
+stated approximation. It is not an absolute error guarantee, a simultaneous guarantee over all
+future samples or a measured number of effective bits.
+15.2
+Matched legacy nominal comparison
+The following tables are generated directly from the final numerical result JSON. The variance ratio
+averages the declared conditional variance on the same uniform input grid. The legacy scenario
+uses 2 × 10−5 gate/rail bounds; the operational v1.2 profile below uses 10−4.
+Pre-fabrication design / simulated results
+44
+
+
+--- Page 52 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Polynomial
+CU
+Copt
+C2
+U/C2
+opt
+Variance ratio
+Bounded cubic
+0.432874
+0.378028
+1.3112
+1.3089
+Smoothstep 3
+1.98023
+1.59537
+1.5407
+1.5484
+Smoothstep 5
+11.6795
+5.25932
+4.9317
+4.8689
+Smoothstep 7
+71.2502
+19.1406
+13.857
+13.698
+Tanh Taylor 7
+0.630573
+0.452371
+1.943
+1.9319
+Sine Taylor 7
+0.630257
+0.510294
+1.5254
+1.5196
+Exponential Taylor 7
+0.607144
+0.38348
+2.5067
+2.4942
+Shifted Chebyshev 7
+33418.9
+7839.99
+18.17
+17.945
+Polynomial
+Grid max. σ
+Budget
+Tolerance
+Model
+Bounded cubic
+5.5788 × 10−5
+0.00039247
+0.005
+Pass
+Smoothstep 3
+0.00023425
+0.0016482
+0.005
+Pass
+Smoothstep 5
+0.00076939
+0.0055114
+0.005
+Reject
+Smoothstep 7
+0.0027926
+0.02032
+0.005
+Reject
+Tanh Taylor 7
+6.6761 × 10−5
+0.00048879
+0.005
+Pass
+Sine Taylor 7
+7.5308 × 10−5
+0.00053504
+0.005
+Pass
+Exponential Taylor 7
+5.6594 × 10−5
+0.00040544
+0.005
+Pass
+Shifted Chebyshev 7
+1.1432
+8.6015
+0.01
+Reject
+Pass means only that the declared conditional budget meets the stated tolerance. Rejected cases
+remain algebraically representable. All sigma values refer to the specified polynomial, not to the
+approximation error of an underlying transcendental function.
+15.3
+Separate ideal comparison
+The next table uses lossless equal gains and the actual minimal degree of each polynomial. It is not
+the seven-stage lossy hardware scenario. The compiler selects the exact rational objective, breaking
+exact ties lexicographically; floating serialization is bounded separately.
+Polynomial
+Degree
+CU
+Copt
+One optimum
+Bounded cubic
+3
+0.35
+0.3
+CUU
+Smoothstep 3
+3
+1.5
+1
+UCU
+Smoothstep 5
+5
+7.5
+3
+UUCCU
+Smoothstep 7
+7
+42
+10
+UUUCCCU
+Tanh Taylor 7
+7
+0.5
+0.373016
+CUUUUUU
+Sine Taylor 7
+7
+0.5
+0.420734
+CUUUUUU
+Exponential Taylor 7
+7
+0.5
+0.316071
+CUUUUUU
+Shifted Chebyshev 7
+7
+19712
+4096
+UUCUCCU
+15.4
+Segment and control sensitivity results
+For shifted Chebyshev, the tolerance remains 0.01 at every interval count. The following values are
+maxima over the stored intervals.
+Intervals
+Worst scale
+Worst budget
+Model
+1
+7839.99
+8.60146
+REJECT
+2
+98.567
+0.10415
+REJECT
+4
+9.94952
+0.011024
+REJECT
+8
+3.48177
+0.00371565
+PASS
+16
+1.7251
+0.00182537
+PASS
+Pre-fabrication design / simulated results
+45
+
+
+--- Page 53 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+At the operational commissioning 10−4 gate and rail error allocation, with all other terms unchanged:
+Program
+Worst budget
+Tolerance
+Model
+Bounded cubic
+0.000508682
+0.005
+PASS
+Smoothstep 5
+0.00832954
+0.005
+REJECT
+Smoothstep 7
+0.0330445
+0.005
+REJECT
+Chebyshev 7, eight segments
+0.00554589
+0.01
+PASS
+15.5
+Default commissioning profile: all polynomial cases
+Program
+Budget
+Tolerance
+Model
+Bounded cubic
+0.000508682
+0.005
+Pass
+Smoothstep 3
+0.00226962
+0.005
+Pass
+Smoothstep 5
+0.00832954
+0.005
+Reject
+Smoothstep 7
+0.0330445
+0.005
+Reject
+Tanh Taylor 7
+0.000704431
+0.005
+Pass
+Sine Taylor 7
+0.000712931
+0.005
+Pass
+Exponential Taylor 7
+0.000552545
+0.005
+Pass
+Shifted Chebyshev 7
+13.9133
+0.01
+Reject
+15.6
+What improves and what does not
+For the seventh-degree smoothstep, the orientation compiler reduces nominal required scale from
+71.2502 to 19.1406. The squared-scale factor is 13.8567, and the ratio of mean modeled noise
+variance over the same uniformly sampled input grid is 13.6976 with the final converter-noise
+assumptions. Both compare the optimized and all-u versions of this same proposed device, at the
+same optical power and electronics parameters.
+That is a meaningful reduction in amplification of readout errors within the model. It does not
+establish a corresponding advantage over a laboratory photonic computer. It also does not make the
+full-domain smoothstep satisfy the requested 0.005 absolute tolerance: its commissioning budget
+remains about 0.03304. The useful engineering result is both the improvement and the refusal to
+certify the remaining gap.
+The bounded cubic has a commissioning budget about 5.09 × 10−4, comfortably below its requested
+0.005 tolerance within the stated assumptions. Its very small noiseless arithmetic residual only
+checks algebraic consistency. The realistic design budget is several orders of magnitude larger and
+governs whether the operating point is useful.
+15.7
+The difficult counterexample and the cost of segmentation
+The shifted seventh Chebyshev polynomial T7(2u−1) lies in [−1, 1] on the full domain but demands
+a very large encoding scale in the chosen first-exit family. Under nominal losses, its optimized scale
+is approximately 7,840, and its precision request is decisively rejected. This example prevents a
+false claim that degree alone determines analog difficulty.
+Recompile the same global polynomial on eight equal subintervals. Each interval has its own affine
+conversion from physical x to local u, its own gate orientation and its own weights. The worst local
+scale falls to about 3.482 and the worst local commissioning budget to 0.005546, below the 0.01
+tolerance. Four intervals already fail the tighter legacy allocation.
+Pre-fabrication design / simulated results
+46
+
+
+--- Page 54 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Figure 15.1: Model comparison on identical nominal components. Required scale spans orders of
+magnitude; a bounded output function can still require a poorly conditioned internal representation.
+Figure 15.2: Legacy-comparison transfer samples for two polynomials. Shaded regions show the
+assumed noise standard deviation multiplied by three. The synthetic fault realization is one
+realization and is not a uniform error certificate.
+Pre-fabrication design / simulated results
+47
+
+
+--- Page 55 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Eight preprogrammed spatial lanes can hold these eight local programs, but only the selected
+interval contributes the result for a given scalar input. A controller must choose the interval, route
+or broadcast the appropriate locally normalized input, identify the valid lane and report the correct
+output. Inputs outside an inactive lane’s local domain should not be evaluated as though they were
+valid. The array demonstration of eight independent polynomials is a different use of the same
+resources.
+Alternatively, one lane can load a different coefficient bank as the input region changes, with
+the associated settling and update cost. Sixteen stored intervals require further banks or time
+multiplexing beyond the eight simultaneous cores. Segmentation is a practical conditioning trade,
+not free multiplication of throughput.
+Figure 15.3: Shifted Chebyshev conditioning with legacy 2 × 10−5 gate and rail bounds. The
+tolerance is 0.01, equal to 0.5% of the declared output width of two.
+All curves are model
+calculations.
+15.8
+Control precision must survive actual DAC codes
+For the illustrative 500 Ω, Pπ = 25 mW heater, the ideal π-voltage is 3.536 V. A 5 V, 16-bit DAC
+has an approximately 76.3 μV code step. Propagating half a code through the ideal monotone
+heater transfer gives a worst normalized rail error near 2.50 × 10−5. Rounding alone can therefore
+exceed the original 2 × 10−5 allocation before calibration error, drift and cross-talk are added.
+This calculation neither disqualifies all 16-bit drivers nor validates this particular one. Matching
+the usable voltage range more closely to the measured transfer, selecting another driver or changing
+the desired tolerance can alter the result. The commissioning decision must use quantized measured
+LUTs and actual reachable commands.
+The operational v1.2 commissioning calculation retains the 10−4 gate and rail error allocations
+introduced in v1.1, together with the endpoint, reference and noise terms. The cubic still passes
+at about 0.000509, and the eight-segment Chebyshev bank still passes at a worst budget about
+0.005546. Full-domain smoothsteps of degrees five and seven and unsegmented Chebyshev remain
+rejected. This scenario supplies margin for an initial experiment; it remains a conditional allocation
+until measured.
+Pre-fabrication design / simulated results
+48
+
+
+--- Page 56 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+An example 10−4 gate-error allocation could reserve 3 × 10−5 for quantization, 4 × 10−5 for static
+fit and thermal cross-talk, 2 × 10−5 for residual settling and 10−5 for drift reserve. Those terms
+must be demonstrated together over the operating domain; assigning numbers does not prove them.
+The 22.2 μs time-constant condition earlier applies only to the indicated settling sub-allocation.
+Figure 15.4: Precision sensitivity when the same bound is assigned to gate and rail commands.
+The output-width normalization allows comparison of the width-one examples and the width-two
+Chebyshev example.
+15.9
+Bandwidth scenarios and their missing hardware qualifications
+Increasing detection bandwidth increases shot noise and white electronic noise. Fixed converter
+noise dominates parts of the slow calculation, so the curve need not follow a single square-root law
+over every decade. Residual intensity noise and a separately band-limited reference also affect the
+result.
+The 100 MHz point is a noise calculation, not demonstrated throughput. It retains provisional
+insertion loss, detector loading and electronics allocations while changing bandwidth and control
+error. A qualified fast implementation must update all of those parameters together, including
+modulator loss, timing, drive noise, reference filtering and receiver saturation. Treating the plotted
+point as proof of 100 MS/s operation would omit the central hardware work.
+The thermal transient figure is likewise a selected first-order scenario. It uses assumed phase time
+constants from 12 to 20 μs, not recorded silicon traces. Static correctness and a plausible settling
+curve are separate conditions; an actual sample must satisfy both during the valid acquisition
+aperture.
+Pre-fabrication design / simulated results
+49
+
+
+--- Page 57 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Figure 15.5: Cubic output noise versus allocated signal equivalent noise bandwidth. The faster
+scenarios assume a reference bandwidth capped at 50 kHz and require acquisition hardware different
+from the slow reference ADC.
+Pre-fabrication design / simulated results
+50
+
+
+--- Page 58 ---
+
+Chapter 16
+Physical acceptance and adversarial
+validation
+16.1
+Measure the assumptions that make the compiler valid
+The first physical acceptance target is a single lane evaluating the bounded cubic with a declared
+0.005 absolute tolerance on [0, 1]. Start at a slow update rate that permits direct transfer measurements. Raise the rate only after the same calibrated program meets its error budget within a
+measured acquisition aperture.
+Measure the data-gate affine approximation after inverse control, both coefficient rail endpoints,
+stage-dependent common loss, detector responsivity, reference gain, control repeatability and crosstalk under the assembled operating conditions. Calibration must include the selected wavelength,
+polarization, optical power, electrical bias and temperature range. Preserve raw data, fit residuals
+and held-out validation points. Reusing one favorable sweep as both fit and validation understates
+uncertainty.
+Choose explicit uniform error bounds from those measurements with appropriate interpolation or
+derivative bounds. Finite samples alone do not establish the continuum maximum. The supplied
+grid-bound utility requires both endpoints and a valid derivative bound when it turns a sampled
+residual into a uniform estimate. If the physical residual lacks such a bound, report an empirical
+tested-grid result instead.
+16.2
+Static transfer and source variation
+Sweep each accepted polynomial over its full domain with repeated observations, using independent
+reference software for the target values. Record maximum observed absolute error, RMS error,
+bias, repeated-sample spread and the distribution of normalized residuals. Include both endpoints
+and regions of large target derivative. For the segmented bank, include both sides of every interval
+boundary and verify the controller’s boundary convention.
+Vary source power slowly within the qualified range. Common upstream source variation should
+cancel in the normalized reconstruction until detector, amplifier or reference limits intervene. Verify
+that saturation and a dark reference cause a flagged result. A calibration that works at one source
+power can fail if photodiodes or electronics become nonlinear at another.
+Input-dependent loss after the reference tap does not cancel. A synthetic 0.5% variation applied after
+that monitor can produce a cubic output error around 0.00162, exceeding the legacy comparison
+Pre-fabrication design / simulated results
+51
+
+
+--- Page 59 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+cubic budget of approximately 0.000392. The coefficient of that fault depends on the input and
+offset. The experiment must either bound this term explicitly, include it in extra_absolute_error,
+or adopt a richer calibrated transfer model. The current certificate does not silently cover an
+unbudgeted loss mechanism.
+16.3
+Dynamic and multichannel tests
+Use alternating endpoint inputs, random held inputs and the largest permitted actuator transitions.
+Record control timestamps and detector waveforms at sufficient bandwidth to reveal ringing,
+thermal tails, electrical feedthrough and stale reference samples. Demonstrate a valid aperture for
+every tested transition class. A static transfer plot at the endpoints cannot verify the proposed
+frame rate.
+Operate neighboring lanes while monitoring a held victim lane. Change both data and coefficients
+in patterns selected to stress thermal coupling and supply loading. For optical leakage, inject each
+wavelength separately and then the full set. Because the WDM demultiplexer precedes independent
+data encoding, leakage reaches a victim core as unwanted carrier power with a wavelength-dependent
+response; it is not generally the neighboring core’s already-computed polynomial. The acceptance
+model must reflect the actual order of operations.
+Define whether the accepted throughput counts independent polynomials, independent input samples
+or selected segments of one function. Report the complete input-to-result latency distribution,
+including source encoding, actuation, optical transit, detection, conversion, normalization and
+valid-sample selection. Report sustained operation and coefficient-update behavior separately.
+16.4
+Energy and fair experimental comparison
+Measure electrical supply powers at the stated boundary, including lasers, temperature control,
+actuator drivers, acquisition hardware and controller. State utilization and subtract standby power
+only if the same convention is applied to the comparator. Optical energy delivered to the core is a
+useful component quantity but is not system energy per useful evaluation.
+A fair comparison with a CPU, FPGA or another photonic system uses the same function set,
+domains, numerical tolerance, input/output availability, coefficient-update rate and sustained
+workload. Include any electronic function encoding and segmented-lane selection. Report uncertainty
+and failure rate. Do not compare a projected photonic propagation time with measured end-to-end
+digital latency, or an ideal shot-noise figure with a complete board-power measurement.
+16.5
+Acceptance record
+Each physical result should identify the device serial number, foundry revision, package and
+board revision, calibration identifier, program hash, software version, temperatures, wavelengths,
+acquisition settings, number of independent repeats and the precise success criterion. Retain
+rejected programs and interrupted runs in the engineering record.
+The physical project advances when these records support the stated assumptions. Until then, this
+release provides a testable design and reproducible numerical prototype, with explicit gates for
+what the hardware must establish.
+Pre-fabrication design / simulated results
+52
+
+
+--- Page 60 ---
+
+Chapter 17
+Prior art, comparison and the scope of
+the contribution
+17.1
+An established problem with a specific design opportunity
+Optical polynomial evaluation has a long history. Verber and colleagues described integrated-optical
+polynomial pipelines based on Horner evaluation in 1984 [S01]. Stochastic-computing research
+subsequently developed polynomial synthesis through probability-valued signals, multiplexers and
+alternative algebraic expansions [S02–S04]. Those precedents matter here because a positive power
+partition, cumulative coefficient sums and choices involving a variable or its complement are
+mathematical structures with existing uses.
+The first-exit identity and the existence of a finite polynomial basis are therefore not presented as
+discoveries of a new physical law. The proposed contribution is a particular engineering combination:
+an oriented power ladder, separately detected signed rails, calibration of asymmetric endpoint gains,
+an exhaustive finite-family compiler and explicit rejection of unsuitable precision requests. Its value
+can be investigated without assuming that every constituent idea is historically new.
+The literature search was targeted rather than exhaustive. It did not identify an exact published
+match for this complete combination. That is a search result with limited scope. It does not
+establish priority, patent clearance, or the absence of equivalent constructions under different
+terminology. A research publication should make the implemented compiler and its assumptions
+available for comparison with such constructions.
+17.2
+Related platforms require different comparison boundaries
+The following table identifies relevant mechanisms and the boundaries needed when comparing
+them. Full bibliographic records and primary URLs appear in the reference ledger.
+Work
+Platform
+or
+method
+Relevant connection
+Comparison boundary
+Verber
+et
+al.
+[S01]
+Integrated optical pipelines
+Optical Horner evaluation
+predates this proposal.
+Establishes an antecedent,
+rather than a matched modern system benchmark.
+Li,
+Salehi
+and
+Parhi
+[S02–S04]
+Stochastic digital logic
+Polynomial synthesis, coefficient sums and alternative expansions.
+Probability representations
+and
+stochastic
+sampling
+have their own costs.
+Pre-fabrication design / simulated results
+53
+
+
+--- Page 61 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+OSCAR [S05]
+Optical stochastic architecture
+Reconfigurable polynomialfunction evaluation.
+The inspected work provides a design/model comparison, not a measured P8equivalent silicon system.
+nPOLO [S06]
+Repeated
+encoding
+with
+linear optics
+Nonlinear dependence on
+encoded data.
+Encoding resources are part
+of the computation.
+Wu et al. [S07]
+InGaAsP
+carrier dynamics
+Programmable
+physical
+nonlinear responses.
+Pumping, assumed rate and
+optical transit must retain
+their stated boundaries.
+Mizuno et al.
+[S08]
+Silicon randomfeature encoder
+Nonlinear-function approximation
+with
+electronic
+readout.
+Sequential virtual encoders
+and offline readout add resources.
+The
+reviewed
+source is a preprint.
+Karooby et al.
+[S09]
+Glass processor
+with QSP
+Prescribed function synthesis by repeated phase encoding.
+Photon-count accumulation
+on glass is a different implementation and sampling
+protocol.
+The reviewed
+source is a preprint.
+P8, this release
+Proposed
+silicon
+power
+ladder
+Deterministic
+coefficient
+conversion and conditional
+eligibility.
+All performance evidence is
+mathematical or simulated;
+physical validation is pending.
+The material distinctions are consequential. The carrier-programmed experiment [S07] uses InGaAsP.
+The random-feature work [S08] uses silicon. The QSP experiment [S09] uses a glass photonic
+processor. None of those descriptions should be replaced by the generic phrase “a silicon polynomial
+chip” when quoting its results.
+The same care applies to reported speed and energy. The energy estimate in the supplement to
+[S07] uses a potential input rate; that rate is not a measured continuous system throughput. Optical
+transit is a separate quantity. The QSP work [S09] estimates output probabilities by accumulating
+detected single-photon events, so its error cannot be compared with the error of one classical
+electrical sample without accounting for acquisition resources.
+Precision-control and multiplexed-processing results provide useful adjacent evidence. Microring
+weight control [S10], thermo-optic time-domain processing [S11] and integrated mode/wavelength
+signal processing [S12] demonstrate relevant capabilities under their own tasks and conditions.
+Weight-setting precision, device bandwidth, optical data rate and complete polynomial-output
+accuracy are different measurements. They cannot be combined into a synthetic benchmark that
+no experiment actually performed.
+17.3
+What can be claimed now
+The release establishes an implemented compiler for the declared circuit model and analytical
+results for that model. Its scale optimum is over the specified orientation family and fixed calibrated
+gain intervals. The mathematical statement is exact; the software uses finite-precision arithmetic to
+select a candidate, then separately bounds the polynomial represented by the serialized program.
+The supplied matched comparisons hold nominal component resources and parameters fixed while
+changing the compiled orientation. They support an internal compiler comparison. They do not
+support a measured energy advantage over another laboratory or over a digital processor. The
+Pre-fabrication design / simulated results
+54
+
+
+--- Page 62 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+distinction is especially important because the septic smoothstep still fails the default precision
+request after its scale improves.
+The most promising experimentally testable claim is narrower: for a specified polynomial and a
+particular calibrated lane, an alternative orientation may reduce the observed error or required
+optical power at the same usable evaluation rate. That hypothesis has a clear reference configuration,
+a measurable outcome and a possibility of failure. A result should include unfavorable coefficient
+sets and drift conditions, rather than only functions selected after inspecting their performance.
+17.4
+A comparison against electronic Horner evaluation
+A degree-seven Horner calculation needs seven multiplications and seven additions, or the corresponding fused operations. When the input and coefficients already reside in a digital processor, this
+is a strong baseline. P8 must pay for repeated input encoding, control distribution, illumination,
+detection, conversion and reconstruction. The first thermal prototype has no established advantage
+over that electronic route.
+A fair comparison should specify the input sequence, polynomial, interval, coefficient-update
+frequency, output tolerance and valid-result policy. It should then measure completed evaluations
+and input-to-output latency through the entire operating path. Optical flight time cannot substitute
+for that latency, and an aggregate arithmetic-operation count cannot substitute for valid evaluations
+at the required error.
+Energy accounting should include laser and temperature control, all active DAC or RF drivers,
+receivers, converters and digital processing. Calibration and coefficient updates should be amortized
+over an explicitly stated workload. The electronic reference should receive comparable optimization,
+precision and batching. If a photonic advantage appears only after omitting its interfaces or using
+an unnecessarily expensive digital reference, it is not an established system advantage.
+Pre-fabrication design / simulated results
+55
+
+
+--- Page 63 ---
+
+Chapter 18
+Useful applications and an
+evidence-based development path
+18.1
+Where a bounded polynomial block could be useful
+The immediate purpose is an experimentally controllable function block. Its input domain, coefficient
+program, calibrated transfer and error report are explicit. That makes it useful for studying how
+analog photonic arithmetic behaves under loss, drift, finite actuator resolution and detector noise.
+The research value of this first prototype can be real even if its throughput or energy does not
+exceed a CPU or FPGA.
+One candidate application is programmable transfer correction inside an instrument. A polynomial
+may represent a measured gain correction, response linearization or bounded calibration curve. A
+slowly updated coefficient bank is compatible with a calibration process that changes less often
+than the data. The complete instrument must still justify the extra optical and electronic interfaces.
+A software correction may be preferable when the signal is already digitized and no other benefit is
+demonstrated.
+A second candidate is analog waveform shaping within a qualified bandwidth. A fixed polynomial
+can generate a controlled nonlinear relation between an electrical input and an electrical output
+reconstructed from photocurrents. This would require the fast revision or an appropriately slow
+signal class. Harmonics, settling and sample identity belong in the acceptance criteria. The
+architecture does not establish an unrestricted instantaneous nonlinear transfer merely by having
+short optical paths.
+A third candidate is a bounded activation function in a hybrid computational experiment. A
+polynomial approximation could provide a programmable smooth transfer next to other analog
+operations. The approximation error relative to the desired activation must be added to the device
+error. For example, demonstrating an accurately evaluated finite Taylor polynomial does not
+demonstrate equally accurate evaluation of the transcendental function from which it was derived.
+These applications benefit from an explicit eligibility decision. Some functions can use the full input
+domain; others need a smaller domain, more optical power, tighter calibration, a different basis
+or an electronic implementation. Segmenting a function is a resource trade: a single lane incurs
+coefficient-update and settling work, while a bank of fixed segment programs consumes spatial
+lanes and needs selection logic. The release’s Chebyshev examples make that cost visible.
+Pre-fabrication design / simulated results
+56
+
+
+--- Page 64 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+18.2
+A development sequence with informative stopping points
+The next experiment should test one complete lane before increasing its scale. Its purpose is to
+establish that measured gate laws and endpoint gains can predict a composite polynomial, and
+that the proposed error accounting remains useful when the components are connected. Successful
+isolated splitters do not establish a successful cascade.
+The one-lane comparison should begin with the supplied bounded cubic and retain the same optical
+and electrical setup for the all-ordinary and optimized programs. It should record calibration effort,
+repeatability, source-power variation, drift, settling and the stated validity interval. Smoothstep
+and Chebyshev cases should remain in the workload even when they fail. An honest rejection can
+reveal which physical resource would need improvement.
+Silicon integration follows after the transfer mechanism and calibration procedure are sufficiently
+understood. Public foundry descriptions establish the availability of relevant silicon-photonic
+processes and design enablement [S13, S14]. They do not establish the loss, parasitics, thermal
+coupling or manufacturability of the proposed layout. The selected licensed PDK, cell models,
+package and receiver implementation must supply those missing facts.
+An eight-lane assembly then tests simultaneous operation. Its acceptance must include independent
+inputs and coefficient banks, rather than replaying one waveform across every lane. Shared sources,
+temperature control, electrical returns and wavelength leakage can couple behavior that appeared
+independent in a one-lane experiment. The array must retain acceptable error while its neighboring
+lanes execute their intended workloads.
+Only after those stages should the fast revision inherit a system-performance objective. Faster
+actuators change loss, drive power, layout, timing and calibration. Their deployment is a new
+qualification step. The thermal revision’s favorable assumptions are not measured properties of a
+carrier-depletion implementation.
+Milestone
+Current evidence
+Decision it enables
+Mathematical and software reference
+Delivered
+proofs,
+executable model and passing
+recorded checks.
+Independent reproduction and criticism
+of the assumed computation.
+Calibrated one-lane optical assembly
+Pending physical construction and measurement.
+Decide whether measured component
+laws predict a useful composite function.
+Foundry-native silicon
+lane
+Pending PDK implementation, fabrication, packaging and characterization.
+Establish silicon loss, control range,
+thermal behavior and receiver performance.
+Concurrent eight-lane
+module
+Pending simultaneous system measurements.
+Establish parallel validity and the actual
+benefit of wavelength distribution.
+Fast complete system
+Pending
+qualified
+fast
+gates, drive and acquisition chain.
+Establish throughput, latency and energy under the intended input sequence.
+External comparative
+advantage
+Pending matched independent measurements.
+Support a bounded superiority claim for
+a stated application.
+These milestones are evidence categories, not percentages of completion. Passing software checks
+completes a software verification activity. It does not partially fabricate a chip. Likewise, a working
+fiber lane would establish a result for that assembly while leaving silicon-specific questions open.
+Pre-fabrication design / simulated results
+57
+
+
+--- Page 65 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+18.3
+Extensions that would require new results
+The architecture suggests research directions beyond the released univariate evaluator. Different
+input variables could control different edges to form selected multivariate path products. That
+extension would need a specified function space, a proof of representability, a corresponding compiler
+and a new uncertainty analysis. The present degree-seven univariate guarantees cannot simply be
+relabeled as a general multivariate processor.
+Other positive bases, routing topologies and calibration-aware objectives could be compared with
+the oriented ladder. A compiler might optimize measured noise, power or settling rather than only
+the required scale. Such objectives would depend on actual component data and could select a
+different design. Their evaluation should preserve the same function, error requirement and resource
+boundary used for the present baseline.
+Higher-level demonstrations could connect qualified function blocks to feedback, optimization or
+hybrid neural experiments. Each connection introduces its own bandwidth, stability and conversion
+costs. Those are opportunities for additional engineering and evidence, not capabilities already
+supplied by this package.
+The most useful next deliverable is therefore a measured one-lane data set with complete calibration,
+timing and power records. It would turn the current conditional model into a physical result
+that other engineers can reproduce and compare. Wider technological impact would then rest on
+demonstrated behavior, rather than on the ambition attached to the device name.
+Pre-fabrication design / simulated results
+58
+
+
+--- Page 66 ---
+
+Appendix A
+Programming examples and
+engineering interfaces
+A.1
+An exact worked cubic
+Consider
+p(u) = 1
+10 + 7
+10u −1
+5u2 + 1
+10u3.
+For a lossless three-stage illustration with word CUU, the exits are
+b0 = u,
+b1 = (1 −u)2,
+b2 = u(1 −u)2,
+b3 = u2(1 −u).
+They sum to one. The coefficients
+c =
+  7
+10, 1
+10, 1
+5, 1
+10
+ 
+reproduce the polynomial. With equal unit endpoint gains,
+d = 2
+5,
+C = 3
+10,
+r =
+ 
+1, 0, 1
+6, 0
+ 
+.
+Indeed, d+C(2rk −1) = ck. No negative optical power is needed: the positive and negative detector
+rails create the signed electrical contrast. The offset remains part of the reconstruction.
+This is a three-stage ideal derivation. The packaged nominal example uses all seven physical stages,
+finite extinction and unequal path loss. Its compiled values are approximately d = 0.3757725,
+C = 0.3780280, with orientation CCUUUUU. Do not transfer the ideal four weight commands
+directly to the eight-weight lossy circuit.
+Input
+Target cubic value
+0
+0.1
+0.25
+0.2640625
+0.5
+0.4125
+0.75
+0.5546875
+1
+0.7
+These five values make a useful initial wiring and polarity check. They do not replace a complete
+transfer sweep or an error budget.
+Pre-fabrication design / simulated results
+59
+
+
+--- Page 67 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+A.2
+Input specification
+Coefficients are stored in ascending powers of the external variable x. A degree smaller than seven
+is padded internally to the physical capacity. The domain must be a finite strictly increasing pair;
+all evaluation inputs must lie in that domain.
+{
+"name": "bounded_cubic",
+"coefficients": [0.1, 0.7, -0.2, 0.1],
+"domain": [0.0, 1.0],
+"extinction_floor": 0.001,
+"full_scale": 1.0,
+"absolute_tolerance": 0.005
+}
+The full-scale quantity is the declared output interval width used in the requested error criterion.
+It is not the coefficient scale and is not inferred from the largest coefficient. The user is responsible
+for a meaningful output interval. Setting an arbitrarily large width can make a relative criterion
+permissive without improving any physical result.
+For a degree-seven example with a challenging bounded output, use the shipped shifted-Chebyshev
+specification. Its ascending coefficients are
+[-1, 98, -1568, 9408, -26880, 39424, -28672, 8192]
+The full-domain conditional rejection is an expected result. The eight supplied local programs are
+the same polynomial compiled on different input intervals, not eight different fitted polynomials.
+Pre-fabrication design / simulated results
+60
+
+
+--- Page 68 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+A.3
+Python API
+The following complete numerical example uses the same nominal detector gains at compilation
+and evaluation. Run it with the local src directory on PYTHONPATH, as the launchers do.
+from neryth import DeviceParameters, PhotonicDevice
+from neryth import compile_polynomial
+from neryth.certificates import certificate
+parameters = DeviceParameters()
+device = PhotonicDevice(parameters)
+g_plus, g_minus = parameters.endpoint_gains()
+program = compile_polynomial(
+[0.1, 0.7, -0.2, 0.1],
+domain=(0.0, 1.0),
+degree=parameters.degree,
+g_plus=g_plus,
+g_minus=g_minus,
+extinction_floor=0.001,
+)
+report = certificate(
+program, device,
+full_scale=1.0,
+absolute_tolerance=0.005,
+gate_error=1e-4,
+rail_command_error=1e-4,
+)
+sample = device.evaluate(program, [0.0, 0.5, 1.0])
+print(report["status"])
+print(report["combined_design_budget"])
+print(sample["estimate"])
+program.save("my_cubic_program.json")
+This example explicitly uses the operational commissioning control-error allocation. It does not
+communicate with a DAC or detector. A hardware control application must use the program with
+its own measured voltage LUTs, update sequencing and acquisition interface, and must check the
+applicable limits before applying voltages.
+The production compiler exposes the complementary affine gate family through an extinction-floor
+parameter. The general theorem permits arbitrary nondegenerate affine gate laws. To operate
+the released compiler on a measured MZI, select an attainable complementary target range and
+inverse-calibrate the actuator into that range. A fitted arbitrary (α, β) pair is not a supported
+direct argument to the convenience compiler. Extending that interface or using a more general
+wavelength-dependent loss model requires explicit implementation and verification.
+A.4
+Program contents and units
+Field
+Interpretation
+coefficients; domain
+Original real polynomial and its finite external input interval.
+degree; orientation
+Physical stage count and ordered zero/one word: zero is U,
+one is C.
+alpha; beta
+Programmed dimensionless through-power law tj(u) = αj +
+βju.
+Pre-fabrication design / simulated results
+61
+
+
+--- Page 69 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+Field
+Interpretation
+basis_coefficients
+Converted real first-exit coefficients, in output units.
+rail_commands
+Dimensionless interpolation between measured contrast endpoints, bounded by zero and one.
+g_plus; g_minus
+Positive endpoint magnitudes normalized consistently to the
+upstream reference responsivity and tap convention.
+offset; scale
+Electronic reconstruction terms in output units.
+baseline_scale
+All-U reference scale under the same device-gain model.
+orientations_evaluated
+Number of enumerated candidates; normally 128 for degree
+seven.
+status
+Explicit model state; this field is not a record of physical
+deployment.
+Program loading checks dimensions, finite values, passivity, orientation values, gain signs and
+consistency of the stored coefficient encoding. That protects against malformed programs; it is not
+a cryptographic authentication system. The v1.1 bundle binds its complete profile and calibration
+identifier and recalculates qualification on load. A physical acquisition record must additionally
+identify the actual device serial number.
+A.5
+Calibration helper contracts
+inverse_monotone_lut takes increasing measured voltages, strictly monotone measured transfer
+fractions and desired transfer targets. It inverts the selected branch by interpolation and rejects
+targets beyond the measured range. It does not infer the correct branch of a periodic MZI, remove
+hysteresis, provide a continuum interpolation-error proof or itself quantize to a particular DAC. The
+separate quantized_monotone_lut helper proposes discrete codes and reports interpolation-based
+error; actual code-point accuracy still requires measurement.
+fit_affine_transmission fits the controlled transmission against normalized input and can report
+residuals on a separate validation set. Its status is deliberately SAMPLED_FIT_REQUIRES_UNIFO
+RM_RESIDUAL_BOUND. A small fitted residual is not permission to assign the same number as a
+uniform maximum without further reasoning.
+fit_heater_matrix fits φ = φ0 + KP from a measurement matrix. The power excitations must
+identify the coupled actuator columns; poor conditioning can make a formally solvable fit unreliable.
+solve_heater_power solves a bounded nonnegative least-squares problem and rejects a target
+with excessive residual. Its numerical phase-residual threshold is an implementation setting, not
+a measured phase accuracy. A final calibration should account for measurement noise, phase
+unwrapping and nonlinear thermal response.
+The helper results must be converted into actual safe DAC commands using measured resistance
+and approved limits. The heater-limit checker requires a complete module state, or an explicit
+complete single-lane state with other lanes off. This prevents a partial command list from concealing
+aggregate current or power.
+A.6
+Functional connectivity handoff
+hardware/functional_netlist.json is the authoritative logical component graph. The optical
+and electrical CSVs make its ports reviewable without specialized design software. The control map
+Pre-fabrication design / simulated results
+62
+
+
+--- Page 70 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+separates the 120 slow thermal controls from the 56 conditional fast data streams. The functional
+contact map identifies logical PIC interfaces; it does not assign manufactured bond-pad geometry.
+Generate and validate these files with
+python hardware/generate_hardware.py
+python hardware/validate_hardware.py
+The first command regenerates the reference functional files and should be run only after preserving
+intentional edits. The validator checks the declared counts, connectivity patterns, index consistency
+and budget arithmetic.
+It does not run a foundry design-rule check, optical electromagnetic
+simulation, electrical parasitic extraction or SPICE stability analysis.
+Pre-fabrication design / simulated results
+63
+
+
+--- Page 71 ---
+
+Appendix B
+Document build, provenance and
+release inventory
+B.1
+Rebuilding this manual
+The complete LaTeX source is included under docs/tex/. The document builder reads the generated
+numerical summary, generates its result tables and bibliography, runs pdflatex repeatedly to settle
+references, and writes the engineering PDF to docs/. Run from the project root:
+python scripts/build_manual.py
+This command requires a separately installed LaTeX distribution providing pdflatex and the
+packages listed in manual.tex: Latin Modern, microtype, geometry, AMS mathematics, graphicx,
+xcolor, booktabs, longtable, tabularx, enumitem, listings, fancyhdr, caption, hyperref and xurl.
+Python package installation does not install that toolchain. The released figures are already provided
+as PNGs. Reproducing the numerical figures requires Matplotlib; regenerating the hardware PNGs
+from their SVGs additionally requires a compatible SVG renderer such as Inkscape.
+For visual review, render the PDF with Poppler’s pdftoppm. The release was checked for readable
+equations, table alignment, figure placement and page overflow after compilation. A successful
+LaTeX process alone is not sufficient layout review. Version 1.1 also requires the optional pypdf
+package for page-count inspection and records the exact PDF and document-input hashes.
+The builder does not rerun the numerical experiments. Run the demo pipeline first when source
+code or numerical assumptions change, then rebuild the document. The final PDF and static
+prose should be reviewed after an intentional model change, because prose interpretation is not
+automatically rewritten by the data-table generator.
+B.2
+Provenance and source separation
+The original user-supplied PDF is included unchanged in source/. Its SHA-256 identifier is recorded
+in source/provenance.json. It is the source for the nilpotent path-algebra connection, not a
+record of a fabricated photonic experiment. The new proofs, software, figures and engineering
+specification are identifiable as this project’s construction.
+The primary-source ledger records publication dates or available date precision, publication status,
+URLs, DOIs where available and the limits of the claims adopted from each source. A preprint
+is identified as a preprint. Vendor typical values retain their test conditions. Public foundry
+Pre-fabrication design / simulated results
+64
+
+
+--- Page 72 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+information is not a substitute for licensed process rules.
+The release has no third-party foundry PDK, proprietary mask cells, commercial simulator models or
+vendor instrument firmware embedded in it. Those are dependencies of a final physical engineering
+implementation. Supplying generic fabricated-looking geometry in their place would not make a
+working silicon device more reproducible.
+B.3
+What is included
+The archive contains the original manuscript, this manual and its editable source, the mathematical
+audit and proof summary, prior-art and adversarial-review notes, both launchers, numerical
+source code, tests and audit scripts, raw simulated data, compiled example programs, research
+plots, functional hardware maps, component candidates, physical build instructions and handoff
+requirements.
+The verification record distinguishes three quantities: 212 of 212 regression cases passed in the
+recorded run; zero physical devices were fabricated or measured; no matched experimental superiority
+result was obtained. These are counts tied to specific activities. There is no defensible aggregate
+percentage that turns them into “a perfect device.”
+B.4
+What an engineering team must add
+The final implementation needs the selected foundry’s actual component definitions, process stack,
+optical and thermal models, detector data, electrical rules and permitted operating limits. Engineers
+must produce and verify the physical layout, package and board implementation, vendor-specific
+controller and acquisition integration, extracted simulations and fabrication outputs. Procurement
+and assembly must then be followed by the calibration and acceptance experiments in this manual.
+The one-lane fiber procedure provides a practical first physical verification path while those siliconspecific dependencies are resolved. The numerical prototype and functional graph provide an exact
+common reference for that collaboration. The engineering objective is a measured device whose
+useful operating envelope agrees with its claimed error, timing and resource bounds.
+Pre-fabrication design / simulated results
+65
+
+
+--- Page 73 ---
+
+Appendix C
+Source references
+Primary sources were reviewed on 9 October 2026. Bracketed S identifiers refer to research and foundry
+sources; H identifiers refer to component and standards documents. Publication status and adopted claim
+boundaries are retained in the JSON ledger. No external source is a measurement of this proposed device.
+C.1
+Supplied manuscript
+[U01] Aelyrion–Vaelith, Density-Stratified Mirror Calculus, supplied version 2.0, 68 pages. Chapter 5
+supplies the nilpotent path-algebra connection. The original file accompanies this release.
+SHA-256: 76882fc33f135b9e893b9d09258083834d052aab76e61107e1382d72307c26a3
+C.2
+Research and foundry sources
+[S01] Carl M. Verber, R. P. Kenan, H. John Caulfield, Jacques E. Ludman, P. Denzil Stilwell. Pipelined
+polynomial processors implemented with integrated optical components. Applied Optics 23(6), 817–821.
+1984-03-15. peer-reviewed journal article; public abstract inspected
+DOI: https://doi.org/10.1364/AO.23.000817
+https://opg.optica.org/ao/abstract.cfm?uri=ao-23-6-817
+Boundary: No numerical hardware result adopted from the accessible abstract.
+[S02] Xin Li, Weikang Qian, Marc D. Riedel, Kia Bazargan, David J. Lilja. A Reconfigurable Stochastic
+Architecture for Highly Reliable Computing. GLSVLSI 2009. 2009-05. conference paper; author manuscript
+inspected
+https://www.mriedel.ece.umn.edu/wiki/images/b/b0/Li_Qian_Riedel_Bazargan_Lilja_A_Reconfi
+gurable_Stochastic_Architecture_for_Highly_Reliable_Computing.pdf
+Boundary: Stochastic digital architecture, not continuous analog photonic prototype.
+[S03] Sayed Ahmad Salehi, Yin Liu, Marc D. Riedel, Keshab K. Parhi. Computing Polynomials with Positive
+Coefficients using Stochastic Logic by Double-NAND Expansion. GLSVLSI 2017. 2017-05. conference paper;
+author manuscript and Figure 1 inspected
+DOI: https://doi.org/10.1145/3060403.3060410
+https://mriedel.ece.umn.edu/wiki/images/9/92/Salehi_Liu_Riedel_Parhi_Computing_Polynomia
+ls_with_Positive_Coefficients_using_Stochastic_Logic_by_Double-NAND_Expansion.pdf
+Boundary: Digital stochastic logic evaluation; no silicon photonic measurement.
+[S04] Keshab K. Parhi. Stochastic Logic Implementations of Polynomials With All Positive Coefficients
+by Expansion Methods. IEEE Transactions on Circuits and Systems II: Express Briefs 65(11), 1698–1702.
+2018-11. peer-reviewed journal article; institutional abstract and bibliographic record inspected
+DOI: https://doi.org/10.1109/TCSII.2017.2756862
+https://experts.umn.edu/en/publications/stochastic-logic-implementations-of-polynomials
+-with-all-positive/
+Boundary: Comparison concerns stochastic logic formulations, not an orientation-optimized optical ladder.
+Pre-fabrication design / simulated results
+66
+
+
+--- Page 74 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+[S05] Hassnaa El-Derhalli, Sébastien Le Beux, Sofiène Tahar. OSCAR: An Optical Stochastic Computing
+AcceleRator for Polynomial Functions. DATE 2020, 1450–1455; IEEE document 9116346. 2020. conference
+design and modeling paper; author PDF inspected
+https://hvg.ece.concordia.ca/Publications/Conferences/DATE20.pdf
+Boundary: Energy estimated by a transmission model. A fabricated polynomial chip and measured whole
+system throughput were not established by the passages inspected.
+[S06] Mustafa Yildirim, Niyazi Ulas Dinç, Ilker Oguz, Demetri Psaltis, Christophe Moser. Nonlinear
+processing with linear optics. Nature Photonics 18, 1076–1082. 2024. peer-reviewed journal article
+DOI: https://doi.org/10.1038/s41566-024-01494-z
+https://www.nature.com/articles/s41566-024-01494-z
+Boundary: Free-space diffractive nPOLO mechanism; no degree-7 silicon evaluator throughput number
+adopted.
+[S07] Tianwei Wu, Yankun Li, Li Ge, Liang Feng. Field-programmable photonic nonlinearity. Nature
+Photonics 19, 725–732. 2025-04-15. peer-reviewed journal article; publisher preview and full supplement
+inspected
+DOI: https://doi.org/10.1038/s41566-025-01660-x
+https://www.nature.com/articles/s41566-025-01660-x
+Boundary: Assumed rate, 64 connections, average pump 7.3 mW, 10 kHz repetition, 10 ns pulses. Not
+measured whole-system energy or continuous 25 GHz throughput; WDM proposed as an extension.
+[S08] Ayana Mizuno, Isamu Takai, Makoto Nakai, Atsutaka Miyamichi, Ryuichi Konishi, Satoshi Sunada.
+General-Purpose Nonlinear Function Approximation via Linear Integrated Photonics. arXiv:2606.23159v1.
+2026-06-22. preprint; submitted to npj Unconventional Computing; no peer-review completion established
+DOI: https://doi.org/10.48550/arXiv.2606.23159
+https://arxiv.org/abs/2606.23159
+Boundary: 32 input phase channels, 17 detected features, 1550 nm, thermo-optic control, offline digital linear
+readout; 340 virtual features require repeated acquisition. No energy/latency comparison supplied.
+[S09] Elaheh Karooby, Masoud Hakimi Heris, Yuan Liu, Qing Gu. Programmable nonlinear function
+synthesis on a photonic processor with quantum signal processing. arXiv:2609.14153v1. 2026-09-12. preprint
+reporting an experiment; primary PDF and institutional listings verified
+DOI: https://doi.org/10.48550/arXiv.2609.14153
+https://arxiv.org/abs/2609.14153
+Boundary: 5000 detected single-photon events per input; 30 inputs. At depth 11, total MSE 0.119/0.020/0.044;
+hardware-only MSE 0.006/0.003/0.003. Not silicon and not one-shot continuous classical throughput.
+[S10] Weipeng Zhang, Chaoran Huang, Hsuan-Tung Peng, Simon Bilodeau, Aashu Jha, Eric Blow, Thomas
+Ferreira de Lima, Bhavin J. Shastri, Paul Prucnal. Silicon microring synapses enable photonic deep learning
+beyond 9-bit precision. Optica 9(5), 579–584. 2022. peer-reviewed journal article; author preprint and
+publisher metadata verified
+DOI: https://doi.org/10.1364/OPTICA.446100
+https://arxiv.org/abs/2104.01164
+Boundary: Weight precision; neural-network application simulated. Not complete output ENOB at the
+data-rate ceiling.
+[S11] Junyan Che, Gaofei Wang, Zhou Han, Yunqi Mu, Jiabin Shen, Zengguang Cheng, Peng Zhou. Highprecision time-domain parallelism photonic computing. Science Advances 12(30), eaef7533. 2026-07-23.
+peer-reviewed journal article; primary abstract and figures via PubMed inspected
+DOI: https://doi.org/10.1126/sciadv.aef7533
+https://www.science.org/doi/10.1126/sciadv.aef7533
+Boundary: Distinct device and system metrics; 2x2 array, 1694 frames/s Fashion-MNIST inference. Not a
+9-bit 311 kHz arbitrary polynomial specification.
+[S12] Ahmed Khaled, A. Aadhi, Chaoran Huang, Alexander N. Tait, Bhavin J. Shastri. Fully integrated
+hybrid multimode-multiwavelength photonic processor with picosecond latency. Nature Communications 17,
+28. 2025-12-18. peer-reviewed journal article
+DOI: https://doi.org/10.1038/s41467-025-66561-7
+https://www.nature.com/articles/s41467-025-66561-7
+Boundary: Linear signal-processing workload, not univariate polynomial evaluation; optical latency not
+digital IO latency.
+Pre-fabrication design / simulated results
+67
+
+
+--- Page 75 ---
+
+AELYRION–NERYTH P8
+Engineering reference v1.2
+[S13] imec. iSiPP200 integrated photonics platform: silicon photonics foundry services. Official foundry
+specification page. Undated; accessed 9 October 2026. official manufacturer/foundry documentation
+https://www.imeciclink.com/en/asic-fabrication/silicon-photonics-foundry-services
+Boundary: Platform availability, not a guarantee for a generic drawing or unverified device geometry.
+[S14] AIM Photonics. Process Design Kits (PDKs). Official foundry design enablement and licensing
+documentation. Undated; accessed 9 October 2026. official foundry documentation
+https://www.aimphotonics.com/pdk
+Boundary: No publicly accessible complete foundry PDK was obtained for this project.
+C.3
+Component and standards sources
+[H01] Texas Instruments. OPA857 high-speed precision transimpedance amplifier.
+https://www.ti.com/lit/ds/symlink/opa857.pdf
+Use published gain, loading, bandwidth, supply and noise conditions; verify the final summed-detector load.
+[H02] Texas Instruments. DAC81416 16-channel buffered voltage-output DAC.
+https://www.ti.com/lit/ds/symlink/dac81416.pdf
+Output limits, voltage ranges, settling and device-power conditions apply to the specified operating configuration.
+[H03] Texas Instruments. ADS131M08 eight-channel simultaneous-sampling 24-bit ADC.
+https://www.ti.com/lit/ds/symlink/ads131m08.pdf
+Reference-noise case: gain 1, OSR 4096, 8.192 MHz clock, 1 kSPS, internal 1.2 V reference; typical
+shorted-input noise, not assembled-board performance.
+[H04] Texas Instruments. DAC81416-08EVM evaluation module.
+https://www.ti.com/tool/DAC81416-08EVM
+Selected development interface; actual documented connections and supported software are required.
+[H05] Agiltron. Electrically variable fiber optical splitters.
+https://agiltron.com/category/electrically-variable-fiber-optical-splitter/
+Candidate product family for a separate fiber bench; options and analog transfer require part-specific
+qualification.
+[H06] Nicholas C. Harris and colleagues. Efficient, compact and low loss thermo-optic phase shifter in
+silicon.
+https://arxiv.org/abs/1410.3616
+A component research reference; its measurements do not specify the loss or thermal response of an unbuilt
+P8 cell.
+[H07] NI. NI 6368 specifications.
+https://www.ni.com/docs/en-US/bundle/pxie-6368-specs/page/specs.html
+Use the actual input range, raw converter noise, simultaneous acquisition and accuracy conditions. The P8
+input-referred noise target is a separate allocation.
+[H08] Texas Instruments. OPA140 precision low-noise JFET operational amplifier.
+https://www.ti.com/lit/ds/symlink/opa140.pdf
+Candidate reference TIA amplifier; the proposed feedback network requires stability and noise qualification.
+[H09] ITU-T. Recommendation G.694.1: spectral grids for WDM applications, DWDM frequency grid.
+https://www.itu.int/rec/T-REC-G.694.1/en
+The chosen channel frequencies use a 193.1 THz anchor and 200 GHz spacing; wavelength values are
+calculated in vacuum.
+Pre-fabrication design / simulated results
+68

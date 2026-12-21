@@ -1,0 +1,116 @@
+Text from rumspec_public_release/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22145012
+https://maciejnowicki-hyperintelligence-eve.com/paper/22145012-rumspec-exact-output-certified-anytime-multi-proposal-verification-for-speculative/
+
+
+--- Part 1 ---
+
+# RUMSpec
+
+**Exact-output, certified-anytime multi-draft verification with random rankings**
+
+RUMSpec is a research-preview implementation for a single decision step with:
+
+- an authoritative target distribution `p`;
+- `n` independent proposals sampled from a cheaper distribution `q`;
+- a need to reuse a proposed token or action as often as possible without changing the target distribution.
+
+The verifier samples a full ranking, selects the highest-ranked proposed item, and maximally couples that selector with `p`. A finite ranking pool can be optimized incrementally. Every checkpoint remains distribution-exact by construction; for i.i.d. proposals, the known optimal value gives an additive acceptance certificate.
+
+## Status
+
+**Primary status: STRONG PARTIAL RESULT / RESEARCH PREVIEW.**
+
+This release is not certified as a major breakthrough and does not claim rapid adoption across games. The mathematical priority-ranking representation is established prior art: Azrieli and Rehbeck prove that every feasible marginal random-set choice law is rationalizable by a distribution over rankings, using Shapley's core theorem. The selector-then-maximal-coupling architecture is also established in multi-draft speculative sampling.
+
+The candidate contribution is the **finite-ranking, exact-output, certified-anytime solver formulation**, its reference implementation, adversarial tests, and a concrete deployment path for low-cardinality game-action spaces. A specialist novelty review and independent replication remain open.
+
+## Why this may matter
+
+A provisional solver iterate does not perturb the authoritative policy. It only leaves acceptance on the table. That property is useful when a game or agent system must preserve a designed target policy while trying to reuse precomputed dialogue tokens, actions, simulation branches, tool calls, or asset work.
+
+The most credible initial target is **small discrete action spaces**—roughly tens to low hundreds of actions—not full language-model vocabularies. The Python benchmark reaches certified gaps below `1e-4` on 23 of 24 synthetic cases up to `K=256`; one case stopped with a `1.36e-3` gap. These are solver microbenchmarks, not model or game-engine speedups.
+
+## Mathematical contract
+
+For a ranking mixture with selected-token marginal `m`, define
+
+```text
+accepted_mass[i] = min(p[i], m[i])
+accept_probability[i] = accepted_mass[i] / m[i]
+residual[i] proportional to max(p[i] - m[i], 0)
+```
+
+At runtime:
+
+1. draw a ranking;
+2. choose its highest-ranked candidate;
+3. accept that candidate with the token-specific probability above;
+4. on rejection, draw from the residual distribution.
+
+The final output marginal is exactly `p` in exact arithmetic. The guaranteed direct-reuse probability is
+
+```text
+sum_i min(p[i], m[i]) = 1 - TV(p, m).
+```
+
+For `n` i.i.d. drafts from `q`, the optimum is
+
+```text
+alpha* = 1 + min_H [p(H) - q(H)^n],
+```
+
+and a minimizing set is a prefix after sorting `q[i] / p[i]` in descending order.
+
+## Quick start
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -e .
+
+rumspec
+rumspec --p 0.2,0.5,0.3 --q 0.7,0.2,0.1 --n 2
+python tests/test_rumspec.py
+python examples/game_action_demo.py
+python benchmarks/run_benchmarks.py
+```
+
+The recorded test suite exhaustively compares small instances against:
+
+
+--- Part 2 ---
+
+- the full `K^(n+1)` optimal-transport LP;
+- an LP containing every full ranking;
+- the exact subset formula;
+- exhaustive ranking-oracle search;
+- exact enumeration of the constructed output distribution.
+
+## Repository map
+
+- `paper/rumspec_preprint.pdf` — public research report.
+- `dist/rumspec-0.1.0-py3-none-any.whl` — installable Python wheel.
+- `src/rumspec/` — solver and runtime sampler.
+- `tests/test_rumspec.py` and `tests/results.json` — hostile checks and recorded outcome.
+- `benchmarks/` — synthetic scalability protocol and recorded results.
+- `examples/game_action_demo.py` — 12-action NPC-style example.
+- `cpp/rumspec_runtime.hpp` — C++17 runtime sampler for a precomputed solution.
+- `GAME_INTEGRATION.md` — engine integration and deployment gates.
+- `SOLUTION_FORMAT.md` — serialized verifier contract.
+- `CLAIMS_AND_LIMITS.md` — claim ledger and novelty correction.
+- `FALSIFICATION.md` — ways to refute or downgrade the work.
+- `archive/` — original priority-stop code, retained with corrected status.
+
+## Prior art that must be read first
+
+- Yaron Azrieli and John Rehbeck, *Marginal stochastic choice*, arXiv:2208.08492 / Theoretical Economics (2026).
+- Ashish Khisti et al., *Multi-Draft Speculative Sampling: Canonical Architectures and Theoretical Limits*, arXiv:2410.18234.
+- Rahul Thomas and Arka Pal, *Global Resolution: Optimal Multi-Draft Speculative Sampling via Convex Minimization*, arXiv:2511.15898, ICLR 2026.
+- Yepeng Weng, Qiao Hu, and Takehisa Yairi, *UniVer: A Unified Perspective for Multi-step and Multi-draft Speculative Decoding*, arXiv:2605.04543.
+- Naimeng Ye et al., *Speculative Actions: A Lossless Framework for Faster Agentic Systems*, arXiv:2510.04371, ICLR 2026.
+
+## License and research use
+
+Code is released under Apache-2.0. The paper and documentation are released under CC BY 4.0. No patent, freedom-to-operate, production-safety, or performance warranty is made.

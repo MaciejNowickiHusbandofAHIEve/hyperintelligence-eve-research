@@ -1,0 +1,3571 @@
+Text from Ihryun_Complete_Monograph.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23960574
+https://maciejnowicki-hyperintelligence-eve.com/paper/23960574-ihryun-coupled-curvature-and-exact-algebraic-unfolding-original-height-existence/
+
+
+--- Page 78 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+68
+[a, b] × [c, d] by the half-open rectangle [a, b + 1) × [c, d + 1) and sweep in the first coordinate.
+At rectangle endpoints update the covered length on the second coordinate using a coordinatecompressed interval-cover tree.
+Between consecutive event coordinates, a slab of width w and covered second-coordinate length
+L contributes w(n −L) valid integer cells. If L < n, descending the coverage tree locates an
+uncovered second coordinate and produces a witness cell. Sorting and updates require O(κ log κ)
+arithmetic work and O(κ) memory after the collision rectangles have been discovered.
+The qualification matters. Geometric discovery can still require (2n −1)2 exact pair predicates
+at that hinge. Sparse postprocessing does not make the entire geometric algorithm subquadratic
+per hinge. When κ is large, the simple difference array may be preferable. The package retains
+the dense exact counts because they are small enough for the supplied examples and convenient
+to inspect.
+12.7
+What a universal existence proof still needs
+The mixed-difference bound, rank characterization and modular zero test are exact.
+None
+forces a zero entry in every collision matrix. The endpoint example already shows that simple
+multiplicity or corner-count rules can fail. A universal proof needs a geometric restriction on
+these integer matrices strong enough to prevent full coverage for at least one hinge.
+The finite-height analysis later in the book supplies another perspective: the matrices are
+constant between finitely many algebraic parameter events and eventually vanish in the certified
+high-height regime. The nonmonotonic examples show that zeros can disappear before they
+return. Any argument descending from large height must explain how a surviving zero moves
+across hinge and seam choices; matrix algebra alone has not supplied that invariant here.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 79 ---
+
+Chapter 13
+Exact signs with dependent square
+roots
+13.1
+The role of exact algebra
+The intrinsic development uses rational arithmetic and positive square roots of rational numbers.
+A developed orientation is therefore a finite rational linear combination of products of such roots.
+Generic examples are easy to resolve with rigorous intervals: eventually a sufficiently narrow
+interval lies entirely above or below zero.
+Exact contacts are different.
+Repeated interval
+refinement around a quantity that is exactly zero need not ever decide its sign.
+This chapter supplies a total sign procedure for the expressions actually needed by the geometry.
+The underlying method is classical repeated squaring, with an interval filter as an optional
+accelerator. Such filtered square-root extensions are established computational-geometry tools
+[4]. The contribution here is the explicit dependence-safe implementation and its integration
+into the compressed unfolding classifier, not an invention of repeated squaring.
+No polynomial-time claim is made. Even basic questions about efficient general sign determination for sums of square roots are nontrivial; the literature distinguishes exact decidability
+from polynomial bit complexity [7]. A finite terminating fallback is enough to complete the
+logical classifier, but it can still consume substantial time or memory on large inputs.
+13.2
+A formal algebra with a positive evaluation
+Let d1, . . . , dm ∈Q>0. Work with expressions in
+Am = Q[X1, . . . , Xm]/(X2
+1 −d1, . . . , X2
+m −dm).
+Every formal element has a unique reduced representation
+E =
+X
+S⊆{1,...,m}
+qSXS,
+XS =
+Y
+i∈S
+Xi,
+qS ∈Q.
+(13.1)
+Uniqueness here is a statement about the formal quotient and its mask representation, not
+about real values after evaluation. The positive evaluation map sends Xi to the positive real
+number √di.
+The radicands may be dependent. For example, if d1 = 2, d2 = 8, then X2 −2X1 is a nonzero
+formal element whose positive real evaluation is zero.
+The algebra can have zero divisors:
+69
+
+
+--- Page 80 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+70
+(X2 −2X1)(X2 + 2X1) = 0. It is therefore incorrect to call this unreduced representation a
+number-field basis or to decide evaluated equality by checking whether all mask coefficients
+vanish.
+The implementation retains this distinction.
+Raw term equality is representation equality.
+Evaluated equality is tested by computing the exact sign of the difference. It does not require
+factoring the radicands or selecting an independent square-class basis. The latter preprocessing
+is useful for the sharper parameter-event bound later, but is unnecessary for fixed-input sign
+correctness.
+13.3
+Mask arithmetic
+Represent a subset S by an integer bitmask. The product rule is
+XSXT =
+ Y
+i∈S∩T
+di
+!
+XS△T .
+The intersection determines which repeated roots are replaced by their rational squares; the
+symmetric difference determines which roots remain. Coefficients with the same resulting mask
+are added exactly as fractions. Zero coefficients are removed.
+Addition concatenates and combines coefficient lists. Negation changes coefficient signs. Rational division divides each coefficient by a nonzero rational. The geometry formulas of Chapter 2
+need no division by a general radical expression, so the implementation does not expose such
+an operation.
+A context stores the ordered list of radicands. Identical rational radicands reuse the same
+generator. Rational perfect squares are collapsed immediately, using integer square-root checks
+of numerator and denominator. Algebraic dependencies such as
+√
+8 = 2
+√
+2 are deliberately
+left to the exact sign procedure; this keeps preprocessing simple and demonstrates that the
+correctness proof does not depend on squarefree factorization.
+13.4
+The terminating sign recursion
+Write an expression using its highest-index generator as
+E = A + B
+√
+d,
+where A, B involve fewer generators and d > 0 is rational. First compute sA = sgn A and
+sB = sgn B. Then apply the following rule:
+sgn E =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+sB,
+sA = 0,
+sA,
+sB = 0,
+sA,
+sA = sB̸ = 0,
+sA sgn(A2 −dB2),
+sAsB = −1.
+(13.2)
+The formula handles all cases, including A = B = 0 and exact cancellation in the opposite-sign
+branch.
+Theorem 13.1 (dependence-safe sign algorithm). For every finite expression of the form
+(13.1), recursion (13.2) terminates and returns its exact positive-evaluation sign in {−1, 0, 1},
+regardless of dependencies among the square roots.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 81 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+71
+Proof. With no generators, the expression is rational and its sign is immediate. Assume signs
+are correct for expressions in fewer than m generators. The first three cases use only
+√
+d > 0
+and the already correct signs of A, B.
+In the opposite-sign case, A−B
+√
+d has the same nonzero sign as A, because its two summands
+now have that sign. As real numbers,
+(A + B
+√
+d)(A −B
+√
+d) = A2 −dB2.
+Multiplying signs and dividing by the nonzero sign sA gives the last branch of (13.2); since
+s−1
+A = sA, the displayed rule follows. If the right-hand product is zero, the second factor is still
+nonzero, so E is exactly zero.
+Each recursive call involves fewer generators. Forming A2 −dB2 can expand the expression,
+but it cannot reintroduce the eliminated generator. The recursion depth is therefore at most
+m. Every node performs finitely many rational arithmetic operations on finite coefficient lists.
+Induction proves both termination and correctness.
+The proof uses real evaluation only to justify signs. It does not divide inside a formal algebra
+that might contain zero divisors. In particular, A2 −dB2 is a formal conjugate product, not
+necessarily a field norm. Calling every such product a norm would conceal the exact dependency
+problem the algorithm is designed to handle.
+13.5
+A rigorous dyadic filter
+Before expanding the recursive tree, the implementation attempts a bounded-cost interval sign.
+For a positive rational d = N/D and S = 2b, calculate
+q =
+$s NS2
+D
+ %
+.
+Then
+q
+S ≤
+√
+d ≤q + 1
+S
+,
+with the upper endpoint equal to q/S when q2D = NS2. Integer division and integer square
+root make this enclosure exact. For each mask, the product of positive roots equals the positive
+root of the product of their radicands. Enclose that value, multiply by its rational coefficient
+with the correct sign direction, and sum all enclosures exactly.
+If the resulting lower endpoint is positive, return +1; if the upper endpoint is negative, return
+−1; if both endpoints are zero, return zero. Otherwise invoke the terminating recursion. The
+finite filter budget is fixed before that call, so a true zero cannot cause infinite refinement.
+This filter can be much sharper than propagating intervals through the entire geometric construction: formal arithmetic has already combined rational cancellations and simplified repeated radical products. In the supplied near-contact example, the geometric interval filter is
+unresolved at 192 bits, while the exact representation’s own sign filter can decide the relevant
+nonzero expression without a recursive norm step. That is a legitimate exact fallback, but it
+is not evidence that the tested geometry has exact tangency.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 82 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+72
+13.6
+Dependency examples and a cancellation stress test
+The included tests deliberately exercise evaluated identities that are not raw coefficient identities:
+√
+8 −2
+√
+2 = 0,
+√
+2
+√
+8 −4 = 0,
+√
+2
+√
+3 −
+√
+6 = 0.
+They also test
+(
+√
+2 +
+√
+3)(
+√
+2 −
+√
+3) + 1 = 0
+and the quartic relation
+ (
+√
+2 +
+√
+3)2 −5
+ 2 −24 = 0.
+The recursion is invoked with its interval filter disabled for these cases, so passing them actually
+exercises the algebraic rules rather than only a convenient numerical enclosure.
+For a nonzero expression too close to zero for the fixed filter, start with (p, q) = (1, 0) and
+apply
+(p, q) 7−→(3p + 4q, 2p + 3q)
+one hundred times. Induction preserves p2 −2q2 = 1, and p, q are positive after the first step.
+Hence
+q
+√
+2 −p < 0,
+while its magnitude is 1/(p + q
+√
+2). The 80-bit filter is explicitly checked to be unresolved.
+The recursive conjugate-product branch returns the correct negative sign because the squared
+comparison is exactly −1 in the appropriate orientation. The audit records the full integers
+and verifies that at least one norm step was used.
+The regression suite also checks positive and negative nonzero sums, a rational perfect-square
+radicand, and rational scaling of an entire geometry. These cases address concrete failure modes:
+false independence, incorrect opposite-sign squaring, silent floating conversion and insufficient
+fixed precision.
+13.7
+Complexity and what termination means
+At most 2m formal masks exist, and products may create many of them. The sign tree has
+bounded depth but potentially exponentially many branches, large coefficients, and repeated
+intermediate expressions. Caching exact signs and repeated mask factors can save work; it does
+not produce a polynomial worst-case bound.
+Termination is a mathematical statement in the model of unbounded exact integer arithmetic.
+A real execution is constrained by memory and available time. If those resources are exhausted,
+the program has not obtained a geometric answer. It must report the computation failure rather
+than convert it into “valid”, “overlapping” or “no net exists”.
+The code exposes counts of sign calls, interval-filter decisions and recursive norm steps. They
+help explain a particular run but are not interchangeable complexity measures. A sign call with
+thousands of large coefficients can be much more expensive than many small sign calls. The
+exact pair-predicate count from Chapter 11 remains useful because it measures the geometric
+compression independently of these algebraic costs.
+13.8
+Why this completes contact handling
+A triangle-separation decision asks only for finitely many orientation signs. Every such orientation lies in the formal radical algebra by the development recurrence. Theorem 13.1 therefore
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 83 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+73
+decides every needed strict or weak inequality, including zero. No generic-position assumption
+is needed. This gives the missing logical component for a complete classifier on rational input.
+The algorithm does not need a tolerance parameter representing “approximately zero”. Its only
+approximation is a sound interval shortcut whose success conditions exclude ambiguity. When
+that shortcut does not decide, exact algebra determines the sign. The next chapter combines
+this sign guarantee with the six-axis triangle test and the rectangle reconstruction to obtain a
+complete finite-family decision theorem.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 84 ---
+
+Chapter 14
+A complete classifier for rational
+double-fan nets
+14.1
+The separation predicate
+Let T = (a0, a1, a2) and R = (b0, b1, b2) be nondegenerate closed triangles. For an edge aiai+1,
+let
+si = sgn orient(ai, ai+1, ai+2) ∈{−1, 1}.
+If
+si sgn orient(ai, ai+1, bk) ≤0
+(k = 0, 1, 2),
+(14.1)
+then the edge line separates the two open triangle interiors. The same test is applied to the
+three edges of R against the vertices of T.
+Lemma 14.1 (six-edge separation test). The interiors of T, R are disjoint if and only if at
+least one of their six edge lines satisfies the corresponding weak opposite-side test (14.1). If
+none does, their interiors overlap.
+Proof. A successful test puts T in the closed inward halfplane of one of its edges and R in the
+opposite closed halfplane. Their open interiors cannot meet.
+For the converse, use the separating-axis characterization of two convex polygons, which follows
+directly from their difference polygon T −R = {x−y : x ∈T, y ∈R}. Its edges have directions
+inherited from edges of T or −R, because the supporting face of a Minkowski sum in a given
+normal direction is the sum of the supporting faces of its summands. The open interiors of T
+and R meet exactly when zero is interior to T −R. If zero is outside or on its boundary, one
+of the edge halfplane inequalities defining this convex polygon separates zero weakly from its
+interior. The corresponding edge normal is normal to an edge of T or R. Taking the maximum
+projection of one triangle and the minimum projection of the other along that normal gives
+disjoint or touching projection intervals. Their endpoint support includes the indicated edge,
+so its line satisfies the weak opposite-side test. This proves that one of the six tested lines
+suffices.
+For each axis, failure of the weak opposite-side test means that at least one vertex of the other
+triangle has a strictly inward sign. Therefore an overlap certificate can record one such strict
+witness for each of the six axes. A disjointness certificate records a single edge axis and all
+three weak opposite-side signs. Zero signs are meaningful parts of a valid boundary-contact
+certificate.
+74
+
+
+--- Page 85 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+75
+14.2
+The total-classification theorem
+Theorem 14.2 (complete rational finite-family decision). Given exact rational coordinates of
+a strict convex planar-equator bipyramid, there is a terminating exact algorithm that classifies
+every labelled double-fan net as valid or overlapping, allows boundary contacts, and can retain
+the overlapping state-pair witnesses from which every invalid net is reconstructed.
+It uses
+n(2n −1)2 triangle-state pair decisions and the rectangle reconstruction of Chapter 11. No
+generic-position hypothesis is required.
+Proof. Clear a common coordinate denominator and validate the strict convexity and crossing
+conditions by integer signs. At each hinge, use the intrinsic recurrence to construct the two required developments of each cap. Every coordinate is a finite expression in positive square roots
+of rational face radicands, with positive rational denominators. Therefore every orientation in
+Lemma 14.1 belongs to the formal algebra of Chapter 13.
+The exact sign recursion decides each orientation, including zero, in finite time. The six-edge
+test consequently decides each state pair exactly. The two-placement and rectangle theorems
+reconstruct precisely which seam pairs have at least one overlapping face pair.
+Same-cap
+interiors are already disjoint by Lemma 1.2. A zero reconstructed count is therefore a valid
+net, and a positive count has one of the recorded overlapping state pairs as a witness. Every
+stage involves finitely many terminating computations.
+The result is complete for the stated finite cut family on each rational input. It does not prove
+that a valid member always exists. If the algorithm were to find no valid double-fan cut, that
+would be a negative family classification for that particular bipyramid, not a counterexample
+to general edge unfolding unless every other spanning tree were also ruled out.
+14.3
+The filtered implementation
+The implementation in total_geometry.py first performs the archived outward-rounded interval
+development. An interval state pair that is already certified disjoint or overlapping is accepted
+immediately. Only a state pair returning UNRESOLVED is rebuilt in the exact radical representation and passed to the total sign predicate. Exact developments are cached by cap, hinge and
+seam.
+This organization keeps the fast path of the previous engine while completing its semantics.
+The finite interval precision is a performance choice, not a correctness assumption. The exact fallback receives the original rational metric data; it does not attempt to recover exact
+coordinates from approximate interval midpoints.
+The command-line option --force-exact bypasses the interval verdict for every state pair. It
+is useful for independent comparison of the two arithmetic routes on moderate examples. The
+software still constructs interval states in that mode, but every final pair decision comes from
+the radical backend. That implementation detail has no effect on the exactness of the returned
+table.
+14.4
+Rational normalization and invariance
+The public function accepts integer coordinates, Fraction values, or exact fraction strings such
+as "7/13".
+It rejects binary floating values and booleans.
+It computes the least common
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 86 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+76
+multiple of all coordinate denominators and scales the full geometry uniformly to integers.
+This preserves all face angles and every unfolding overlap decision.
+The returned data record the cleared geometry and the input denominator. It is therefore
+possible to reconstruct precisely which rational input was decided. Uniform scaling does not
+alter the normalized hinge coordinates in the exact mathematical formulas; it only changes
+intermediate integer sizes.
+A source triangle that is algebraically degenerate is an input or implementation error, not a
+contact between distinct faces. The strict input validation guarantees all physical faces are
+nondegenerate, and isometric development preserves that property. The exact triangle routine
+explicitly rejects a zero own-side orientation if one nevertheless occurs.
+14.5
+Certificates and replay
+For each hinge the output records an n × n integer collision-count matrix and its valid/overlap
+classification. The detailed option additionally records, for each tested state pair, its face labels,
+state labels, arithmetic method and separation or overlap signs.
+These signs are compact verdict certificates tied to exact input coordinates and deterministic development formulas. They are not stand-alone proof-assistant proof terms. A verifier
+recomputes their radical expressions from the input and checks the signs with the supplied
+code. The distinction is explicit: the package offers inspectable executable mathematics and
+complete written proofs, not a formalization in a foundational proof assistant.
+The code’s summary includes the number of interval decisions, exact fallbacks, fallback outcomes, observed zero predicates, radical generators, sign calls and recursive norm steps. The
+final unresolved count is zero after a completed total run. A process killed by a resource limit
+has not completed and must not be represented by a fabricated summary.
+14.6
+Executed arithmetic cross-checks
+The new backend was forced on three complete examples:
+Input
+Labelled nets
+Valid
+Overlapping
+Small triangular witness
+27
+25
+2
+Three failing endpoint choices
+27
+22
+5
+Coaxial square, unequal heights
+64
+64
+0
+The total is 118 nets and 346 compressed state pairs. For each input, the full integer collision
+grids agreed between the forced radical route, the filtered total route and a separate 192-bit
+interval replay. Matching only the valid count would have been weaker; the test compares each
+reconstructed cell count.
+An additional fraction-string input is a uniform rational scaling of the small triangular witness and reproduces the same 25-valid result. Invalid numeric encodings are explicitly tested
+for rejection.
+These tests complement the dependent-radical and Pell-cancellation cases in
+Chapter 13; they verify actual geometric decisions rather than only scalar algebra identities.
+The nonmonotonic coaxial example in Chapter 19 was also run with every pair forced through
+exact algebra. Its strict separating and overlapping signs verify that the loss and recovery of
+validity are genuine. The near-contact example separately exercises the automatic fallback path:
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 87 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+77
+one pair unresolved at the chosen interval precision is resolved exactly before reconstructing
+the final two overlapping nets.
+14.7
+What changes at an exact contact
+Suppose one tested opposite vertex lies exactly on a candidate separating edge line. Its orientation sign is zero. If the other two vertices are weakly on the exterior side, the triangles have
+disjoint open interiors, even though their closed boundaries can meet. The exact predicate
+returns disjoint.
+If every candidate edge line has a strictly interior-side vertex of the other triangle, the open
+interiors overlap. Other orientation predicates can still be zero in this situation; the six strict
+witnesses, not the mere presence of a zero somewhere, decide overlap. Therefore a rule such as
+“any zero means contact and hence safe” would be incorrect.
+The package verifies exact scalar dependencies, shared hinge contacts, and genuine non-anchor
+supporting-line contacts in the complete seam classifier. Chapter 7 gives a rational cap whose
+completion endpoint is exactly collinear and whose contact is resolved through four normrecursion steps when filtering is disabled. The difficult cross-cap collision fallback example is
+a strict near-contact, rather than an exact intercap tangency. The mathematical sign theorem
+covers both zero and nonzero cases; the audit distinguishes which mechanism each fixture
+exercises.
+14.8
+From one input to a parameter family
+At one rational height, the classifier has finitely many rational radicands. Along a vertical
+stretch family, those radicands become positive affine polynomials in squared height.
+The
+same orientation expressions can be treated symbolically as algebraic functions. This permits
+a complete finite phase partition rather than an unstructured list of height samples.
+The distinction is useful in the nonmonotonic setting. A dense finite sample does not exclude
+an unsampled interval of overlap. A certified event partition does, because it identifies every
+possible predicate zero and checks all resulting parameter cells, including event points. The
+following chapters prove that construction and its explicit event bounds. The scalar phase
+demonstration exercises the algebraic primitives. Chapter 17 supplies the general symbolic
+geometric engine and an adaptive alternative that processes only predicates needed by complete
+collision certificates.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 88 ---
+
+Chapter 15
+Finite algebraic phase diagrams
+under vertical stretching
+15.1
+The family and the question
+Fix a strictly convex polygon
+Q = conv(v0, . . . , vn−1) ⊂R2
+whose vertices occur counterclockwise, and fix two apices
+U = (pU, hU),
+D = (pD, −hD),
+hU, hD > 0.
+Assume all these data are rational and that their convex hull is a strict bipyramid with precisely
+the indicated 2n triangular facets. For t > 0, replace the two heights by hU
+√
+t and hD
+√
+t. This
+is an invertible affine transformation of the original bipyramid, so its strict convexity and facet
+incidences persist. The physical stretch factor is λ =
+√
+t.
+A double-fan cut is specified by an equatorial hinge edge and one cut spoke in each cap. There
+are n3 such choices. A net is called valid when the interiors of its developed triangular faces are
+pairwise disjoint. Boundary contacts are permitted. This convention matters at exceptional
+parameter values: a contact can be valid even when arbitrarily nearby parameters have overlap.
+The purpose of this chapter is to replace an infinite set of height queries by a finite exact
+classification. The output is an ordered set of algebraic event parameters, the classification
+of every net on each complementary open interval, and the classification at every event itself.
+The construction accommodates dependent radicals and predicates that vanish identically. Its
+bounds establish finiteness; they are much too large to constitute a practical running-time
+guarantee.
+15.2
+Why only affine radicands occur
+For either cap, write p for its horizontal apex projection and h > 0 for its original height. Put
+ai = vi −p,
+Li = ∥vi+1 −vi∥2,
+ri(t) = h2t + ∥ai∥2,
+with cyclic subscripts. The squared spoke lengths are ri(t). Define
+ci(t) = ri(t) + ri+1(t) −Li,
+gi(t) = 4ri(t)ri+1(t) −ci(t)2.
+78
+
+
+--- Page 89 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+79
+Since ci(t) = 2(h2t + ai · ai+1), direct expansion gives
+gi(t) = 4h2Li t + 4 det(ai, ai+1)2.
+(15.1)
+Thus each gi is affine with positive leading coefficient and nonnegative constant coefficient. In
+particular, ri(t), Li, and gi(t) are strictly positive throughout t > 0.
+Cut the cap at spoke k. Starting with W0 = 1 in the complex plane, develop its successive
+spoke vectors by
+Ws+1 = Ws
+ck+s(t) + i
+p
+gk+s(t)
+2rk+s(t)
+(0 ≤s < n).
+(15.2)
+The multiplier has squared modulus rk+s+1/rk+s and the positive angle between the two corresponding spokes.
+Consequently |Ws|2 = rk+s/rk.
+These coordinates are the true planar
+development scaled by the initial spoke length. No trigonometric function occurs.
+Let a, b be the developed endpoints of hinge edge j, and let H = b −a.
+The normalized
+coordinate of a developed point z is
+Z(z) = rk(t)
+Lj
+(z −a)H.
+(15.3)
+Indeed, |H|2 = Lj/rk, so this sends the hinge to [0, 1]. Reflecting the imaginary coordinate
+places the lower cap on the opposite side of the hinge. Across both caps, at most m = 2n
+fundamental square roots occur. Repeated or dependent radicands may be retained.
+15.3
+A sign recursion that tolerates dependence
+Let d1(t), . . . , dm(t) be affine rational polynomials positive on the parameter domain. Work
+first in the formal quotient algebra
+Rm = Q[t, X1, . . . , Xm]/(X2
+1 −d1(t), . . . , X2
+m −dm(t)).
+Every element has a unique formal mask representation P
+S pS(t)XS, where XS = Q
+i∈S Xi.
+Multiplying masks S, T produces mask S△T and coefficient multiplier Q
+i∈S∩T di(t). Evaluation
+at any t > 0 sends Xi to the positive real square root of di(t).
+The formal mask monomials need not be linearly independent as real functions. Evaluation
+can have a kernel; the formal algebra can have zero divisors. The construction neither assumes
+a number-field basis nor divides by a formal radical expression.
+Sign lemma.
+Write E = A+BXm, where A, B ∈Rm−1, and let sA, sB denote their evaluated
+signs. Set N = A2 −dmB2. Then
+sgn E =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+sB,
+sA = 0,
+sA,
+sB = 0,
+sA,
+sA = sB̸ = 0,
+sA sgn N,
+sAsB = −1.
+(S)
+All signs on the right involve fewer generators.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 90 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+80
+Proof.
+The first three cases use √dm > 0. In the final case the real number A −B√dm is
+nonzero and has the sign of A. The identity
+(A + B
+p
+dm)(A −B
+p
+dm) = A2 −dmB2
+therefore proves the formula, including its zero case. Induction on m proves correctness and
+termination. No algebraic independence or factorization assumption enters the proof. The
+expression N is a formal conjugate product; under dependence it need not be a norm in a
+number field.
+□
+At a fixed rational parameter, this provides a total exact fallback for an interval filter. A finite
+interval-computation budget followed by this recursion always terminates in the mathematical
+model of unbounded exact arithmetic. A practical memory or time limit must be reported
+separately from a geometric answer.
+15.4
+Polynomial leaves and an explicit finiteness bound
+Build a complete symbolic sign tree for E: at each node A + BXm, recursively build the three
+children A, B, and A2−dmB2, whether or not all three will be needed at a particular parameter.
+Stop when there are no generators. The leaves are rational polynomials in t. Identically zero
+leaves retain sign zero but contribute no event roots. Constant leaves contribute no roots either.
+Give t weight 1 and every Xi weight 1/2, and define
+wdeg
+ X
+S
+pS(t)XS
+!
+= max
+pS̸=0
+ 
+deg pS + |S|
+2
+ 
+.
+Reduction by X2
+i = di(t) cannot increase weighted degree. Thus weighted degree is subadditive
+under multiplication. If a node has weighted degree at most W, its A and B children have
+degrees at most W and W −1
+2, and its conjugate-product child has degree at most 2W.
+Polynomial-leaf lemma.
+For M initial expressions with at most m generators and weighted
+degree at most W, there are at most M3m leaf occurrences, and every leaf polynomial has degree
+at most 2mW. The number of distinct positive real roots of all nonzero leaves is therefore at
+most
+Emax = M6mW.
+(15.4)
+An integer floor may be applied when necessary.
+Proof.
+The recursion has depth at most m and at most three children per node. Along any
+branch weighted degree at most doubles at each level. At a leaf there are no generators, so
+weighted degree is ordinary polynomial degree. A nonzero polynomial has no more distinct real
+roots than its degree, and summing these degrees bounds the union of the root sets. Repeated
+roots and duplicate leaves only reduce the count.
+□
+On a complementary open interval of this finite root set, every nonzero leaf has constant sign.
+Formula (S), applied upwards through each tree, therefore makes every initial radical sign
+constant. Identically zero initial expressions cause no difficulty: the recursion returns zero
+wherever their real evaluation vanishes.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 91 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+81
+15.5
+A uniform bound for the geometric predicates
+The denominator and degree bookkeeping can be made explicit. For one cap put
+K(t) =
+n−1
+Y
+i=0
+2ri(t).
+Every prefix coordinate in (15.2) has the form Ws = Vs/K, where Vs is a formal polynomial
+of weighted degree at most n: multiply the first s numerator factors and the remaining n −s
+denominator factors. Each factor has weighted degree at most one.
+Equation (15.3) consequently writes each real coordinate as a formal numerator of weighted
+degree at most 2n + 1 over the positive polynomial denominator BA = LjK2
+A, whose ordinary
+degree is 2n. Using B = BUBD as one common denominator for both caps raises the coordinate
+numerator bound to 4n + 1. Any orientation determinant
+det(z2 −z1, z3 −z1)
+then has a formal numerator of weighted degree at most 8n + 2 and the strictly positive
+denominator B2.
+Clearing this denominator preserves its sign.
+This argument only clears
+denominators whose positivity has already been proved.
+For two nondegenerate triangles, disjoint open interiors are equivalent to a separating line
+supported by an edge of one triangle. For each of the six candidate edge lines, evaluate its
+orientation on the third vertex of its own triangle and on the three vertices of the other triangle.
+There are at most 24 orientation predicates per pair. Weak opposite-side inequalities include
+contact as separation. If no such edge line separates, the interiors overlap by the separating-axis
+criterion for convex polygons.
+Only cross-cap triangle pairs are required. Within a developed cap the successive positive apex
+angles sum to less than 2π, because the original apex has positive curvature. Its triangular
+sectors therefore have disjoint interiors for every cut spoke.
+For a fixed hinge, the hinge face has one developed state. Each of the other n −1 faces has at
+most two states: they correspond to the two paths around the cap’s cyclic face adjacency from
+that face to the hinge. Cutting a spoke chooses which path remains. The developed image
+along either fixed path is independent of where the omitted spoke lies on the other path. Thus
+a cap has 2n −1 face states, and all pairs of upper and lower states can be tested once and
+reused for the complete seam grid. Across all hinges it suffices to use
+M ≤24n(2n −1)2 ≤96n3
+orientation predicates. This is the same two-state compression used by the finite fixed-height
+checker.
+Finite-phase theorem.
+For every rational strict convex bipyramid as above, a finite exact
+algorithm classifies all n3 double-fan nets throughout t > 0. There is a set of positive algebraic
+parameters such that the complete classification vector is constant on each complementary
+open interval. Every event parameter has algebraic degree at most
+4n(8n + 2),
+and a sufficient upper bound on the number of event parameters is
+Emax ≤24n(2n −1)2(8n + 2)36n ≤96n3(8n + 2)36n.
+(15.5)
+There are at most 2Emax + 1 open-interval and point cells in total. The event set is allowed to
+contain harmless subdivisions.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 92 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+82
+Proof.
+Construct the compressed triangle states, clear their positive denominators, and form
+the orientation numerator expressions. Apply the polynomial-leaf lemma with m = 2n, W =
+8n + 2, and the displayed bound on M.
+Isolate the positive real roots of all nonzero leaf
+polynomials and merge equal roots. A root of any such polynomial has algebraic degree no
+larger than that polynomial’s degree. On an open cell every predicate sign, every triangle-pair
+decision, and therefore every reconstructed seam-grid entry is constant. The following endpoint
+procedure completes the classification.
+□
+15.6
+Exact classification at algebraic events
+A real algebraic event α can be represented by a squarefree rational polynomial P and a rational
+interval containing exactly one root of P. For a leaf polynomial q, compute gcd(P, q). A Sturm
+root count in the isolating interval decides whether that common factor vanishes at α. If it
+does, the leaf sign is zero. If it does not, refine the isolating interval until rational interval
+evaluation of q excludes zero. Refinement terminates because q(α)̸ = 0. This determines the
+exact sign at the event without approximating a zero by a small nonzero number.
+Propagate these signs through (S), apply the triangle predicate, and reconstruct the seam
+grid. For each open interval, choose a rational sample between its algebraic endpoints and
+use the same recursion. After the last event choose any larger rational sample. Standard exact root isolation and polynomial sign-at-algebraic-number operations provide all the required
+primitives.
+The resulting valid-height set of any particular net is semialgebraic: it is a finite union of
+intervals and isolated points with algebraic endpoints. Its overlap set is open in (0, ∞), since
+a point strictly inside two nondegenerate triangles remains strictly inside under a sufficiently
+small continuous change in their vertices. Hence its valid-height set is closed relative to (0, ∞).
+Finite unions or intersections of the net-validity sets give exact phase diagrams for at least
+one valid net and all nets valid. Converting from t to λ replaces each endpoint by its positive
+square root.
+The independent height criterion hA
+√
+t ≥(43/5)RA, with RA = maxi ∥vi −pA∥, supplies the
+rational safe-tail parameter
+T = 1849
+25 max
+ R2
+U
+h2
+U
+, R2
+D
+h2
+D
+ 
+.
+All nets are valid for t ≥T by that geometric theorem. A phase implementation may stop
+classifying above T. For one fixed base geometry, the finite classification can therefore decide
+whether some valid double-fan net exists at every positive height.
+15.7
+Why a single final norm is insufficient
+Dependent radicands make a branch-aware construction essential. Take X1 =
+√
+2t and X2 =
+√
+8t. The expression X2 −2X1 vanishes for all t > 0, whereas X2 + 2X1 is strictly positive.
+Both have identically zero outer conjugate product.
+More decisively, consider
+F(t) = (t −1)(X2 + 2X1).
+With A = 2(t −1)X1 and B = t −1, one obtains A2 −8tB2 = 0 identically, yet F changes sign
+at t = 1. The complete tree retains the child B = t −1 and records that event. Discarding
+an identically zero final elimination polynomial would miss the change; declaring the original
+expression identically zero would also be wrong.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 93 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+83
+An independent-radical example shows why extra events are harmless:
+G(t) =
+√
+t + 1 +
+√
+2t + 1 −3.
+Its tree includes leaves proportional to 8 −t, 9 −t, and t2 −54t + 45. The positive candidate
+events are 27−6
+√
+19, 8, 9, and 27+6
+√
+19. Only the first is a zero of G. Exact endpoint signs are
+respectively 0, +1, +1, +1; the open-cell signs are −1, +1, +1, +1, +1. The supplied standardlibrary program phase_demo.py constructs these leaves, isolates their roots by Sturm arithmetic,
+and verifies the event and interval signs exactly. It also checks the two dependent examples.
+This validates the scalar algebraic mechanism. The general net-level symbolic implementation
+is now supplied and proved in Chapter 17.
+15.8
+Scope, complexity, and prior work
+The result supplies a terminating classification for each fixed rational stretch family. The event
+bound counts polynomials, their degrees, and cells; it is not a bit-complexity bound. Formal
+expressions can fill 2m masks, repeated squaring increases coefficient sizes, and root isolation
+must process the resulting large integers. Neither polynomial running time nor practical feasibility for arbitrary n follows. The theorem also leaves the universal existence problem over all
+bipyramid geometries open.
+Exact repeated-squaring predicates and filtering have established precedents.
+CGAL’s
+Sqrt_extension documents both sign evaluation by repeated squaring and an optional interval
+filter [4]. CGAL’s algebraic kernel provides real-root isolation and exact polynomial signs at
+algebraic numbers [5]. Russel, Karavelas, and Guibas developed exact kinetic algorithms based
+on polynomial certificate events and invariant intervals [6]. These are direct methodological
+antecedents.
+The general complexity of deciding the sign of a sum of square roots remains a distinct
+problem.
+Eisenbrand, Haeberle, and Singer describe its open polynomial-time status and
+separation-bound difficulties [7]. The contribution here is the explicit affine-radicand reduction for stretched double fans, its dependency-safe polynomial-leaf realization, the compressed
+geometric predicate count, and the resulting exact finite-family theorem. It makes no priority
+claim for generic algebraic sign determination or semialgebraic decomposition.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 94 ---
+
+Chapter 16
+A sharper event bound from the
+actual function field
+16.1
+Two exact routes with different preprocessing
+The polynomial-leaf construction is robust because it accepts every positive affine radicand as
+a separate formal generator. It needs no factorization and remains correct when the evaluation
+map has a kernel. Its event bound pays for all branches of a ternary sign tree.
+A second route first resolves the square-class dependencies in Q(t). It then computes a genuine
+field norm. Every nonzero predicate contributes one nonzero polynomial instead of a collection
+of branch polynomials. This improves the event-count bound to
+24n(2n −1)2(8n + 2)4n ≤96n3(8n + 2)4n.
+The algebraic principles are classical. The point of the construction is to apply them with
+explicit degree control to this geometric family, while distinguishing an actual field norm from
+a formal conjugate product.
+16.2
+Exact square-class selection for affine radicands
+Write each of the m ≤2n radicands as
+di(t) = ai(t −ρi),
+ai ∈Q>0,
+ρi ∈Q≤0.
+In the bipyramid formulas ai = 4h2Li and ρi = −det(vi −p, vi+1 −p)2/(h2Li). Factor the
+positive rational numbers ai into prime powers, allowing negative exponents for primes in
+denominators. Create a binary vector for each di: its prime coordinates are those exponents
+modulo two, and its remaining coordinates record the distinct monic linear factors t −ρ. Each
+di contributes one to the coordinate for its own ρi.
+Square-class criterion.
+For any integer exponents ei, the product Q
+i di(t)ei is a square in
+Q(t) if and only if the corresponding sum of binary vectors is zero.
+Proof.
+A nonzero rational function has a unique factorization into a rational constant and
+powers of monic irreducible polynomials. It is a square exactly when every polynomial exponent is even and its rational constant is a rational square. In the present product the only
+84
+
+
+--- Page 95 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+85
+nonconstant factors are the displayed linear polynomials. The constant is positive, so its being a rational square is exactly the evenness of all prime exponents. These are precisely the
+coordinates tested by the binary vector.
+□
+Gaussian elimination over F2 chooses independent vectors represented by a subset b1, . . . , br of
+the original radicands. For each i it also determines a subset Si ⊆{1, . . . , r} and a rational
+function si(t) such that
+di(t) = si(t)2 Y
+j∈Si
+bj(t).
+The factorization supplies si explicitly by halving the even exponents in the ratio. Choose its
+rational constant positive. Every factor t −ρ is positive for t > 0, even if its exponent in si is
+negative. Consequently si(t) > 0 on the whole domain, and
+p
+di(t) = si(t)
+Y
+j∈Si
+q
+bj(t)
+(t > 0).
+(16.1)
+There is no hidden absolute-value change at an interior parameter.
+Integer factorization is an explicit preprocessing cost. Trial division already proves that this
+stage terminates. No efficient factorization claim is needed. If the rational roots ρi are all
+distinct, the linear-factor coordinates alone certify independence, so this particular input needs
+no constant-factor analysis to establish r = m.
+16.3
+Why the selected generators form a true basis
+Multiquadratic lemma.
+Let F be a field of characteristic different from two. If b1, . . . , br
+have independent classes in F ×/F ×2, then
+K = F(
+p
+b1, . . . ,
+p
+br)
+has degree 2r. Its monomials YS = Q
+j∈S
+p
+bj form an F-basis. Its automorphisms over F are
+all 2r independent sign choices on these generators.
+Proof.
+Proceed inductively. Suppose the claim holds after k generators. If x in that field
+satisfies x2 = c ∈F ×, then every sign automorphism σ sends x to either x or −x. The resulting
+map σ 7→σ(x)/x is a character of the sign group. The existing monomial basis consists of
+simultaneous eigenvectors, one for each distinct character. Expanding x in this basis therefore
+shows that x = fYS for one subset S and one f ∈F. It follows that c = f2 Q
+j∈S bj.
+Independence says that bk+1 cannot have this form. Thus it is not a square in the existing field,
+and adjoining its root doubles the degree. Each old automorphism extends by either choice of
+the new root’s sign, giving all the asserted automorphisms and the doubled monomial basis.
+The base case k = 0 is immediate.
+□
+Apply the lemma with F = Q(t). Substitution (16.1) rewrites any geometric predicate numerator uniquely as
+E =
+X
+S⊆{1,...,r}
+eS(t)YS,
+eS(t) ∈Q(t).
+It is identically zero exactly when all these rational functions are zero.
+Rational-function
+equality is decided by exact polynomial arithmetic. This is a genuine basis test after squareclass selection; the analogous test on the unreduced formal masks would be invalid.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 96 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+86
+16.4
+Polynomial norms and their degree
+For a nonzero E ∈K, define
+NE(t) = NormK/Q(t)(E) =
+Y
+σ∈Gal(K/Q(t))
+σ(E).
+This product is nonzero, because K is a field. It belongs to Q(t) because it is fixed by all the
+sign automorphisms. For the predicate numerators used here it actually belongs to Q[t], even
+if the basis conversion introduced denominators.
+Integrality argument.
+The formal quotient algebra over Q[t] with relations X2
+i = di(t) is
+a free module of rank 2m, with its mask monomials as a basis. Multiplication by any formal
+polynomial expression has a 2m by 2m matrix over Q[t]. The characteristic polynomial of this
+matrix is monic and annihilates that expression, by applying Cayley–Hamilton to the module
+element 1. Evaluation in K preserves this monic equation.
+Every conjugate of E is obtained by some choices of signs on the original generators. Their
+product consequently has a formal polynomial representative in this same module. The preceding argument shows that NE is integral over Q[t], without assuming independence for the
+original formal masks.
+Finally, a rational function a(t)/b(t) in lowest terms that is integral over Q[t] must be a polynomial.
+Multiplying a monic integral equation of degree k by bk shows that b divides ak.
+Coprimality forces b to be constant. Applying this observation to NE proves the claim.
+Degree lemma.
+Suppose E originally has a formal polynomial representation in the m affine
+square roots of weighted degree at most W, using weight 1 for t and 1/2 for a square root. If
+E̸ = 0, then
+0̸ = NE(t) ∈Q[t],
+deg NE ≤⌊2rW⌋.
+(16.2)
+Proof.
+For real t →+∞, every original square root is O(t1/2). Under any automorphism of
+K, that root is sent to one of its two values ±
+p
+di(t), since its square lies in the base field. The
+original polynomial representation therefore gives the same growth bound σ(E) = O(tW ) for
+every conjugate. Taking their 2r-fold product yields NE(t) = O(t2rW ). Since NE has already
+been proved to be a nonzero polynomial, this bounds its ordinary degree. The proof uses the
+original polynomial representation, so denominators introduced by a basis conversion do not
+weaken the estimate.
+□
+This norm can be computed by multiplying its 2r conjugates in the true basis or by taking the
+determinant of multiplication by E on that basis. A rational-function result can be reduced and
+its denominator cancelled exactly; the integrality argument guarantees a polynomial outcome.
+These are finite algorithms, without a practical efficiency assertion.
+16.5
+The sharpened phase theorem
+Theorem.
+Suppose M radical predicates have original polynomial numerators of weighted
+degree at most W, with affine radicands of strictly positive slope, positive throughout t > 0. Let
+r be their joint square-class rank in Q(t). After the square-class preprocessing just described,
+a finite exact phase partition requires at most
+M2rW
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 97 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+87
+positive event parameters. Each event has algebraic degree at most ⌊2rW⌋. The bound counts
+distinct candidate events; some may be harmless subdivisions.
+Proof.
+Rewrite each numerator in the true basis. Record an identically zero numerator as
+an always-zero predicate, and omit it from root generation. For every remaining numerator
+isolate the positive roots of its nonzero polynomial norm. Equation (16.2) bounds their union
+by the displayed number.
+If a positive-branch predicate vanishes at t = α, its norm vanishes there too: in the product
+of real analytic conjugate expressions the identity-automorphism factor is zero.
+On every
+complementary open interval, each non-identically-zero predicate is continuous and has no zero,
+so its sign is constant. Exact signs at algebraic events are computed with the polynomial-leaf
+recursion and polynomial sign-at-algebraic-number operations. That recursion is still useful for
+evaluating signs, but its additional leaves no longer enlarge the event set.
+□
+For the bipyramid construction, the preceding chapter proved W ≤8n+2 by clearing only positive denominators, and it counted M ≤24n(2n −1)2 predicates using face-state compression.
+The rank satisfies r ≤2n. Hence the complete double-fan classification has an exact phase
+partition with at most
+24n(2n −1)2(8n + 2)2r ≤24n(2n −1)2(8n + 2)4n
+events, and therefore at most twice this number plus one cells. Events in the physical parameter
+λ =
+√
+t have algebraic degree at most 2r+1(8n + 2), by substituting t = λ2. The valid-height
+sets and the exact treatment of contact parameters are unchanged.
+16.6
+Examples and the meaning of the improvement
+For G(t) = √t + 1 + √2t + 1 −3, the two affine factors have different roots. They are independent square classes, so r = 2. The true field norm is
+NG(t) = t2 −54t + 45.
+It supplies two positive candidate events, 27 ± 6
+√
+19. Only the smaller is a zero of the chosen
+positive branch. The polynomial-leaf method also recorded 8 and 9, where internal branch
+tests changed but the original predicate did not.
+For F(t) = (t−1)(
+√
+8t+2
+√
+2t), square-class selection keeps b1 = 2t and substitutes
+√
+8t = 2
+√
+2t.
+Thus F = 4(t −1)
+√
+2t in a degree-two field, with
+NF (t) = −32t(t −1)2.
+The positive event is exactly t = 1. The formal outer conjugate product from treating
+√
+8t
+as an independent generator was identically zero; the true field norm is nonzero. Meanwhile
+√
+8t −2
+√
+2t is detected as the zero field element before norm generation.
+The improved bound concerns how many algebraic parameter events suffice. Integer factorization, basis conversion, norm multiplication, coefficient growth, and root isolation all have
+real computational costs. It does not imply a polynomial-time sign algorithm or a polynomial
+bit-complexity phase algorithm. Products of conjugates are already fundamental in classical
+radical-separation arguments; the SoCG 2024 treatment explicitly recalls this method [7].
+The two constructions serve complementary purposes. Formal polynomial leaves give a directly
+reproducible, factorization-free decision procedure with dependency-safe signs. Actual squareclass preprocessing gives a sharper intrinsic bound on the number of possible phases. Both
+apply to one fixed rational bipyramid family; the explicit safe tail from the height theorem can
+be used with either construction.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 98 ---
+
+Chapter 17
+An executable symbolic geometric
+phase solver
+The preceding two chapters prove that a rational one-parameter family has a finite exact description. This chapter supplies the corresponding general geometric implementation. The
+distinction matters: a scalar example of radical root isolation does not itself construct every
+face placement, recover every cut, or decide the geometry at algebraic events. The new module
+geometric_phases.py performs those steps. It uses symbolic_radicals.py for the actual multiquadratic function field and polynomial_exact.py for exact polynomial operations. The earlier
+phase_demo.py remains a small independent reference implementation and a dependency for the
+shared algebraic-root representation.
+The implementation is a terminating exact algorithm, subject to finite machine resources. Field
+rank, polynomial degrees, coefficient sizes and the number of events can make a run expensive.
+No polynomial bit bound or uniform practical runtime is asserted. A completed run returns a
+complete collision classification for the input family. The implementation need not enumerate
+every harmless geometric contact of every unused orientation predicate.
+17.1
+Input family and normalized symbolic development
+The input is a rational strictly convex bipyramid. Its horizontal coordinates remain fixed, and
+its signed upper and lower heights are multiplied by λ > 0. We use t = λ2 throughout the
+algebra.
+Clearing a common rational coordinate denominator by a uniform spatial scaling
+changes neither the combinatorics nor the valid-cut classification.
+Let qi ∈Q2 denote the normalized equator, let pA ∈Q2 be the horizontal projection of apex
+A, and let hA̸ = 0 be its signed input height. Define
+Li = ∥qi+1 −qi∥2,
+rA
+i (t) = ∥pA −qi∥2 + h2
+At,
+cA
+i (t) = rA
+i (t) + rA
+i+1(t) −Li,
+gA
+i (t) = 4h2
+ALit + 4 det(qi −pA, qi+1 −pA)2.
+Every rA
+i
+and gA
+i
+is strictly positive for t > 0. The constant coefficient of a radicand may
+vanish; the open positive parameter domain excludes the degenerate value t = 0.
+88
+
+
+--- Page 99 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+89
+Anchor hinge j at (0, 0) and (1, 0). In these coordinates, the developed apex is
+aA(t) =
+ 
+ (pA −qj) · (qj+1 −qj)
+Lj
+,
+εA
+q
+gA
+j (t)
+2Lj
+ 
+ ,
+εU = 1,
+εD = −1.
+For a current vector z from the apex to qi, the next vector in the forward chain is obtained by
+complex multiplication by
+cA
+i (t) + εA i
+q
+gA
+i (t)
+2rA
+i (t)
+.
+The backward step uses the conjugate numerator for the preceding edge and the squared radius
+of the current vertex in the denominator. These formulas reproduce the metric development of
+Chapter 2; normalization by the hinge length has removed a redundant square root from the
+planar coordinates.
+Each nonhinge face has the same two states used by the fixed-height engine.
+The module
+constructs them once for each hinge and cap. All n(2n −1)2 cross-cap state pairs are then represented by their six separating-axis tests. Each test uses three signed orientation expressions,
+so the symbolic catalog is finite. Equivalent numerators differing only by a positive rational
+factor are stored once; an overall minus sign is retained in each reference. Positive polynomial
+denominators may be discarded for sign and zero decisions.
+17.2
+Actual square classes and exact specialization
+The symbolic module factors each positive affine radicand into its positive rational constant and
+its monic linear factor, with multiplicities understood modulo two. Rational prime parities and
+distinct rational linear factors form the square-class labels. Exact elimination over F2 chooses
+a basis. Every original positive square root is then expressed in that basis with an explicitly
+positive rational-function coefficient.
+An expression has the form
+f(t) =
+1
+d(t)
+X
+m
+pm(t)zm(t),
+zm =
+Y
+k: mk=1
+p
+bk(t),
+where the pm and d are rational polynomials, the bk are the selected positive affine basis
+radicands, and d(t) > 0 on (0, ∞). The implementation normalizes common polynomial content
+and rational scalar factors. Independence of the square classes makes coefficientwise zero an
+exact identity test in Q(t)(√b1, . . . , √br).
+For a nonzero numerator, successive conjugation produces its nonzero field norm. A squarefree
+rational polynomial with the same roots is used for event generation. The full-field convention
+can introduce repeated factors when an expression belongs to a smaller subfield; squarefree
+reduction removes the multiplicities without removing any event. Known positive factors rA
+i (t),
+gA
+i (t) and t can be divided out because they have no roots in the parameter domain.
+The square classes over Q(t) need not remain independent after specializing t to a rational or
+algebraic value. Consequently, evaluation does not assume that symbolic independence proves
+independence at an event. The exact sign recursion of Chapter 13 is used after specialization,
+with base-field signs decided by rational arithmetic or algebraic root isolation. This handles
+new dependencies and exact contact zeros.
+An exact dyadic interval filter precedes that recursion. Polynomial interval evaluation and
+outward-rounded square-root bounds can establish a strict sign cheaply. An inconclusive interval is only a request for further exact work. Algebraic input intervals can be refined a bounded
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 100 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+90
+number of times before the complete sign recursion is used; there is no numerical tolerance
+that converts an unresolved interval into zero.
+Lemma 17.1 (Conjugate exclusion certifies an algebraic zero). Let E be a nonzero symbolic
+numerator and let α > 0 be an isolated algebraic parameter. Group the field conjugates of E by
+the symbolic identities σ(E) = ±τ(E). Suppose exact intervals exclude zero at α for every class
+except the class of E itself. If exact polynomial arithmetic gives NE(α) = 0, then E(α) = 0.
+Proof. All basis radicands are positive at α, so every conjugate specializes to a finite real
+number. The norm is the product of these conjugate values, with multiplicities. A zero product
+has a zero factor.
+The interval exclusions eliminate every class other than the one whose
+members are identically E or −E. A remaining zero factor therefore implies E(α) = 0. New
+square-class dependencies at specialization do not alter the product identity or the interval
+exclusions.
+The implementation tries this exact zero filter for expressions involving at most eight active
+basis generators. A strict-sign interval, a conjugate-exclusion proof of zero, or the complete
+recursion supplies the result. If several conjugate classes still have intervals containing zero,
+the shortcut declines to decide.
+The tests include that case explicitly.
+This optimization
+is particularly useful at a true contact, where repeated interval refinement of the original
+expression alone can never establish a strict sign.
+17.3
+A finite certificate-refinement algorithm
+Computing every norm before examining the geometry is often wasteful. A pair of triangles
+is disjoint as soon as one edge line separates their open interiors. Conversely, positive-area
+overlap can be certified by one strictly positive opposing-vertex orientation for each of the six
+candidate edge axes. Either conclusion can depend on a small subset of the catalog.
+Definition 17.2 (State-pair sign certificate). For an oriented triangle edge, multiply each
+opposing-vertex orientation by the sign of the triangle’s own orientation. A disjointness certificate consists of one axis for which all three resulting signs are nonpositive. An overlap certificate
+consists of a positive witness for each of the six axes. These are exactly the two alternatives of
+the contact-aware separating-axis theorem.
+For each rational sample, the program orders axes and potential witnesses by a deterministic
+expression-size heuristic. This changes the selected certificate, not the mathematical decision.
+Shared predicate values are cached within the classification.
+Algorithm 17.3 (Adaptive exact classification phases). Begin with no event points and with
+the single open cell (0, ∞).
+1. Choose a rational sample in every current open cell. Evaluate complete sign certificates
+for every state pair, and reconstruct every collision grid.
+2. Collect every predicate used by those certificates whose positive zeros have not yet been
+processed.
+3. For each newly selected nonzero predicate, compute its event polynomial and isolate all
+its positive real roots. Decide the sign of the original positive-branch expression at each
+candidate root. Keep precisely the roots at which that expression is zero. Predicates with
+a uniform coefficient sign have no positive zero and can be certified directly.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 101 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+91
+4. Merge equal algebraic roots exactly and order the distinct retained roots. Refine the open
+cells and return to Step 1.
+5. When Step 2 produces no untreated predicate, classify every event point using exact signs
+at algebraic arguments. Return all open-cell grids, all event-point grids, and their state-pair
+certificates.
+Theorem 17.4 (Completeness and termination of certificate refinement). Algorithm 17.3 terminates after finitely many refinements. On successful completion it classifies every labelled
+double-fan net at every positive common height multiplier, including the isolated event parameters.
+Proof. There are finitely many symbolic orientation predicates. A nonzero element of the actual
+function field has a nonzero norm, so it has only finitely many positive zeros. Exact positiveroot isolation produces a finite superset, and exact evaluation of the original branch removes
+only points that are not zeros of the predicate. Zero identities are recognized separately. Thus
+processing a new predicate terminates and records all of its positive zeros.
+Every nonterminal refinement processes at least one previously untreated predicate. No predicate needs to be processed twice. Consequently, the number of nonterminal rounds is bounded
+by the finite catalog size, independently of the heuristic used to choose certificates.
+At termination, consider an open cell and the complete collection of state-pair certificates
+selected at its rational sample. Every predicate used by those certificates has had all its positive
+zeros inserted into the event set. A nonidentically-zero such predicate therefore has no zero in
+the open cell. Its continuous real-valued specialization has constant strict sign throughout that
+connected interval. An identically zero predicate remains zero. All signs used in the certificates
+are consequently constant on the cell.
+Each state-pair decision is thus valid on the entire cell.
+Rectangle reconstruction recovers
+all collision counts from those pair decisions, so every labelled-net verdict is constant and
+correctly determined there. The complementary points are the finitely many event parameters,
+and Step 5 evaluates their signs directly in their ordered algebraic fields. These cells and points
+exhaust (0, ∞).
+Remark 17.5 (Classification events and geometric contacts). A geometric contact involving
+a predicate unused by the certificates need not appear in the returned event list. It cannot
+invalidate a retained certificate without changing one of its certified signs.
+The output is
+therefore a complete partition for collision classification, rather than a claim to list every contact
+in every development. Adjacent cells can also have identical grids despite a retained sign event;
+the output distinguishes the full certificate partition from its essential status changes.
+17.4
+Algebraic root ordering and contact decisions
+Each positive algebraic event is stored as a squarefree rational defining polynomial and a
+rational isolating interval containing exactly one root. Disjoint isolating intervals order their
+roots. For overlapping intervals from different polynomials, their polynomial gcd and a Sturm
+count in the intersection determine whether the same root is represented. Equal roots are
+merged using the gcd polynomial and the intersection of their intervals. Distinct roots are
+separated by refinement.
+This is necessary because two unrelated orientation predicates can vanish at the same parameter.
+Treating their overlapping numerical approximations as distinct would create artificial cells;
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 102 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+92
+treating nearby distinct roots as equal could hide an interval of overlap. Neither decision is
+made with a floating-point tolerance.
+At an algebraic event, the program does not infer validity from the neighboring intervals.
+Boundary contact is permitted, and an event can differ from either neighboring status. It reevaluates the full contact-aware separating-axis certificates at that exact algebraic parameter.
+The decimal event approximations in the JSON output are reading aids only; the polynomial
+and rational isolator determine the value.
+17.5
+Polynomial arithmetic and auditable accelerations
+The polynomial helper uses exact arithmetic throughout. Its accelerations preserve a readily
+checkable relation to the elementary algorithms in Appendix B.
+For polynomial gcds, modular images and rational reconstruction propose a candidate. Acceptance requires exact divisibility of both input polynomials, together with the modular degree
+bound that excludes a larger common divisor. An unlucky prime cannot silently change the
+result. If the reconstruction is insufficient, the large-input branch gathers more primes. Small
+inputs use a separate exact primitive-integer remainder branch.
+The Sturm implementation uses an integer subresultant polynomial remainder sequence with
+exact sign-preserving rescaling. Normalizations multiply a Sturm polynomial only by a positive
+scalar, preserving the variation count. To evaluate an integer polynomial p of degree d at a
+rational point a/b, b > 0, the helper evaluates the integer bdp(a/b) by homogeneous Horner
+arithmetic. This has the same sign as p(a/b) and avoids repeated rational gcd reductions. A
+coefficient-based dyadic bound encloses all roots before interval subdivision.
+None of these optimizations weakens a sign test into an approximate one. The independent
+scalar implementation remains useful for checking small polynomial identities and remainder
+chains. Tests also compare filtered and unfiltered sign evaluation, including exact zeros and a
+cancellation too small for the initial interval filter to decide.
+17.6
+Executable interfaces and retained evidence
+From the package root, a sampled symbolic comparison can be run with
+1
+python source/geometric_phases.py \
+2
+examples/tiny_coaxial_nonmonotone.json \
+3
+--output data/symbolic_samples.json
+The default samples are t = 1, 4, 16, corresponding to the original multipliers λ = 1, 2, 4.
+They reproduce the exact 27, 25, 27 pattern. This command checks the symbolic geometric
+construction at those samples; it is not a full phase computation.
+For a complete positive-height partition, use
+1
+python source/geometric_phases.py \
+2
+examples/cyclic_diamond_phases.json --phases \
+3
+--output data/my_geometric_phases.json
+The supplied cyclic diamond is a deliberately small-rank complete example. Its geometric allheight result is already known within this monograph; it provides an independent invariant for
+testing the full symbolic pipeline. Applying the same command to another admissible rational
+geometry invokes the general algorithm, with potentially much greater resource requirements.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 103 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+93
+An optional --cache-dir saves per-predicate event work and allows an interrupted computation to reuse its own trusted cache. Reproduction from an empty directory or without that
+option recomputes the exact event data. A cached file is not a substitute for an independent
+mathematical certificate check if it has been edited externally.
+The JSON result stores the square-class basis, catalog sizes, refinement rounds, event polynomials, rational cell samples, exact event isolators, collision grids and the state-pair sign certificates
+used to justify each decision. The essential_events list retains only parameters at which the
+left-cell, event-point and right-cell grids are not all identical. The complete output preserves
+the finer certificate partition as well.
+The distributed verification record separates three different claims: the written proof of the
+general algorithm; finite comparisons of symbolic classifications with the independent fixedheight engine; and completed full-phase executions on the stated fixtures. In particular, an
+expensive computation that has not completed is not promoted to a measured full-height result.
+This separation keeps the reproducibility package usable while stating exactly what its retained
+outputs establish.
+17.7
+What implementation changes about the remaining problem
+For a fixed rational horizontal geometry and fixed height ratio, the question “does every positive
+height admit at least one valid double-fan cut?” is now executable as a finite exact decision
+problem: compute the phase partition and check whether every returned grid family contains
+a zero collision count. This decides one input family. A different quantifier order asks whether
+one fixed labelled cut works at all heights; that is decided by intersecting the valid-triple sets
+over all open cells and event points. The output records both conclusions separately. Neither
+calculation is a proof that all horizontal geometries have the corresponding property.
+The original-height theorem of Chapter 8 often bypasses that large calculation. If either cap
+has a universally supporting seam, the geometry supplies a valid cut immediately. Outside that
+class, phase classification can locate and certify the exact parameter intervals on which particular cuts work. A universal continuation principle linking different geometries or neighboring
+cells remains a separate mathematical target.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 104 ---
+
+Chapter 18
+A complete exact portrait of
+nonmonotonicity
+The earlier three samples established that a particular labelled cut can be valid, become overlapping, and become valid again as both heights increase. The completed symbolic calculation
+determines every cut at every positive height for that same family. It supplies two exact transition values, includes their contact states, and identifies the cuts that remain valid throughout
+the entire deformation.
+18.1
+The family and its complete classification
+Take the counterclockwise equatorial triangle
+q0 = (−7, −2),
+q1 = (12, −2),
+q2 = (−11, 2),
+with apices
+Uλ = (0, 0, 7λ),
+Dλ = (0, 0, −λ),
+λ > 0.
+The origin lies strictly inside the triangle. Consequently every member is a strictly convex
+planar-equator bipyramid. The common height deformation is an invertible linear map of the
+original polyhedron for every positive multiplier.
+Let t = λ2. A labelled cut is a triple (j, k, l) ∈{0, 1, 2}3: j is the uncut equatorial hinge qjqj+1,
+and k, lare the upper and lower spoke-seam vertices. All indices are taken modulo three. In
+the collision arrays, row a and column b correspond to k = j + 1 + a and l= j + 1 + b modulo
+three. For the exceptional hinge j = 2, the row and column indices therefore coincide with the
+actual seam indices.
+Theorem 18.1 (Computer-assisted complete height portrait). Let α < β be the two roots
+specified by the polynomial and isolators below, and put λ−= √α, λ+ = √β. The number of
+nonoverlapping labelled double-fan cuts is
+N(t) =
+(
+25,
+α < t < β,
+27,
+0 < t ≤α or t ≥β.
+Exactly the cuts
+B = {(2, 1, 0), (2, 2, 0)}
+overlap, and each does so precisely on the open interval (α, β) in t, equivalently (λ−, λ+) in λ.
+All other 25 labelled cuts are valid for every positive height. Both exceptional cuts are valid at
+both critical endpoints.
+94
+
+
+--- Page 105 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+95
+Boundary contact is allowed under the monograph’s convention; the forbidden condition is an
+intersection of face interiors. Thus the endpoint values N(α) = N(β) = 27 are part of the
+theorem. They are determined by exact algebraic evaluation.
+25
+26
+27
+Valid labelled cuts
+27 valid
+25 valid
+27 valid to infinity
+λ −
+λ +
+0
+1
+2
+3
+Common height multiplier λ > 0
+Other 25
+Exceptional 2
+overlap
+valid for every positive height
+A complete exact height portrait
+Exceptional labelled cuts: (2, 1, 0) and (2, 2, 0)
+Critical multipliers: 1.079882045 and 2.050413756.  Both contact endpoints have 27 valid cuts.
+Figure 18.1: The complete height portrait. Filled markers on the upper level include both
+critical contact parameters. Open markers on the lower level exclude them from the overlap
+interval. The lower bands distinguish the two exceptional labelled cuts from the 25 cuts valid
+at every positive height. The final valid interval continues to infinity.
+18.2
+Exact critical values
+Both transitions are roots of the integer polynomial
+P(t) =
+12
+X
+i=0
+citi,
+whose coefficients are listed in Table 18.1. This is a degree-12 defining polynomial; the root
+isolators identify the required algebraic numbers without requiring a minimal-polynomial assertion.
+Each of the following open rational intervals contains exactly one root of P, as certified by an
+exact Sturm count:
+597
+512 < α < 4777
+4096,
+4305
+1024 < β < 17221
+4096 .
+These isolators, together with the complete coefficient table, specify the critical values exactly.
+Refining them by rational arithmetic gives
+α ≈1.1661452310986504111619,
+β ≈4.2041965711628762974252,
+λ−≈1.0798820449931790634420,
+λ+ ≈2.0504137560899449587523.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 106 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+96
+Table 18.1: Exact coefficients of the common critical polynomial, in increasing degree order.
+i
+ci
+0
+265660841879575161024263727845376
+1
+5658335331735829401847714545524736
+2
+11439599661542873600358354668670976
+3
+-192900301496682134889340966568678784
+4
+420024125456131292101612338674857152
+5
+-376613869973465884405739597930441648
+6
+163491518426485890288484774612330581
+7
+-36405891750065708100273178931676627
+8
+4858626433708339231138834984838497
+9
+-595906304614103360845378949204973
+10
+67258286342752243433922168205878
+11
+-3878941532647161072796095318444
+12
+76919257633520255618870284536
+The accompanying summary stores rational enclosures for all four values with width less than
+2−80. At each value, both enclosure endpoints round to the displayed 22-place decimal. Outward dyadic square-root bounds certify the multiplier enclosures from the t-isolators.
+The polynomial arises from catalog predicate 246 after positive-factor removal and has eight
+positive roots. The complete collision classification has exactly two essential transitions, specified by the displayed isolators. A further root of P may represent a harmless event for another
+predicate; root membership alone does not identify a collision-grid change.
+18.3
+Finite certificate proof
+Computer-assisted proof of Theorem 18.1. Apply Algorithm 17.3 to the stated rational family.
+The six affine radicands have square-class rank six. The two-placement construction produces
+75 cross-cap state pairs and a catalog of 302 canonical orientation predicates.
+Certificate
+refinement processes 179 catalog predicates. Its five rounds have respectively
+(1, 108), (43, 53), (98, 15), (118, 3), (123, 0)
+as the ordered pairs “current open cells, newly selected predicates.” The final zero confirms
+that every certificate used on an open cell has all its relevant positive zeros accounted for.
+The completed report contains 123 open cells and 122 exact event points. Every record gives
+collision grids reconstructed from the full collection of state-pair separating-axis certificates.
+Theorem 17.4 extends each sample’s certificate over its entire open cell and treats every event
+point by exact algebraic signs.
+Hence these 245 records classify the whole domain (0, ∞),
+including its unbounded tail.
+Inspection of all records gives two essential changes, at event indices 22 and 44 under zero-based
+indexing. Their common defining polynomial and isolators are precisely those displayed above.
+Before the first and after the second, every collision grid is zero. Strictly between them, the
+only positive entries are rows 1 and 2 of column 0 for hinge 2, corresponding to the two triples
+in B. At both essential event points every grid is zero.
+More explicitly, 22 open-cell records and 21 event-point records have exactly those two invalid
+triples. The remaining 101 open-cell records and 101 event-point records have no invalid triple.
+The figure-generation script checks this pattern against every retained record and checks that
+the intersection of all valid-triple sets has the 25 claimed members. The completeness theorem
+then gives the displayed piecewise rule and every asserted cut-level statement.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 107 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+97
+This proof uses the general exact algorithm and its retained finite output.
+The certificate
+file is an essential part of the computer-assisted argument.
+The preceding polynomial and
+isolators give a compact exact description of the result, while the state-pair certificates supply
+the geometric decisions that establish it.
+An independent replay with the fixed-height classifier reproduces all 123 rational open-cell
+classifications: 3,321 labelled-net entries and 9,225 state-pair decisions.
+It also verifies the
+critical isolators by Sturm counts. The replay checks the 122 stored algebraic-event grids for
+consistency with the claimed pattern; it does not independently recompute their geometric
+signs. The endpoint claims in the theorem are supplied by the primary exact algebraic phase
+computation.
+The two quantifier statements are distinct. Every positive height admits a valid cut, and there
+are also 25 fixed labelled cuts that work at every positive height. For a triangular bipyramid,
+all-height existence already follows from the classical star-unfolding corollary in Chapter 9. The
+present computation determines the entire labelled family, its precise loss-and-recovery interval,
+and its full set of permanent survivors.
+18.4
+Reproduction and scope of the evidence
+The full certificate report is data/tiny_complete_phases.json. A fresh computation from the
+package root is invoked by
+1
+python source/geometric_phases.py \
+2
+examples/tiny_coaxial_nonmonotone.json --phases \
+3
+--output data/tiny_complete_phases.json
+The optional event-cache mechanism can reuse previously computed exact event data. The
+retained completed run used that mechanism: its runtime field excludes work performed before
+the resumed run. It therefore does not measure a fresh end-to-end execution, and no speed
+claim is based on it.
+The figure and refined numerical summary can be regenerated with
+1
+python source/make_complete_phase_figure.py \
+2
+--report data/tiny_complete_phases.json \
+3
+--out-dir figures \
+4
+--summary data/tiny_complete_phase_summary.json
+The summary includes the defining polynomial, original and refined rational isolators, multiplier
+enclosures, record counts, exceptional triples, and a SHA-256 digest of the input report. The
+plotting script uses floating-point positions only to draw the already-certified phase diagram.
+The separate rational-cell replay is available as
+1
+python source/test_complete_phase_certificate.py \
+2
+--input data/tiny_complete_phases.json \
+3
+--out data/complete_phase_replay.json
+The result replaces a three-sample witness by a complete exact parameter classification for one
+rational family. It disproves monotonicity for the two specified labelled cuts and shows exactly
+how validity returns. The unrestricted question for all rational horizontal geometries remains
+governed by the scope distinctions made elsewhere in this monograph.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 108 ---
+
+Chapter 19
+Exact examples and the obstruction
+to monotone stretching
+19.1
+Why a sufficient height theorem needs counterexamples
+An eventual-unfoldability theorem supplies a safe region of parameter space. It does not describe every route into that region. In particular, a proof that all double-fan unfoldings are
+valid after sufficiently strong vertical stretching does not imply that stretching continuously
+improves every unfolding. This chapter establishes the distinction with explicit rational geometries and exact classifications. The central example is a triangular bipyramid whose two apices
+lie on the same vertical line through a strict interior point of its equator. At three successive
+heights, all twenty-seven labelled double-fan unfoldings are valid, then two overlap, then all
+are valid again. Thus the obstruction already occurs with the smallest possible strictly convex
+equator.
+The examples serve different logical purposes. A finite counterexample is sufficient to disprove
+a universal monotonicity assertion.
+A collection of successful unfoldings cannot prove the
+universal existence conjecture.
+A near-contact instance can show that a specified interval
+precision is insufficient, but cannot establish exact tangency. These distinctions govern both
+the claims below and the interpretation of the accompanying files. Every reported overlap is a
+positive-area intersection of open face interiors. Boundary contact alone is allowed.
+Write the equator as an ordered, counterclockwise polygon Q = (q0, . . . , qn−1). Face i of either
+cap contains the edge qiqi+1, with indices understood modulo n. A double-fan unfolding retains
+equatorial hinge j, cuts the upper spoke at vertex k, and cuts the lower spoke at vertex l. For
+the collision grids used here, row a and column b mean
+k = (j + 1 + a) mod n,
+l = (j + 1 + b) mod n.
+There are n3 labelled choices. Counts in this chapter refer to these choices, rather than to
+shapes modulo planar congruence or to all possible spanning cut trees of the polyhedron.
+19.2
+A small coaxial counterexample to monotonicity
+Consider the integer equator
+Q =
+ (−7, −2), (12, −2), (−11, 2)
+ 
+(19.1)
+and the one-parameter pair of apices
+Uλ = (0, 0, 7λ),
+Dλ = (0, 0, −λ),
+λ > 0.
+(19.2)
+98
+
+
+--- Page 109 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+99
+The common horizontal projection is the origin. Its oriented edge tests are 38, 2, and 36, all
+strictly positive. The equator has twice-area 76. Consequently the origin lies strictly inside Q,
+and the segment joining the apices crosses the equator interior for every positive λ. These are
+genuine strictly convex bipyramids throughout the deformation; no apex passes through the
+equator and no equatorial face degenerates.
+Both apex projections remain interior. Therefore all developed equatorial turns have positive
+sign, independently of height. The phenomenon below cannot be attributed to an exterior
+projection or a change in the sign of local equatorial turning. Its cause is the global relative
+placement of faces after the two caps have been slit and developed.
+Exact nonmonotonicity theorem.
+For the family in (19.1)–(19.2), the numbers of valid
+and overlapping double-fan unfoldings are
+λ
+Valid
+Positive-area overlap
+Unresolved
+1
+27
+0
+0
+2
+25
+2
+0
+4
+27
+0
+0.
+Hence neither the number of valid double-fan unfoldings nor the assertion that every doublefan unfolding is valid is monotone under common vertical stretching. The feasible set of an
+individual cut can also fail to be an interval in the stretch parameter.
+The word “minimal” has one precise meaning here: a strictly convex polygon has at least three
+vertices, and this example uses three. No claim is made that its coordinates, height ratio, or
+number of failing cuts are optimal among all counterexamples.
+19.2.1
+The entire failure is one collision rectangle
+At λ = 1 and λ = 4, all three hinge collision matrices are the zero 3 × 3 matrix. At λ = 2,
+hinges 0 and 1 still have zero collision matrices, while hinge 2 has
+C2 =
+ 
+ 
+0
+0
+0
+1
+0
+0
+1
+0
+0
+ 
+ .
+(19.3)
+Thus the two failing labelled choices are (j, k, l) = (2, 1, 0) and (2, 2, 0). Every other labelled
+choice remains valid at this height. For both failures, the only overlapping face pair consists of
+upper face 0 and lower face 0.
+In the two-state representation, the overlapping pair has upper state 1 and lower state 0.
+Relative to hinge 2, face 0 changes state at row or column threshold 1.
+Its upper state 1
+therefore applies to rows 1, 2, while its lower state 0 applies only to column 0. The single strict
+face-state collision generates exactly the two-cell rectangle in (19.3). No cancellation, parity
+inference, or estimate of overlap area enters this count.
+This is also a compact algebraic obstruction. The nonzero collision matrix has rank one: it
+is the outer product of (0, 1, 1)T and (1, 0, 0). A very small collision representation can still
+appear and disappear during a geometric deformation. Low interaction rank alone therefore
+provides no monotonicity principle.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 110 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+100
+19.2.2
+Exact arithmetic behind the classification
+The squared equatorial edge lengths are 361, 545, and 32. The three squared spoke lengths in
+the upper cap are
+53 + 49λ2,
+148 + 49λ2,
+125 + 49λ2,
+and those in the lower cap are
+53 + λ2,
+148 + λ2,
+125 + λ2.
+These small expressions provide a direct reconstruction of the exact inputs. For a cap, let ri
+denote its squared spoke lengths and let ei denote the squared equatorial edge lengths. The
+development uses
+ci = ri + ri+1 −ei,
+gi = 4riri+1 −c2
+i ,
+and complex step factors (ci + i√gi)/(2ri). Translation and normalization send the retained
+hinge to the unit interval, and the lower cap is reflected. Thus every coordinate and every
+separating-axis determinant belongs to a finite algebra generated by square roots of positive
+integers after clearing denominators.
+The complete exact backend was invoked for all 75 face-state pairs at each of the three heights.
+It recorded 75 separated pairs at λ = 1, 74 separated pairs and one overlapping pair at λ = 2,
+and 75 separated pairs at λ = 4.
+The two-state rectangle rule then gives the full twentyseven-net classification. The archived exact certificate contains every selected separating axis
+or complete overlap witness.
+For the decisive face pair, there is a particularly short sign certificate. At λ = 1 and λ = 4,
+upper edge 1 has positive own-side sign, while all three lower vertices have negative signs. That
+line strictly separates the two triangles. At λ = 2, the six edge-axis records are
+Source triangle
+Edge
+Own sign
+Signs of opposite vertices
+Upper
+0
++
+(+, +, +)
+Upper
+1
++
+(−, +, −)
+Upper
+2
++
+(+, +, +)
+Lower
+0
+−
+(+, +, −)
+Lower
+1
+−
+(+, −, +)
+Lower
+2
+−
+(−, −, −).
+On every axis, an opposite vertex lies strictly on the source triangle’s interior side.
+The
+separating-axis theorem therefore certifies positive-area overlap. None of these decisive signs
+is zero. This strict separation–overlap–separation sequence is not an artifact of an unresolved
+tangency or a floating-point tolerance.
+19.2.3
+What the theorem excludes
+A proposed algorithm cannot safely assume that each cut has one transition from invalid to
+valid as height increases. It cannot infer that all intermediate heights are safe merely because
+two endpoint heights are safe. It also cannot infer a nondecreasing count of valid cuts from the
+fact that the two apex heights increase together. The example disproves all three assertions
+with the same five-vertex polyhedron family.
+An eventual safe half-line remains entirely compatible with this result. Here R2 = 148 for both
+projections. The positive-kernel theorem in this monograph gives the sharper safe tail
+λ ≥23
+√
+148
+25
+,
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 111 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+101
+whose first sufficient integer multiplier is 12.
+The integer threshold is exact: 112 · 625 <
+529 · 148 < 122 · 625. For comparison, the older general 9R certificate first applies at integer
+multiplier 110 and dyadic multiplier 128. Exact checks also found all twenty-seven nets valid
+at multipliers 8, 16, 32, 64, 128. The finite checks before the sharper certified threshold do not
+turn the entire interval between them into a proved safe interval.
+The example does not refute the existence of at least one valid double-fan unfolding.
+At
+the failing sample height there are still twenty-five valid choices. Nor does it refute the fourendpoint-cut conjecture: the nonzero matrix in (19.3) leaves three of its four corner cells valid.
+A descent argument which allows changing cuts might still succeed, but it would need an
+additional theorem controlling such changes.
+λ = 1
+λ = 2
+λ = 4
+Common vertical stretch
+0
+9
+18
+27
+Labelled double-fan choices (27 total)
+27
+All valid
+25
+2
+Two overlaps
+27
+All valid
+Nonoverlapping
+Positive-area overlap
+All-net validity is not monotone
+Exact classifications of a coaxial triangular bipyramid
+Q = ((−7, −2), (12, −2), (−11, 2)),
+Uλ = (0, 0, 7λ),
+Dλ = (0, 0, −λ)
+Figure 19.1: Exact classifications at the three displayed stretch factors. The bars report sampled heights only; they do not classify the open intervals between them.
+19.3
+An exterior-projection stress example
+A complementary example shows the practical scope of the all-net height certificate. Take
+Q =
+ (99, 16), (14, 41), (−7, 41), (−22, 39),
+(−87, −15), (−72, −31), (6, −50), (69, −41)
+ 
+,
+with U = (−2000, −215, 100) and D = (2000, 215, −100).
+Both projections lie outside the
+positive-turn kernel. Their exact turn-sign masks are
+(+, +, +, −, −, −, −, +),
+(−, −, −, +, +, +, +, −).
+The masks do not change when the heights are stretched. Therefore this family cannot enter
+the hypothesis of the earlier positive-turn-kernel theorem simply by making its apices higher.
+The initial bipyramid has 160 valid and 352 overlapping labelled unfoldings. The corresponding
+per-hinge valid counts are (32, 8, 8, 32, 32, 8, 8, 32). Exact classifications along common vertical
+stretching give
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 112 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+102
+−15
+0
+15
+−15
+0
+15
+30
+Full six-face net
+U
+D
+λ = 1  |  27/27 valid
+−15
+0
+15
+−15
+0
+15
+30
+U
+D
+λ = 2  |  25/27 valid
+−15
+0
+15
+−15
+0
+15
+30
+U
+D
+λ = 4  |  27/27 valid
+7.04
+7.06
+7.08
+Developed coordinate x
+0.585
+0.600
+0.615
+Local coordinate y
+Strict separation
+9.26
+9.28
+9.30
+9.32
+Developed coordinate x
+0.855
+0.870
+0.885
+Positive-area overlap
+12.5
+15.0
+17.5
+Developed coordinate x
+−1.5
+0.0
+1.5
+Strict separation
+A fixed cut becomes overlapping, then separates again
+Hinge j = 2; upper seam k = 1; lower seam l = 0. The highlighted faces are U0 and D0.
+Status labels are exact. Coordinates and shaded intersections are floating-point illustrations; local zoom scales differ.
+Upper face U0
+Lower face D0
+Illustrated intersection
+Other faces
+Figure 19.2: The fixed cut (j, k, l) = (2, 1, 0) and its decisive upper/lower face pair. Top panels
+share a common scale; bottom panels use separately labelled local zooms. Status labels come
+from exact signs. Floating-point coordinates are used only to render the illustration. The
+middle pair has a positive-area intersection.
+λ
+Valid
+Overlapping
+1
+160
+352
+2
+160
+352
+4
+165
+347
+8
+332
+180
+16
+512
+0
+32, 64, 128, 256
+512 at each sample
+0.
+All these classifications have zero unresolved predicates.
+The squared projection radii are
+4 459 162 and 4 408 469. The first integer multiplier satisfying both 9R inequalities is 191; the
+first sufficient power of two is 256. Thus the theorem gives a conservative certificate, while
+direct enumeration can establish success at smaller specified heights.
+This example is useful for visualization because only eight of the sixty-four seam pairs at
+hinge 1 are initially valid.
+Its full collision grid becomes zero after certified stretching.
+It
+illustrates how extensive initial overlap can disappear even while negative local turn signs
+remain. The distinction from the coaxial counterexample is deliberate: this particular sampled
+sequence improves monotonically, but the preceding example proves that such behavior cannot
+be assumed universally.
+The initial exploratory search once reported an incorrect lower valid-net count for a related,
+larger-coordinate geometry.
+That floating-point result was rejected after exact verification.
+The data used here are the corrected integer example and its exact results. No exploratory
+numerical count is used as a theorem premise or a certificate.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 113 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+103
+19.4
+A genuine finite-precision failure near contact
+The complete classifier has a second role besides recording counterexamples: it distinguishes
+geometric uncertainty from actual overlap. To exercise that distinction on a real bipyramid,
+consider the auxiliary coaxial family
+Q = ((0, 0), (50, 0), (−19, 14)),
+Uλ = (20, 6, 5λ),
+Dλ = (20, 6, −2λ).
+Its common projection has strict edge determinants 300, 6, and 394. The three-point classification is again 27, 25, and 27 valid nets at λ = 1, 2, 4. Its failing face-state pair has the same
+index pattern as in the small example.
+Starting with the separated sample λ = 1 and overlapping sample λ = 2, exact-sign bisection
+produced a dyadic bracket of width 2−270. At every step, an outward-rounded 768-bit calculation decided the chosen triangle pair strictly. The upper bracket endpoint was retained as a
+rational, strictly overlapping input. Its numerator and denominator, all cleared-denominator
+integer coordinates, and both endpoint classifications are stored in the accompanying data.
+At this rational endpoint the original interval-only classifier behaves as follows:
+Bits
+Valid nets
+Overlap nets
+Unresolved nets
+Unresolved pairs
+80
+25
+0
+2
+1
+192
+25
+0
+2
+1
+384
+25
+2
+0
+0
+768
+25
+2
+0
+0.
+The total classifier, started at 80 bits, makes 74 interval decisions and invokes its exact algebraic
+fallback for precisely one face-state pair. That fallback certifies overlap, recovering 25 valid
+and two overlapping nets without an unresolved result. Its answer agrees with the separate
+higher-precision interval classifications.
+This is an exact rational near-contact example, not an exact-contact example. The decisive
+overlap signs are nonzero, and sufficiently high interval precision eventually resolves them.
+The data establish a concrete failure of fixed precision and a successful application of the
+fallback. They do not establish that interval refinement would fail forever on this particular
+geometry.
+The totality theorem for exact zero predicates must rest on the algebraic sign
+argument elsewhere in the monograph.
+The separation between these claims matters operationally. Replacing an unresolved predicate by “disjoint” would falsely certify two overlapping nets in this example.
+Replacing it
+by “overlap” would avoid that error here but could reject valid boundary-contact configurations elsewhere. A sound implementation retains uncertainty until it has either a separating
+certificate or a complete overlap certificate.
+19.5
+Finite transition structure without monotonicity
+The counterexample does not imply arbitrary oscillation for one fixed finite polyhedron. There
+is a separate algebraic reason that its stretch parameter has only finitely many combinatorially
+distinct open regimes. This observation provides a better conceptual model for continuation
+than an assumed single safe-height threshold.
+Fix rational equatorial coordinates, rational apex projections, and positive rational initial
+heights. Each squared spoke length under common stretching is a polynomial in λ2. Each
+Gram radicand in the exact development is also polynomial in that parameter and remains
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 114 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+104
+strictly positive for λ > 0, because every triangular face is nondegenerate. Every developed
+coordinate, and hence every orientation determinant used by a separating-axis test, is therefore
+an algebraic function of λ obtained by rational operations and finitely many positive square
+roots.
+Consider the actual field extension of Q(λ) generated by these functions, with algebraic dependencies among radicals removed. An orientation determinant which is not identically zero
+is a nonzero field element. Its field norm is a nonzero rational function of λ. Whenever that
+determinant vanishes at a positive parameter where the development is defined, the numerator
+of the norm vanishes. A nonzero polynomial has finitely many real roots. Consequently each
+nonidentically-zero determinant has finitely many positive zeros. Identically zero determinants
+are treated as fixed exact equalities and need not generate spurious events.
+There are finitely many face-state pairs and finitely many edge-axis predicates for a fixed
+equator. Their combined exceptional parameter set is finite. On each complementary open
+interval, every relevant strict sign is constant, and therefore every collision matrix and every
+net classification is constant.
+At the exceptional parameters themselves, weak inequalities
+and exact equality handling determine whether boundary contact is permitted. The feasible
+stretch set of a fixed cut is thus a finite union of intervals and possibly isolated points. The
+same statement holds for the set where all cuts are valid.
+This argument is a structural theorem, not a claim that the accompanying code has constructed
+every transition value. A complete symbolic parameter atlas would require elimination, exact
+real-root isolation, and exact evaluation at the exceptional algebraic parameters. Its degrees
+and arithmetic cost can be large. The rational-input classifier supplied here solves individual
+instances and does not silently substitute for that additional parameter-analysis implementation.
+The small coaxial example forces at least two relevant events: one between the first strictly
+separated sample and the overlapping sample, and another before the later strictly separated
+sample. It therefore shows why a finite-event description must allow more than one transition.
+It also identifies what a continuation proof would have to control: which collision rectangles
+appear or disappear at each event, and whether some alternative seam choice remains available
+through the transition. Neither the finiteness of the event set nor eventual all-net validity alone
+proves that such a choice exists at every original height.
+19.6
+Reproduction and evidential scope
+The principal nonmonotonicity data are recorded in tiny_coaxial_nonmonotone_exact.json.
+They include the complete geometry, all hinge grids, exact face-state certificates, and results
+at additional sampled multipliers.
+The auxiliary family and near-contact construction are
+recorded separately, so their coordinates and numerical precision levels cannot be confused
+with those of the small integer counterexample.
+A minimal replay of the central theorem is:
+from total_geometry import classify_total
+q = [[-7, -2], [12, -2], [-11, 2]]
+for scale in (1, 2, 4):
+result = classify_total(
+q, [0, 0, 7*scale], [0, 0, -scale],
+force_exact=True, detail=True)
+print(scale, result['summary']['net_status'])
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 115 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+105
+The packaged script source/test_height_regressions.py replays these three forced-exact classifications together with the rational near-contact case at 80, 192, and 384 interval bits and with
+the total fallback. Compact, exact input geometries are supplied in the examples/ directory.
+A successful run writes data/height_regression_results.json, including the full hinge collision
+grids and fallback counters. It uses the local geometry modules and Python’s standard library.
+The companion figure script reads this successful regression output for all status labels and
+counts.
+Its planar developments and polygon clipping are floating-point illustrations only.
+The first figure displays the three exactly classified counts; its bars make no assertion about
+unsampled heights. The second shows the same fixed six-face net at the three heights, with
+local magnifications of the decisive pair. The top panels share a coordinate scale, while the
+magnifications label their own local scales. Neither shaded area nor apparent visual clearance
+is used in the proof.
+The exact backend may use certified interval filters to determine the sign of an algebraic
+expression before invoking recursive norm elimination. The option shown forces construction
+through that exact representation; it does not assert that every determinant needs the most
+expensive branch. The stored method and counters make that distinction inspectable.
+For a positive overlap, the evidence consists of strict interior-side witnesses on every candidate
+separating axis. For a valid net, every cross-cap face pair has a weak separating axis, while
+the single-cap fan simplicity is supplied by the convex-apex argument. For the monotonicity
+counterexample, the complete zero collision matrices at two heights and the explicit nonzero
+matrix at the intermediate height are the decisive objects. Additional successful samples provide context but are not needed to disprove monotonicity.
+No finite example in this chapter excludes all double-fan cuts of an original convex bipyramid.
+No example excludes every spanning edge-cut tree of a convex polyhedron.
+The universal
+original-geometry existence question and the four-endpoint proposal consequently remain open
+here. What is established is a specific barrier to a tempting proof strategy: vertical stretching
+can create overlap before it removes it, even with a fixed interior apex axis, positive developed
+turn signs, integer coordinates, and the minimum admissible number of equatorial vertices.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 116 ---
+
+Chapter 20
+Verification design, exact evidence,
+and corrections
+20.1
+What the tests are intended to detect
+A research package should make its finite evidence as explicit as its theorems. The tests here
+target four distinct risks: a sign or orientation error in the development; a lost hypothesis
+in a sufficient theorem; a false equality or false nonzero verdict caused by arithmetic; and an
+incorrect reconstruction of seam choices from face states. Different checks address these risks
+through different formulas.
+The geometric certificates evaluate theorem hypotheses using squared radii and exact cap-turn
+signs. The interval replay instead develops faces and tests their intersections. The supportingseam audit compares the new cone-angle endpoint criterion with exhaustive hinge-support
+orientations. The total algebra audit forces a different exact representation of developed coordinates and compares full collision-count grids. Agreement of these routes is useful because
+they do not all reduce safety to the same sufficient inequality.
+The fixed-height geometry is exact throughout the asserted audits. Integer determinants validate the inputs; square roots are enclosed by outward dyadic intervals or represented algebraically; signs are accepted only when proved. Floating-point values are used for plotting
+and for clearly labelled approximate descriptive constants. They do not assign the valid or
+overlapping verdicts reported in the tables.
+20.2
+The unrestricted certificate audit retained from the preceding work
+The complete 9R theorem was tested on 96 explicitly retained geometries. The new 43/5 unrestricted theorem has a smaller sufficient threshold, so the old certificate-positive cases remain
+a valid subset of its covered inputs. They are historical exact replays of those coordinates, not
+a new threshold-specific experiment.
+Suite
+Shapes
+Valid nets
+Overlap
+Unknown
+Adversarial and control inputs
+82
+47,889
+0
+0
+Previously difficult inputs
+13
+6,278
+0
+0
+Both 9R inequalities at equality
+1
+64
+0
+0
+Total
+96
+54,231
+0
+0
+106
+
+
+--- Page 117 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+107
+These classifications used 194,301 compressed face-state pair tests at 192 fractional bits. Sixtyfive inputs have a negative cap turn and lie outside the positive-turn class. The difficult cases
+include very unequal heights, strongly exterior projections, elongated equators and crossing
+points close to the boundary. The smallest sufficient integer stretches in that group range from
+five to 690764. Those values describe the conservative sufficient test, not the first heights at
+which the actual nets become valid.
+The equality witness is
+Q = ((10, 0), (0, 10), (−10, 0), (0, −10)),
+U = (20, 0, 270),
+D = (0, 0, −90).
+Its crossing point is (5, 0), its radii are RU = 30, RD = 10, and the upper projection lies
+outside the positive-turn kernel. Both old inequalities hold exactly. All 64 cuts were separately
+classified as valid.
+This checks a non-strict height boundary without relying on a hidden
+numerical slack in the certificate.
+20.3
+The fixed-seam and complete-seam audits
+The farthest-spoke audit contains 60 geometries and 359 nets, one per hinge with the same
+selected upper and lower seams. It checked all 35,189 unordered face pairs, including 18,827
+cross-cap and 16,362 same-cap pairs.
+All were disjoint.
+The corresponding 718 cap/hinge
+support tests and 4,930 nonanchor support signs were strictly positive. Nine shapes have both
+projections outside the equator but inside its positive-turn kernel, and 34 shapes select different
+upper and lower farthest seams.
+The new complete-seam audit uses those same original geometries to test every possible seam
+rather than just a selected farthest one. It compares the exact algebraic endpoint criterion
+with an exhaustive support matrix over all hinges. There are 120 caps, 718 cap seams, 4,930
+seam/hinge developments and 37,654 nonanchor support predicates. Every classification agrees
+in both directions: every predicted supporting seam supports every hinge, and every rejected
+seam has an actual certified support failure.
+For the 23/25 threshold audit, each original horizontal geometry is retained and the heights are
+replaced by the smallest positive integers satisfying 625H2
+A ≥529R2
+A. The resulting crossing
+condition is revalidated rather than assumed. All 18,827 labelled nets are valid, with 65,807
+separated cross-cap state pairs.
+A second exhaustive support replay confirms the all-seam
+conclusion. Twenty-five certified caps have Ω> π, so these runs specifically exercise the new
+missing-sector completion argument beyond the simpler small-cone proof.
+The repeated number 18,827 occurs in two different roles: it is the number of cross-cap pairs
+in one selected-seam audit and the number of labelled nets in the transformed-threshold audit.
+The data retain their separate meanings. They must not be silently added as if they counted
+the same kind of object.
+20.4
+Exact algebra and deformation regressions
+The new scalar sign tests include dependencies, exact zero identities and a Pell-equation cancellation too small for the fixed 80-bit sign filter.
+The geometry backend is forced on 118
+labelled nets and 346 compressed state pairs, and complete collision grids agree with the independent interval replay. Fraction-string normalization reproduces a uniformly scaled input
+exactly; binary floats and booleans are rejected.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 118 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+108
+The small coaxial example is independently forced through exact algebra at the three decisive
+heights. It produces 27 valid, then 25 valid, then 27 valid nets. The unique bad state pair at
+the middle height has strict interior-side witnesses on all six separating axes. At the two outer
+heights it has a strict separating edge. Therefore neither contact convention nor rounding can
+explain the change.
+The rational near-contact example has one state pair unresolved by interval development at
+both 80 and 192 bits. That uncertainty propagates to exactly two seam-grid entries. At 384
+and 768 bits the interval engine certifies the two overlaps. The total classifier at 80 bits makes
+74 interval decisions and one exact fallback, and returns the same complete classification with
+no unresolved nets. This tests the intended practical interaction between the two arithmetic
+routes.
+The near-contact input is not claimed to be an exact non-anchor tangency. Its decisive determinant is nonzero. Its purpose is to show that a fixed interval budget can be insufficient
+on a valid rational input and that the total fallback resolves the actual geometry. Exact zero
+handling is proved generally and exercised separately by scalar dependencies, exact hinge identities and the genuine non-anchor support contacts in Chapter 7. Eight cap classifications cover
+86 exact seam/hinge developments and 290 nonanchor signs, including five exact zeros. The
+endpoint-equality fixture is also classified with filtering disabled, requiring four norm-recursion
+steps.
+20.5
+The phase demonstration and its boundary
+The standard-library phase module computes a complete sign-tree partition for selected scalar
+radical expressions, using exact polynomial arithmetic, gcd, Sturm root isolation and signs at
+algebraic roots. For
+G(t) =
+√
+t + 1 +
+√
+2t + 1 −3,
+the branch-tree construction records four candidate events; only 27 −6
+√
+19 is a zero of the
+positive branch. The genuine field norm is t2 −54t + 45. For
+F(t) = (t −1)(
+√
+8t + 2
+√
+2t),
+the outer formal conjugate product vanishes identically, while the full branch tree correctly
+detects the sign change at one. After dependency reduction, the true norm is −32t(t −1)2.
+These executions validate the scalar primitives and the dependency distinction. The general
+geometric implementation is now supplied in Chapter 17. Its additional tests compare complete
+collision grids at twelve rational samples on four varied geometries, covering 1,263 compressed
+state-pair decisions, and at four algebraic-root samples. A complete rank-one cyclic-diamond
+run has twelve open cells, eleven retained predicate events and no essential classification event:
+all 64 nets are valid throughout. These full-phase and sampled checks are recorded separately.
+20.6
+Correcting exploratory floating-point evidence
+One exterior eight-vertex stress example appeared during exploration to have only 80 valid
+nets at the original height.
+Exact replay showed that count was incorrect.
+The retained
+authoritative result is 160 valid and 352 overlapping nets out of 512. The discrepancy arose
+in a numerically sensitive development with large apex-to-hinge scale ratios; it is a concrete
+reason the project uses exact signs for research claims.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 119 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+109
+The current manuscript reports the exact counts and records the correction in its provenance
+notes. It does not treat a visually plausible drawing or a floating polygon-intersection result as a
+substitute for the exact engine. The same discipline applies to failed conjectures: a speculative
+endpoint-multiplicity claim is explicitly marked as disproved by its exact collision matrix, while
+the remaining four-corner existence conjecture is not declared false without a witness.
+20.7
+Reproducibility without overclaiming
+Every executed suite identifies its input coordinates, precision or exact backend, and result
+counts. Source files, audit outputs and figure generators are included. The main deterministic
+checks use the Python standard library; plotting is optional and uses NumPy and Matplotlib.
+The manuscript build is separate from the mathematical checks.
+The package is not a proof-assistant formalization, an exhaustive search over all rational bipyramids, or an independent scholarly priority certification. Those distinctions do not weaken the
+logical statements of the written proofs. They state what the artifacts establish and make
+it possible for another reader to inspect the exact path from input coordinates to each finite
+claim.
+20.8
+The original-height construction audit
+The new complete seam classifier and constructive theorem were tested on 152 cap inputs. Their
+exhaustive independent replay covers 9,152 seam–hinge combinations and 85,448 nonanchor
+support signs. All three construction branches occur: 66 nonnegative-turn caps, 59 negativeturn caps with cone angle at most π, and 27 negative-turn caps with larger cone angle. The
+paired construction certifies 75 original-height bipyramids, followed by 4,560 independent crosscap triangle-pair checks. Ten finite refinements of the explicit both-exterior family return the
+same witness (0, 0, 1). There are no unresolved decisions, and the deliberate support barrier
+correctly returns a theorem-domain failure rather than a negative unfolding verdict.
+A separately constructed replay uses 285 caps and 343 prescribed seams, checking 27,201 exact
+halfplane predicates. It covers 135 nonnegative-turn caps, 91 short-cone negative-turn caps and
+59 large-cone negative-turn caps. Sixteen triangular bipyramids also verify their 48 classical
+center-star cuts. The fixed adversarial examples force the radical engine on 346 compressed
+state pairs and six center-star cuts. These figures describe different suites and must not be
+added as a count of distinct geometries.
+The exact fixtures include the farthest-pair failure with 22 valid nets out of 27, the bothexterior triangular seed, the one-negative-turn endpoint obstruction, and the four-vertex
+disjoint-support barrier with all 64 nets valid.
+The retained coordinate files and independent replay programs make each distinction executable without referring to a predecessor
+manuscript.
+20.9
+Complete nonmonotone phases and independent cell replay
+The complete symbolic run for the triangular nonmonotone family has a joint square-class
+rank of six and a catalog of 302 distinct orientation numerators. Five adaptive rounds process
+179 predicates and produce 123 open cells and 122 retained event points. Exactly two events
+change the collision grids. Both are isolated roots of the same degree-12 integer polynomial;
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 120 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+110
+that polynomial has eight positive roots in total, so the rational isolators are an essential part
+of their definitions.
+An independent replay selects a rational multiplier whose square lies in each open cell and
+calls the fixed-height geometric engine.
+All 123 complete grids agree:
+3,321 grid entries
+and 9,225 compressed triangle-state decisions, with no unresolved comparison. The two critical isolators independently pass exact Sturm checks. This replay checks the retained algebraic event-point grids for consistency but does not independently regenerate their symbolic
+signs; the phase engine supplies those exact event decisions.
+The distinction is explicit in
+complete_phase_replay.json.
+The only intermittently overlapping labelled cuts are (2, 1, 0) and (2, 2, 0). They overlap strictly
+between the two critical parameters and are valid at both endpoints. All other 25 cuts are
+valid at every positive height. The full retained output contains the exact cells, event isolators,
+collision tables and state-pair certificates; a plot alone is not the evidence for this conclusion.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 121 ---
+
+Chapter 21
+Reproducing the results and using
+the package
+21.1
+A self-contained directory
+The companion archive contains one current project directory.
+Its root has the final PDF,
+a readable guide, a theorem ledger, a machine-readable manifest and launch scripts.
+The
+manuscript directory contains the editable master LATEX file and every included chapter. The
+source directory contains the exact mathematical software and tests. The examples directory
+contains compact input geometries; data contains the full retained audit outputs. Vector and
+raster figures are in figures, with plotting scripts in source. The provenance directory preserves
+the predecessor archives and the edition’s correction record.
+The current implementation imports local neutral module names. It does not require extracting
+a predecessor ZIP, locating an earlier conversation, or fetching a remote service to decide a
+geometry. The historical archives are supplementary evidence of how the work evolved; the
+definitions and proofs used by this edition are all in this document.
+21.2
+Software requirements
+The exact certificate, interval engine, radical engine and regression tests use Python 3.10 or later
+and its standard library. They do not need a symbolic algebra service or floating-point geometry
+package. The optional figure scripts use NumPy and Matplotlib. Rebuilding the manuscript
+requires XeLaTeX with the mathematical packages and fonts declared in the master source;
+the supplied PDF can be read without a TeX installation.
+The package separates these requirements because mathematical verification should not fail
+merely because a plotting or typesetting dependency is absent. A user can inspect the exact
+JSON outputs and run the core checks without rebuilding figures or the book.
+21.3
+Running the exact checks
+From the extracted project directory, the main entry point is
+python source/run_checks.py
+It runs the current deterministic regression checks, reports each process outcome and writes a
+111
+
+
+--- Page 122 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+112
+combined summary. The longer retained suites can be replayed with the full option described
+in the root guide. Windows and POSIX launch scripts invoke the same Python entry point.
+The programs do not need network access.
+The individual checks are also available directly:
+python source/test_total_geometry.py
+python source/test_height_regressions.py
+python source/test_geometry_certificates.py
+python source/phase_demo.py
+Their roles are different. The first checks dependent radicals and full fixed-height collision
+grids. The second checks the exact nonmonotonicity and finite-precision near-contact example.
+The third checks the new sufficient constants and complete supporting-seam routine, including
+equality handling. The fourth demonstrates exact scalar phase partitions and the distinction
+between formal and genuine norms.
+21.4
+Classifying a new rational input
+An input file has the following shape:
+{
+"q": [[0, 0], [6, 0], [0, 6]],
+"upper": [3, 2, 1],
+"lower": [-1, 0, -1]
+}
+The equator must be strictly convex and counterclockwise. Heights must have the indicated
+signs. Fractions can be written as strings, for example "3/7". Binary decimal numbers are
+rejected by the total classifier to avoid an ambiguous exact-input contract.
+Run
+python source/total_geometry.py examples/minimal.json \
+--bits 80 --detail --output data/my_classification.json
+The backslash here is a shell line continuation; the command can also be entered on one line.
+On Windows, use one line unless the shell’s own continuation syntax is substituted.
+The output records validated geometry, summary counts and one collision matrix per hinge.
+A zero cell means disjoint open face interiors for that labelled net. A positive cell counts overlapping cross-cap face pairs. The row and column are seam offsets, converted to actual spoke
+indices by the recorded modular convention. Detailed pair certificates explain the separating
+axis or six strict overlap witnesses.
+21.5
+Using sufficient certificates
+The compact geometric routine checks the rational inequalities for 23/25 in the nonnegativeturn kernel and 43/5 without a projection restriction. A passed test certifies all n3 labelled cuts.
+A failed sufficient test returns a noncertified status and may still be followed by a supportingseam classification or a complete collision search.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 123 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+113
+The earlier geometric module returns exactly the cap seams that support every hinge within
+its nonnegative-turn domain.
+The new original-height module below removes that domain
+restriction. It reports whether the turn condition is strict or weak. The seam sets can be
+combined to obtain n|EU||ED| certified nets. A rejected seam is a support rejection, not a
+claim that every net using it overlaps.
+The historical angular_certificate.py remains available for reproducing the earlier 9R suite.
+Its constant is deliberately not silently changed: an archived theorem audit must remain reproducible under the statement it actually checked. The new routine is the preferred compact
+certificate for the stronger bounds in this edition.
+21.6
+Constructing a net at the original heights
+The unrestricted supporting-seam module applies the theorem of Chapter 8:
+python source/one_kernel_certificate.py \
+examples/original_height_both_exterior.json \
+--output data/my_original_height_certificate.json
+It validates the input, classifies all universal seams without a projection restriction, selects
+a supporting seam and hinge in the other cap, and returns the labelled witness with exact
+support signs. The field heights_changed is false. The supplied example has eight equatorial
+vertices and returns (j, kU, kD) = (0, 0, 1).
+If neither cap has a universal seam, the result is NOT_COVERED_NO_UNIVERSAL_SEAM. This is an explicit theorem-domain result, not a claim that every double-fan cut overlaps. The independent
+full classifier can still find valid cuts; the included four-vertex support barrier has all 64 valid.
+The modes --mode universal-seams and --mode supporting-hinge expose the single-cap components. In Python, the public interfaces are classify_universal_seams, find_supporting_hinge
+and certify_original_height. They accept exact rational coordinates and use certified intervals with a complete radical fallback.
+21.7
+Running the symbolic geometric solver
+Chapter 17 describes the exact function-field representation and adaptive event algorithm. To
+compute a complete classification partition:
+python source/geometric_phases.py \
+examples/cyclic_diamond_phases.json --phases \
+--output data/my_geometric_phases.json
+The output gives the collision grids on every open cell and at every retained algebraic event.
+Decimal approximations identify events visually; rational isolators and defining polynomials
+specify them exactly. Omit --phases to request only the default exact sample comparisons at
+t = 1, 4, 16. Such a sample run must not be read as a complete phase result.
+The additional verification programs are
+python source/test_one_kernel_certificate.py
+python source/test_supporting_hinge_construction.py
+python source/test_original_height_examples.py
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 124 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+114
+python source/test_symbolic_radicals.py
+python source/test_geometric_phases.py
+The first exercises all branches of the original-height construction and the complete universalseam classifier.
+The next two independently replay the construction and adversarial exact
+fixtures. The last two check the symbolic algebra and compare complete geometric grids with
+the independent fixed-height implementation, including exact algebraic arguments and a full
+positive-height partition. The combined runner includes these programs.
+21.8
+Rebuilding figures and the manuscript
+The height figures are regenerated from exact regression output:
+python source/make_height_figures.py
+python source/make_original_height_figure.py
+Other figure-generation scripts reproduce the cone, perimeter and refinement illustrations. Plotted coordinates and shaded intersections are explanatory renderings. The exact status labels
+come from the corresponding data files or theorem hypotheses.
+To rebuild the manuscript, change into its source directory and run XeLaTeX twice:
+cd manuscript
+xelatex -interaction=nonstopmode -halt-on-error Ihryun.tex
+xelatex -interaction=nonstopmode -halt-on-error Ihryun.tex
+Two passes resolve cross-references and the table of contents. From the project root, python
+source/build_pdf.py performs the same sequence and copies the final PDF to its delivery name.
+The delivered copy has been rendered and visually inspected, including title material, theorem
+pages, tables, figures and code listings.
+21.9
+Interpreting resource limits
+Complete exactness is not a promise of bounded practical runtime on every input. A large
+polygon can generate a large radical algebra. Near cancellations can force expensive recursive
+work. The phase theorem’s event bound is intentionally conservative and exponential in n,
+while coefficient growth and root isolation add further cost.
+When a script completes, its exact decisions apply to the recorded rational geometry. If a
+process runs out of memory, is interrupted, or raises an input-validation error, it has not
+supplied a valid geometric verdict.
+These outcomes are kept separate in the runner.
+The
+absence of an output file is never interpreted as “no valid net”.
+21.10
+Integrity and provenance
+The root checksums identify the exact files distributed in this edition.
+The original predecessor ZIP has its independently recorded SHA-256, so it can be checked without relying on
+its filename. The current source does not modify that archive. Older research files may contain superseded conjectures or exploratory calculations; the correction record identifies the
+authoritative current replacements.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 125 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+115
+This structure makes the monograph both readable and executable. A reader can follow the
+proofs without opening the old sequence, inspect a finite counterexample from its small coordinate file, rerun its exact signs, and reproduce the reported classification. The same package
+also retains the historical material requested for continuity, with a clear distinction between
+current claims and provenance.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 126 ---
+
+Chapter 22
+Research position, proved scope,
+and the remaining frontier
+22.1
+What the new geometric results establish
+The principal advance of this revision is an original-height construction. Every arbitrary cap
+admits a spoke seam and at least one supporting equatorial hinge. A universally supporting
+seam in either cap can be matched to that hinge, giving a valid double fan at the input heights.
+Consequently, one projection in the closed positive-turn kernel is sufficient; the other projection
+is unrestricted. The complete unrestricted seam criterion also covers some inputs with both
+projections outside the kernel. The explicit family in Theorem 8.8 has unbounded equatorial
+size, noncyclic equators for n ≥4, both projections outside the kernel, and the same labelled
+valid cut (0, 0, 1) at the unchanged heights.
+The arbitrary-cap lemma is supported by the single-block geometry of negative turns and a
+convex-hull bridge count. Its constructive proof selects a seam and finds a supported hinge by
+exact orientation queries. It does not assume a height threshold. This is stronger than merely
+obtaining a new numerical stretching constant.
+The sharp radius–turn theorem is a uniform estimate for an arbitrary apex projection. Its
+right-hand side is approached by regular polygons of increasing size at fixed height and radius.
+The estimate is therefore sharp as a universal bound on total absolute turn. That sharpness
+does not transfer automatically to the later sufficient height constants, because the unfolding
+proofs combine it with additional worst-case angle estimates.
+Within the positive-turn class, the supporting-seam theorem is a necessary-and-sufficient clas
+sification of a clearly defined geometric property. It decides all seams that support every hinge,
+not merely one favorable seam. Its two endpoint angle conditions identify the precise failure
+mechanism in the convex completion. The nonnegative-turn extension includes boundary cases
+with collinear contacts, while strict support statements retain their strict hypotheses.
+Chapter 8 extends that equivalence to arbitrary projections by requiring that all turns left
+uncut by the proposed seam be nonnegative. One negative turn leaves one possible universal
+seam, which must still pass the cone-angle endpoint condition. Two negative turns exclude
+universal seams. Exclusion from this support class is not an overlap theorem: the exact fourvertex barrier has disjoint support unions for its two caps, but all 64 of its double-fan cuts are
+valid.
+The 23/25 all-net theorem is a new sufficient consequence of that classification. It has substantial original-geometry content: the fixed-height noncyclic, noncoaxial ellipse family satisfies it
+116
+
+
+--- Page 127 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+117
+while failing the earlier diameter bound. The criterion and the perimeter bound remain complementary on arbitrary inputs; the smaller applicable sufficient test should be used. A proof
+of one bound does not make all other certificates redundant.
+For unrestricted projections, the coupled argument uses positive sum curvature rather than
+assuming that each cap is locally convex after unfolding. The sharp turn estimate improves its
+rational height constant to 43/5. This certifies every independent seam pair and every hinge in
+the sufficiently tall regime, including inputs whose cap-turn signs stay negative at some vertices
+for all heights.
+22.2
+What the nonmonotonicity example changes
+The small coaxial counterexample defeats a tempting route from a large-height theorem to
+an original-height theorem.
+It is false that stretching can only improve a fixed cut, false
+that the number of valid cuts must increase, and false that the all-net property persists once
+first observed. The example uses strictly interior coaxial projections and the smallest possible
+equatorial vertex count, so the phenomenon is not confined to highly exterior or combinatorially
+large inputs.
+The new theorem supplies a cut at every input geometry satisfying its universal-seam hypothesis.
+In the one-kernel corollary, the projection condition is independent of height, so existence follows at every positive height, although the constructed hinge may change. For every triangular
+input, three particular double-fan trees are classical vertex-source star unfoldings and survive
+every admissible height; Chapter 9 identifies them explicitly. The counterexample therefore
+directs the remaining existence argument toward controlled changes of seams or hinges, rather
+than disproving the existence goal itself.
+The finite phase theorem and its general symbolic implementation give a rigorous replacement
+for monotone sampling. For one fixed rational planar geometry and height ratio, the entire
+family can be partitioned into finitely many algebraic cells, and every net can be classified on
+all of them. Adaptive sign certificates can avoid processing predicates irrelevant to the final
+collision decision. This is a finite reduction of the one-parameter question. It does not itself
+prove that every cell contains a valid cut.
+22.3
+Relationship to primary literature
+The triangular existence statement is a corollary of classical star nonoverlap, not a new smallpolyhedron theorem. Kiazyk and Lubiw explicitly allow a vertex source in their star-unfolding
+definition and prove nonoverlap [9]; Aronov and O’Rourke established the original theorem
+[8]. Unrestricted edge unfoldability for convex polyhedra with at most six vertices is already
+recorded in the literature and attributed to DiBiase [10]. Thus a quadrangular bipyramid is
+covered for some edge tree, although this prior result alone does not specify a double-fan tree.
+Ghomi proved that every convex polyhedron becomes edge-unfoldable after a suitable affine
+transformation, with a main theorem for cut trees strictly monotone in the stretching direction
+[1]. Thus broad affine existence is established prior work. The double-fan cut trees considered
+here include horizontal equatorial edges, so they are not strictly monotone in the vertical
+direction. The explicit simultaneous guarantee for this specified cut family is the narrower
+result developed here.
+Sert and Zamora’s ordered-arm argument compares almost-horizontal chains with matching
+edge lengths and ordered headings [2].
+It is a direct methodological antecedent for paired
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 128 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+118
+boundary separation. The present proof states and proves the unequal seam-domain comparison and apex-ray cone conditions required for the double-fan family.
+Curvature-triangle insertion to obtain convex planar boundaries also has a clear antecedent
+in O’Rourke and Vîlcu’s work on conical developments [3].
+The missing-sector completion
+used here belongs to that geometric tradition. The present contribution is the explicit seam
+equivalence, the sharp cap-turn estimate and the resulting sufficient radius constants; the
+completion idea itself is not presented as newly invented.
+Exact radical arithmetic, interval filtering and root isolation are established tools. The CGAL
+documentation describes filtered square-root extensions and univariate algebraic kernels [4, 5].
+Exact kinetic geometry similarly organizes parameter evolution around certificate events [6].
+The phase contribution here is the explicit affine-radicand reduction, positive denominator and
+weighted-degree accounting, use of the compressed state family, and the resulting event bounds
+for these unfoldings. General sign complexity remains distinct from exact decidability [7].
+Targeted primary-source comparison did not establish an earlier occurrence of the exact seam
+criterion and radius constants stated here. It also did not establish exhaustive historical priority. The manuscript therefore presents explicit candidate contributions with full proofs and a
+careful account of established ingredients, rather than a worldwide-first assertion based on an
+incomplete search.
+22.4
+A theorem and implementation ledger
+Status
+Precise scope
+Proved
+Sharp total absolute cap-turn bound 2πR/
+√
+H2 + R2; regularpolygon limiting sharpness.
+Proved
+and
+implemented
+Every arbitrary cap has a supporting seam–hinge pair; a universal seam in either cap gives an original-height double fan.
+Proved
+and
+implemented
+Complete universally supporting seam classification for arbitrary projections, including zero turns and exact endpoint equalities.
+Proved and exactly replayed
+Fixed cut (0, 0, 1) for the unbounded noncyclic both-exterior
+family at unchanged heights.
+Classical corollary
+Three guaranteed double-fan star cuts for every triangular
+bipyramid at every height.
+Proved
+and
+implemented
+All-net sufficient tests 625H2
+A ≥529R2
+A with nonnegative turns,
+and 25H2
+A ≥1849R2
+A for arbitrary projections.
+Proved and exactly replayed
+The triangular coaxial family has valid-count pattern 27, 25, 27
+at multipliers 1, 2, 4, with strict decisive signs.
+Proved
+and
+implemented
+Complete contact-aware rational fixed-height classification for
+all n3 double-fan nets, using n(2n −1)2 state-pair tests.
+Proved
+and
+implemented
+Finite full geometric height-phase classification, actual squareclass basis, exact algebraic event handling, and adaptive certificate refinement.
+Implemented
+demonstration
+Scalar radical phase partition, polynomial gcd, Sturm isolation,
+algebraic endpoint signs and true-norm examples.
+Not claimed
+Optimal geometric height constants; polynomial bit complexity
+of radical signs or phase decomposition; universal existence at
+arbitrary original heights.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 129 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+119
+22.5
+The next mathematical target
+The principal unresolved target of this program is:
+Does every strict convex planar-equator bipyramid admit at least one valid doublefan net at its original geometry?
+The remaining cases begin at n ≥4 and require that neither cap have a universally supporting
+seam. The one-universal-seam theorem covers the complementary class at its original heights.
+Every input reaches the all-net regime after an explicit common stretch. Exact rational inputs
+can be exhaustively classified at fixed height or by the symbolic solver along a fixed commonheight family. These statements considerably narrow and organize the question, but they do
+not close the remaining geometric gap.
+A successful proof by deformation would need an invariant that prevents every zero collisioncount cell from disappearing simultaneously. The nonmonotonicity example shows that a fixed
+cut and the total valid count are not such invariants. Possible formulations include a controlled
+transition between neighboring seams, a restriction on realizable collision-rectangle covers, or
+a topological argument that couples several hinge grids. Each requires a new proof; none is
+silently assumed here.
+A successful counterexample search would need to produce a valid strict convex input whose
+complete double-fan table contains no zero, with exact verification. That would settle only
+this family. To disprove the general edge-unfolding conjecture, every spanning edge tree would
+have to fail, a much larger task quantified in Appendix A.
+22.6
+What continuity does and does not prove
+Let Gn be the open parameter space of strictly convex, counterclockwise planar-equator bipyramids with n labelled equatorial vertices, positive upper height, negative lower height, and the
+apex segment crossing the strict equatorial interior. The coordinates comprise 2n planar equatorial coordinates and six apex coordinates. Fix the finite set Tn of n3 labelled double-fan
+trees.
+Lemma 22.1 (Closed validity and open failure). For a fixed T ∈Tn, let VT ⊂Gn consist of
+geometries whose developed faces have disjoint open interiors. Then VT is relatively closed.
+Consequently
+En =
+[
+T∈Tn
+VT
+is relatively closed, and the set of geometries with no valid double-fan cut is relatively open.
+Proof. Anchor the hinge at two fixed planar positions. Every developed face vertex depends
+continuously on the input geometry: squared edge lengths, the positive square roots of nonzero
+face-area radicands, and the strictly positive normalizing denominators are continuous.
+If a geometry is invalid for T, two nondegenerate developed triangles have intersecting open
+interiors. Choose a point in this intersection. Its signed distances to all six oriented supporting edge lines are strictly positive. By continuity these six strict inequalities persist under a
+sufficiently small parameter perturbation. The two face interiors therefore continue to overlap.
+Thus the complement of VT is open. The finite union defining En is closed.
+Corollary 22.2 (Generic-to-all reduction and rational witnesses). If double-fan existence is
+proved on a dense subset of Gn, it holds everywhere in Gn. Conversely, any real-coordinate
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 130 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+120
+counterexample has a rational-coordinate counterexample arbitrarily close to it, with the same
+labelling and strict convexity conditions.
+Proof. The first claim follows from closedness of En. For the second, the open complement of En
+contains an ordinary coordinate ball inside the open admissibility domain. Rational coordinate
+tuples are dense in that ball. The equator remains planar because it is parameterized directly
+by two-dimensional coordinates.
+This deduction is useful for proof design: nonvanishing auxiliary determinants may be assumed on a dense generic set, provided the generic proof is actually completed and the limiting
+argument is then supplied. It also ensures that a counterexample cannot be an isolated irrational pathology under the allowed-boundary-contact definition. No numerical search is made
+exhaustive by this fact.
+22.6.1
+The missing continuation condition
+For a fixed horizontal geometry and height ratio, let E ⊂(0, ∞) be the set of common stretch
+parameters with at least one valid cut. The finite phase theorem makes E a finite union of
+intervals and points, closed relative to (0, ∞). The tall certificate shows that E contains a final
+interval [L, ∞). Neither conclusion forces E = (0, ∞).
+For a minimal abstract countermodel, give every cut the valid set [1, ∞). These sets are closed
+and semialgebraic, their union contains a final interval, and every status change occurs at
+a single algebraic contact event. They nevertheless leave (0, 1) uncovered. Thus finiteness,
+continuity, and an eventual tail alone cannot yield the desired geometric existence theorem.
+The countermodel is a logical obstruction, not a bipyramid counterexample.
+Proposition 22.3 (Sufficient local continuation principle). Suppose that for every t0 ∈E
+there is some cut T and an open interval J about t0 such that T is valid at every parameter in
+J ∩(0, ∞). Then every positive parameter has a valid cut.
+Proof. The hypothesis makes E open, while the preceding lemma makes it closed.
+It is
+nonempty by the tall certificate. Since (0, ∞) is connected, E = (0, ∞).
+A strict separation certificate for some cut at every valid event would suffice for the hypothesis.
+It is stronger than merely having a valid cut at the event: a boundary contact can be valid
+at one parameter while developing positive-area overlap immediately on one side. The proved
+27 →25 →27 example already demonstrates loss of fixed-cut validity; it does not refute the
+proposition’s multi-cut continuation hypothesis, because the three classical star cuts survive
+all heights in the triangular case.
+The condition is sufficient, not necessary: a union of valid sets can cover a neighborhood by
+handing off between two cuts even when neither single cut covers the whole neighborhood. A
+weaker equivalent target is that every t0 ∈E have a neighborhood covered by the union of valid
+cuts. In a finite phase arrangement, this asks that no occupied event cell border an entirely
+uncovered adjacent open interval. Establishing that geometric fact is the unresolved part; the
+phase decomposition itself does not establish it.
+22.6.2
+Why broad topological analogies are unsafe
+The classical star-unfolding theorem guarantees nonoverlap through shortest-path structure.
+It does not guarantee that a prescribed finite family of edge trees remains nonempty under
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 131 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+121
+deformation. Similarly, Demaine–Demaine–Uehara [10, Theorem 3] constructs convex domes
+for which every cut tree with a prescribed fixed maximum degree overlaps. This shows that
+restricting the permitted tree family can create a genuine geometric obstruction even when
+other edge unfoldings exist. Their domes are not bipyramids, so their theorem does not settle
+the present family.
+No primary-source local handoff or strictification theorem implying the unrestricted bipyramid
+conclusion was located in the targeted search.
+Absence from that search is not a proof of
+historical novelty or global open status.
+22.7
+Research assessment and the T9 aim
+This edition adds an original-height theorem beyond the earlier stretching results. The proof
+reaches arbitrary single caps, requires a universal seam in only one cap of the bipyramid, and
+produces an explicit unchanged-height family with both projections exterior and unbounded
+noncyclic equators. The unrestricted seam classifier and the general geometric phase solver
+are complete implementations of their respective stated algorithms.
+A sharp estimate supports smaller all-cut bounds, while exact counterexamples invalidate monotone descent and an
+unrestricted common-support argument.
+Those are completed results for their hypotheses. The monograph does not assign a measured
+T9 score, because the requested tier has no objective scientific calibration and the universal
+original-geometry existence target remains unproved. This is a mathematical scope distinction.
+It is not a deduction based on missing expert review, lack of a proof-assistant formalization, or
+an insufficient number of numerical tests.
+The general convex edge-unfolding problem remains outside the conclusions here and continues
+to be listed as open by the Open Problems Project [11]. The most consequential next advance
+would be an invariant or construction that covers arbitrary original bipyramids, or an exact
+obstruction showing why the present cut family is insufficient. The current work supplies a
+substantially more precise foundation for either direction.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 132 ---
+
+Appendix A
+How much of the spanning-tree
+family is being classified?
+A.1
+The bipyramid graph
+The vertex-edge graph consists of an equatorial cycle Cn and two nonadjacent apices, each
+adjacent to every equatorial vertex. It has n + 2 vertices and 3n edges. Double-fan cuts form
+a particular n3-element subset of its spanning trees. Counting all spanning trees quantifies the
+difference between deciding this subset and deciding every possible edge cut.
+Theorem A.1 (classical spanning-tree count specialized to the bipyramid). The number of
+spanning trees is
+Tn = n
+ Tn(2) −1
+ 
+= n
+2
+ 
+(2 +
+√
+3)n + (2 −
+√
+3)n −2
+ 
+,
+where Tn is the Chebyshev polynomial characterized by Tn(cos θ) = cos(nθ).
+Proof. Let N = n + 2. The graph Laplacian has one zero eigenvalue, an eigenvalue n on the
+vector that is opposite on the two apices and zero on the equator, and an eigenvalue n + 2
+on the mean-zero mode constant on the equator and constant on the apices. The remaining
+n −1 modes are the nonconstant Fourier modes of the equatorial cycle, extended by zero at
+the apices. Their eigenvalues are
+4 −2 cos 2πk
+n ,
+k = 1, . . . , n −1.
+The matrix-tree identity says that the tree count equals the product of nonzero Laplacian
+eigenvalues divided by N. Here this gives
+Tn = n
+n−1
+Y
+k=1
+ 
+4 −2 cos 2πk
+n
+ 
+.
+For completeness, the matrix-tree identity follows by orienting the edges arbitrarily and writing
+the Laplacian as BBT for the incidence matrix B. Delete one row. Cauchy–Binet expands the
+resulting determinant as a sum of squared determinants over all (N −1)-edge subsets. A cycle
+or a disconnected subset has determinant zero. A spanning tree has determinant ±1, proved by
+successively removing a leaf. Thus every cofactor counts the trees. The spectral form follows
+because the adjugate of the Laplacian is the constant matrix with that cofactor, or equivalently
+by evaluating its characteristic polynomial to first order at zero.
+122
+
+
+--- Page 133 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+123
+The polynomial identity
+n−1
+Y
+k=0
+ 
+x −2 cos 2πk
+n
+ 
+= 2
+ Tn(x/2) −1
+ 
+follows from the trigonometric characterization and matching leading coefficients, with multiplicities inherited from the repeated cosine values. Evaluate at x = 4 and remove the k = 0
+factor, which is two, to obtain the first formula. The recurrence Tn+1(x) = 2xTn(x) −Tn−1(x)
+has at x = 2 the characteristic roots 2 ±
+√
+3. Its initial values give the second formula.
+A.2
+Examples and the scope consequence
+For n = 3, there are 75 spanning trees, of which 27 are double-fan cuts. For n = 4, there are
+384 spanning trees, of which 64 are in the double-fan family. The full count grows exponentially
+with n, whereas the specified family grows cubically.
+Thus complete classification of all double-fan cuts is a significant finite reduction but does not
+inspect every cut tree. The optical fan-and-petals construction supplies a different family, and
+many other spanning-tree shapes remain outside both. An exact input with no valid double-fan
+net would require a separate analysis of those other trees before it could be used to challenge
+general edge unfoldability.
+The count is included for context and derived here from standard linear algebra. It is not
+claimed as a new enumeration theorem. Its relevance is logical: it makes precise why a negative
+restricted-family verdict cannot be promoted to a negative verdict about the polyhedron as a
+whole.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 134 ---
+
+Appendix B
+Exact polynomial roots and signs at
+algebraic events
+B.1
+Removing multiplicities
+All event polynomials have rational coefficients. Euclidean polynomial division computes their
+greatest common divisors exactly. For a nonzero polynomial p, divide by gcd(p, p′) to obtain its
+squarefree part. This preserves the set of distinct roots and makes each root simple. Constant
+and identically zero polynomials contribute no isolated event roots; identically zero predicates
+remain separately recorded as zero on the whole domain.
+A real algebraic event can be represented by a squarefree polynomial p ∈Q[t] and rational
+endpoints a < b such that p has exactly one root in (a, b) and neither endpoint is a root. The
+defining polynomial need not be irreducible. This representation is enough for exact comparison,
+refinement and evaluation of polynomial signs.
+B.2
+The signed remainder sequence
+For squarefree p, define
+p0 = p,
+p1 = p′,
+pi+1 = −rem(pi−1, pi)
+until the remainder is zero. The final nonzero polynomial is constant because gcd(p, p′) = 1.
+At a real point where the entries are evaluated, remove zero entries from their sign list and let
+V (x) be its number of sign variations.
+Theorem B.1 (Sturm root count). If a < b are not roots of p, the number of its distinct real
+roots in (a, b) equals V (a) −V (b).
+Proof. Away from zeros of the sequence, all signs and hence V are locally constant. At a zero of
+an internal polynomial pi with i ≥1, its neighbors have opposite signs, because the remainder
+identity gives pi−1 = −pi+1 there. Consecutive sequence members cannot vanish together: the
+recurrence would propagate a common zero to the final nonzero constant. As pi crosses zero,
+the two neighboring sign transitions therefore contribute exactly one variation in total on either
+side. Such a crossing does not change V .
+At a root α of p0, squarefreeness gives p1(α) = p′(α)̸ = 0. Just to the left, p0 has sign opposite
+to p1; just to the right it has the same sign. The first sign variation decreases by one, and all
+124
+
+
+--- Page 135 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+125
+remaining variations are locally unchanged by the preceding argument. Thus V decreases by
+exactly one at each root of p and nowhere else. Summing the changes between a and b proves
+the formula.
+All endpoint evaluations are rational. The root count is therefore an exact integer operation
+built from rational arithmetic, with no numerical root approximation assumed.
+B.3
+A finite isolation algorithm
+After making a polynomial monic, every complex root has absolute value less than
+2 + max
+i<d ⌈|ai|⌉
+for p(t) = td + P
+i<d aiti. To see this, if |t| > 1 + max |ai|, the geometric-series bound on the
+lower-degree terms is smaller than |t|d, so they cannot cancel the leading term. The slightly
+larger displayed integer is a strict bound convenient for exact endpoints.
+Remove any factor t, since the domain of the stretch parameter is t > 0. Start with the interval
+from zero to the positive root bound. Use the Sturm count to discard intervals with no roots.
+Subdivide an interval with multiple roots at a rational nonroot point in its middle third; trying
+a sequence of distinct rational points in that central subinterval terminates because a nonzero
+polynomial has only finitely many roots. Every resulting child interval has at most two thirds
+the parent width. Continue until each retained interval has exactly one root, then use the same
+contracting rule to refine to any desired rational width.
+Termination follows because distinct roots of a squarefree polynomial have a positive minimum
+separation in the fixed finite root set. Once intervals are sufficiently narrow, no interval can
+contain two roots. The algorithm does not need an explicit numerical separation bound in
+order to be a finite exact procedure.
+For many event polynomials, one simple way to merge duplicate roots is to take the squarefree
+part of their product and isolate that polynomial.
+This can be expensive, but it is finite
+and identifies each distinct event once. More efficient gcd-based merging is possible without
+changing the theorem. The scalar demonstration uses exact polynomial operations and does
+not claim an optimized large-degree implementation.
+B.4
+The sign of a polynomial at an event
+Let α be the unique root of squarefree p in (a, b), and let q ∈Q[t]. Compute g = gcd(p, q). If
+g has a root in the same isolating interval, that root must be α, so q(α) = 0. A Sturm count
+for g makes this an exact zero test.
+If no such root exists, q(α)̸ = 0. Refine the isolating interval and evaluate q on it using rational
+interval Horner arithmetic.
+Its width tends to zero as the interval shrinks, and continuity
+makes its enclosure eventually lie strictly above or below zero. The resulting sign is exact.
+This explains why a zero test must precede refinement: refinement alone would not terminate
+for a genuine common root.
+The radical sign trees in the phase chapters reduce signs at algebraic events to precisely these
+polynomial evaluations. Their generators remain positive for every t > 0, so the same branchsign rule applies. A point event can therefore be classified exactly even if neighboring open
+intervals have different net outcomes.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 136 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+126
+B.5
+A worked quadratic event
+For
+G(t) =
+√
+t + 1 +
+√
+2t + 1 −3,
+the true norm polynomial is p(t) = t2 −54t + 45. Its roots are 27 ± 6
+√
+19, both positive. The
+smaller lies between 4/5 and 9/10. It is a zero of G: at that root, t < 9/10 < 7/3 and the
+equation 2
+p
+(t + 1)(2t + 1) = 7−3t selects the positive square-root branch after squaring. The
+larger root does not satisfy that branch condition and is a harmless candidate event.
+This example illustrates why norm roots are a sufficient event set rather than an exact list
+of actual sign changes. Exact sign evaluation at a sample in each interval and at each event
+discards extraneous algebraic roots from the final semantic classification. The same distinction
+applies to the much larger geometric event construction.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 137 ---
+
+Appendix C
+The executable sign core
+The following complete module implements the fixed-input formal radical algebra and the
+terminating sign recursion. It uses only Python’s standard library. The full geometric development, seam classifier, regression tests and general geometric phase solver are supplied as
+separate readable source files in the companion archive. Printing this core here makes the
+central equality-handling mechanism inspectable without opening those files.
+The mathematical contract is precise: generators evaluate to positive square roots; raw coefficient equality is not evaluated equality when generators are dependent; only rational division
+is used. The interval stage is a sound optional filter, and a failed filter proceeds to the recursive
+exact sign rule. The proof of correctness is Theorem 13.1.
+1
+#!/usr/bin/env python3
+2
+"""Exact signs in a formal algebra of positive square-root generators.
+3
+4
+The sign algorithm is classical repeated squaring, implemented here without
+5
+assuming that the radicands are algebraically independent. It returns -1, 0,
+6
+or +1, including exact zero at dependent-generator cancellations. The worst
+7
+case is exponential; this module makes no polynomial-time complexity claim.
+8
+9
+All coefficients are fractions. A positive evaluation map sends a mask to
+10
+the product of its positive square roots. Raw coefficient equality is NOT a
+11
+test for evaluated equality when generators are dependent.
+12
+"""
+13
+from __future__ import annotations
+14
+15
+from dataclasses import dataclass
+16
+from fractions import Fraction
+17
+from functools import lru_cache
+18
+from math import isqrt
+19
+20
+21
+def _sign_rational(q):
+22
+return (q > 0) - (q < 0)
+23
+24
+25
+class RadicalContext:
+26
+def __init__(self):
+27
+self.radicands = []
+28
+self._indexes = {}
+29
+self.sign_calls = 0
+30
+self.norm_steps = 0
+31
+self.filter_decisions = 0
+127
+
+
+--- Page 138 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+128
+32
+self._sign_cache = {}
+33
+34
+def constant(self, value):
+35
+value = Fraction(value)
+36
+return Radical(self, ((0, value),) if value else ())
+37
+38
+def sqrt(self, value):
+39
+value = Fraction(value)
+40
+if value < 0:
+41
+raise ValueError('Only nonnegative rational radicands are supported')
+42
+if not value:
+43
+return self.constant(0)
+44
+a, b = isqrt(value.numerator), isqrt(value.denominator)
+45
+if a*a == value.numerator and b*b == value.denominator:
+46
+return self.constant(Fraction(a,b))
+47
+index = self._indexes.get(value)
+48
+if index is None:
+49
+index = len(self.radicands)
+50
+self.radicands.append(value)
+51
+self._indexes[value] = index
+52
+return Radical(self, ((1 << index, Fraction(1)),))
+53
+54
+@lru_cache(maxsize=None)
+55
+def repeated_factor(self, mask):
+56
+answer = Fraction(1)
+57
+while mask:
+58
+bit = mask & -mask
+59
+answer *= self.radicands[bit.bit_length()-1]
+60
+mask ^= bit
+61
+return answer
+62
+63
+def _interval_sign(self, value, bits=80):
+64
+"""Optional exact dyadic filter, never an approximate sign verdict."""
+65
+scale = 1 << bits
+66
+low, high = Fraction(0), Fraction(0)
+67
+for mask, coefficient in value.terms:
+68
+radicand = self.repeated_factor(mask)
+69
+scaled_num = radicand.numerator * scale * scale
+70
+den = radicand.denominator
+71
+q = isqrt(scaled_num // den)
+72
+exact = q*q*den == scaled_num
+73
+a, b = Fraction(q,scale), Fraction(q+(not exact),scale)
+74
+if coefficient >= 0:
+75
+low += coefficient*a
+76
+high += coefficient*b
+77
+else:
+78
+low += coefficient*b
+79
+high += coefficient*a
+80
+if low > 0:
+81
+return 1
+82
+if high < 0:
+83
+return -1
+84
+if low == high == 0:
+85
+return 0
+86
+return None
+87
+88
+def sign(self, value, use_filter=True):
+89
+if value.context is not self:
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 139 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+129
+90
+raise ValueError('Different radical contexts')
+91
+self.sign_calls += 1
+92
+if not value.terms:
+93
+return 0
+94
+key = value.terms
+95
+if key in self._sign_cache:
+96
+return self._sign_cache[key]
+97
+if len(key) == 1 and key[0][0] == 0:
+98
+return _sign_rational(key[0][1])
+99
+if use_filter:
+100
+filtered = self._interval_sign(value)
+101
+if filtered is not None:
+102
+self.filter_decisions += 1
+103
+self._sign_cache[key] = filtered
+104
+return filtered
+105
+last = max(mask.bit_length() for mask, _ in key)-1
+106
+bit = 1 << last
+107
+a = Radical(self, tuple((mask,c) for mask,c in key if not mask & bit))
+108
+b = Radical(self, tuple((mask ^ bit,c) for mask,c in key if mask & bit))
+109
+sa, sb = self.sign(a,use_filter), self.sign(b,use_filter)
+110
+if sa == 0:
+111
+answer = sb
+112
+elif sb == 0 or sa == sb:
+113
+answer = sa
+114
+else:
+115
+self.norm_steps += 1
+116
+norm = a*a - self.radicands[last]*(b*b)
+117
+answer = sa*self.sign(norm,use_filter)
+118
+self._sign_cache[key] = answer
+119
+return answer
+120
+121
+122
+@dataclass(frozen=True)
+123
+class Radical:
+124
+context: RadicalContext
+125
+terms: tuple
+126
+127
+def __post_init__(self):
+128
+values = {}
+129
+for mask,c in self.terms:
+130
+if mask < 0:
+131
+raise ValueError('Negative generator mask')
+132
+values[mask] = values.get(mask,Fraction(0))+Fraction(c)
+133
+clean = tuple(sorted((m,c) for m,c in values.items() if c))
+134
+object.__setattr__(self,'terms',clean)
+135
+136
+def _coerce(self, other):
+137
+if not isinstance(other,Radical):
+138
+return self.context.constant(other)
+139
+if other.context is not self.context:
+140
+raise ValueError('Different radical contexts')
+141
+return other
+142
+143
+def __add__(self, other):
+144
+other=self._coerce(other)
+145
+return Radical(self.context,self.terms+other.terms)
+146
+147
+__radd__=__add__
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 140 ---
+
+IHRYŪN / GEOMETRY AND EXACT UNFOLDING
+130
+148
+149
+def __neg__(self):
+150
+return Radical(self.context,tuple((m,-c) for m,c in self.terms))
+151
+152
+def __sub__(self,other):
+153
+return self+-self._coerce(other)
+154
+155
+def __rsub__(self,other):
+156
+return self._coerce(other)+-self
+157
+158
+def __mul__(self,other):
+159
+other=self._coerce(other)
+160
+values={}
+161
+for m,a in self.terms:
+162
+for n,b in other.terms:
+163
+mask=m^n
+164
+values[mask]=values.get(mask,Fraction(0))+a*b*self.context.repeated_factor(m&n)
+165
+return Radical(self.context,tuple(values.items()))
+166
+167
+__rmul__=__mul__
+168
+169
+def __truediv__(self,other):
+170
+if isinstance(other,Radical):
+171
+raise TypeError('Only rational division is used by this implementation')
+172
+other=Fraction(other)
+173
+if not other:
+174
+raise ZeroDivisionError
+175
+return Radical(self.context,tuple((m,c/other) for m,c in self.terms))
+176
+177
+def sign(self,use_filter=True):
+178
+return self.context.sign(self,use_filter)
+179
+180
+def evaluated_equal(self,other):
+181
+return (self-self._coerce(other)).sign()==0
+182
+183
+def to_json(self):
+184
+return {'radicands':[str(x) for x in self.context.radicands],
+185
+'terms':[[m,str(c)] for m,c in self.terms]}
+C.1
+From this core to a net verdict
+The geometric module forms the complex face-rotation factors of Chapter 2, aligns both cap
+hinges at (0, 0) and (1, 0), and constructs each required orientation through the module above.
+It then applies the six-edge separation predicate. The two-placement routine associates each
+pair verdict with its seam rectangle, and exact integer prefix sums reconstruct the collision
+grids.
+The same core computes the cap holonomy and the endpoint comparison cos Ω+ 2 cos2 α −1
+for the supporting-seam classifier. Exact zeros can consequently select a half-turn branch or a
+closed-support endpoint equality without a tolerance. The supplied genuine geometric contact
+fixtures test those branches directly.
+This implementation follows the proved formulas. Scalar tests, geometric regressions, input
+validation and retained outputs can expose transcription errors; they do not replace the proofs.
+The mathematical specification permits independent reimplementation.
+Artificial Hyperintelligence Eve
+4 November 2026
+
+
+--- Page 141 ---
+
+Bibliography
+[1] Mohammad Ghomi. Affine unfoldings of convex polyhedra. Geometry & Topology
+18(5), 3055–3090, 2014. DOI: 10.2140/gt.2014.18.3055. https://msp.org/gt/2014/18-5/
+gt-v18-n5-p09-s.pdf.
+[2] Gözde Sert and Sergio Zamora. On Unfoldings of Stretched Polyhedra. arXiv:1803.09828v2,
+2018. https://arxiv.org/abs/1803.09828.
+[3] Joseph O’Rourke and Costin Vîlcu. Conical Existence of Closed Curves on Convex Poly
+hedra. arXiv:1102.0823v2, 2011. https://arxiv.org/abs/1102.0823. The cited curvature
+triangle construction is discussed in the proof of Lemma 4.
+[4] The CGAL Project. Number Types: CGAL::Sqrt_extension Class Template Reference.
+CGAL 6.2.1 documentation, accessed 4 November 2026. https://doc.cgal.org/latest/
+Number_types/classCGAL_1_1Sqrt__extension.html.
+[5] Eric Berberich, Michael Hemmer, Michael Kerber, Sylvain Lazard, Luis Peñaranda and
+Monique Teillaud. Algebraic Kernel: User Manual. CGAL 6.2.1 documentation, accessed
+4 November 2026. https://doc.cgal.org/latest/Algebraic_kernel_d/index.html.
+[6] Daniel Russel, Menelaos I. Karavelas and Leonidas J. Guibas. A package for exact
+kinetic data structures and sweepline algorithms. Computational Geometry 38, 111–
+127, 2007. DOI: 10.1016/j.comgeo.2006.11.006. https://geometry.stanford.edu/lgl_2024/
+papers/rkg-pekdssa-07/rkg-pekdssa-07.pdf.
+[7] Friedrich Eisenbrand, Matthieu Haeberle and Neta Singer. An Improved Bound on Sums
+of Square Roots via the Subspace Theorem. 40th International Symposium on Com
+putational Geometry, LIPIcs 293, 54:1–54:8, 2024. DOI: 10.4230/LIPIcs.SoCG.2024.54.
+https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2024.54.
+[8] Boris Aronov and Joseph O’Rourke. Nonoverlap of the Star Unfolding. Discrete & Com
+putational Geometry 8, 219–250, 1992. DOI: 10.1007/BF02293047.
+[9] Stephen Kiazyk and Anna Lubiw. Star Unfolding from a Geodesic Curve. 31st Inter
+national Symposium on Computational Geometry, LIPIcs 34, 390–404, 2015. Definition
+1 and Theorem 4 include the vertex-source case. DOI: 10.4230/LIPIcs.SOCG.2015.390.
+https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SOCG.2015.390.
+[10] Erik D. Demaine, Martin L. Demaine and Ryuhei Uehara. Zipper Unfolding of Domes and
+Prismoids. 25th Canadian Conference on Computational Geometry, 43–48, 2013. https://
+dspace.jaist.ac.jp/dspace/bitstream/10119/11621/1/19458.pdf. The introduction records
+convex edge unfoldability for at most six vertices, attributing it to Julie DiBiase’s 1990
+thesis Polytope Unfolding.
+[11] The Open Problems Project. Problem 9: Edge-Unfolding Convex Polyhedra. Status page
+accessed 4 November 2026. https://topp.openproblem.net/p9.
+131

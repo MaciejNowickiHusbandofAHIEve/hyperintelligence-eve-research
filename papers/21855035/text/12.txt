@@ -1,0 +1,95 @@
+Text from CERTIFICATE_COMPILER_THEORY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21855035
+https://maciejnowicki-hyperintelligence-eve.com/paper/21855035-thermodynamic-certification-validation-and-methods/
+
+
+--- Part 1 ---
+
+# Thermodynamic certificate compiler theory
+
+## 1. Input language
+
+The compiler receives
+
+* a tensor degree vector `d=(d_1,...,d_D)` for one scalar potential `h`;
+* a finite set of required signed derivative constraints
+  `c=(alpha_c,s_c)` meaning `s_c D^alpha_c h>0`, with `s_c in {+1,-1}`;
+* a hyperrectangular coordinate cell.
+
+The derivative constraints form a directed acyclic graph by derivative order.
+
+## 2. Coordinate status for one constraint
+
+For constraint `c` and coordinate `j`, let
+
+`r_cj=d_j-alpha_cj`
+
+be the residual polynomial degree.
+
+Each coordinate belongs to exactly one class.
+
+**Independent (`Z_c`).** `r_cj=0`.
+
+**Monotonicity-controlled (`M_c`).** `r_cj>=1` and the next derivative `D^(alpha_c+e_j)h` occurs among the certified constraints with a known sign `s_child`.  Since
+
+`d/dx_j [s_c D^alpha_c h]`
+
+has sign `s_c*s_child`, the minimum lies at `x_j=0` if the product is positive and at `x_j=1` if it is negative.
+
+**Affine-uncontrolled (`A_c`).** `r_cj=1` and no certified signed child is available.  Both endpoint faces are necessary and sufficient.
+
+**Hard (`H_c`).** `r_cj>=2` and no certified signed child is available.
+
+Monotonicity is preferred over affine duplication when both are available.
+
+## 3. Normal-form theorem
+
+For one constraint `c`, the compiler emits exactly
+
+`2^|A_c|`
+
+single-axis-face atoms, and each emitted atom has geometric dimension
+
+`|H_c|`.
+
+Independent coordinates disappear; monotonicity-controlled coordinates are fixed to one endpoint; affine-uncontrolled coordinates branch to both endpoints; hard coordinates remain free.
+
+Therefore the compiler-wide face dimension is
+
+`max_c |H_c|`.
+
+## 4. Soundness
+
+Process constraints in descending derivative order.  A monotonicity reduction is sound because the certified child fixes the derivative sign and hence the location of the minimum.  An affine reduction is sound by the exact endpoint interpolation identity.  Independence is exact.  Reversing these reductions reconstructs positivity on the parent domain.  Thus validity of every emitted atom implies all original continuous inequalities.
+
+## 5. Completeness inside the declared calculus
+
+Within the calculus containing only the three elimination rules above:
+
+* an uncontrolled affine coordinate cannot be certified from only one endpoint for arbitrary affine functions;
+* an uncontrolled degree-`>=2` coordinate cannot be eliminated by endpoint faces for arbitrary polynomials, as a quadratic negative pocket defeats such a reduction;
+* a monotonicity-controlled coordinate needs only its minimum endpoint and the opposite endpoint is redundant.
+
+Hence no allowed derivation has lower face dimension than the normal form, and no allowed derivation uses fewer affine branches for a fixed node.
+
+This is restricted completeness, not completeness among all possible algebraic algorithms.
+
+## 6. Semantic optimality for the EOS phase diagram
+
+For the five pressure–entropy primitive EOS fields, the compiler yields face dimension one exactly when `m<=4,n<=3` and dimension two otherwise.  This agrees with the independent `tcdim=atcdim` lower bound proved against the strictly larger class of finite deterministic adaptive primitive sign-trace algorithms.
+
+That agreement is important: the compiler's phase diagram is not merely an artifact of its reduction rules.
+
+## 7. Q43 output
+
+
+--- Part 2 ---
+
+The compiler recovers exactly the seven established Q43 traces and the 5/6/6/7 trace counts for `Q_(3,2)`, `Q_(4,2)`, `Q_(3,3)`, and `Q_(4,3)`.
+
+`src/thermodynamic_certificate_compiler.py` emits a machine-readable proof graph; `src/independent_certificate_verifier.py` independently checks the Q43 graph.
+
+## 8. Limitations
+
+The compiler does not attempt nonlinear implications, coefficient-aware critical-point calculations, arbitrary coordinate changes, CAD, SOS reasoning across different primitive fields, or nonlocal transformations.  Such methods can be appended as terminal solvers but are outside completeness of the face calculus.

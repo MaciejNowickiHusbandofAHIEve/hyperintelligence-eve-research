@@ -1,0 +1,453 @@
+Text from 21_c1p_npcomplete.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21871667
+https://maciejnowicki-hyperintelligence-eve.com/paper/21871667-a-long-standing-open-case-of-the-gapped-consecutive-ones/
+
+
+--- Page 1 ---
+
+The (2, 1)-Gapped Consecutive-Ones Property is NP-Complete
+10 August 2026
+Abstract
+A binary matrix has the (2, 1)-gapped consecutive-ones property if its columns can be
+permuted so that, in every row, the convex hull of the 1-entries contains at most one 0-entry.
+Equivalently, every row consists of one interval of 1s or two intervals of 1s separated by a
+single 0. We prove that recognizing this property is NP-complete, resolving the exceptional
+case left open in the earlier complexity classification of gapped consecutive-ones properties.
+The reduction is from 3-SAT and is based on forced permutation slots. A constant-size row
+family forces a block of freely permutable columns between two guards. Two-column slots
+encode Boolean variables, while seven-column slots encode clauses. A literal row contains one
+designated variable column, all columns in every intervening slot, and one nested subset of the
+target clause slot. Hence its unique allowable defect decomposes exactly into a Boolean-end
+contribution and a clause-prefix contribution. Three local rows in the seven-column clause slot
+realize Boolean OR exactly. For a formula with n variables and m clauses, the construction
+has 3n + 8m + 1 columns and 5n + 21m rows, and polynomial encoding size. As a corollary,
+it is NP-complete to decide whether changing at most one 0 to 1 in each row can make a
+binary matrix have the ordinary consecutive-ones property.
+1
+Introduction
+The consecutive-ones property (C1P) asks whether the columns of a binary matrix can be
+permuted so that the 1-entries in every row are consecutive. It is classically recognizable in
+linear time and admits the PQ-tree representation of all valid column orders [1].
+Chauve, Maˇnuch, and Patterson introduced the gapped consecutive-ones property (k, δ)-C1P,
+in which every row may contain at most k blocks of 1s and every gap between consecutive
+blocks has size at most δ [2]. Their subsequent hardness classification proved NP-completeness
+for the nontrivial parameter pairs except (2, 1) and explicitly left (2, 1) as the remaining case
+[4]. Polynomial algorithms were also obtained for bounded maximum row degree when the
+parameters are fixed [3].
+We resolve the unrestricted exceptional case.
+Theorem 1.1 (Main theorem). Recognizing the (2, 1)-gapped consecutive-ones property is
+NP-complete.
+The proof uses no geometric drawing convention. Every gadget is specified as an explicit
+family of row supports, and the complete set of allowed local order types needed by the reduction
+is proved algebraically. An accompanying verification script exhaustively checks the finite slot
+and clause gadgets; these computations are independent checks and are not used as proof steps.
+Literature-status note.
+The 2012 hardness paper explicitly states that (2, 1)-C1P is the only
+remaining case in its classification [4]. A targeted bibliographic search performed on 10 August
+2026 under the exact term and several nearby formulations did not identify a later resolution.
+This sentence is a search report, not an exhaustive certification of novelty; publication should
+still include an independent bibliographic check.
+1
+
+
+--- Page 2 ---
+
+2
+Equivalent span formulation
+Let V be the set of columns and let p : V →{1, . . . , |V |} be a column permutation. For a row
+R, let SR ⊆V be its support and dR = |SR|.
+Lemma 2.1 (Span criterion). For dR ≥1, row R is valid for (2, 1)-C1P under p if and only if
+max
+x∈SR p(x) −min
+x∈SR p(x) ≤dR.
+Rows with dR ≤1 are automatically valid.
+Proof. The convex hull from the first to the last 1-entry contains
+max p(SR) −min p(SR) + 1
+columns. Exactly dR of them are 1-columns, so the number of 0-columns in the hull is
+max p(SR) −min p(SR) + 1 −dR.
+This number is at most one exactly when the displayed inequality holds. For dR ≤1 there is no
+internal 0-column.
+We will repeatedly use the equivalent statement that every pair of 1-columns in a row of size
+d must be at distance at most d.
+3
+Forced permutation slots
+The reduction uses a rigid global scaffold while preserving local permutation freedom.
+Definition 3.1 (q-slot). Fix q ≥2. A q-slot consists of two guard columns L, R, a set X of q
+internal columns, and one row for every q-subset
+S ⊆{L, R} ∪X
+that does not contain both L and R.
+There are
+ q + 2
+q
+ 
+−
+ 
+q
+q −2
+ 
+= 2q + 1
+such rows.
+Lemma 3.2 (Slot lemma). In every valid ordering of a q-slot:
+(i) its q + 2 columns occupy consecutive positions;
+(ii) L and R are the two endpoints of this block; and
+(iii) the q internal columns may appear in arbitrary order.
+Conversely, every such ordering satisfies all slot rows.
+Proof. Every pair of slot columns except LR is contained together in at least one slot row. By
+Lemma 2.1, each such pair has distance at most q.
+Let the slot-column positions be
+z1 < z2 < · · · < zq+2.
+2
+
+
+--- Page 3 ---
+
+Their extreme distance is at least q + 1.
+Hence the pair at z1, zq+2 cannot be one of the
+constrained pairs, so it must be LR.
+Assume without loss of generality that L is at z1. The column at zq+1 is not R, hence it is
+constrained with L, and therefore
+zq+1 −z1 ≤q.
+Since z1, . . . , zq+1 are q + 1 distinct integer positions, their span is at least q. Thus equality
+holds, and these positions are consecutive. Applying the same argument from the right endpoint
+gives zq+2 −z2 = q. Together these equalities imply
+zj = z1 + j −1
+(1 ≤j ≤q + 2).
+So the whole slot is consecutive with L, R as endpoints.
+Conversely, in such a consecutive block every pair other than LR has distance at most q, so
+every q-row satisfies Lemma 2.1, independently of the internal permutation.
+We chain slots by sharing guards. Let slot s have guards gs−1, gs and internal set Xs.
+Lemma 3.3 (Chain lemma). If consecutive slots share guards in this way, then every valid
+ordering has, up to reversal, the global form
+g0, X1, g1, X2, g2, . . . , Xt, gt,
+where each Xs may be internally permuted as permitted by its local rows.
+Proof. By Lemma 3.2, each slot occupies a consecutive interval and its two guards are the
+interval endpoints. Two adjacent slots share exactly one guard gs. They cannot both extend
+from gs to the same side: each would require a distinct slot column to occupy the unique position
+immediately adjacent to gs on that side. Hence they extend to opposite sides. Induction along
+the chain gives the stated order, up to reversing the entire permutation.
+4
+Variable slots and truth values
+For each Boolean variable xi, make a 2-slot with internal columns ti, fi and guards gi−1, gi.
+After orienting the global chain from left to right, define
+xi = true
+⇐⇒
+fi ≺ti.
+Thus ti is the rightmost internal variable column exactly when xi is true, while fi is the rightmost
+internal column exactly when ¬xi is true.
+For a literal lon variable xi, define its designated column
+λ(l) =
+(
+ti,
+l= xi,
+fi,
+l= ¬xi.
+Then
+λ(l) is the rightmost internal column of variable slot i
+⇐⇒
+lis true.
+(1)
+5
+Literal rows as exact defect interfaces
+All variable slots will precede all clause slots. Consider a variable slot i and a later target clause
+slot s. Let K(i, s) contain:
+• every guard gi, gi+1, . . . , gs−1, and
+3
+
+
+--- Page 4 ---
+
+• every internal column of every complete slot strictly between slots i and s.
+Thus K(i, s) fills every intervening slot completely.
+Inside the target clause slot, let U be a nonempty subset of its internal columns. A literal
+row has support
+{λ(l)} ∪K(i, s) ∪U.
+(2)
+For an internal clause order σ, write rσ(U) for the largest rank, from 1 to the clause-slot
+size, attained by a member of U.
+Lemma 5.1 (Literal interface). For a literal row of the form (2), the number of 0-columns
+inside its span is exactly
+e(l) + rσ(U) −|U|,
+where
+e(l) =
+(
+0,
+lis true,
+1,
+lis false.
+Consequently the row is valid if and only if
+e(l) + rσ(U) −|U| ≤1.
+Equivalently, if
+A(U) : rσ(U) = |U|
+means that U is exactly the set of the first |U| clause columns, and
+B(U) : rσ(U) ≤|U| + 1
+means that U is contained in the first |U| + 1 clause columns, then
+lfalse ⇒A(U),
+ltrue ⇒B(U).
+Proof. Every column in every complete slot between the variable and target clause belongs to
+the row, so no intervening slot contributes a 0 inside the span.
+At the variable end, if lis true, Equation (1) places the designated literal column immediately
+before the selected right guard gi within that variable slot; its unselected mate lies to the left of
+the first selected column and is outside the row span. The contribution is therefore zero. If lis
+false, the designated literal column is the left internal variable column and its unselected mate
+lies strictly between it and gi, contributing exactly one internal 0.
+At the clause end, the target left guard gs−1 is selected, and the row reaches through the first
+rσ(U) internal clause positions. Exactly |U| of those internal positions are selected, so precisely
+rσ(U) −|U| of them are 0-columns of the row. Summing the two endpoint contributions proves
+the formula. The final equivalences follow because a valid row may contain at most one internal
+0.
+6
+A seven-column OR clause
+A clause slot is a 7-slot whose internal columns are
+c0, c1, . . . , c6.
+In addition to the 15 slot-forcing rows, add the three local rows
+H1 = {c0, c1, c2},
+(3)
+H2 = {c3, c4},
+(4)
+H3 = {c1, c2, c4, c6}.
+(5)
+4
+
+
+--- Page 5 ---
+
+For the first, second, and third literal occurrence in the clause, respectively, use the nested sets
+U1 = {c0},
+(6)
+U2 = {c0, c1, c2, c3, c4},
+(7)
+U3 = {c0, c1, c2, c3, c4, c5}.
+(8)
+Lemma 6.1 (Clause lemma). For truth values (b1, b2, b3) ∈{0, 1}3, there is an internal order
+of c0, . . . , c6 satisfying the local rows (3)–(5) and, for each i, the interface condition A(Ui) when
+bi = 0 and B(Ui) when bi = 1, if and only if
+b1 ∨b2 ∨b3 = 1.
+Proof. Suppose first that all three bits are zero. Then A(U1), A(U2), A(U3) force
+p(c0) = 1,
+p(c5) = 6,
+p(c6) = 7,
+and positions 2, 3, 4, 5 are occupied by c1, c2, c3, c4.
+Row H3 has four 1-columns and contains c6 at position 7. Lemma 2.1 therefore requires
+every other member of H3, namely c1, c2, c4, to occur at position at least 3. Hence position 2 is
+c3.
+Row H1 has size 3 and contains c0 at position 1. Therefore c1, c2 must both have position
+at most 4. Since position 2 is already c3, it follows that c1, c2 occupy positions 3 and 4, and
+therefore c4 occupies position 5.
+But then the size-2 row H2 = {c3, c4} has its two 1-columns at positions 2 and 5, whose
+distance is 3. Lemma 2.1 permits distance at most 2. This is a contradiction. Thus (0, 0, 0) is
+impossible.
+For the three assignments having exactly one true bit, the following internal orders are
+witnesses:
+(1, 0, 0) :
+c3, c0, c4, c1, c2, c5, c6,
+(0, 1, 0) :
+c0, c5, c1, c2, c3, c4, c6,
+(0, 0, 1) :
+c0, c1, c2, c3, c4, c6, c5.
+For these three orders, the span differences of (H1, H2, H3) are respectively
+(3, 2, 4),
+(3, 1, 4),
+(2, 1, 4),
+so all local rows are valid. Direct inspection also gives, respectively,
+(B(U1), A(U2), A(U3)),
+(A(U1), B(U2), A(U3)),
+and
+(A(U1), A(U2), B(U3)).
+Finally, A(U) ⇒B(U). Hence a witness for an exactly-one-true assignment remains a witness
+if either of the other false bits is changed to true. Every nonzero truth triple is therefore
+feasible.
+5
+
+
+--- Page 6 ---
+
+7
+Reduction from 3-SAT
+Let
+Φ = C1 ∧· · · ∧Cm
+be a 3-CNF formula on variables x1, . . . , xn, with three literal occurrences per clause.
+Create n + m chained slots. Slots 1, . . . , n are the variable 2-slots. Slots n + 1, . . . , n + m are
+the clause 7-slots. Introduce guards
+g0, g1, . . . , gn+m.
+For clause Cj, write its internal columns as cj,0, . . . , cj,6 and add the three local rows obtained
+from (3)–(5).
+For the tth literal occurrence lj,t of clause Cj, where the underlying variable is xi, add the
+literal row
+{λ(lj,t)} ∪K(i, n + j) ∪Uj,t,
+where Uj,t is the copy of Ut in clause slot j.
+Theorem 7.1 (Correctness of the reduction). The constructed matrix MΦ has the (2, 1)-C1P if
+and only if Φ is satisfiable.
+Completeness. Assume Φ is satisfiable. Use the forward slot-chain order from Lemma 3.3. In
+variable slot i, order the two internal columns as (fi, ti) when xi is true and (ti, fi) when xi is
+false.
+For each clause, choose one true literal occurrence. If it is the first, second, or third occurrence,
+use the corresponding internal clause witness from Lemma 6.1. Every slot-forcing row and every
+local clause row is then valid.
+Consider a literal row. By Lemma 5.1, a false literal requires A(Ut) and a true literal requires
+only B(Ut). The selected clause witness satisfies these conditions for the chosen true literal
+and for both remaining literal occurrences; if an additional literal is also true, a stronger A(Ut)
+condition remains sufficient because A(Ut) ⇒B(Ut). Thus every literal row is valid. Hence MΦ
+has the (2, 1)-C1P.
+Soundness. Assume MΦ has a valid column order. By Lemmas 3.2 and 3.3, all slots form the
+prescribed chain up to reversal. Reverse the entire column order if necessary, which preserves
+validity, so that the slots have the forward order.
+Extract the truth assignment from the orientation of every variable slot. By Lemma 5.1,
+every false literal occurrence forces A(Ut) in its clause slot, whereas every true literal occurrence
+requires only B(Ut).
+If a clause had all three literals false, its internal order would have to satisfy
+A(U1),
+A(U2),
+A(U3)
+together with its local rows. Lemma 6.1 proves that no such order exists. Therefore every clause
+has at least one true literal, and the extracted assignment satisfies Φ.
+8
+Complexity and NP membership
+There are n + m + 1 guards, 2n variable-internal columns, and 7m clause-internal columns.
+Hence the construction has
+3n + 8m + 1
+columns.
+6
+
+
+--- Page 7 ---
+
+A 2-slot uses 2 · 2 + 1 = 5 forcing rows, so all variable slots contribute 5n rows. A 7-slot
+uses 15 forcing rows; each clause also has three local rows and three literal rows. Thus the
+construction has
+5n + 21m
+rows.
+There are only 3m long literal rows, each containing O(n + m) columns. Therefore the
+explicitly represented matrix has polynomial size and can be built in polynomial time.
+Membership in NP follows immediately from Lemma 2.1: a column permutation is a certificate,
+and for each row one computes the minimum and maximum position of a 1-entry and verifies
+the span inequality.
+Proof of Theorem 1.1. Theorem 7.1 gives a polynomial-time reduction from 3-SAT, so (2, 1)-C1P
+recognition is NP-hard. The preceding paragraph proves membership in NP.
+9
+Consequences and relation to ordinary C1P
+Ordinary C1P requires a row of size d to satisfy
+max p(S) −min p(S) ≤d −1,
+whereas (2, 1)-C1P permits exactly one additional unit of span:
+max p(S) −min p(S) ≤d.
+Thus Theorem 1.1 gives a sharp complexity jump between the two recognition problems.
+Corollary 9.1 (One-addition-per-row C1P completion). It is NP-complete to decide whether a
+binary matrix can be changed into a matrix with ordinary C1P by changing at most one 0 to 1
+in each row.
+Proof. If a row is (2, 1)-valid in an order, it has either no internal 0 or exactly one internal
+0. Changing that internal 0 to 1, when present, makes the row consecutive in the same order.
+Conversely, if adding at most one 1 to each row yields a C1P matrix in some order, deleting the
+added 1 from a consecutive interval leaves either one interval or two intervals separated by that
+single position. Thus the completion problem and (2, 1)-C1P recognition are equivalent. Apply
+Theorem 1.1.
+The earlier pair-bound formulation also receives an immediate complexity consequence. If
+b(u, v) = min{|R| : u, v ∈R},
+then (2, 1)-C1P is equivalent to finding one permutation p such that
+|p(u) −p(v)| ≤b(u, v)
+for every finite pair bound. Because these bounds come from rows, they satisfy the “cliqueat-birth” restriction: an edge whose minimum bound is d has a witnessing d-element row
+whose every pair has bound at most d. The reduction therefore proves that this structured
+common-path distance problem remains NP-hard even under that promise.
+Finally, unless P=NP, there can be no general polynomial-time recognition scheme obtained
+simply by replacing ordinary PQ-trees with a polynomially constructible representation whose
+emptiness can always be tested in polynomial time. Special subclasses may still admit such
+representations.
+7
+
+
+--- Page 8 ---
+
+10
+Independent computational verification
+The accompanying program verify gadgets.py performs finite exhaustive checks that are
+independent of the mathematical proof.
+1. For q = 2, it checks all 4! = 24 permutations of a variable slot and finds exactly 2 · 2! = 4
+valid orders, all with the guards at opposite ends.
+2. For q = 7, it checks all 9! = 362,880 permutations of a clause slot plus its guards and finds
+exactly
+2 · 7! = 10,080
+valid slot-forcing orders, precisely the predicted orders.
+3. It checks all 7! = 5,040 internal clause permutations under each truth pattern. The
+numbers of witnesses are
+truth triple
+number of clause orders
+000
+0
+001
+8
+010
+4
+011
+28
+100
+2
+101
+12
+110
+14
+111
+50
+so the projection is exactly OR.
+4. It checks all
+7! × 3 × 2 = 30,240
+adjacent variable/clause configurations in the literal-interface test and finds no disagreement
+with Lemma 5.1.
+These computations serve only as proof debugging and reproducibility checks; the NPcompleteness theorem does not depend on them.
+11
+Referee-attack checklist
+We record the five failure modes most likely to invalidate a gadget reduction of this type.
+Foreign columns inside a slot.
+Lemma 3.2 proves actual consecutiveness in the global
+permutation, not merely relative consecutiveness of the slot columns. Hence no foreign column
+can enter a slot.
+Unselected columns in intermediate slots.
+Every literal row contains every guard and
+every internal column of every complete intervening slot. Therefore intermediate slots contribute
+no internal 0 to a literal row.
+Endpoint-zero bookkeeping.
+The unselected mate in a variable slot contributes a defect
+exactly when it lies between the selected literal column and the selected right guard. When it
+lies to the left of the selected literal column, it is outside the row span and contributes nothing.
+This is the source of the exact Boolean contribution in Lemma 5.1.
+8
+
+
+--- Page 9 ---
+
+Global reversal.
+Reversal preserves every row span. Hence any valid reversed chain may be
+reversed globally before the truth assignment is extracted.
+Clause overconstraint.
+Lemma 6.1 supplies explicit witnesses for all three exactly-one-true
+cases, and A(U) ⇒B(U) makes every additional true literal only weaken a constraint. Thus the
+gadget rejects exactly the all-false assignment and no other truth pattern.
+12
+Open structural questions
+The complexity classification leaves several natural directions.
+• Determine sharp parameterized complexity bounds in the number of rows that actually use
+a hole, maximum column frequency, or structural parameters of the row-column incidence
+graph.
+• Characterize restricted row families for which a PQ-tree/PC-tree extension remains possible.
+• Study approximation and parameterized variants of deleting or editing a minimum number
+of rows to obtain (2, 1)-C1P.
+• Determine whether the seven-column clause slot is minimal for a gadget of the present
+nested-prefix type.
+• Develop obstruction theory for natural restricted subclasses; a finite unrestricted obstruction
+set under row/column deletion would imply polynomial recognition and therefore cannot
+exist unless P=NP.
+Verification note
+The proof in this manuscript is self-contained. The finite gadget claims have also been independently exhaustively verified by the accompanying script; those computations are not used as
+proof steps. The literature-status statement records a targeted search rather than an exhaustive
+priority certification.
+References
+[1] K. S. Booth and G. S. Lueker. Testing for the consecutive ones property, interval graphs,
+and graph planarity using PQ-tree algorithms. Journal of Computer and System Sciences,
+13(3):335–379, 1976.
+[2] C. Chauve, J. Maˇnuch, and M. Patterson. On the gapped consecutive-ones property. Electronic
+Notes in Discrete Mathematics, 34:121–125, 2009. DOI: 10.1016/j.endm.2009.07.020.
+[3] J. Maˇnuch and M. Patterson. The complexity of the gapped consecutive-ones property
+problem for matrices of bounded maximum degree. Journal of Computational Biology,
+18(9):1243–1253, 2011. DOI: 10.1089/cmb.2011.0128.
+[4] J. Maˇnuch, M. Patterson, and C. Chauve. Hardness results on the gapped consecutive
+ones property problem. Discrete Applied Mathematics, 160(18):2760–2768, 2012. DOI:
+10.1016/j.dam.2012.03.019.
+9

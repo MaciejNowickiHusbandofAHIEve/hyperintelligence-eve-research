@@ -1,0 +1,307 @@
+Text from Xhiaeromune_Research_Package/xhiaeromune/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24542667
+https://maciejnowicki-hyperintelligence-eve.com/paper/24542667-xhiaeroemune-the-counterfactual-valuation-geometry-of-universal-scientific-discovery-e/
+
+
+--- Part 1 ---
+
+# Xhïaerœmūne exact discovery reference implementation
+
+Research attribution: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+
+This package is a reproducible reference for exact, bounded-degree discovery
+archives on finite Boolean systems. Its matrix algorithm is ordinary exact
+linear algebra applied to an energy-ordered evaluation matrix; it is not
+presented as a newly invented rank algorithm or as a universal polynomial-time
+solver.
+
+## Run
+
+Python 3.10 or later is sufficient for `discovery.py` and `experiments.py`; no
+third-party packages are required.
+
+```bash
+python experiments.py --output results.json
+```
+
+The shorter run is:
+
+```bash
+python experiments.py --quick --output quick_results.json
+```
+
+Each run validates exact queries and composition before timing experiments.
+`results.json` contains the actual measured reference run supplied with the
+manuscript. Repeating the command overwrites that output with your measurements.
+Timing depends on the machine and includes `tracemalloc` instrumentation in
+timed benchmark sections. Memory numbers are Python allocated-memory peaks,
+not whole-process resident memory. The exhaustive correctness section is timed
+without `tracemalloc`. Model-specific archives are rebuilt for each benchmark;
+global monomial-coordinate caches can be reused across cases in the process.
+Memory peaks therefore describe allocations made inside each measured region,
+not every object previously allocated by the process.
+
+## Representation and APIs
+
+An `Archive` stores the variable order, certified degree, and actual Boolean
+configuration witnesses with exact rational energies. A configuration is an
+integer bitmask in the archive's variable order. `None` is the public query
+return value for positive infinity; it is never an approximate number.
+
+```python
+from fractions import Fraction
+from discovery import Archive, Point, polynomial
+
+# The system x=y with energies 0 and 1. No identities are supplied.
+a = Archive.compile(("x", "y"), [Point(0), Point(3, Fraction(1))], degree=2)
+laws = a.laws(1)  # automatically obtains the complete affine identity space
+p = polynomial({("x",): 1, ("y",): -1})
+assert a.query(p) == (None, None)
+q = polynomial({("x",): 1})
+assert a.query(q)[0] == 1
+assert a.query(q, conditions={"y": 0}) == (None, None)
+```
+
+Polynomial keys are sets of variable names, so `x*x=x` is built into the
+Boolean coordinate algebra. Coefficients are exact `Fraction` values. The
+constant monomial is `()` when using `polynomial(...)`, or `frozenset()` in a
+raw polynomial dictionary.
+
+`Archive.query(p, conditions, perturb_variables, perturb_table)` returns the
+minimum of `E+g` over points obeying the observations and violating `p=0`, plus
+an actual witnessing assignment. The certified sufficient condition uses the
+union of observation and perturbation variables and clips at the number `n`
+of variables:
+
+```text
+min(n, degree(p) + |observation variables union perturbation variables|)
+    <= min(n, archive.degree).
+```
+
+Thus complete degree-`n` feature spaces are recognized as saturated.
+Arbitrary integer or rational perturbation tables are
+accepted, including negative entries. Exact energies may also be negative.
+
+
+--- Part 2 ---
+
+`Archive.laws(d, threshold, conditions, perturb_variables, perturb_table)`
+returns an exact basis for the entire supported degree-at-most-`d` law space.
+Thresholds use `E+g <= threshold`. `threshold=None` includes all configurations.
+The same sufficient degree budget applies. Empty systems correctly satisfy
+every polynomial identity.
+
+## Exact composition
+
+`union(A,B)` is defined for identical ordered scopes, taking the cheaper
+energy if the same configuration occurs in both alternatives.
+
+`independent_product(A,B)` requires disjoint variables and additive energy.
+It forms only pairs of retained representatives and recompresses the result.
+Both inputs must certify at least the requested output degree.
+
+`FiberArchive.compile(scope,boundary,points,degree)` maintains a separate
+weighted basis for each boundary assignment. `separator_join(A,B)` requires
+every shared variable to be protected in both inputs. Shared-variable energy
+is whatever additive convention the caller supplied: the routine adds the two
+input costs and does not infer whether a shared term ought to be counted once.
+Use an ownership convention in the factor energies to avoid accidental double
+counting. `forget(...)` merges fiber archives after a boundary is no longer
+needed; `flatten()` forgets the complete boundary.
+
+Unprotected ordinary archives are deliberately **not** accepted as arguments
+to a shared-variable join. A low-degree archive alone need not preserve
+individual separator fibers.
+
+## Emergence
+
+`emergence(left,right,joined,d)` computes
+
+```text
+L_d(joined) / [L_d(left cylinder) + L_d(right cylinder)].
+```
+
+A cylinder frees every missing variable in the combined scope. Thus the local
+spaces include all degree-bounded consequences of each local system in the
+combined variable space, not merely the input equations or a handpicked list.
+The function returns exact dimensions and quotient representatives.
+
+This is a **degree-bounded interaction advantage**. In the full finite Boolean
+coordinate algebra the ideal of the intersection equals the sum of the two
+local vanishing ideals. The code does not claim absolute, unlimited-degree
+logical emergence.
+
+The experiments automatically find, among other examples:
+
+* `a=b` from `u=a XOR c` and `u=b XOR c`;
+* `x+y=1` from `x=s*t` and `y=1-s*t`;
+* `x=0` from `y=x XOR z` and `y=z`.
+
+The polynomial laws themselves are not supplied to the extractor. The local
+Boolean relations are supplied as truth predicates, then converted to their
+small explicit local supports.
+
+## Local changes
+
+`Node` supports explicit leaf relations, union, and independent product.
+`balanced_product` constructs a balanced product expression. Calling
+`leaf.revise(new_points)` changes one factor. The next compilation traverses
+the expression to compare version signatures, then performs matrix work only
+on changed ancestors. Thus this reference has an `O(number of nodes)` cache
+check plus the changed-node recomputation costs; it does not claim an
+`O(height)` complete update routine.
+
+Removing an assumption is implemented by revising the retained factor model.
+It cannot generally be performed from a flattened archive alone, because the
+archive does not contain configurations excluded by the old model.
+
+## Experiments and fairness
+
+The full suite includes:
+
+
+--- Part 3 ---
+
+* 37,179 comparisons on an exhaustive grid of 243 affine coefficient vectors,
+  nine observation patterns, and 17 objective modifications;
+* exact filtered rank comparisons at every distinct tested energy, covering
+  all coefficient vectors at those thresholds, rather than only sampled laws;
+* randomized small union, product, and protected-separator join comparisons;
+* exponential implicit supports represented by independent equality blocks;
+* complete automatically extracted degree-one and degree-two law spaces;
+* conditional identities, changed optimal counterexamples, and local revisions;
+* repeated explicit-support scans, archive scans, repeated exact nullspaces,
+  direct weighted representative reduction, and a query-aware factor baseline.
+
+The explicit-support scan baseline excludes materializing that support. The
+factor baseline exploits the known factorization and only enumerates factors
+touched by each sparse query. It can be substantially faster than generic
+archive scans; this is reported rather than concealed. These are transparent
+reference comparisons, not benchmarks against optimized external knowledge
+compilers, SAT solvers, or industrial computer-algebra systems. They establish
+correctness and measured reuse on the stated workload, not universal practical
+superiority.
+
+`ExactEchelon` performs sparse primitive integer elimination. Nullspace vectors
+are exact fractions. No floating-point rank tests, randomized acceptance, or
+approximate zero decisions are used. Coefficient growth and Python overhead
+limit the scope of the reference implementation; the manuscript's algebraic
+operation bounds should not be mistaken for bit-complexity-free runtime bounds.
+
+## Infinite rational affine orbit extension
+
+Run:
+
+```bash
+python rational_orbit.py --output rational_results.json
+```
+
+`rational_orbit.py` replaces Boolean square-free features with ordinary
+monomials of total degree at most `r` in `n` rational coordinates. It explores
+an affine transition orbit using a cost-ordered queue, retaining and expanding
+only feature-independent states. An affine substitution preserves polynomial
+degree, so the finite-dimensional feature span is closed under every supplied
+transition. Nonnegative rational transition costs preserve the weighted
+filtration. There are at most `binom(n+r,r)` retained states and at most one
+seed queue entry plus one entry per retained-state/generator pair.
+
+The example starts at `(0,0)` with noncommuting maps
+
+```text
+T1(x,y) = (x+1, y+2x+1), cost 1
+T2(x,y) = (2x, 4y),      cost 1.
+```
+
+Its orbit is the countably infinite set `{(m,m*m): m >= 0 integer}`. The
+degree-two compiler retains five witnesses and automatically returns the
+complete one-dimensional law space spanned by `y-x*x=0`. Every retained path
+is replayed exactly. The test compares all 511 words of length at most eight,
+all 729 coefficient vectors in `{-1,0,1}^6`, and nine complete filtered ranks.
+A separate finite weighted-closure certificate verifies every generator on
+each retained row, which supports the theorem for all words, including words
+beyond the exhaustive test depth.
+
+For the candidate `y*y-6*x*y+11*y-6*x=0`, the returned minimum-cost
+counterexample is `(4,16)` with cost three and path `T1,T1,T2`.
+
+
+--- Part 4 ---
+
+This extension concerns rational affine transition orbits. It does not claim
+compilation of arbitrary continuous sets, arbitrary real observations, or
+arbitrary continuous local objective functions. The exact nonlinear law
+extracted from the orbit is valid on its algebraic closure, but the reachable
+orbit itself is countable.
+
+
+
+## Automatically compiled affine models
+
+`affine_orbit.py` solves a supplied GF(2) affine equation system by RREF, groups
+low-degree real Walsh characters by restricted frequency, and extracts the entire
+polynomial law space. `compile_affine` also builds an exact weighted witness
+archive without enumerating free-parameter assignments. Its energy must be
+additive in the RREF free bits; arbitrary observed-coordinate linear costs are
+not covered. Negative free-bit coefficients are supported.
+
+`affine_trace_emergence` computes the entire additive local-observable emergence
+space over a shared affine interface using character indices instead of all
+separator assignments. At degree one this is the full polynomial emergence
+space; at higher degree it excludes mixed private-variable monomials.
+
+```bash
+python run_affine_experiments.py
+python run_affine_experiments.py --quick
+```
+
+The full run includes a dense 144-variable weighted case that took about 70
+seconds in the original instrumented environment. This illustrates real exact
+elimination costs even when representation sizes are moderate.
+
+## Noncommuting action closure
+
+`action_orbit.py` uses a minimum-cost queue but expands a state only when its
+feature row increases rank. Its certified actions are simultaneous substitutions
+of output coordinates by constants, input coordinates, or complemented input
+coordinates. Costs are nonnegative constants per action. Actual predecessor
+paths are retained and can be replayed. No decomposition of the reachable state
+set is supplied. The implementation follows the classical reachable-space basis
+construction with the weighted filtration proved in the manuscript.
+
+```bash
+python run_action_experiments.py --output action_results.json
+```
+
+State-dependent costs, arbitrary guarded transitions, and arbitrary Boolean
+functions are outside this module's certified class. Adding actions requires
+a fresh weighted compilation (an old archive can be used as valid weighted
+seeds); simply preserving an accepted basis can miss cheaper counterexamples.
+
+## Independent reference audit
+
+`verify_affine_independent.py` uses SymPy and explicit worlds, separately from
+the compiler's echelon code, to check complete affine laws, weighted answers,
+and symbolic interface emergence. Install SymPy only for that optional audit:
+
+```bash
+python -m pip install sympy
+python verify_affine_independent.py
+```
+
+The original measured audit is retained in `independent_affine_results.json`.
+
+## Manuscript and figure regeneration
+
+From the `manuscript` directory:
+
+```bash
+python build_report_assets.py
+xelatex main.tex
+xelatex main.tex
+```
+
+Table generation uses the released JSON measurements. The optional scientific
+figure uses matplotlib. PDF compilation requires a working XeLaTeX installation
+with standard packages and Latin Modern fonts. Generated figure axes describe
+actual timings; no unexecuted performance values are inserted.

@@ -1,0 +1,47 @@
+Text from VSCE_v6_Research/docs/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23348773
+https://maciejnowicki-hyperintelligence-eve.com/paper/23348773-vacuum-state-cognitive-engineering-vsce-a-mathematical-framework-for-programmable/
+
+
+--- Part 1 ---
+
+# Reproducibility contract
+
+The manuscript and implementation describe specified mathematical models. No physical measurements, remote hardware, model training, or paid compute is included.
+
+## Executable entry points
+
+| Command | Output and purpose |
+|---|---|
+| `python -m unittest discover -s tests -v` | 16 risk tests and 5 calibration tests |
+| `python src/geometry_checks.py` | 10 independent matrix/construction checks and `results/geometry_verification.json` |
+| `python src/verify_computation.py` | independent quadrature, covariance, pure-braid, dephasing and channel examples |
+| `python src/run_experiments.py` | all six figures and main raw tables |
+| `python src/run_risk_experiments.py` | all risk chapter comparison rows, refinement tables and nested-grid counts |
+
+Python source is portable within the declared dependency range; the exact successful environment is recorded in `results/runtime.json`. Small floating differences across BLAS/library versions are expected. Mathematical identities should be checked with the listed tolerances. No time/energy benchmark in this release is presented as hardware performance.
+
+## Seeds and sample counts
+
+- Nested OU monitoring: seed 20261013; 30,000 planar trajectories; R=1, kappa=1, d=0.08; horizon 2; exact OU steps 0.001. Strides 1,5,10,50,100 give counts 551,489,439,313,248. These are nested observations of the same paths.
+- Graph allocation illustration: seed 62291; 1,000 allocations; n=8, total gain 4, kappa=1, instantaneous noise covarianceq0 I with q0=2.
+- Calibration illustration: seed 63109; 5,000 repetitions; 40 scalar innovations each; kappa=1.7, dt=0.13, d=0.24; one-sided confidence 0.95; coverage 4758/5000.
+- Quantum phase: seven amplitudes; 4,096 overlap steps; energy-dependent Fock cutoff as recorded. This checks ideal geometric phase and algebra, not an adiabatic open-system dynamical gate or global gap.
+
+## Continuous-time versus observed events
+
+`risk_math.ou_continuous_bounds` evaluates proved continuous-exit formulas. `survival_fv` spatially discretizes the killed-process PDE and evaluates its finite matrix semigroup. This numerical estimate is not a certified continuum enclosure. `simulate_nested_sampled_exit` generates exact transitions but observes only finite grids and underdetects continuous crossings.
+
+Analytic beta support is limited to 650. FV support is limited to 15 and 8–2000 cells. Positive-time FV exits at or below 1e-11 are flagged unresolved. Unsupported barriers raise errors; a nonpositive numerical principal decay rate raises an error. The analytic functions retain positive underflow metadata and do not interpret an arbitrary exponent cutoff as infinite mean time. Floating evaluation still requires interval arithmetic for certified rounded decimal guarantees.
+
+## Calibration assumptions
+
+The chi-square pivot requires a known restoring rate, zero known innovation mean, exact uncensored states, independent Gaussian innovations, and fixed observation intervals. Camera noise, fitted kappa, censorship, colored forcing, and adaptive selection need different statistical treatment. The code rejects nonfinite scalar inputs. Confidence coverage and operating risk have separate denominators and interpretations.
+
+## Integrity
+
+
+--- Part 2 ---
+
+`SHA256SUMS.txt` covers every distributed file except itself. `docs/PROVENANCE.json` gives the source archive hash and baseline lineage. The original v5 code is isolated under `legacy/v5_baseline` and is not the recommended reliability implementation. Run checksum verification on the extracted archive before modifying its outputs.

@@ -1,0 +1,4496 @@
+Text from Qyxo-Zhaenivoth_Guard_Manuscript_v1.0.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23135812
+https://maciejnowicki-hyperintelligence-eve.com/paper/23135812-qyxo-zhaenivoth-guard-exact-dynamic-weighted-average-bounds-with-sparse/
+
+
+--- Page 63 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+upward, e.g. with nextafter. An unadjusted round-to-nearest endpoint conversion is not the
+interval theorem.
+The exact scalar guard statuses remain those in THEORY.md. It is legal to exploit Fmin≤Fmax:
+a strictly negative upper support immediately proves always for ≤, while a strictly positive
+lower support proves never; mirrored implications hold for ≥. A complete implementation
+must fall back whenever the signs needed for its final status remain unresolved. It must not
+equate “filter rejected” with “guard failed.”
+The current optional API returns the universal guaranteed tuple and all_guaranteed, rather
+than three-way scalar feasibility statuses. A false guarantee means that at least one feasible
+uncertainty configuration violates the requested relation; it does not mean that every configuration violates it. Separate opposite-support queries are required to distinguish mixed
+from universally violated cases. exact() resolves exact margins for the originally requested
+relation, and does not silently add those opposite-support queries.
+In the current implementation, one unresolved coordinate triggers a full exact backend query
+over all coordinates. Only the unresolved coordinates use that result for their returned route
+label; accepted coordinates remain marked filtered. Thus filtered_count and exact_count
+count the selected decision routes, not the total number of coordinates for which exact arithmetic happened internally. Whole-query wall time includes that full fallback. If exact_result
+already exists, a subsequent exact() call can reuse it; requesting witnesses can still trigger
+another exact query when witnesses were not built. Benchmarks and users must charge the
+actual full work rather than infer it from route counters.
+Complexity, comparison and falsification
+The filter uses O(M) binary64 work and safety checks per support, or O(Mp) over coordinates,
+followed by exact work only for unresolved predicates. It adds NumPy array storage and
+conversion/setup overhead. Worst-case near-boundary or unsafe input families force all exact
+fallbacks and can make it slower than the integer-only implementation.
+Claims of faster equally certified decisions require comparison against the same exact target, including strong GMP/rational baselines where available.
+Report cold setup, warm
+queries, conversion, filter rejection rate, exact fallback time, lazy witness/margin materialization, and extreme/near-boundary holdouts. Far-separated random cases alone do not
+establish robust practical superiority.
+Tests should compare the exact support against the claimed real support interval, not only
+compare final booleans. Include severe signed cancellation, exact zeros, neighboring thresholds, subnormals, overflowing intermediate differences/magnitudes, zero weights with huge
+values, signed bases, large source counts, all-zero supports, and maximum finite inputs.
+Fixed round-to-nearest and gradual-underflow assumptions should be explicit in any public
+certification statement.
+Strongest supported claim
+The optional filter can prove some support signs using inexpensive binary64 arithmetic
+while preserving the integer engine’s exact binary64-input predicate target through fallback. Accepted signs are justified by a conservative forward-error bound under an explicit
+IEEE/NumPy arithmetic contract. Runtime advantage, acceptance rate and portability beyond that contract require empirical evidence; no new adaptive-exact-predicate mathematics
+is claimed.
+63
+
+
+--- Page 64 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix C. Actual-record deletion model and proof
+This adapter answers a narrow question: does the pooled mean of actual supplied records
+remain on a chosen side of a threshold after an adversary deletes at most a specified number
+of records from each group? Its witnesses delete actual source records. The mathematics
+is inherited trimming, order statistics and separable adversarial support evaluation; no new
+mathematical algorithm is claimed.
+Model and exact input meaning
+Group g contains finite binary64 scalar observations v_g1,...,v_gn_g. Its fixed deletion budget
+is an integer 0≤r_g≤n_g. Let N=Σ_g n_g and let S be the exact sum of all binary64 record
+values. The required global floor is
+Nmin = N−∑
+g
+rg> 0.
+A feasible deletion chooses a subset D_g of actual records in each group, with |D_g|≤r_g. The
+retained mean is
+y(D) =
+S−∑g∑i∈Dgvgi
+N−∑g|Dg|
+.
+All feasible denominators are at least Nmin. Complete deletion of an individual group is permitted if its budget equals its count; the global floor ensures some record remains elsewhere.
+Empty groups with zero budgets are harmless. Record multiplicities matter: equal-valued
+records are distinct selectable observations.
+The implementation converts accepted real scalar inputs to finite Python floats and interprets
+the resulting binary64 values exactly. It cannot restore information already lost during that
+conversion. Complex scalars, including NumPy complex scalars with zero imaginary part,
+are rejected. All record sums and threshold calculations use exact dyadic integer arithmetic,
+not floating-point accumulation.
+Threshold support identity
+For a finite binary64 threshold T, define the centered retained-sum margin
+HT(D) = S−TN−∑
+g
+∑
+i∈Dg
+(vgi−T).
+Because the retained count is strictly positive,
+sign(HT(D)) = sign(y(D) −T).
+Thus robust threshold decisions need not compute any mean or divide by a count. They need
+the minimum and maximum of a linear deletion margin.
+Let Top_g be any selection of the largest r_g records in group g, retaining record identity
+when requested. Let Bottom_g be a selection of the smallest r_g records. The selected values
+are sorted ascending for prefix queries.
+Theorem 1 (sharp deletion supports).
+Fmin(T) = min
+DHT(D) = S−TN−∑
+g
+∑
+i∈Topg
+max(vgi−T, 0),
+64
+
+
+--- Page 65 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Fmax(T) = max
+DHT(D) = S−TN+ ∑
+g
+∑
+i∈Bottomg
+max(T−vgi, 0).
+Proof. To minimize the kept margin, maximize the sum of deleted deviations v−T. The budgets
+are independent by group. In a group, deleting a negative deviation worsens that objective
+and deleting a zero deviation does not change it.
+Among positive deviations, the largest
+are exactly the largest record values, so deleting at most the r_g largest strictly positive
+deviations is optimal. The top-r_g summary contains every record that can be needed for
+such an optimum. This gives Fmin. To maximize the kept margin, delete at most the r_g most
+negative deviations; these are the lowest record values strictly below T, giving Fmax. Each
+optimizer is an admissible set of actual deletions. □
+The budgets are at most, not exactly, r_g. Forcing the deletion of negative or zero deviations
+would change the extremal problem. Strict comparisons v>T for a lower-support witness and
+v<T for an upper-support witness avoid unnecessary deletions and make equality handling
+deterministic.
+Complete inclusive threshold classification
+For y≤T, every deletion satisfies the relation iff Fmax≤0; at least one deletion satisfies it iff
+Fmin≤0. For y≥T, every deletion satisfies it iff Fmin≥0; at least one satisfies it iff Fmax≥0.
+Relation
+always
+never
+sometimes
+y≤T
+Fmax≤0
+Fmin>0
+Fmin≤0<Fmax
+y≥T
+Fmin≥0
+Fmax<0
+Fmin<0≤Fmax
+These cases are disjoint and exhaustive, including exact threshold ties. The implementation’s
+guaranteed and possible booleans correspond to the all-deletion and at-least-one-deletion
+statements above. possible means existence in the stated deletion model; it is not a probability.
+When all budgets are zero, both supports equal S−TN and there is one retained mean. Equality
+then satisfies both inclusive relations.
+Actual-record witnesses
+A lower-support witness deletes, in each group, the selected top records strictly above T.
+An upper-support witness deletes the selected bottom records strictly below T. Each deletes
+at most r_g records and leaves at least Nmin records globally. The implementation retains
+extreme values and optionally their original within-group indices, so these witnesses can be
+recovered after original source arrays have been discarded.
+The witness’s retained sum, retained mean and support are exact rational values. A default
+violating witness uses the upper-support deletion for a failed ≤guard, or the lower-support
+deletion for a failed ≥guard. Its mean provably violates the requested inclusive threshold
+relation.
+These witnesses attain an extremum of retained_sum−T×retained_count at the specified
+threshold. They are not claimed to attain the globally minimum or maximum retained mean.
+Optimizing a threshold support and optimizing a ratio are different statements, although
+their signs yield complete threshold decisions.
+Optional record indices are group-local and refer to the original ingestion order. Equal-value
+heaps choose deterministic identities; ties do not affect supports. If original arrays are later
+mutated, the guard still represents the ingested snapshot, and witnesses refer to that snapshot.
+65
+
+
+--- Page 66 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Compact state and exact prefix query
+Store global exact S,N, group counts and budgets, the sorted top/bottom r_g values, and
+exact dyadic prefix sums of those selected values. Optional indices add one record ID per
+stored extreme. No original source collection is retained by the guard object.
+For an ascending top array t1,...,t_r, use bisect_right(T) to find the first value strictly
+above T. If the cut is k, then
+r
+∑
+j=k+1
+max(tj−T, 0) = (Pr−Pk) −T(r−k),
+where P_k is the exact prefix sum. For the ascending bottom array, bisect_left(T) gives the
+number k strictly below T, and
+k
+∑
+j=1
+max(T−bj, 0) = Tk−Pk.
+The threshold and source sums are aligned to a common power-of-two denominator. Integer
+shifts, additions and count multiplications implement these formulas exactly. Float comparisons only order two already represented binary64 values; no rounded floating difference or
+product enters a support margin.
+Complexity and retained information
+Let R=Σ_g r_g and G be the number of groups.
+• Source ingestion and exact summation require O(N) arithmetic steps. Heap selection
+uses O(Σ_g n_g log(r_g+1)) comparisons, followed by O(Σ_g r_g log(r_g+1)) sorting
+comparisons for selected extremes. The first O(N) term matters when budgets are zero.
+• State has O(G+R) scalar/integer entries. It stores exactly 2R extreme-value slots, counting overlap of top and bottom selections, plus prefix entries and metadata. Optional
+record IDs use O(R) additional entries. Exact-integer bit storage depends on input exponent spread and count; scalar-entry complexity is not a byte-count claim.
+• One threshold query uses O(G+Σ_g
+log(r_g+1)) comparisons and integer arithmetic
+steps. The G term matters for zero-budget groups. In the common equal-budget case
+this is O(G(1+log(r+1))).
+• Materializing a witness costs O(G+R) in the worst case. Query timing without requested
+witnesses must not be described as including witness construction.
+The binary64 dyadic exponent range is bounded. An exact common source scale is at worst
+2−1074; sums and centered threshold margins need about 2,100 bits plus O(log N) countgrowth bits. Integer operation cost, allocation, object overhead and conversion should be
+measured. The compact-state advantage is useful when r_g is much smaller than n_g; at
+budgets near full group counts, storing both extremes can offer no compression benefit.
+Why the global floor is essential
+If N−Σr_g≤0, the independently allowed maximal deletions can remove every record. That
+configuration has an undefined mean and zero centered margin. Including it in a support optimizer can corrupt threshold classification. For instance, deleting all positive-above-threshold
+records could yield a zero empty margin even though every nonempty retained mean is
+strictly above the threshold.
+One could define a different model that globally forbids empty outcomes while allowing budgets summing to N, but its admissibility constraint would couple group choices and require
+different optimization logic. The current implementation correctly rejects this distinct model
+rather than treating its separable formulas as complete.
+66
+
+
+--- Page 67 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Discrete range-guard limitation
+The deletion family is finite. Its feasible mean set may have gaps, so it need not be an interval.
+Therefore an earlier connected-output argument valid for continuous interval-mass boxes
+must not be imported into this adapter.
+Example: records [0,2] with deletion budget one have retained means {0,1,2}. None lies
+in [0.4,0.6], even though the minimum and maximum straddle that interval. Extrema alone
+cannot classify existence in an arbitrary requested range.
+Guaranteeing that every retained mean lies in [A,B] is still exactly the conjunction of the two
+inclusive threshold guarantees at A and B. Complete classification of whether some deletion
+lands inside an arbitrary range, or whether every deletion lies outside it, generally needs
+additional discrete feasibility analysis. The release exposes only complete one-threshold ≤
+and ≥predicates and makes no such range-existence claim.
+Invariants and failure boundaries
+• Translating all exact input records and threshold by the same exact constant preserves
+every centered margin and decision. If the translation is first performed with rounded
+binary64 arithmetic, the resulting model is a new input snapshot; invariance requires
+those translated values to be exactly representable.
+• Multiplying records and threshold by a positive exact factor multiplies support margins by that factor and preserves signs. Power-of-two tests can avoid unintended input
+rounding.
+• Group deletion budgets remain fixed after construction. The source is consumed once,
+which supports generator ingestion, but the current object is not an online mutable
+source index.
+• The guard does not identify outliers, estimate appropriate budgets, infer missing-record
+values, or calibrate probabilities. It solves the stated adversarial removal problem exactly.
+• Removing records preserves no additional temporal, spatial, or causal constraints unless those constraints are encoded by the supplied grouping/budgets. More structured
+deletion dependencies need a different feasible-set model.
+• A threshold support margin has units of value times count, not the units of a mean-error
+radius. Do not label it an output error bound.
+Independent implementation audit
+The theory agent read qzguard/deletion.py and tests/test_deletion.py on 2026-10-03.
+The implementation matches the formulas above: top/bottom heaps select actual records;
+sorted prefixes use exact integer dyadic sums; bisect_right and bisect_left enforce strict
+positive/negative deviation selection; the global floor is validated; lazy witnesses recover
+selected source extremes; source arrays are not retained.
+A NumPy-complex conversion issue was reported during the audit and repaired by the architecture agent before the final audit: complex scalars are explicitly rejected before float
+conversion. All eight deletion unit tests passed independently. A further seeded exhaustive
+check over small random group families evaluated 455 threshold instances and matched both
+exact support extrema against every admissible deletion subset. These checks support the
+implementation review; the mathematical guarantee follows from the exact-arithmetic proof,
+not statistical extrapolation from those fixtures.
+No defect remained in the reviewed threshold-support and witness calculations. Global novelty and performance superiority are separate questions.
+A meaningful benchmark compares against an equally exact order-statistic/prefix implementation or exact per-query sorting, charges source compilation when appropriate, reports witness costs separately, and
+includes regimes where compact extreme summaries offer little benefit.
+67
+
+
+--- Page 68 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Strongest supported claim
+For fixed independently budgeted groups with a positive retained-count floor, DeletionGuard
+exactly classifies every inclusive scalar pooled-mean threshold relation under deletion of
+actual supplied records, using only the global exact sum/count and each group’s extremevalue prefixes. It supplies actual admissible deletion witnesses without retaining the original
+sources.
+The endpoint and trimming mathematics is established; any practical speed or
+storage advantage must be demonstrated against appropriate exact baselines.
+68
+
+
+--- Page 69 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix D. Prior art and novelty boundary
+Research date: 2026-10-03.
+Primary sources and software documentation were checked.
+This audit establishes important overlaps; it is not a comprehensive priority search. No new
+mathematical principle is claimed.
+Recommended release claim
+QZ-Guard is a specialized exact predicate for threshold decisions about intervalweighted averages. It implements the classical fractional-feasibility support test
+using exact dyadic arithmetic for finite binary64 inputs, and can return a checkable
+violating assignment. A single threshold needs no endpoint computation, sorting,
+iterative root solve, or general LP solver.
+The software contribution can be useful: a small dependency-light API, an explicit arithmetic contract, rigorous edge handling, independently checkable witnesses, and measured
+improvements over more general exact implementations. The mathematical optimization,
+sign-sensitive endpoint selection, and robust threshold equivalence are inherited. There is
+presently no evidence supporting a world-first exact implementation or new asymptotic algorithm.
+“Superior” must specify the task and comparator: exact threshold classification can be more
+reliable than an ordinary floating implementation, and a direct predicate can be cheaper than
+computing complete endpoints first. It cannot be claimed to have narrower true endpoints
+than correct Karnik-Mendel/EIASC solvers, since they solve the same optimization problem.
+Speed superiority over a direct vectorized floating support test is unlikely for a pure-Python
+integer implementation and must not be implied.
+Optimization equivalence
+For one coordinate, take
+Y=
+N0 + ∑
+M
+j=1 wjvj
+D0 + ∑
+M
+j=1 wj
+,
+0 ≤Lj≤wj≤Uj,
+lj≤vj≤hj,
+D0 + ∑
+j
+Lj> 0.
+The positive-denominator assumption is indispensable. A natural release also requires D0 ≥
+0.
+Known (N0, D0) contributes a fixed numerator/denominator pair; for D0 > 0, it can
+equivalently be regarded as a fixed-weight item with value N0/D0. This does not create a
+distinct optimization class. The quotient must not be rounded before encoding that item if
+exact binary-input semantics are required.
+For a finite threshold T, define
+S+(T) = N0 −TD0 + ∑
+j
+max{Lj(hj−T), Uj(hj−T)},
+S−(T) = N0 −TD0 + ∑
+j
+min{Lj(lj−T), Uj(lj−T)}.
+Then
+sup Y≤T⟺S+(T) ≤0,
+inf Y≥T⟺S−(T) ≥0.
+These are standard positive-denominator fractional-programming feasibility transformations
+and support evaluations of a box. Values select their appropriate coordinate endpoints by
+monotonicity; weights select endpoints by the sign of the threshold-centered value. A positive S+, or negative S−, gives an attaining violating assignment. It need not maximize the
+69
+
+
+--- Page 70 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+quotient; it maximizes or minimizes its threshold residual, which is enough to witness violation.
+For pcoordinates, applying the predicate separately gives an exact test that the entire attainable set lies in a coordinate box. Coordinate witnesses may use different weights. The
+coordinate envelope is the smallest axis-aligned box, not the exact multidimensional feasible
+set or an attaining joint corner.
+Nearest primary predecessors
+Interval weighted averages and KM
+Liu and Mendel’s 2008 paper explicitly treats uncertain values and uncertain nonnegative unnormalized weights. It replaces values with lower
+endpoints for minimization and upper endpoints for maximization, then uses the same shared
+weights in numerator and denominator. Its derivation and switch-point algorithms are a direct equivalence, not a loose analogy. Karnik and Mendel’s original centroid work, EKM,
+IASC, and EIASC are consequently mandatory related work.
+• Liu and Mendel (2008), Aggregation Using the Fuzzy Weighted Average as Computed
+by the Karnik-Mendel Algorithms: primary source ; DOI DOI
+• Karnik and Mendel (2001), Centroid of a Type-2 Fuzzy Set: DOI
+• Wu and Mendel (2009), Enhanced Karnik-Mendel Algorithms: DOI
+• Duran, Bernal, and Melgarejo (2008), IASC: DOI
+• Wu and Nie (2011), EIASC and practical implementation comparison: DOI
+Newer endpoint competitors should not be omitted. The primary publisher abstract for Liu
+and Lin (2021) describes binary algorithms with proven optimal outputs and compares complexity against KM, EKM, and EIASC. The 2025 Fuzzy Sets and Systems paper studies randomized optimum-computing algorithms, including negative weights. Full algorithm details
+of these two papers were not accessible in this audit; no specific unverified complexity or
+implementation claim is made here.
+• DOI
+• DOI
+Fractional programming and robust expectations
+Dinkelbach (1967) develops the relationship between fractional optimization and threshold-parameterized difference objectives,
+crediting Jagannathan (1966). The direct predicate is the feasibility/sign specialization of
+this inherited transformation. It should not be described as a discovery of normalization-free
+computation.
+Primary reference: primary source
+Benavoli and Zaffalon’s primary author manuscript is an especially close cross-domain predecessor.
+Section 6, Eq.
+18 expresses a lower expectation using a threshold-centered
+positive/negative-part equation. Their normalized density envelopes are bounded unnormalized measures; the manuscript notes that general intervals of measures need not have a
+constant lower/upper ratio. Their generalized Bayes rule also subtracts the candidate expectation before normalization. Testing the sign at a supplied threshold is a direct consequence
+of this established robust-expectation framework.
+Primary author manuscript: primary source
+Thus fuzzy aggregation and robust Bayesian/credal expectation both already contain the central support mechanism. A narrow API specializing threshold decisions may still have adoption value, but it does not separate the mathematics from those fields.
+Exact arithmetic and numerical predicates
+Finite binary64 values are exact dyadic rationals. Python’s documented float.as_integer_ratio() exposes this representation. Integer accumulation can therefore decide S±’s sign without overflow, underflow, or cancellation
+rounding, provided conversion precedes subtraction and multiplication. This is ordinary exact arithmetic, not a new number system.
+Primary documentation: primary source
+70
+
+
+--- Page 71 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Neal’s superaccumulator work demonstrates efficient exact floating-point summation and
+correctly rounded outputs; it is a clear precedent for integer/fixed-point accumulation. Exact products additionally require representing their unrounded product, rather than merely
+summing already-rounded products.
+Primary paper and ancillary C sources: primary source
+Shewchuk’s adaptive robust predicates establish the larger software pattern: determine an
+exact sign of an expression on floating inputs, using cheap arithmetic when its error bound
+suffices and exact arithmetic near a decision boundary. The optional floating filter plus exact
+fallback in this release follows this known pattern.
+Primary author page, paper, and public-domain code: primary source
+General rigorous interval arithmetic and exact rational LP also predate this release. Arb
+supplies arbitrary-precision enclosures, and QSopt_ex supplies exact rational LP solutions.
+Certification itself is not a novel capability.
+• Arb: primary source
+• QSopt_ex author library: primary source
+Actual package baselines
+PyIT2FLS is an MIT NumPy/SciPy package with documented KM_algorithm, EKM_algorithm,
+and EIASC_algorithm. Its input is an (M, 4) array whose first two columns are value endpoints and last two are weight endpoints; the result is a lower/upper tuple. These functions
+can directly serve as endpoint-then-threshold competitors for base-free tests. Its repository
+also advertises a faster typereduction subpackage; that path should be checked before claiming superiority over the package’s Python routines.
+• primary source
+• primary source
+MATLAB’s maintained toolbox implements KM, EKM, IASC, and EIASC. Its documentation
+lists increasing efficiency across those methods. This is evidence that EIASC is a mature
+available competitor, not a reason to assume any one version always wins.
+Official documentation: primary source
+Comparator
+Contract
+Required role
+NumPy direct S±(T)
+Floating approximation, no
+exact-sign guarantee
+Essential speed baseline; same
+task and same mathematical
+mechanism
+Direct Fraction support
+Exact dyadic inputs and
+products
+Essential exact comparator;
+isolates integer
+representation/overhead
+improvements
+Direct GMP rational/integer
+support, if available
+Exact arithmetic
+Strong exact-performance
+comparator; avoid relying solely
+on slow standard-library
+fractions
+PyIT2FLS EKM/EIASC, then
+threshold
+Complete endpoints in floating
+arithmetic
+Real package competitor;
+include sorting/preparation cost
+and distinguish reused sorted
+inputs
+Binary/prefix endpoint
+algorithm, then threshold
+Complete sharp endpoints
+Stronger algorithmic
+comparator than plain
+KM/bisection
+Generic support bisection
+Endpoints to specified tolerance
+Secondary baseline only;
+near-threshold decisions can be
+unresolved
+SciPy/HiGHS Charnes-Cooper
+LP
+Floating LP optimum within
+solver tolerances
+General formulation reference,
+not exact certification
+71
+
+
+--- Page 72 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Comparator
+Contract
+Required role
+QSopt_ex rational LP
+Exact rational optimum
+General exact reference where
+available; do not claim same
+setup cost as a specialized
+predicate
+Independent
+numerator/denominator
+interval division
+Conservative enclosure
+Width/conservatism illustration;
+unsuitable as the sole
+performance baseline
+SciPy/HiGHS documentation: primary source
+For Charnes-Cooper, use t= 1/(D0 + ∑wj), zj= twj, constraint D0t+ ∑zj= 1, bounds
+Ljt≤zj≤Ujt, and objective N0t+ ∑hjzjor the lower-coordinate counterpart. This is an
+inherited linear-fractional transformation. Threshold-only tests should not pay for that full
+optimization if box support is available.
+What can and cannot be better
+Certification: exact dyadic predicates can give a definitive correct sign for every validated
+finite-binary64 input, including exact equality, extreme exponent ranges, and near cancellation. Ordinary floating endpoint/direct-support implementations may misclassify a boundary.
+A validated interval-support implementation can remain correct by returning “undetermined”
+near zero; compare its unresolved rate and latency rather than falsely calling it inaccurate.
+Width:
+sharp coupled endpoints can be arbitrarily tighter than independent numerator/denominator division. Correct KM/EIASC already obtains those same sharp endpoints.
+The improvement is over dependency-losing interval evaluation, not over the strongest
+weighted-average mathematics. QZ-Guard returns a threshold decision, so “width improvement” is not its direct output metric.
+Speed: one direct support scan avoids sorting and iterative endpoint solution for a single
+threshold. This saves unnecessary work relative to endpoint-first APIs, but the direct scan
+itself is classical. Exact integer arithmetic may outperform general rational arithmetic by
+avoiding repeated gcd reduction. It is not assured to beat optimized floating EIASC in wall
+time; it almost certainly will not beat a vectorized floating direct scan on well-separated
+ordinary instances.
+Repeated thresholds:
+sorting once and compiling exact prefix sums permits support
+queries by binary search; endpoint computation may then be amortized and cached. Benchmark that reuse regime separately.
+A claim that unsorted one-shot predicates always
+dominate cached endpoint methods would be false.
+Complexity: O(Mp) counts arithmetic operations for a direct guard. Python big integers are
+not unit-cost. Converting finite binary64 inputs to a common 2−1074 scale can require about
+2098 bits; products and support accumulation can require about 4196 bits plus O(log M).
+Document bit-width dependence and conversion/precompilation costs. Endpoint sorting additionally contributes O(Mplog M) comparisons for a straightforward coordinate implementation.
+Smallest decisive numerical example
+Take fixed weights [1 + 2−52, 1], fixed values [1 −2−52, −1], no base, and ask whether the
+weighted average is at least zero. Exact numerator is −2−104, so the answer is false. Ordinary
+binary64 product evaluation rounds the first product to one, and the numerator becomes zero,
+so a naive >= 0 predicate incorrectly accepts. This example is a test of exact-product sign
+correctness, not a novel optimization example.
+Also test: smallest-subnormal products; overflow in h−Twhile the exact expression is finite
+rational; cancellation with varied summation order; zero lower weights with positive known
+72
+
+
+--- Page 73 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+base; exact threshold equality; duplicate values; negative values; degenerate value intervals; empty sets with positive base; invalid/nonfinite inputs; and zero possible denominator
+rejection.
+Use exhaustive exact endpoint enumeration for small Mas an independent oracle. Check
+every violating witness by separately recomputing its exact numerator, denominator, threshold difference, and bound membership. For full QZ-Envelope endpoints, compare rational
+extrema against that oracle and ensure outward float conversion contains them.
+Benchmark acceptance and release boundary
+Predeclare one-shot threshold workloads and repeated-threshold workloads. Include interval
+counts from 1 through large arrays, dimensions from scalar to modest vectors, broad exponent ranges, and thresholds both far from and extremely close to the exact endpoint. Time
+input conversion, construction, predicate evaluation, and witness production separately and
+end to end. Randomly ordered timer repeats do not replace independently generated input
+groups.
+A defensible narrow success is: all exact oracle decisions and witnesses are correct; ordinary float failures are demonstrated; the implementation is materially faster than full exact
+endpoint computation or generic rational support at the declared one-shot sizes. Report the
+vectorized direct float comparator even when it is faster. If exact direct support is equally fast
+or faster, the release’s remaining value is API/interoperability and verification ergonomics,
+not a superior algorithm.
+This is a practical numerical component candidate. It is not the originally requested general attention breakthrough, and relabeling mature interval-weighted-average mathematics
+would obscure its actual contribution. Its strongest possible claim after implementation is
+a precise exact-input predicate contract plus measured software performance within a declared regime.
+Adaptive filter boundary in the strengthened release
+The optional NumPy fast path is an established adaptive exact-predicate architecture: evaluate a polynomial approximately, bound roundoff, accept a separated sign, and otherwise
+compute the exact sign.
+Jonathan Richard Shewchuk’s Adaptive Precision Floating-Point
+Arithmetic and Fast Robust Geometric Predicates is a direct primary predecessor for that
+architecture. Standard deterministic gamma bounds for floating sums/products underpin its
+allowance; the specialization here conservatively uses a path length M+8, not an optimistic
+assumption of logarithmic reduction depth.
+Guard applies this established architecture to interval weighted-mean support polynomials,
+with finite-binary64 input semantics, conversion-cost accounting, and exact integer fallback.
+Its outward magnitude correction and eligibility checks are necessary implementation details,
+not a claimed new numerical principle. Equivalent application-specific kernels may already
+exist in private or obscure implementations; this search does not prove a global priority
+claim.
+Introduced by this release: an audited small Python API integrating exact robust threshold
+predicates, optional filtered signs, lazy rational margins and witnesses, sharp cached bounds,
+independent oracle tests and strong matched-contract benchmark comparisons.
+Inherited:
+linear-fractional support signs, box separability, KM sorted switches, exact
+dyadic arithmetic, order-statistic deletion trimming, adaptive predicates, deterministic
+rounding-error bounds and directed adjacent-float enclosures.
+73
+
+
+--- Page 74 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix E. Baselines and cost contracts
+All exact peers receive the same converted binary64 input model, threshold relations and
+coordinate decisions.
+Unchanged-box cached comparisons form a distinct workload.
+No
+training is used by any listed method. Setup and every public call are charged; outputs such
+as witnesses are compared only when requested on both sides.
+Quality, state and scaling
+Method
+Predicate quality
+Main arithmetic
+scaling
+Retained state
+Adaptability
+Guard exact
+support
+Complete
+inclusive decision
+for the box
+O(Mp) integer
+steps per vector
+threshold
+O(Mp) encoded
+snapshot
+Static values
+shared; fresh
+masses validated
+Guard filtered
+support
+Same target
+under declared
+IEEE premises;
+exact fallback
+otherwise
+O(Mp) float
+checks;
+worst-case full
+exact work
+O(Mp) float
+arrays; exact
+cache added on
+fallback
+Fresh masses
+cheaply replace
+old snapshot
+GMP direct
+support
+Same exact
+rational target
+O(Mp) GMP
+rational steps
+O(Mp) rational
+static values
+Fresh mass
+encoding each
+box
+Fraction direct
+support
+Same exact
+rational target
+O(Mp) generic
+rational steps
+O(Mp) Fraction
+objects
+Fresh mass
+encoding each
+box
+Exact switched
+endpoints
+Same complete
+predicate; also
+both sharp
+bounds
+Initial O(p M log
+M) ordering;
+O(Mp) early-stop
+scan per box
+O(Mp) static
+encodings/order
+Reuses ordering,
+recomputes
+changed-weight
+roots
+Cached sharp
+endpoints
+Same complete
+predicate for
+unchanged box
+O(p) comparisons
+per vector
+threshold after
+compilation
+O(p) endpoints
+after source
+computation
+Excellent
+repeated queries;
+invalidated by
+mass changes
+EKM / EIASC in
+PyIT2FLS
+Sharp-endpoint
+mathematics,
+binary64
+implementation
+without
+exact-rounding
+certificate
+Sorting plus
+switched/iterative
+endpoint work
+O(Mp) arrays
+General endpoint
+API; faster
+approximate
+option
+NumPy direct
+support
+Rounded answer;
+can misclassify
+cancellation
+boundary
+O(Mp) float
+operations
+O(Mp) arrays
+Low cost when
+exact certification
+is unnecessary
+Independent ratio
+interval
+Sufficient
+conservative
+guarantees, can
+miss true
+guarantees
+O(Mp) interval
+operations
+O(Mp) or
+streamed
+summaries
+Broad simple
+interval
+integration; loses
+weight
+dependency
+Arithmetic steps are not a bit-complexity or allocator-cost statement. Exact integer/rational
+costs grow with exponent spread and count.
+Reachable Python payload estimates in the
+JSON omit peak native allocations and must not be described as process-memory savings.
+Robustness, implementation and cost interpretation
+74
+
+
+--- Page 75 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Method family
+Strength
+Failure or loss regime
+Adoption cost
+Exact direct integer
+Equality, extreme
+exponents, exact
+witnesses and margins
+Small arithmetic loops
+can lose to compiled
+GMP; every call scans
+sources
+Small stdlib package;
+conversion cost explicit
+Filter plus exact
+fallback
+Low ordinary-margin
+cost while retaining
+exact target
+Near-zero support,
+subnormals/overflow or
+many fallbacks;
+arithmetic premises
+NumPy optional; extra
+safety and error-bound
+operations
+GMP rational direct
+Mature C-backed exact
+arithmetic; strong
+benchmark peer
+Converts masses and
+scans values each fresh
+box
+Additional binary
+dependency
+Exact endpoint caches
+Both sharp extrema;
+repeated threshold
+queries are cheap
+Fresh masses
+invalidate extrema; two
+endpoints may exceed
+one-predicate work
+More complicated
+preparation, mature
+underlying method
+Floating EKM/EIASC /
+NumPy
+Usually fast when
+roundoff is immaterial
+No exact boundary
+certificate;
+endpoint/direct
+roundoff
+Existing familiar
+packages; frequently
+the correct deployment
+choice
+Independent intervals
+Easy sufficient bounds
+Severe dependency
+loss, potentially
+arbitrarily wide
+Simple integration;
+limited mathematical
+quality
+Guard is expected to win when a moderate/large static value bank receives new mass boxes,
+only a few decisions are needed, and support margins are comfortably separated from zero.
+This expectation becomes a measured claim only in the accompanying frozen-source reports.
+It should lose for very small boxes, boundary-dominated inputs, or a large number of queries
+against unchanged endpoints. There is no claim against every possible compiled adaptivepredicate implementation; such a peer remains an explicit next comparison.
+The optional deletion adapter has its own established exact prefix/trim baselines. Its storage
+sufficiency and source disposal are tested, but no runtime-superiority claim is included. It
+should be compared against cached deletion-mean endpoints before any future repeatedquery speed claim.
+75
+
+
+--- Page 76 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix E continued. Benchmark protocol
+This suite evaluates a numerical implementation of a known robust weighted-mean decision.
+It does not claim a new support formula, fractional optimization method, or improvement in
+predictive accuracy.
+For coordinate j, nonnegative masses w_i∈[L_i,U_i] and values v_ij∈[a_ij,b_ij], with a strictly
+positive lower bound on total mass, the question is whether every admissible weighted mean
+is ≤T_j or ≥T_j. QZ evaluates the exact support sign using integer arithmetic after converting finite binary64 inputs to their exact dyadic values. The benchmarks compare the same
+mathematical guarantee.
+Workloads and cost boundary
+The main workload has static value intervals and a fresh changing mass box for
+each call.
+One or four threshold vectors are evaluated per box.
+Synthetic presets are
+M∈{16,64,256,1,024,4,096}, p∈{1,4}, ten seed groups independent within each cell, and
+five distinct timed mass boxes per group after one excluded warmup. Values, masses and
+thresholds are generated before timing; their hashes are saved.
+Thresholds follow the
+fixed sequence (−0.5,0,0.5,1), rotated by floor(seed/2) and clipped to the central 50% of
+each static coordinate’s value hull.
+This rule uses no exact answers and prevents trivial
+outside-hull decisions. Even seeds test ≤and odd seeds test ≥, with both guaranteed and
+non-guaranteed cases for both relations.
+The full-constructor path charges construction and all public guard calls. The reused-value
+path charges with_masses and all guard calls; its initial static preparation is recorded separately. Prepared competitors reuse static value encoding and sorting, and also record their
+initial preparation. A constructor that repeats work is not granted hidden preprocessing savings. Reports provide warm call costs, first-box costs, and an explicitly declared 1,000-box
+amortization. Other query volumes should be evaluated from the recorded intercept and
+slope.
+Repeated thresholds on an unchanged box form a separate workload. Its sharp endpoints
+are computed and cached once. Lookup through those endpoints is expected to beat repeated
+direct support evaluation, and is included rather than excluded from the benchmark.
+Strong comparisons
+Method
+Arithmetic and
+guarantee
+Preparation reused
+Evaluation
+QZ direct
+Exact dyadic integer
+support
+Static values for
+with_masses variant
+One support per
+coordinate/threshold
+Adaptive QZ filter
+Same predicate
+conditional on
+documented
+IEEE/NumPy
+assumptions; exact
+integers if unsafe or
+inconclusive
+Immutable float values
+for with_masses variant
+Vectorized error bound
+plus complete exact
+fallback when
+necessary
+QZ full enclosure
+Exact integer sharp
+endpoints and exact
+Fraction comparisons
+Static values for
+with_masses variant
+Endpoint computation
+once per fresh box,
+then all decisions
+Python Fraction direct
+support
+Exact rational support
+with one sign-selected
+product per row
+Rational values
+Rational mass
+conversion once per
+fresh box, all decisions
+GMP direct support
+Actual gmpy2.mpq exact
+rational arithmetic
+Rational values
+Rational mass
+conversion once per
+fresh box, all decisions
+76
+
+
+--- Page 77 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Method
+Arithmetic and
+guarantee
+Preparation reused
+Evaluation
+Prepared exact integer
+endpoints
+Classical sorted switch
+rule, integer
+accumulation and
+cross-products
+Static dyadic values
+and sorted orders
+Stops at first exactly
+valid switch; two
+endpoints per
+coordinate
+Prepared Fraction
+endpoints
+Same classical switch
+rule in generic rational
+arithmetic
+Rational values and
+sorted orders
+Stops at first exactly
+valid switch; two
+endpoints per
+coordinate
+Independent ratio
+interval plus value hull
+Exact sufficient
+interval, generally
+weaker than the sharp
+decision
+Rational values
+Report missed
+guarantees; never
+count as a
+matched-contract
+competitor
+Actual PyIT2FLS
+EKM/EIASC
+Installed package’s
+binary64 endpoint
+algorithms
+Input value arrays
+Complete package call,
+including its sort; no
+exact-rounding
+guarantee
+Ordinary NumPy direct
+support
+Unvalidated binary64
+sign
+Static value arrays
+Complete mass
+conversion and
+vectorized support; not
+an exact-contract peer
+GMP is essential: a gain over slow generic Python rational arithmetic alone is inadequate.
+The integer comparator avoids Fraction creation at every candidate and avoids scanning
+after the exact switch has been found. Float endpoint methods are reported for context but
+cannot substitute for the exact rational contract, even if threshold classifications happen to
+agree on benign inputs.
+The maximum endpoint starts with upper masses and switches increasing values to lower
+masses; the minimum reverses these choices. Stop when the exact ratio is no greater than
+the next sorted value. The previous switching condition ensures it is no smaller than the
+preceding value. No tolerance or rounded fixed-point stopping criterion enters these exact
+comparisons.
+Accuracy and rejection checks
+Every warmup and timed output is checked against the exact prepared integer endpoints. All
+exact direct and sharp-endpoint methods must agree on every coordinate. A false-positive
+guarantee aborts the run; a missed guarantee also aborts for methods claiming the matched
+exact contract. The weaker independent interval is permitted to miss guarantees but never
+to assert an incorrect one. Float methods record both error types and remain outside the
+exact speed gate.
+Separate exhaustive baseline verification compares sharp endpoints against all 2^M mass
+vertices for 100 seeded cases with 2-7 rows and two coordinates. This validates the optimized
+baseline implementations rather than merely assuming their correctness. Core invariant and
+hostile numerical tests belong to the release’s tests/ suite.
+Timing uses the complete public operation and perf_counter; optional result formatting is
+not hidden behind an internal kernel timer. Each case randomizes method order once by
+a recorded seed. All thread variables are recorded and set to one in measured commands.
+Recursive reachable Python payload is estimated separately; it is not peak RSS and may omit
+native allocator overhead. No native-memory certification is claimed.
+The adaptive float path provides a proved sign bracket under the documented arithmetic
+assumptions, not an exact support margin. Its accepted float result and a GMP exact support
+answer match as predicates. An exact margin or witness requires exact work. Route counts
+describe coordinate decisions; a partial fallback can compute a full exact guard, and the
+complete public time includes that cost.
+77
+
+
+--- Page 78 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Real conditional deletion-box fixture
+The optional fixture reads the original UCI Beijing Multi-Site Air Quality archive already retained by the earlier release and verifies its SHA256. It groups finite observed rows by station
+and calendar day, without resampling or creating synthetic observations. One coordinate is
+PM2.5; four coordinates add PM10, SO2 and NO2. Values retain their original concentration
+units.
+For a day with n observations, the declared assumption permits at most r=⌊n/10⌋row removals. Its count lies in [n−r,n]. The minimum coordinate mean is the mean of the n−r smallest observed values; the maximum is the mean of the n−r largest. These extreme means are
+accumulated exactly as Fractions of the observed binary64 values, then rounded outward to
+binary64 once. They contain all means obtainable under the removal assumption, including
+no removals.
+Mass counts and coordinate means are then bounded independently. This box includes every
+feasible deletion result but also infeasible combinations, because removed rows jointly affect
+the count and all coordinates. Therefore QZ’s answer is exact for the box relaxation and is a
+sufficient conditional guarantee for the original deletion model. Failure to establish a box
+guarantee does not prove a feasible deletion violates the policy. The fixture does not claim
+sensor accuracy, a probability of data corruption, or predictive improvement.
+Fresh boxes vary each group’s allowed deletion count between zero and the original tenpercent cap. The same conservative value envelope is retained. Numerical thresholds 25,
+50, 100 and 150 are declared test cutoffs; they are not presented as regulatory limits. Reading/grouping/bound construction time is recorded and must be charged to deployment preparation.
+Success criterion and reporting
+A useful narrow superiority claim requires at least 3× lower amortized cost against the
+fastest measured exact matched-contract method on the declared fresh-box workload,
+with no exact decision mismatches. The fastest peer may vary across groups; this conservative measured frontier is not an automatic deployment-selection policy. For at least ten
+independent groups, report a seeded percentile bootstrap interval for the median paired
+ratio. Repeated timing samples of one fixture are not independent groups.
+Before reading primary adaptive-filter results, a disjoint holdout was fixed at M=2,048/8,192,
+p=1/4, seeds 10-19, one policy and five fresh-box calls. Its prepared-value claim uses 1,000box preparation amortization. evaluate_gates.py reports one-sided bootstrap lower bounds
+with Bonferroni α=0.05/4 over its four cells and a separate exact sign-test tail under independent seed-group ratios. Bootstrap inference is approximate, not a finite-sample runtime
+theorem. The synthetic primary grid, disjoint holdout, original real fixture and hostile control
+all completed; authoritative scoped results are in RESULTS.md and GATES.json.
+The hostile control deliberately places thresholds one ULP from each fresh box’s exact sharp
+endpoint and is not a favorable policy-selection procedure. It exercises exact fallback and
+exposes noncertified float misclassifications. The retained exact-only pilot remains negative.
+An adaptive certified NumPy/C++ peer was not measured and may match or exceed this
+implementation; no global optimality claim follows.
+An advantage over the core’s own full enclosure is an internal comparison, not this superiority
+criterion. Cached unchanged-box superiority of endpoint lookup is a limitation of the directsupport primitive and must be retained in any release claim. Failed gates must remain failed;
+weakening the guarantee or omitting GMP is not an acceptable repair.
+Commands
+Install the benchmark-only dependencies with python -m pip install numpy gmpy2 pyit2fls.
+The core itself has no dependency on those benchmark packages. The release can reproduce
+these commands using its benchmark extras; raw reports retain the measured dependency
+versions.
+78
+
+
+--- Page 79 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python benchmarks/verify_baselines.py
+## Executed first pilot, before final alternating-relation protocol:
+python benchmarks/run_guards.py --sizes 64,1024 --coordinates 1,4 \
+--seeds 0,1 --repeats 5 --decisions 1,4 \
+--output benchmarks/results_pilot.json
+## Executed broader protocol.
+python benchmarks/run_guards.py --seeds 0,1,2,3,4,5,6,7,8,9 \
+--repeats 5 --output benchmarks/results_main.json
+## Executed disjoint holdout fixed before reading primary filter results.
+python benchmarks/run_guards.py --sizes 2048,8192 --coordinates 1,4 \
+--seeds 10,11,12,13,14,15,16,17,18,19 --repeats 5 --decisions 1 \
+--output benchmarks/results_holdout.json
+## Full original station/day bank; no synthetic size inflation:
+python benchmarks/download_beijing.py --output benchmarks/beijing_source.zip
+python benchmarks/run_guards.py --sizes 16 --coordinates 1,4 --seeds 0 \
+--repeats 5 --decisions 1,4 \
+--real-source benchmarks/beijing_source.zip \
+--output benchmarks/results_beijing_boxes.json
+## Executed hostile exact-boundary control, separately labelled.
+python benchmarks/run_guards.py --sizes 64,1024 --coordinates 1,4 \
+--seeds 0,1 --repeats 5 --decisions 1,4 --boundary-thresholds \
+--output benchmarks/results_boundary.json
+python benchmarks/summarize_guards.py benchmarks/results_pilot.json \
+--output benchmarks/PILOT_RESULTS.md
+python benchmarks/summarize_guards.py benchmarks/results_pilot.json \
+benchmarks/results_main.json benchmarks/results_holdout.json \
+benchmarks/results_beijing_boxes.json benchmarks/results_boundary.json \
+--output benchmarks/TABLES.md
+python benchmarks/evaluate_gates.py benchmarks/results_main.json \
+benchmarks/results_holdout.json benchmarks/results_beijing_boxes.json \
+benchmarks/results_boundary.json --output benchmarks/GATES.json
+The initial pilot ran all ≤relations. Re-running its command with the final protocol alternates
+≤/≥according to seed; historical data are left unchanged and record their source hashes. The
+narrow direct-support release passed no superiority gate in that pilot.
+79
+
+
+--- Page 80 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix F. Negative exact-only pilot
+The first exact-only pilot completed 16 groups with two seeds per configuration and five
+distinct timed mass boxes after warmup. All exact outputs agreed. It failed the prespecified 3x runtime criterion against the fastest external exact peer. GMP direct support was
+a decisive comparator, not excluded after it won. These timings predate the strengthened
+filter and the final validation fixes; their source hashes and full raw samples are retained in
+results_pilot.json.
+Each row combines M / coordinates / thresholds per fresh box. The ratio is median fastest
+external exact time divided by QZ exact reused-static-values time; greater than one favors
+QZ. Two groups are insufficient for the later ten-group bootstrap interval.
+Configuration
+M / p / queries
+QZ fresh ms
+QZ reused ms
+Best external exact
+ms
+Ratio
+64 / 1 / 1
+0.2937
+0.1036
+0.0530
+0.511
+64 / 1 / 4
+0.3506
+0.1750
+0.0947
+0.544
+1024 / 1 / 1
+4.7967
+1.5830
+0.9270
+0.592
+1024 / 1 / 4
+5.2497
+1.9442
+1.1935
+0.614
+64 / 4 / 1
+0.5506
+0.1363
+0.1240
+0.910
+64 / 4 / 4
+0.7094
+0.2795
+0.1725
+0.617
+1024 / 4 / 1
+9.3682
+1.9159
+1.9932
+1.041
+1024 / 4 / 4
+12.0996
+4.0625
+2.4371
+0.601
+Its modest internal speed gain over QZ’s own full enclosure was not a strong-baseline win.
+Multiple thresholds on unchanged boxes further favored cached endpoints. The strengthened implementation was created in response to this failure: an optional proved floating filter defers all exact conversion until it is actually required. That architectural change, rather
+than a relabeled pilot result, must justify any later speed claim.
+80
+
+
+--- Page 81 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix G. Historical v0.1 measured release
+This report preserves the v0.1 numerical-kernel measurements. The v0.2 public wrapper
+is evaluated separately in PUBLIC_API_RESULTS.md. Its source hashes and supplied input
+containers differ; the two timing records are not interchangeable.
+Narrow superiority supported: prepare a stable immutable value bank, replace mass
+bounds, and evaluate one threshold vector per fresh box. In the disjoint 2,048/8,192-row
+holdout with one/four coordinates, this implementation is 6.71-10.67x faster by median
+paired cost than the fastest measured external exact peer, with all recorded predicate outputs agreeing. This is inherited robust fractional optimization and adaptive exact-predicate
+mathematics, not a new optimization theorem.
+Cost and arithmetic contracts
+Every table charges complete public with_masses plus guard work and amortizes initial static
+preparation over 1,000 fresh boxes. Each seed group has one excluded warmup and five
+distinct timed mass boxes. Strong peers include actual GMP direct support and prepared exact integer/Fraction switched endpoints. The fastest external exact peer may vary by group.
+Tables report medians of paired ratios; those need not equal ratios of separately tabulated
+median times. Weaker independent intervals and uncertified floating methods are excluded
+from that frontier.
+The running-process environment is Python 3.12.14, NumPy 2.3.5, gmpy2 2.3.1 and
+PyIT2FLS 0.9.0 on Linux x86_64. The host reports AMD EPYC 9V74; nine logical CPUs are
+visible.
+OMP/OpenBLAS/MKL thread variables are one.
+Interpreter/NumPy startup and
+installation are excluded.
+Filtered signs depend on correctly rounded binary64 round-tonearest, gradual underflow and the stated NumPy arithmetic contract.
+No cold-start or
+cross-platform superiority is asserted.
+Disjoint holdout: one policy
+Sizes and seeds were fixed before the holdout run: 2,048/8,192 rows, one/four coordinates,
+seeds 10-19, five fresh boxes each, one policy. These are 40 seed/cell groups and 200 timed
+boxes. Seeds are independent within each cell but reused across sizes/dimensions, so the
+entire matrix is not forty independent datasets. Both inclusive relations occur, and policies
+stay inside the static value hull. Scope selection was exploratory from the primary grid; this
+disjoint holdout prospectively confirms that restricted scope.
+Rows /
+coordinates
+Filter reuse ms
+Fastest exact ms
+Median paired ratio
+95% bootstrap
+interval
+2,048 / 1
+0.2694
+1.8615
+6.710x
+[6.065, 7.368]
+2,048 / 4
+0.5097
+4.2380
+8.568x
+[7.586, 9.282]
+8,192 / 1
+0.7337
+7.4859
+10.054x
+[9.733, 10.736]
+8,192 / 4
+1.7440
+18.3934
+10.668x
+[10.031,
+11.289]
+All four cells pass the pre-existing 3x gate, including bootstrap lower bounds above 3. Each
+cell has all ten group ratios above 3: a one-sided sign-test p=1/1024 under an independentgroup null with probability at most one-half above 3; a four-cell Bonferroni bound is 4/1024.
+These are workload-seed/timing comparisons, not universal runtime probabilities. Percentile
+bootstrap uses 10,000 resamples and seed 871.
+Family-adjusted one-sided bootstrap lower bounds from the independent benchmark report
+are 5.962, 7.519, 9.717 and 9.877, using alpha=0.05/4; the individual two-sided intervals
+above are not joint intervals. All forty measured paired ratios exceed five, with smallest ratio
+5.807.
+81
+
+
+--- Page 82 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+All holdout routes are filtered, with zero exact fallbacks. Favorable separation is therefore
+a limitation of the speed conclusion. Exact fallback and its cost are tested independently
+below.
+Primary grid and failures
+The 200-group primary covers 16/64/256/1,024/4,096 rows, one/four coordinates, one/four
+policies, seeds 0-9 and five boxes per group. No failing cell is removed.
+Figure 3: Primary one-policy measurements; ten independent groups per point.
+Rows / coordinates
+One-policy median reuse ratio
+16 / 1
+0.162x
+16 / 4
+0.392x
+64 / 1
+0.613x
+64 / 4
+1.226x
+256 / 1
+2.226x
+256 / 4
+3.475x
+1,024 / 1
+5.478x
+1,024 / 4
+7.344x
+4,096 / 1
+8.011x
+4,096 / 4
+9.361x
+Small boxes lose to exact peers. Scalar 256-row boxes do not pass 3x. Four-policy 1,024-row
+cells also fail 3x. The negative exact-only pilot is retained separately and failed the speed
+gate.
+Reconstructing the entire value bank is not the supported fast path: disjoint fresh-constructor
+median ratios are approximately 2.30, 2.94, 2.59 and 3.32x, in holdout table order. The first
+three fail 3x; the last has individual groups below 3. No blanket fresh-constructor superiority
+is asserted.
+Hostile one-ULP boundary control
+Sixteen groups cover 64/1,024 rows, one/four coordinates, one/four policies, seeds 0/1 and
+five boxes. Policies are independently placed one binary64 ULP from each exact sharp endpoint to attack the filter. All matched decisions agree.
+82
+
+
+--- Page 83 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Rows / coordinates /
+policies
+Median reuse ratio
+Exact route fraction
+64 / 1 / 1
+0.112x
+12/12
+64 / 1 / 4
+0.110x
+48/48
+64 / 4 / 1
+0.154x
+48/48
+64 / 4 / 4
+0.125x
+192/192
+1,024 / 1 / 1
+0.172x
+12/12
+1,024 / 1 / 4
+0.196x
+48/48
+1,024 / 4 / 1
+0.195x
+48/48
+1,024 / 4 / 4
+0.181x
+192/192
+Every one of the 600 reported hostile coordinate routes is exact. Ordinary NumPy direct support gives 34 false guarantees and 19 missed guarantees on this control, including warmups.
+The filter loses speed near a boundary.
+Route counters label output decisions; any unresolved coordinate currently computes the full exact query. That cost is included. Fallback
+preserves predicate truth rather than changing an application tolerance.
+Original real-data fixture
+Original UCI Beijing records are grouped by station/day without duplication.
+Coordinate
+means under a declared at-most-10% deletion cap are accumulated exactly and rounded
+outward. Independent count/mean bounds form an outer box relaxation. Positive guarantees are sufficient for actual deletions; failed box guarantees need not have a feasible
+shared-record deletion witness. No sensor/predictive accuracy or regulatory threshold claim
+is made.
+Coordinates /
+policies
+Day groups
+Common preparation s
+Model-only reuse ratio
+1 / 1
+17,467
+2.556
+8.666x
+1 / 4
+17,467
+2.556
+5.332x
+4 / 1
+17,338
+5.865
+10.344x
+4 / 4
+17,338
+5.865
+3.990x
+These are one original data bank per coordinate setting and five calls, not independent real
+datasets.
+No group-bootstrap significance is asserted.
+CSV/group/envelope construction
+can dominate cold latency: add common preparation divided by deployment query count
+to both method costs. Model-only ratios are not end-to-end gains. Raw JSON includes full
+setup/intercept data.
+Ablations, boundaries and missing peers
+• Removing the filter gives the exact-only kernel: it retains correctness but its pilot failed
+the speed gate.
+• Rebuilding static values each time fails consistent 3x superiority.
+• Computing full sharp endpoints does extra work for one fresh policy but helps repeated
+queries. Cached unchanged-box endpoint lookup is faster than repeated source scans.
+• Removing weight-dependency preservation gives weaker independent quotient intervals that miss valid guarantees.
+• Removing exact fallback or the eligibility/error checks destroys the guarantee in cancellation and unsafe arithmetic fixtures.
+Ordinary NumPy direct supports and actual PyIT2FLS endpoints are timed for context and
+may be faster when certification is unnecessary.
+Their numerical contract differs near a
+boundary. No independently engineered certified NumPy/C++ adaptive-filter peer was measured: that important comparison remains open. No GPU/training, production integration,
+external replication or formal machine-code verification is claimed. Memory payload estimates are not peak RSS.
+83
+
+
+--- Page 84 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Strongest completed claim
+Under its declared arithmetic contract, Guard preserves the exact converted-binary64 universal threshold target through a proved sign filter and integer fallback. On the declared
+disjoint static-value/fresh-mass/one-policy holdout it gives all recorded outputs correctly at
+6.71-10.67x median lower cost versus the fastest measured external exact peer, after 1,000box static-setup amortization. Its principal mathematics is inherited and it is not globally
+faster.
+84
+
+
+--- Page 85 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix H. Independent hostile review
+This review distinguishes exact input-model correctness from novelty and practical superiority. It is an internal adversarial review, not external replication.
+Verified implementation scope
+NormalizedBox converts inputs to finite binary64 and then uses exact integer arithmetic. For
+nonnegative interval masses with an exactly positive minimum denominator, its support sign
+decides the requested universal coordinate predicate without numerical tolerances. Signed
+base numerators and absent base denominators are handled correctly. The optional support
+witness crosses a failed threshold and attains the threshold residual; it need not maximize
+the normalized ratio. Sharp coordinate bounds use the inherited switch-point optimization.
+Different coordinate extrema need not share a witness.
+The outward binary64 endpoint implementation compares the exact rational against both the
+returned float and its adjacent inward neighbor. This checks enclosure and representable
+tightness, including signed overflow and subnormal underflow. The arithmetic guarantee
+applies to the converted input model. It does not make an upstream approximate mass/value
+interval valid.
+tests/test_box.py supplies 17 independent tests.
+The oracle enumerates all endpoint
+choices of both masses and coordinate values, up to six uncertain records, using Fraction.from_float. It does not call the support expression or event sweep. Tests independently
+check exact extrema, support signs, attainable witnesses, equality, signed/zero bases, empty
+source models, copied buffers, immutable inputs, conversion semantics, cache separation
+and repeated mass rescaling.
+The product cancellation fixture has exact support -2**-104 where ordinary binary64 products yield zero. The signed-sum fixture [2**54,1,-2**54] has exact numerator one while
+ordinary summation yields zero. Extreme tests include the smallest subnormal mass, largest
+finite values, products beyond binary64 range, rational results below the smallest subnormal and above the largest finite float. These are meaningful regression cases rather than
+evidence of novelty.
+The historical v0.1 combined run reports 35 tests passing: 17 box tests, 8 deletion tests
+and 10 optional filter tests. This reviewer ran that suite successfully in 2.579 seconds. The
+deletion module’s tests and code were inspected; its test file is owned by a separate agent.
+Optional floating filter
+The filter’s accepted signs have a conditional arithmetic proof. Its premises are correctly
+rounded IEEE binary64 operations in round-to-nearest mode, gradual underflow, correct finite comparisons and a NumPy reduction with at most the stated number of additions on a
+term path. It does not establish those backend premises on every hardware/compiler configuration. Users requiring the integer-only contract can use NormalizedBox.
+The reviewed kernel selects the mass endpoint by comparing original binary64 values,
+then estimates support and a nonnegative absolute magnitude. Its conservative M+8 path
+allowance uses twice unit roundoff.
+The allowance corrects a possibly underestimated
+magnitude sum: first round the 1-g denominator downward, then the quotient and final
+error product upward. Returned support endpoints are additionally rounded outward. A
+strict sign separation is required; zero, ambiguous support, nonfinite arithmetic and unsafe
+nonzero subnormal products reach exact fallback. Witness requests force exact arithmetic.
+tests/test_filter.py supplies 10 independent tests. They inspect exact support interval
+inclusion, not only decision agreement. The seeded checks cover 1,800 models with offsets/dimensions/signed bases, 600 models spanning exponents -1074 through 1023 and 160
+models queried at/adjacent to rounded sharp endpoints. Both inclusive relations are tested,
+with extra neighboring thresholds in the endpoint family. Additional tests exercise cancellation, equality, product underflow, overflowing intermediates, mixed-coordinate routing, lazy
+exact resolution, forced exact witnesses, copied/read-only buffers and changed-mass cache
+85
+
+
+--- Page 86 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+invalidation. All 2,560 seeded models and adversarial fixtures passed. This is finite evidence,
+not a proof independent of the backend premises.
+A NumPy complex-input validation hole was independently reproduced: scalar/object-array
+conversion could silently discard imaginary parts. The core and optional filter now reject
+those inputs, including complex scalars inside object arrays; supplied regressions pass. No
+numerical-kernel modification was made by this reviewer.
+One ambiguous coordinate currently invokes the full exact query for all coordinates. Route
+labels indicate which decisions used that exact result, not how many coordinates incurred
+exact work. Performance must be measured by complete calls, including that full fallback,
+rather than inferred from filtered_count alone. Optional exact margins and witnesses also
+have an explicit deferred cost.
+Deletion adapter
+For fixed independent per-group deletion budgets, retaining only each group’s largest and
+smallest budget-sized extreme sets plus count and exact sum is sufficient for every threshold
+support. The denominator remains positive because the sum of retained floors is positive.
+Prefixes of selected extremes and binary searches give exact minimum/maximum retained
+centered sums. Equality records need not be deleted because their centered contribution is
+zero. Returned deletion witnesses are feasible and attain support, not necessarily retainedmean extrema.
+This is an application of known trimming/order statistics and exact support evaluation. Its
+useful software property is an auditable small sufficient state, not new underlying mathematics.
+Required superiority boundaries
+1. Correct KM/EKM/EIASC and exact fractional solvers obtain the same true interval endpoints. The primitive is sharper than dependency-losing interval division, not sharper
+than those methods.
+2. A direct support predicate is a narrower task than computing full endpoints. Its avoidance of sorting is useful, but cannot establish novelty or superiority over another direct
+support implementation.
+3. Generic Fraction, prepared integer support and available GMP exact arithmetic are
+necessary performance comparators. Initial benchmark feedback reports a prepared
+GMP support implementation faster than NormalizedBox on the scalar 64-row pilot; do
+not omit that negative result or turn another comparator’s loss into a universal speed
+claim.
+4. Repeated thresholds on an unchanged box favor caching its endpoints and answering
+with exact comparisons. Cached lookup must be included for decision-only benchmarks.
+5. The deletion adapter also admits cached sharp mean endpoints. Merge selected bottom
+values and maximize (S-prefix_bottom[k])/(N-k) over admissible prefixes; similarly
+merge descending top values and minimize the corresponding ratios. The group caps
+are respected because each group’s selected list contains at most its budget. Subsequent threshold statuses need only two exact comparisons. Repeated source scans/sorts
+alone are insufficient strong baselines for a decision-only contract.
+6. Benchmarks returning exact support margins and support-attaining witnesses may justify different costs from endpoint-only decisions, but that richer contract must be declared before interpreting runtime. Do not require extra output only from competitors
+or count it as a quality advantage after measuring.
+7. Construction, conversion, selected-state storage, changed-mass preparation, witness
+materialization and cold/warm reuse must be reported separately and end to end.
+Python big integers are not unit-cost operations.
+Document/API consistency
+The mathematical three-way scalar classification uses both support extrema. NormalizedBox.guard currently returns one requested universal predicate, its support and optional coun
+86
+
+
+--- Page 87 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+terexample; it does not itself distinguish a mixed relation from one violated by all. Full classification requires both supports or exact bounds. DeletionGuard directly returns both and
+implements always / sometimes / never. Statements about one-pass complete three-way classification should respect this distinction.
+The README and manuscript front were reviewed without running additional timing checks.
+Their arithmetic premises, false-guarantee semantics, deferred exact work, unchanged-box
+workload boundary and lack of claimed mathematical novelty agree with the implementation. Two editorial corrections were reported to the document owner: use a proper \\quad
+in equation (6), and identify NormalizedBox explicitly in the cached-endpoint advice because
+FilteredBox does not expose enclose or guard_from_bounds. The deletion example is mathematically consistent: it has status sometimes, and its violating support witness for the inclusive lower threshold two retains mean 3/2; that witness is not the minimum retained mean.
+No remaining correctness failure was found in the reviewed kernel or supplied finite tests.
+A defensible release claim is exact dependency-aware predicates, sharp optional rational
+bounds, attainable counterexamples, lossless budgeted-deletion summaries and a conditional
+IEEE sign filter with exact fallback. Novel mathematics and broad practical speed superiority remain unsupported. The filtered implementation’s targeted speed advantage must be
+assessed from the final matched-contract benchmarks, including strong GMP and cachedendpoint comparators and negative controls.
+v0.2 public interface review
+The preceding 35-test report and mathematical review concern the historical v0.1 numerical
+release. The v0.2 pass separately examines the new prepared bank, strict JSONL CLI, source
+launchers and local-wheel installation.
+A public read-only NumPy view could have its backing buffer re-enabled and modified, causing a later filtered answer to disagree with a cached exact answer. Defensive getter copies
+now close that public API route without changing the arithmetic kernel or decision hot path.
+A regression deliberately attempts this mutation and checks both answers.
+Additional independent tests cover base persistence and per-call overrides, scalar versus
+vector thresholds, separate-coordinate witnesses, input copying, empty banks and invalid
+updates, optional exact details, explicit backend contracts, strict finite JSON, duplicate
+and unknown keys, bool/string/null rejection, excessive nesting, legal outward-infinity
+export, line-local errors and output-file preflight. The final recorded test count belongs to
+results/release_validation.json, rather than this historical paragraph.
+Windows batch and macOS shell launchers have received static review; execution claims are
+restricted to the recorded Linux validation. The delivered CI matrix is a future cross-platform
+execution mechanism, not evidence that its remote jobs have already run. The public wrapper’s performance is measured separately from frozen v0.1 reports. Mathematical priority
+and external production qualification remain open.
+87
+
+
+--- Page 88 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I. API and reproducibility guide
+Exact weighted-average bounds for sparse mass streams, with an optional fixed-total
+constraint.
+Author: Artificial Hyperintelligence Eve (research pseudonym). Prepared for Maciej Nowicki.
+MIT license; Python 3.10 or newer.
+Qyxo-Zhaenivoth Guard answers a practical policy question: does every allowed weighted
+average satisfy a threshold? Values can have signed intervals, weights can have nonnegative
+intervals, and numerator and denominator retain their shared weights. Version 1.0.0 adds
+DynamicBank: prepare the value order once, replace a few weight intervals, and obtain exact
+decisions or sharp bounds without rescanning every row.
+The same index can enforce a
+known total weight instead of treating each weight as independent.
+The exact runtime needs no NumPy, training, GPU, network or account. Its guarantees apply to the finite binary64 numbers obtained by converting the supplied inputs. CompactDynamicBank is an explicit alternative for lower retained memory. This is a narrow reusable
+primitive built from established support-function, fractional-optimization and Fenwick-tree
+mathematics. Mathematical novelty and superiority across all algorithms are not established.
+Run immediately
+Unpack the complete release and run:
+python examples/dynamic_policy.py
+python START_HERE.py demo --backend exact
+The dynamic example works from any working directory when invoked by its full path. It
+imports the source package directly. The older exact demo and JSONL CLI remain available;
+the mutable dynamic interface is a Python API, not a new streaming CLI command.
+For an offline installation from the bundled wheel, run from the release directory:
+python -m pip install --no-index --no-deps wheels/qyxo_zhaenivoth_guard-1.0.0-py3-none-any.whl
+After installation, from
+qzguard
+import
+DynamicBank works outside the source directory.
+Source installation is python -m pip install .. The optional full-array filter is installed with
+python -m pip install '.[filter]'; it adds NumPy and may need network access. The
+dynamic index itself is always exact and does not use the optional filter.
+One example showing the added capability
+from fractions import Fraction
+from qzguard import DynamicBank
+bank = DynamicBank(
+value_lower=[0, 100],
+mass_lower=[1, 1],
+mass_upper=[10, 10],
+)
+## Independent weights can select a high mean: the guarantee fails.
+assert not bank.query(60).all_guaranteed
+## A known total weight excludes that configuration.
+assert bank.query(60, total_mass=19).all_guaranteed
+fixed = bank.enclose(total_mass=19)
+assert fixed.lower == (Fraction(900, 19),)
+assert fixed.upper == (Fraction(1000, 19),)
+## Replace only row 0. No value order or unaffected tree path is rebuilt.
+old = bank.enclose()
+bank.update(indices=[0], mass_lower=[2], mass_upper=[9])
+assert bank.enclose().lower == (Fraction(10),)
+assert old.revision == 0 and bank.revision == 1
+The fixed-total answer is exact for the constrained feasible set, including configurations with
+one weight inside its interval. Merely checking independent box corners would miss some
+88
+
+
+--- Page 89 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+constrained extrema. False means a violating configuration exists in the declared model; it
+does not mean every configuration violates the policy.
+How it works
+For each coordinate, the average is
+Y= N0 + ∑iwivi
+D0 + ∑iwi
+,
+Li≤wi≤Ui,
+li≤vi≤hi.
+All masses and D0 are nonnegative, and D0 + sum(L) > 0 is required. Define the interval
+widths delta = U - L. Start with the lower weights as the baseline. An upper threshold
+support adds width only where h_i > T; a lower support adds it only where l_i < T:
+F+(T) = N0 + ∑
+i
+Lihi−T(D0 + ∑
+i
+Li) + ∑
+hi>T
+(Ui−Li)(hi−T),
+F−(T) = N0 + ∑
+i
+Lili−T(D0 + ∑
+i
+Li) + ∑
+li<T
+(Ui−Li)(li−T).
+The universal claims are exactly F_plus <= 0 for <= and F_minus >= 0 for >=. A Fenwick
+tree stores the sum of widths and the sum of width-times-value over the static value order.
+A sparse replacement changes only logarithmically many summaries. Thresholds use prefix
+moments; sharp ratio endpoints locate the support root in one binary-lifting traversal per
+endpoint. There is no tolerance or repeated numerical bisection.
+With a fixed total W, the denominator is fixed. Fill the available width capacity from the lowest
+values for the minimum, or the highest values for the maximum, stopping at an exact partial
+boundary weight. The same two tree moments provide the capacity selection and numerator
+subtotal. DYNAMIC_THEORY.md gives the derivation and DYNAMIC_API.md specifies the
+interface.
+Cost and when to choose it
+For M rows, P coordinates and K replaced rows, preparation requires O(P M log M) comparisons and O(P M) state. A patch requires O(K P log M) integer operations; a threshold query
+or sharp enclosure requires O(P log M) integer operations. Equal lower and upper value
+columns share their ordering and moment trees.
+These are arithmetic-operation bounds, not constant-time machine-operation claims. DynamicBank fixes the mass scale at 2**-1074, so a later subnormal or extremely large finite mass
+never triggers a global rescale. Wide exact integers increase memory and arithmetic costs.
+Returned Fraction values also incur exact reduction costs. Public mass getters copy all M entries; snapshot() deliberately performs a full immutable copy. Those operations are outside
+the logarithmic query claim.
+CompactDynamicBank stores each moment node at its own canonical dyadic scale.
+A finer
+mass exponent changes only global summaries and affected paths; removing that precision
+lets those nodes recover their compact representation.
+There is no precision parameter
+or automatic backend switch.
+The historical global scale remains fine, so later queries
+can still pay for wide temporary alignment.
+Local bookkeeping can increase latency; DYNAMIC_RESULTS.md separates its memory tradeoff from the default latency result.
+In the shipping two-seed development pilot with 4,096 rows and one/four coordinates, compact storage used 2.16-2.53× less approximate retained payload. One-row patch latency
+was similar; eight-row patches took about 24-30% more hot time by median paired ratios.
+This is a descriptive memory/latency tradeoff, with no holdout superiority claim or processRSS guarantee.
+89
+
+
+--- Page 90 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+from qzguard import CompactDynamicBank
+compact = CompactDynamicBank([0, 100], [1, 1], [10, 10])
+assert compact.query(60, total_mass=19).all_guaranteed
+compact.update([0], [2], [9])
+assert compact.enclose().lower[0] == 10
+Workload
+Recommended approach
+Fixed values, sparse mass changes, changing
+thresholds or sharp bounds
+DynamicBank
+The same model, with retained RAM more
+important than minimum latency
+CompactDynamicBank, after measuring its tradeoff
+Fixed values, all or most mass intervals replaced
+each request
+PreparedBank, optionally with the NumPy filter
+One unchanged weight box, many thresholds
+NormalizedBox.enclose() and cached
+guard_from_bounds()
+One fixed threshold and relation, sparse mass
+changes
+Exact per-row support deltas; the benchmark
+includes this stronger specialization
+Scalar record deletion with fixed per-group
+budgets
+DeletionGuard
+Preparation and extra retained state must amortize over enough requests.
+Small banks,
+dense updates and an unchanged box can favor simpler methods. The dynamic index does
+not claim to beat another well-engineered exact moment index merely because it beats a
+full rescan. DYNAMIC_RESULTS.md is the authoritative measured scope, including indexed
+peers, preparation, memory and negative controls. Historical full-array filter measurements
+remain under their original versions.
+Interface and ownership
+DynamicBank(value_lower, mass_lower, mass_upper, value_upper=None, *, base_numerator=0,
+base_denominator=0)
+↪
+accepts scalar values per row or a rectangular row-by-coordinate matrix. Values and bases
+remain fixed. A scalar base numerator or threshold broadcasts across coordinates.
+update(indices, mass_lower, mass_upper) replaces the named intervals and returns the
+bank. Indices must be distinct integers in range. An empty patch leaves the revision unchanged; a valid nonempty patch advances it once. Boolean, string, nonfinite, invalid-interval
+and unordered mapping/set inputs are rejected. The complete patch is validated before mutation; validation failures leave the state unchanged. This is not rollback protection against
+allocation failure or arbitrary user-object side effects. Concurrent mutation requires external
+synchronization.
+query(threshold, relation='<=', total_mass=None)
+returns a frozen decision with exact eager Fraction supports, thresholds, guarantees, model,
+revision and work counters.
+guard is an alias.
+enclose(total_mass=None) returns frozen
+sharp rational bounds and tight outward binary64 bounds. Old results remain unchanged
+after patches. Coordinate extrema can use different weight configurations.
+total_mass adds the exact equality sum(w) = W after input conversion. It must lie between
+the exact sums of the current lower and upper mass bounds. Even constrained mode requires the constructor’s positive minimum denominator; zero-baseline models that become
+valid only after fixing the total are intentionally excluded. snapshot() returns an immutable
+independent-box NormalizedBox with the existing witness APIs; it does not preserve a fixedtotal constraint or supply constrained witnesses.
+Reproduce the evidence
+python -m unittest discover -s tests -v
+python examples/dynamic_policy.py
+python -m pip install '.[dynamic-benchmarks]'
+90
+
+
+--- Page 91 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+python benchmarks/run_dynamic.py --mode pilot --output benchmarks/results_my_dynamic_pilot.json
+python benchmarks/run_dynamic.py --mode final --output benchmarks/results_my_dynamic_final.json
+The benchmark preserves existing output files, so use a new filename for each run.
+DYNAMIC_PROTOCOL.md declares the cells, independent seed groups, exact peers, statistical
+gate and cost boundary. Setup plus measured hot costs models request horizons; it does
+not mean every modeled request was executed. Imports, transport and serialization are excluded. Retained payload estimates are not process RSS. Single-thread numerical-library
+settings are recorded in each report.
+Dynamic and compact tests include independent mass-vertex and fixed-total slice-vertex oracles, patch sequences, signed bases, ties, subnormals, extreme exponents, old-result ownership, invalid transactional patches and instrumented logarithmic accesses. Compact compatibility tests explicitly rerun existing oracle methods on the other implementation; these
+executions are not additional independent oracle designs. The inherited runtime tests and
+negative findings remain in the release. tools/qualify.py generates a local qualification
+report; its checks do not replace external performance replication.
+Limits and status
+An exact optimizer cannot repair an invalid uncertainty envelope or an incorrect declared
+total. Fixed totals remove one specific correlation relaxation; they do not model arbitrary
+correlations, signed weights, moving value bounds or discrete combinatorial constraints. No
+training, GPU inference, learned-model certification or production reliability claim follows
+from these tests.
+The release records concrete engineering checks separately from scientific completion. STATUS.md retains the declared research ledger: 80% research completeness and evidence
+classes of 65% verified, 30% derived and 5% conjectural. These are checklist accounting,
+not probabilities or breakthrough scores. Independent second-machine performance replication and an audited production integration remain open. Version 1.0.0 marks the documented software interface and substantive sparse-update capability; it does not establish
+mathematical priority or fulfill the original general-purpose breakthrough target.
+91
+
+
+--- Page 92 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Public interface
+PreparedBank
+PreparedBank(value_lower, value_upper=None, *, backend='auto',
+base_numerator=0, base_denominator=0)
+bank.evaluate(mass_lower, mass_upper, threshold, *, relation='<=',
+base_numerator=None, base_denominator=None,
+witness=False, exact_margins=False)
+Prepare static values once. Shapes are (M,) for scalar values or (M,P) for P coordinates.
+Absent value_upper means fixed values. Mass bounds are vectors of length M. Scalar thresholds broadcast to all coordinates; vector thresholds must have exactly P entries. A length-one
+vector is not a scalar for P>1. Python numeric iterables and ordinary real numeric NumPy
+arrays are accepted; booleans, strings, complex and nonfinite numeric inputs are rejected.
+Numeric values convert to finite binary64 before the mathematical contract applies.
+Masses and the base denominator are nonnegative, lower bounds must not exceed upper
+bounds and every evaluated box needs D0 + sum(mass_lower) > 0 exactly. Signed values and
+base numerators are allowed. Base numerator can be a scalar or length-P vector. A zero-row
+bank requires a strictly positive base denominator; its coordinate count is inferred from the
+base numerator. Python None base overrides retain bank defaults; per-call overrides never
+modify those defaults.
+Backend
+Selection and guarantee
+exact
+Standard-library integer arithmetic over the
+exact converted binary64 values
+filtered
+Requires NumPy; accepted separated signs
+require the explicit IEEE/NumPy premises in
+FILTER_THEORY; unsafe/ambiguous cases fall
+back to integer arithmetic
+auto
+Chooses filtered if NumPy is available, otherwise
+exact, once at construction; inspect bank.backend
+Importing qzguard does not import NumPy.
+Applications with a fixed numerical contract
+should choose a backend explicitly. The CLI default is exact.
+Evaluation outputs
+Field/method
+Meaning
+guaranteed
+Tuple of universal inclusive-predicate booleans,
+one per coordinate
+all_guaranteed
+All coordinate predicates are guaranteed
+counterexample_exists
+Coordinatewise negation of guaranteed
+backend
+Selected bank backend
+relation, thresholds
+Requested relation and converted threshold
+snapshot
+modes
+Per-coordinate decision routes, filtered or exact
+support_interval
+Optional outward floating enclosures of centered
+supports; not weighted-average intervals or exact
+margins
+exact_result
+Exact result if already computed or explicitly
+requested; otherwise None
+.exact(witness=False)
+Explicitly compute exact rational supports and
+optional separate-coordinate counterexamples
+False means a violating configuration exists in the declared independent box. It does not
+mean every configuration violates the threshold. For relaxed boxes, a counterexample can
+be impossible under correlations omitted from the model. Different coordinates can require
+92
+
+
+--- Page 93 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+different witnesses. A support-attaining witness is not necessarily a ratio-extremizing witness.
+witness=True forces exact work. exact_margins=True also charges exact work; if the original
+sign was filtered, modes still describes that sign decision. If one coordinate needs fallback, the
+current filter computes all exact coordinates. Route counts are not operation counts. Each
+Evaluation retains its mass snapshot: release old results in a long-running stream rather
+than accumulating O(number_of_results * M * P) state.
+For one unchanged box and many thresholds, use NormalizedBox.enclose() once and
+guard_from_bounds() for subsequent thresholds.
+PreparedBank is designed for new
+mass boxes.
+No claim covers concurrency of lazy exact-cache requests; separate snapshots/processes provide an uncomplicated application boundary.
+CLI
+qzguard --version
+qzguard doctor --backend exact
+qzguard demo --backend filtered
+qzguard check --input examples/json/check.json
+qzguard check --bank examples/json/bank_exact.json \
+--updates examples/json/updates.jsonl --output answers.jsonl
+qzguard check --bank examples/json/bank_fast.json --updates - \
+--exact-margins --witness
+The source equivalents are python START_HERE.py ... and python -m qzguard ... from the
+release root. Installed equivalents work outside that root.
+A bank is one strict JSON object with required value_lower and optional value_upper, backend, base_numerator, base_denominator.
+Each update is one strict JSON object with required mass_lower, mass_upper, threshold and optional relation, base overrides, witness,
+exact_margins, id. relation defaults to <=; flags must be actual booleans. id is returned
+unchanged for valid updates. With --input, combine bank and update fields in one object.
+--backend overrides the input choice. --witness and --exact-margins enable details for all
+updates.
+Duplicate keys, unknown fields, nonfinite JSON numbers, numeric strings and booleans in
+numeric fields are rejected.
+Omit optional fields to retain defaults; explicit JSON null in
+numeric fields is invalid. Blank JSONL lines are skipped. The bank is prepared once for the
+stream; each line replaces only masses and optionally bases. Standard input uses -; bank
+and updates cannot both consume stdin. Output cannot alias an input file.
+Successful records contain status='ok', backend, numerical_contract, a feasible-set label,
+dimensions, relation, thresholds, booleans, route counts and the optional identifier.
+The
+feasible-set label is:
+{"semantics":"universal_over_independent_box"}
+JSONL records also carry the source line number. Filtered results include support_interval.
+Exact detail requests add support, decision_margins, counters and optionally witnesses.
+Decision margins are signed so nonnegative means the requested relation is guaranteed;
+support is the raw centered support.
+Arbitrary-size rational components use decimal strings:
+{"numerator":"100","denominator":"101"}
+This avoids silent integer loss in JavaScript consumers. Outward support infinities use the
+strings "-inf" and "inf"; inputs must still be finite.
+No NaN/Infinity JSON extension is
+emitted.
+Valid false decisions return exit code 0. Invalid streamed lines emit explicit status='error'
+records, processing continues, and the command returns code 2. A fatal input/import/file
+error reports a concise message on stderr and returns 2. Doctor returns 1 if its deterministic
+checks fail. Summaries go to stderr; JSON results alone go to stdout or the requested output. Fatal setup errors are checked before creating/truncating output; successful --output
+93
+
+
+--- Page 94 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+operations replace that file. A stream containing errors can therefore leave partial results,
+clearly labeled by status and exit code.
+doctor checks format and deterministic basic/boundary fixtures. It does not prove that an
+arbitrary CPU/compiler runtime fulfills every filter premise. The full test suite and research
+evidence are bundled separately from the installed wheel.
+94
+
+
+--- Page 95 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Public API measurements
+PreparedBank.evaluate preserves the useful prepared-bank speed advantage when mass updates arrive as NumPy arrays. After specializing validation of builtin numbers, four-output
+Python-list cells also meet the measured threefold gate; scalar-list cells remain below it. The
+JSONL interface decodes updates to Python lists; the array timings do not describe JSONL
+throughput.
+These are measurements of one frozen implementation on one machine, not a new mathematical novelty claim or a cross-platform performance guarantee. The filter inherits the
+conditional IEEE/NumPy contract described in FILTER_THEORY.md: an accepted sign is
+guaranteed under those premises, and unsafe or inconclusive signs use exact integer fallback. This run’s ordinary cases all used accepted signs. Existing hostile boundary tests and
+measurements remain necessary evidence for the fallback path.
+Paired protocol and integrity
+The protocol was fixed before timing:
+cells (M,P)
+=
+(2048,1),
+(2048,4),
+(8192,1),
+(8192,4); seeds 10-19; one policy per fresh mass box; five paired fresh-box repeats after one
+excluded warmup. Static values are reused. All methods see the same finite binary64 values,
+mass intervals and thresholds. The policy sequence, both relations, and thresholds strictly
+inside the value hull are inherited unchanged from the earlier heldout protocol. Numerical
+data and generator/baseline source hashes match results_holdout.json for every case.
+The two input containers have identical binary64 payloads.
+There are ten independent seed groups within each cell. The same seeds are reused across
+cells and containers; those groups are not 80 independent datasets. Method order is shuffled
+separately for each paired fresh box. Each method is timed around its whole public call,
+including mass conversion, validation, native computation and result assembly. Input arrays
+or lists are already supplied in the declared format; their caller-side conversion is not charged
+to the operation. Installation, process startup, imports and file I/O are outside the timing
+boundary.
+The exact peers are prepared GMP rational direct support, prepared integer sharp endpoint
+computation followed by the decision, and prepared Python Fraction direct support. The
+integer endpoint peer stops at the first exactly valid classical sorted switch; it does not needlessly materialize every vertex as a rational. The fastest exact peer is chosen per seed using
+its complete cost at 1000 updates. GMP won all 80 comparisons. This oracle frontier is a
+conservative comparison for QZ, rather than a proposed deployable method selector.
+An
+adaptive certified NumPy/C++ peer has not been measured. Ordinary uncertified NumPy
+arithmetic is not an equivalent guarantee contract.
+The run checked 7200 coordinate predicates across the five timed methods and the CLI
+record path; all agree with integer sharp endpoint decisions. Public and native filter route
+counts are each 1200 accepted coordinate decisions, including excluded warmups, with zero
+exact fallbacks. No source file changed during timing. Public constructor cost and every
+exact peer’s static preparation are charged once in the amortized comparison.
+Algorithm calls
+Times are medians across ten seed-group medians. The speedup is the median of paired seedgroup ratios, not the ratio of the table’s population medians. Each ratio includes its method’s
+static preparation divided by 1000 updates. The bootstrap lower bounds use 10,000 resamples of seed groups, fixed bootstrap seed 871 and one-sided alpha 0.0125, correcting four
+cells separately for each declared container. This approximate bootstrap does not establish
+an eight-cell joint guarantee or general performance on arbitrary inputs.
+95
+
+
+--- Page 96 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+NumPy
+arrays: M
+× P
+Public call
+(ms)
+Native call
+(ms)
+GMP call
+(ms)
+Paired
+speedup
+Corrected
+lower bound
+3× gate
+2048 × 1
+0.226
+0.195
+2.105
+9.59×
+7.76×
+Pass
+2048 × 4
+0.494
+0.437
+4.807
+10.04×
+8.93×
+Pass
+8192 × 1
+0.329
+0.340
+8.195
+24.18×
+20.90×
+Pass
+8192 × 4
+1.283
+1.308
+20.143
+15.23×
+14.49×
+Pass
+The smallest individual ndarray seed-group ratio was 6.61×. Minimum ratios by cell were
+6.61×, 8.64×, 19.35× and 14.26×. These cells reuse the previous heldout numerical workloads; the results measure the new interface, rather than adding new independent numerical validation datasets. The larger speedups than the earlier tuple-input experiment reflect
+a different supplied container and its conversion costs; they should not be treated as an
+algorithmic improvement.
+Python
+lists: M ×
+P
+Public call
+(ms)
+Native call
+(ms)
+GMP call
+(ms)
+Paired
+speedup
+Corrected
+lower bound
+3× gate
+2048 × 1
+0.806
+0.350
+1.912
+2.38×
+2.23×
+Fail
+2048 × 4
+1.083
+0.639
+4.855
+4.56×
+4.18×
+Pass
+8192 × 1
+2.830
+0.994
+7.877
+2.78×
+2.65×
+Fail
+8192 × 4
+3.888
+2.020
+19.376
+4.87×
+4.74×
+Pass
+Lists pass through element-level public validation. The builtin-number specialization reduces
+that cost, but scalar-list calls still fail the threefold gate. Users seeking the strongest measured fast path should supply numeric NumPy arrays. The following paired differences describe wrapper and public validation costs together; they do not isolate a universal fixed
+overhead. Differences between population and paired summaries reflect timing noise and
+the order of aggregation, rather than negative computational work.
+M × P
+Array
+public−native (μs)
+Array public/native
+List public−native
+(ms)
+List public/native
+2048 × 1
+43.0
+1.33×
+0.461
+2.36×
+2048 × 4
+10.5
+1.03×
+0.447
+1.72×
+8192 × 1
+19.0
+1.08×
+1.823
+2.85×
+8192 × 4
+25.0
+1.02×
+1.924
+1.91×
+Preserved initial revision
+The initial complete 80-case run is retained as results_public_api_initial.json. Its wrapper
+source is retained in history/public_initial.py, with disposable-copy reconstruction instructions in history/README.md. All list cells failed its threefold gate, and its scalar-list calls
+were slower than GMP. The final revision moves exact builtin float/int checks ahead of
+NumPy dispatch and the Real abstract-base-class checks. Subclasses and ambiguous inputs
+retain strict validation; mappings and unordered sets are also explicitly rejected, and were
+absent from the benchmark inputs. Only qzguard/public.py changed between these runs;
+numerical kernels, harness, generated/serialized data and shuffled method orders match.
+Source hashes and the initial negative evidence are retained. The strengthening was selected
+after observing that initial result, so the final list experiment is an engineering revision on
+the same cases, not an independent confirmatory dataset.
+Python lists:
+M × P
+Initial public call
+(ms)
+Final public call
+(ms)
+Initial paired
+speedup
+Final paired
+speedup
+2048 × 1
+2.593
+0.806
+0.80×
+2.38×
+2048 × 4
+2.963
+1.083
+1.77×
+4.56×
+8192 × 1
+9.927
+2.830
+0.82×
+2.78×
+96
+
+
+--- Page 97 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Python lists:
+M × P
+Initial public call
+(ms)
+Final public call
+(ms)
+Initial paired
+speedup
+Final paired
+speedup
+8192 × 4
+10.874
+3.888
+1.79×
+4.87×
+The initial ndarray paired speedups were 10.52×, 9.99×, 25.01× and 15.40×, with all gates
+passing. Array validation takes the same dtype path in both revisions. Variations in these
+repeated array timings demonstrate ordinary measurement noise. The isolated validation microbenchmark is engineering evidence and does not establish a universal fivefold application
+speedup.
+Construction, first use and retained state
+The public constructor is timed separately, including static value validation and template
+creation. First-box columns are static preparation plus the measured group-median call; they
+do not include a fresh process or import. Every table entry is a median over seed groups, so
+adding two table medians may not equal the median of their sums.
+M × P
+Array setup
+(ms)
+Array first box
+(ms)
+List setup (ms)
+List first box
+(ms)
+Estimated
+public payload
+(KiB)
+2048 × 1
+1.984
+2.192
+5.378
+6.255
+64.9
+2048 × 4
+1.998
+2.459
+7.029
+8.102
+160.9
+8192 × 1
+7.350
+7.635
+22.007
+24.915
+256.9
+8192 × 4
+7.770
+9.122
+29.498
+33.319
+640.9
+Retained state is an estimate of reachable Python/NumPy payload, not peak RSS or native allocator accounting. The public estimate counts its owned native template and wrapper object,
+excluding the shared NumPy module handle. It is 72 bytes greater than the corresponding
+native estimate under this estimator.
+Exact peer construction and payload estimates are
+available for every seed in the raw JSON. GMP setup medians for array inputs were 5.34,
+9.42, 21.42 and 39.70 ms, and its corresponding first-box totals were 7.51, 14.32, 29.60 and
+59.88 ms. The scalar 2048-row list public first-box total remains above GMP’s 5.36 ms, even
+though its warm call is faster.
+JSONL transport costs
+The benchmark separately invokes the actual strict JSON decoder/schema validation and CLI
+evaluation/record construction helpers. JSON numbers round trip to the identical binary64
+mass payloads; decoded updates are Python lists.
+The JSONL path explicitly uses backend="filtered"; the CLI’s ordinary default backend is exact. This is an in-memory boundary:
+it excludes subprocess startup, imports, file reads/writes and an OS pipe. It is therefore not
+a claim about end-to-end executable throughput.
+The table uses the list-input groups; equivalent JSONL payloads were also measured in the
+array-input groups and are retained in the JSON. Encode timings are separate from decode/evaluate and should not be subtracted from algorithm timings.
+Output encoding includes the newline.
+M × P
+Update size
+(kB)
+Input encode
+(ms)
+Strict
+decode/schema
+(ms)
+Decode + CLI
+evaluate (ms)
+Output encode
+(ms)
+2048 × 1
+77.18
+1.512
+1.318
+2.100
+0.013
+2048 × 4
+77.19
+1.530
+1.309
+2.330
+0.018
+8192 × 1
+308.47
+6.252
+5.355
+8.077
+0.021
+8192 × 4
+308.51
+6.210
+5.173
+8.698
+0.027
+97
+
+
+--- Page 98 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+One-time static bank JSON decode medians were 2.41, 7.44, 9.96 and 25.88 ms for payloads
+of approximately 88.7, 329.8, 354.4 and 1319.3 kB respectively. These decode costs are separate from PreparedBank construction. Initial decode+ CLI-evaluate times were 3.953, 4.204,
+14.849 and 15.573 ms; the specialization improves that application boundary as well. This
+experiment does not establish a JSONL speedup over an equivalent exact peer’s complete
+JSONL pipeline.
+Reproduction and limits
+From the package root, with benchmark-only dependencies installed:
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+python benchmarks/run_public_api.py
+The run used Python 3.12.14, NumPy 2.3.5, gmpy2 2.3.1 and Linux 6.18.44 x86-64/glibc 2.39.
+Nine logical CPUs were visible; thread environment variables were each 1 and other agents
+did no CPU-heavy work during the exclusive timing window. The measured invocation also
+supplied
+PYTHONPATH=/workspace/scratch/eb8f8ee30051/tmp/guard_benchmark_deps
+for the benchmark-only GMP installation.
+That machine-specific path is not required for
+public installations.
+Raw results: results_public_api.json. Harness: run_public_api.py. The raw result SHA-256
+is
+475163c9b050fa709406493d16c9d87e083f66c6761adeac92108406048aa870
+The file records source hashes, environment, shuffled method orders, every paired sample,
+static construction costs, route counts and historical fixture identities. Both the historical
+generator and exact baseline hashes match. The initial result SHA-256 is
+f714161fa3546edc752a7984871f0b7678eb50de6d978d5c97ac1f6653ed0ded
+Initial/final public.py hashes are respectively
+49fa14aea5f57c7e1b6077ecf72f4fa843fb09a767690fea61ccb6ebabac0567
+and
+5cec1400e911977a7d6857e2692b69cccd55f63d37c63069f32050e8d67e42f0
+The supported performance statement is limited to reused static values, fresh mass intervals, one policy, these ordinary array-input workloads, this running-process environment
+and the measured exact peers.
+It excludes exact support margins and witnesses, which
+force exact work, and does not imply a gain on cancellation-heavy inputs, tiny banks, many
+policies on an unchanged box, repeated full-bank construction or specialized compiled certified peers. For unchanged boxes with many thresholds, computing exact sharp endpoints
+once and caching them remains a strong alternative.
+The previous negative constructor,
+cached-endpoint, boundary-fallback and exploratory real-data results remain part of the release evidence.
+98
+
+
+--- Page 99 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Immediate use
+Python 3.10 or newer is required. Unpack the complete release first.
+New exact dynamic example
+Run python examples/dynamic_policy.py from the release folder. It demonstrates sparse
+mass edits and a sharp known-total policy that the independent box cannot certify. This path
+has no dependencies and needs no installation. See docs/DYNAMIC_API.md for application
+integration.
+First minute
+• Windows: double-click START_HERE.bat.
+• macOS/Linux: run sh start_here.sh.
+• Any platform: run python START_HERE.py.
+The bundled example certifies an average despite uncertain weights.
+Run
+python
+START_HERE.py
+doctor
+--backend
+exact to check the exact cancellation fixture as well.
+No package installation, compiler, account, dataset or network is needed for the exact
+demonstration. The demo prints the selected backend. Optional NumPy filtering is used if
+available; its accepted signs require the documented IEEE/NumPy arithmetic premises.
+Your data, without installation
+python START_HERE.py check --bank examples/json/bank_exact.json \
+--updates examples/json/updates.jsonl
+The command prepares the static value bank once and reads one fresh weight box per JSONL
+line. Replace the example numbers with your own valid uncertainty intervals. Each output
+line reports guaranteed, the backend, the arithmetic contract and the supplied optional identifier. A false answer means an admissible counterexample exists in your independent box.
+It is not an assertion that every possible average fails the policy.
+Use python
+START_HERE.py
+--help, python
+START_HERE.py
+check
+--help and python
+START_HERE.py doctor to inspect commands and the local environment.
+Optional accelerated installation
+• Windows: double-click INSTALL_FAST.bat.
+• macOS/Linux: run sh install_fast.sh.
+• Any platform: run python tools/bootstrap.py --fast.
+This creates a local .venv, installs the bundled wheel and optional NumPy, and runs installation checks. NumPy may require an internet download. The exact alternative is python
+tools/bootstrap.py: its bundled wheel installation uses no index or runtime dependency.
+The bootstrap never changes a global Python installation. START_HERE.py subsequently uses
+this local environment.
+For automated integration, install the bundled wheel or run python -m pip install '.[filter]' from the release root. The installed commands are qzguard and python -m qzguard.
+The package name is not claimed to be published on PyPI. See docs/PUBLIC_INTERFACE.md
+for the strict input and output format.
+Check the downloaded bundle
+python VERIFY_RELEASE.py
+python -m unittest discover -s tests -v
+The first checks bundled file hashes. It detects changes relative to the manifest; it does not
+independently authenticate the publisher. The second runs the supplied full tests, with filter
+tests requiring optional NumPy.
+99
+
+
+--- Page 100 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+The release has been executed on the recorded Linux environment. Windows and macOS
+launchers are included with a CI matrix; their remote jobs have not yet run.
+For exact
+predicates use backend='exact'; choose backend='filtered' explicitly when its arithmetic
+premises and workload fit your application.
+For one report covering tests, complete examples, diagnostics and bundle hashes:
+python tools/validate_release.py --output validation.json
+This is a source-bundle check. Installed wheel users can run qzguard doctor; the wheel does
+not include the repository tests or large research reports.
+Local qualification report
+Double-click QUALIFY.bat on Windows, or run
+python tools/qualify.py --output ../qzguard-local-report.json
+. The report records local tests, examples, optional dependency skips and source/wheel hash
+checks. Choose a new filename outside the release folder. For dependency-free checks use
+--backend exact. See docs/QUALIFICATION.md for the exact scope; local fixture checks do
+not establish independent performance replication.
+100
+
+
+--- Page 101 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Practical adoption
+Version 1.0.0: start with the update pattern
+Choose DynamicBank when value bounds stay fixed and only a few mass intervals change before a new threshold or sharp-range request. Its exact Python runtime needs no optional
+package.
+examples/dynamic_policy.py is the runnable starting point; DYNAMIC_API.md defines the contracts and DYNAMIC_RESULTS.md records preparation, request horizons, strong
+indexed peers and losing regimes.
+Choose CompactDynamicBank explicitly when retained state is a concern. Its local node exponents reduce owned payload on the supplied ordinary-mass fixtures, but exact alignment
+and canonicalization can cost extra latency. Measure both on the actual stream rather than
+switching automatically.
+Use full-array filtering when most weights change. Use exact fixed-threshold deltas when
+the threshold and relation never change. Use cached sharp endpoints when the weight box
+never changes. The maintained index is most useful when neither of those stronger restricted
+shortcuts applies.
+The new index removes a full rescan from sparse requests; it does not remove static preparation or input calibration.
+New value intervals require rebuilding.
+Keep snapshots and
+old results separate from live state, synchronize concurrent access externally, and measure
+complete application costs before deployment.
+Historical full-array filter guidance
+The following measured advice describes the earlier full-array interface. Its original evidence
+boundary is preserved; current dynamic comparisons are reported separately.
+The recommended workload
+Prepare a stable bank of scalar or small-vector value intervals once. For each new policy
+evaluation, replace only the nonnegative mass bounds and run one inclusive threshold
+vector.
+This is the scope supported by the disjoint performance holdout.
+Rebuilding all
+value arrays on every call does not consistently pass the same 3x speed gate.
+from qzguard import PreparedBank
+## Application-provided finite real arrays; their uncertainty validity is yours.
+bank = PreparedBank(lower_values, upper_values, backend='filtered')
+for lower_weights, upper_weights, threshold in application_updates:
+answer = bank.evaluate(lower_weights, upper_weights, threshold, relation='<=')
+if answer.all_guaranteed:
+accept_policy()
+else:
+# Optional: pay exact arithmetic and witness materialization only here.
+exact = answer.exact(witness=True)
+inspect_counterexamples(exact.witnesses)
+The functions and arrays named above are integration placeholders, not shipped executable
+objects; examples/fast_array_service.py is a complete runnable example. COOKBOOK.md provides installed-package code and installation commands that work outside the release root.
+A false guard identifies a violating state within the specified independent box. If the box
+relaxes physical correlations, that state may be infeasible in the original application, so it is
+evidence for further checking rather than proof of a physical failure.
+Choose the backend deliberately
+101
+
+
+--- Page 102 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Workload
+Starting choice
+Reason
+Large stable value bank, fresh
+mass intervals, one policy
+PreparedBank(backend='filtered')
+plus evaluate
+Disjoint measured scope;
+ordinary separated signs avoid
+exact conversion
+Tiny arrays or
+boundary-dominated arithmetic
+PreparedBank(backend='exact')
+or NormalizedBox
+Avoid filter overhead; evaluate
+exact ties and extreme ranges
+directly
+Many queries on one
+unchanged box
+NormalizedBox.enclose() then
+guard_from_bounds()
+Cache sharp endpoints; no
+source scan per decision
+Approximate answer sufficient
+Existing NumPy or KM/EIASC
+implementation
+No need to pay for
+exact-predicate guarantees
+Actual scalar records with fixed
+deletion caps
+DeletionGuard
+Exact feasible deletion support
+and witnesses; speed
+superiority not claimed
+The holdout covered 2,048 and 8,192 rows, one and four coordinates, ten independent seed
+groups per cell (the same seeds are reused across cells) and five new mass boxes per group.
+Its fastest-peer comparison includes actual GMP and prepared exact endpoint methods. This
+is not a hardware-independent crossover rule. Benchmark representative data before making a deployment budget claim.
+Exactness and costs
+The filter uses a proved allowance, not an application tolerance. Exact equality, unsafe magnitudes and ambiguous signs fall back. Current fallback computes all coordinates when one
+is ambiguous. Rational margins or witnesses explicitly pay additional exact work; the speed
+gate covers decision outputs alone.
+The numerical contract assumes valid independent envelopes, positive minimum total mass
+and converted finite binary64 input semantics.
+Correctly rounded IEEE round-to-nearest
+operations with gradual underflow and the stated NumPy reduction contract are required
+for accepted filtered signs. Use the integer backend if those premises are unavailable.
+Installation and interpreter/NumPy startup are outside the steady running-process timings.
+The first preparation cost is recorded and amortized over 1,000 fresh boxes in the primary
+speed table; consult raw JSON for other query counts. Object-payload estimates are not peak
+process-memory measurements. No GPU or training is required.
+Release qualification
+This is a tested research software release with MIT licensing, explicit assumptions and executable reproduction. It is not externally replicated production software. A second-machine
+benchmark,
+calibrated real application integration and an independently engineered
+certified-filter comparator are next steps.
+Preserve negative controls when publishing
+results.
+v0.2 adoption simplification
+The public entry point is now PreparedBank(...).evaluate(...): callers no longer construct
+placeholder masses or remember with_masses. A static JSON bank plus a JSONL update
+stream exposes the same pattern to tools without a Python integration. Source launchers
+work before installation; optional installers use a local environment and bundled wheel. The
+exact CLI default avoids silently changing an application’s arithmetic contract when NumPy
+is installed. The choice is reported in every successful record.
+Arrays returned by filtered public getters are defensive read-only copies. Re-enabling writes
+on a returned copy cannot corrupt model values or make a cached exact result disagree
+with later filtered calls. This is ordinary API encapsulation, not a security guarantee against
+private-attribute modification.
+102
+
+
+--- Page 103 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+The new wrapper deliberately validates Python numbers, including rejecting booleans and
+numeric strings. Numeric ndarrays permit dtype checking without a Python loop per element.
+Use real ndarrays in a performance-sensitive Python service; list/JSON overhead is measured
+separately and can erase a speed advantage at small dimensions. See PUBLIC_API_RESULTS
+for the measured public cost instead of assuming that a fast kernel means fast full-file processing.
+The final public validation pass specializes builtin float/int checks before NumPy/abstractnumber type dispatch. This preserves rejection of booleans, nonfinite conversion, strings
+and unordered mappings/sets, while avoiding unnecessary repeated type dispatch on ordinary float lists. Its isolated validation savings are not a whole-algorithm speed claim; the
+complete paired public benchmark determines the release wording. Initial wrapper results
+are preserved under results_public_api_initial.json for comparison.
+103
+
+
+--- Page 104 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Integration cookbook
+Use a prepared static value bank, new weight bounds and one threshold vector per
+update.
+This is the narrow measured workload.
+The commands below use the bundled
+wheel; they do not assume that this package is published on PyPI. Python 3.10+ is required.
+See PUBLIC_INTERFACE.md for the complete contract.
+Install in an application directory
+These commands work from your application’s directory, outside the release folder. Replace
+the quoted release path with the path where you unpacked it. The first installation is offline and uses only the bundled wheel. The NumPy command is optional and may download
+packages.
+Windows PowerShell:
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index
+"C:\path\Guard\wheels\qyxo_zhaenivoth_guard-1.0.0-py3-none-any.whl"
+↪
+.\.venv\Scripts\python.exe -m pip install "numpy>=1.24"
+.\.venv\Scripts\python.exe -m qzguard doctor --backend filtered
+Linux/macOS:
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-index
+"/path/Guard/wheels/qyxo_zhaenivoth_guard-1.0.0-py3-none-any.whl"
+↪
+.venv/bin/python -m pip install 'numpy>=1.24'
+.venv/bin/python -m qzguard doctor --backend filtered
+For exact-only use, omit NumPy installation and run doctor with --backend exact. Run a
+saved Python example with your environment’s interpreter: .venv/bin/python example.py
+or .\.venv\Scripts\python.exe example.py. Doctor checks a few deterministic fixtures; it
+does not certify every hardware or compiler premise of the floating filter.
+Exact policy check with a counterexample
+This complete example needs no NumPy. Values are fixed here; supplying value_upper would
+make them independent value intervals.
+from qzguard import PreparedBank
+bank = PreparedBank([0., 1.], backend='exact')
+assert bank.evaluate([1., 100.], [1., 1_000_000.], .9,
+relation='>=').all_guaranteed
+answer = bank.evaluate([1., 0.], [1., 1_000_000.], .9, relation='>=')
+assert answer.guaranteed == (False,)
+witness = answer.exact(witness=True).witnesses[0]
+assert witness.ratio < .9
+print('admissible counterexample mean:', witness.ratio)
+False means a violating configuration exists inside the independent input box. It does not
+mean every configuration violates the policy.
+A witness from a box that ignores physical
+correlations may be impossible in the original system.
+Recommended ndarray service loop
+This is the installed-package form of examples/fast_array_service.py. It is an executable
+integration example, not a benchmark or a production certificate. Application-provided numeric NumPy arrays use the best measured public Python path. Inputs are copied into immutable snapshots; keep the value bank outside the update loop.
+import numpy as np
+from qzguard import PreparedBank
+x = np.linspace(-1.0, 1.0, 4096, dtype=np.float64)
+values = np.column_stack((x, x + 0.25, x - 0.5, 2*x))
+bank = PreparedBank(values - 0.01, values + 0.01, backend='filtered')
+104
+
+
+--- Page 105 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+threshold = np.array([-0.2, 0.05, -0.7, -0.4], dtype=np.float64)
+for step in range(3):
+lower = np.ones(len(x), dtype=np.float64)
+upper = lower * (1.1 + step * 0.05)
+result = bank.evaluate(lower, upper, threshold, relation='>=')
+assert result.all_guaranteed
+print({'step': step, 'backend': result.backend,
+'guaranteed': result.guaranteed, 'modes': result.modes})
+del result
+One ambiguous coordinate currently triggers the full exact vector calculation. witness=True,
+exact_margins=True and .exact() explicitly pay exact work; leave them off the frequent path
+when decisions alone suffice. Route counts count sign-decision routes, not arithmetic operations. An Evaluation retains its weight snapshot and any exact fallback state. Store compact
+decision tuples or serialized records instead of accumulating whole Evaluations indefinitely.
+The filter requires the stated IEEE round-to-nearest binary64/gradual-underflow and NumPy
+reduction premises. Use backend='exact' when those premises are unavailable. auto selects once and reports bank.backend; explicit selection is preferable for a fixed application
+contract. All guarantees concern the exact real values of finite converted binary64 inputs,
+valid independent intervals and a strictly positive minimum denominator.
+JSONL without a Python integration
+From the release root, the no-install exact path is:
+python START_HERE.py check --bank examples/json/bank_exact.json \
+--updates examples/json/updates.jsonl --output decisions.jsonl
+For an installed environment, commands work from any directory. Use absolute paths to the
+data files and your environment’s interpreter in place of python:
+python -m qzguard check --bank /path/Guard/examples/json/bank_exact.json \
+--updates /path/Guard/examples/json/updates.jsonl --output decisions.jsonl
+python -m qzguard check --bank /path/Guard/examples/json/bank_fast.json \
+--updates /path/Guard/examples/json/updates.jsonl --backend filtered \
+--output filtered_decisions.jsonl
+On Windows, use quoted Windows paths instead. The CLI defaults to exact unless the bank
+or --backend explicitly selects another backend. JSONL prepares one bank and processes
+one new weight box per line. Array speed measurements do not describe JSON parsing, file
+I/O or process startup. Invalid update lines produce error records and exit code 2 after the
+stream; valid false decisions are successful results. Check status as well as guaranteed.
+Many thresholds on one unchanged box
+Use cached sharp endpoints instead of repeated fresh-box evaluation:
+from fractions import Fraction
+from qzguard import NormalizedBox
+box = NormalizedBox([1., 100.], [1., 1_000_000.], [0., 1.])
+bounds = box.enclose()
+assert bounds.lower[0] == Fraction(100, 101)
+for threshold in (.9, .99, 1.):
+cached = box.guard_from_bounds(threshold, relation='>=')
+assert cached.guaranteed == box.guard(threshold, relation='>=').guaranteed
+print(threshold, cached.guaranteed)
+The cached path applies only while values, masses and bases stay unchanged. Tiny boxes,
+boundary-heavy arithmetic, value-bank reconstruction and repeated unchanged-box queries
+can favor exact methods. Consult PUBLIC_API_RESULTS.md for measured scope and negative
+controls before making a runtime budget claim.
+105
+
+
+--- Page 106 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued.
+Patch correctness and measurements
+This patch repairs public snapshot encapsulation and response visibility. It does not change
+the support identity, error allowance or arithmetic proof.
+Correctness defects closed
+1. Readonly NumPy views exposed owned model storage. Re-enabling writes could alter
+retained values after the exact cache was constructed. Public array getters now return
+independent readonly copies. The strengthened regression uses a fresh valid model per
+property and directly tests separated signs.
+2. JSONL stdout was buffered when stdin remained open.
+Each complete record now
+flushes before the next input line is read.
+A persistent-pipe regression requires the
+first answer before EOF. This is visibility, not fsync durability.
+The old getter regression passed because sequential negative mass mutations forced
+exact fallback and masked later value mutations.
+Its earlier passing result did not
+establish the stronger encapsulation claim.
+Before-fix evidence is retained in
+results/getter_defect_reproduction.json; the old runtime remains in the historical runtime
+copy for reproduction only.
+Fresh measurements of the patched runtime
+The existing paired protocol was rerun on the patched frozen runtime: 80 container/cell/seed
+cases and 7,200 checked coordinate decisions, all agreeing with exact peers.
+No timed
+source changed. All historical data identities match. This reuses the previous numerical
+fixtures on the same machine; it is a patch qualification, not new independent data or secondmachine replication.
+Input
+Rows
+Coordinates
+Public call
+ms
+Median
+speedup
+Corrected
+bootstrap
+lower
+3x gate
+ndarray
+2048
+1
+0.19887
+10.64x
+8.95x
+Pass
+ndarray
+2048
+4
+0.45983
+11.24x
+9.03x
+Pass
+ndarray
+8192
+1
+0.37337
+23.50x
+20.49x
+Pass
+ndarray
+8192
+4
+1.30606
+16.58x
+15.86x
+Pass
+list
+2048
+1
+0.84596
+2.58x
+2.45x
+Fail
+list
+2048
+4
+1.14334
+4.41x
+4.13x
+Pass
+list
+8192
+1
+3.11614
+2.88x
+2.68x
+Fail
+list
+8192
+4
+4.03084
+5.26x
+4.88x
+Pass
+Comparison uses each seed’s fastest measured exact comparator, including GMP direct
+support and integer sharp endpoints. Static preparation is amortized over 1,000 updates;
+already-supplied arrays/lists exclude caller conversion. Costs include input validation, fresh
+mass copying, predicate work and result assembly in a running process. Imports, startup,
+witnesses, exact margins, JSON encoding and filesystem I/O are outside the array result. Accepted filter signs retain the declared IEEE/NumPy arithmetic premise. All ordinary routes
+in this run were filtered; equality and adverse magnitudes remain exact fallback.
+Near-boundary losses, tiny-array losses and the faster cached-endpoint path remain relevant. Output flushing is outside this in-memory benchmark. No independently engineered
+certified-filter comparator or production audit is claimed. The measured ratio changes from
+0.2.0 are timing observations, not evidence that defensive copies or flushing accelerate the
+numerical hot path.
+Reproduce
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+python benchmarks/run_public_api.py --output benchmarks/results_public_api_v0.2.1.json
+106
+
+
+--- Page 107 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Install the declared benchmark extras first. The command must run from the full source
+archive; optional benchmark dependencies are not runtime requirements.
+Raw report SHA-256:
+6760815b0391c7d5603c4dcd24a32a2903bfadc3a6abeb2136e83c5ac9c66e1e
+107
+
+
+--- Page 108 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix I continued. Local qualification
+From the unpacked release, run:
+python tools/qualify.py --output ../qzguard-local-report.json
+The report must use a new filename outside the release tree. Nothing existing is overwritten.
+On Windows, QUALIFY.bat selects the local installed environment when present, records a
+uniquely named report beside the release folder, and keeps the result visible. Its launcher
+has been reviewed statically; this release does not claim a Windows execution that did not
+occur.
+To exercise the dependency-free core deliberately:
+python tools/qualify.py --backend exact --output ../qzguard-exact-report.json
+Exact mode uses Python -S for child checks. It records optional NumPy test skips and runs
+the five exact examples, diagnostics, demo and JSONL stream. Default available mode adds
+all filter examples and diagnostics when NumPy is discoverable. An absent optional dependency is explicitly skipped; it does not qualify the filter. The report also records environment
+and compares bundled wheel runtime bytes and the source manifest when present. Wheel
+byte agreement is distinct from executing an installed wheel. The runner is source-bundle
+software; it is not an installed qzguard qualify command.
+A subprocess failure or timeout is recorded and returns exit code 1. Setup, invalid report
+paths and write errors return 2. All requested checks passing returns 0, while individual
+qualification flags show exactly which scopes were actually exercised. Keep the report with
+its source hashes when reproducing.
+This command verifies finite local fixtures.
+It does not measure performance, certify every arithmetic/compiler premise, audit a production application, or establish mathematical
+novelty. Running it again on the release machine is not independent replication. A secondmachine performance replication also needs the full benchmark command and raw report
+described in DYNAMIC_RESULTS.md.
+The full ZIP supplies a manifest, tests, wheel, examples and research evidence. The source
+tar supplies the qualification tool, tests, examples, wheel and documentation; an absent ZIP
+manifest is recorded as unverified. The installed wheel supplies runtime diagnostics (qzguard
+doctor) and the demo only.
+108
+
+
+--- Page 109 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix J. Release validation and status
+Scope of completion
+This is the completed narrow engineering release, not completion of the original broad
+mathematical-breakthrough objective. The support transform, fractional endpoint optimization, deletion trimming and adaptive-exact architecture are inherited. The original broad
+speed target failed; the exact-only narrow pilot also failed. Both outcomes are retained.
+The numerical guarantee concerns converted finite binary64 snapshots in the declared independent uncertainty model. The filtered path has an explicit IEEE/NumPy arithmetic premise.
+It is not certification of sensor data, upstream envelopes, learned-model behavior or all hardware configurations.
+Status table
+Component
+Status
+Confidence and boundary
+Core algorithm
+Explicit finite support-sign
+algorithm; no convergence
+heuristic
+High within the
+positive-denominator
+independent-box model
+Mathematical novelty
+Not established; principal
+mathematics inherited
+High confidence in component
+equivalences; no global priority
+assertion
+Theoretical guarantees
+Exact support/trim identities;
+conditional accepted-filter-sign
+theorem
+High under stated
+model/arithmetic assumptions;
+no formal machine-code proof
+Implementation
+Standard-library exact core,
+exact sparse dynamic index,
+optional compact-state index,
+NumPy filter and deletion
+adapter
+Finite independent tests and
+review support this release
+Empirical validation
+Frozen primary, disjoint holdout,
+independently certified peers
+and negative-control record
+Single machine/process setup;
+external replication remains
+open
+Prior-art separation
+Explicit software-specialization
+boundary
+No claim that an equivalent
+filter has never been
+implemented
+Practical usefulness
+Narrow workload evidence and
+concrete correctness fixtures
+Integration benefits require
+valid uncertainty boxes;
+production not audited
+Generalizability
+Three technical mappings;
+fixed-model adapter
+implemented
+Cross-domain adoption and
+performance remain unverified
+Transparent percentages
+These are checklist/evidence accounting, not probabilities that the method is true or a
+subjective breakthrough score.
+Every item has equal weight.
+The following percentages
+count primary evidence types; finite testing cannot exhaust a universal theorem’s domain.
+Research completeness: 80%.
+Eight of ten declared narrow research milestones are complete:
+model/scope selection,
+prior-art boundary, derivations, implementation, independent tests, primary benchmark,
+disjoint/hostile/real evaluation, and reproducible release assembly. Two milestones remain
+open:
+independent second-machine replication and an audited production integration.
+Public release preparation is complete; neither missing milestone is silently called solved.
+Verified: 65%.
+Thirteen of twenty evidence-ledger items below have direct executable/test/measurement
+evidence for their stated finite scope.
+109
+
+
+--- Page 110 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Derived but not empirically tested: 30%.
+Six of twenty items are universal or asymptotic extensions supported by derivation rather
+than exhaustive empirical coverage. Finite fixtures exercise their consequences but do not
+test the entire claimed domain.
+Conjectural: 5%.
+One of twenty items is an unvalidated practical-transfer expectation. There is no conjectural
+step in the exact support-sign theorem.
+ID
+Primary evidence class
+Item and scope
+V1
+Verified
+Constructor rejects invalid
+intervals, complex/nonfinite
+inputs and zero denominator
+floors in supplied fixtures
+V2
+Verified
+Exact predicate decisions agree
+with independent exhaustive
+vertices on tested small boxes
+V3
+Verified
+Reported support
+counterexamples satisfy
+membership and threshold
+violation in supplied cases
+V4
+Verified
+Sharp rational bounds equal
+independently enumerated
+extrema in supplied cases
+V5
+Verified
+Outward float bounds enclose
+exact Fractions and have no
+tighter inward representable
+neighbor in supplied edge cases
+V6
+Verified
+Filtered support intervals
+contain independently
+computed exact supports in
+2,560 seeded models and
+adversarial fixtures
+V7
+Verified
+Product/sum cancellation, exact
+ties, unsafe subnormal/overflow
+and mixed-route tests invoke
+correct fallback/decisions
+V8
+Verified
+Fresh mass snapshots copy
+input buffers, share static
+values and reset exact caches in
+tested operations
+V9
+Verified
+Deletion
+classifications/witnesses match
+exhaustive admissible deletions
+in supplied tests
+V10
+Verified
+Deletion source collections are
+not retained after compilation
+in supplied disposal checks
+V11
+Verified
+All matched benchmark
+predicates agree for recorded
+primary/holdout/negativecontrol/real fixtures
+V12
+Verified
+Installation, all release tests
+and examples execute in the
+recorded build environment
+V13
+Verified
+Runtime comparisons and gate
+outcomes are measured for the
+declared frozen-source
+workloads
+D1
+Derived
+Complete universal support
+identity for all valid
+independent real boxes
+110
+
+
+--- Page 111 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+ID
+Primary evidence class
+Item and scope
+D2
+Derived
+Exact dyadic integer
+interpretation for every
+accepted converted finite
+binary64 input
+D3
+Derived
+Filter forward-error bound for
+all eligible arithmetic graphs
+under declared IEEE/NumPy
+premises
+D4
+Derived
+Outward allowance assembly
+safely corrects
+magnitude-estimate
+underestimation under those
+premises
+D5
+Derived
+Extreme-prefix deletion
+summary suffices for all fixed
+independent budgets with
+positive retained-count floor
+D6
+Derived
+Asymptotic arithmetic/state
+complexity, and arbitrarily large
+width improvement over
+independent interval division
+C1
+Conjectural
+Other calibrated application
+workloads will obtain
+worthwhile end-to-end
+integration benefits
+Public edition qualification
+Version 0.2 adds a prepared bank, strict streaming interface and immediate-use launch/install
+assets. The research percentages retain their original declared evidence ledger. Additional
+engineering checks are recorded independently in results/release_validation.json: frozen
+wrapper benchmark, integration and hostile tests, clean exact-only installation, optional
+filter installation, source launchers and archive reproduction. These do not substitute for
+the two missing research milestones. Remote cross-platform CI is supplied but has not run;
+its configuration is not counted as measured execution evidence.
+Release evidence and reproduction
+The final validation report accompanies this file in results/release_validation.json. The
+full benchmark JSON records setup, complete public call samples, source hashes, route
+counts, decisions, environment, cost boundary and frozen-source checks. Unit-test names
+and independent oracle logic are supplied in the archive. The PDF and all archive entries
+are checked by the release build and visual validation workflow.
+No external review or production certification is claimed. An implementation can be
+useful with inherited mathematics; novelty is not manufactured to strengthen a practical
+conclusion.
+Version 0.2.1 release completion
+The final pass found and fixed public array aliasing and buffered live JSONL responses,
+strengthened their regressions, remeasured the patched runtime and added a portable qualification report. The full release-readiness ledger is RELEASE_READINESS.md: twelve concrete
+artifact/local-check criteria are reported separately from this unchanged scientific evidence
+ledger. A 100% finite release-preparation result does not establish novelty, production reliability or independent replication. Before-fix evidence and historical measurements remain
+available for adversarial review.
+111
+
+
+--- Page 112 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Version 1.0.0 engineering evidence
+The dynamic index adds exact sparse updates, one-descent sharp endpoints and known-total
+mass constraints. Its optional compact representation reduces retained mass-scale storage
+and has a measured latency tradeoff.
+Independent box vertices, coupled hyperplane vertices, extreme exponents, mutation and storage-access tests are supplied. These finite new
+checks are recorded in the versioned release report; they do not change the declared original
+research or evidence-classification denominators.
+The major-breakthrough target was not assumed achieved. Hinge supports, switch-point optimization, capacity allocation, Fenwick indexing and dyadic arithmetic are inherited. Matched
+indexed peers and losing regimes remain in the benchmark record. Local application replay
+does not count as an audited production deployment.
+112
+
+
+--- Page 113 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix J continued. Release readiness
+This ledger separates supplied release artifacts and finite local checks from scientific completeness. It does not redefine the original research objective: novel general-purpose mathematics, independent replication and demonstrated production transfer are still unestablished.
+Twelve concrete local release criteria
+Each row is a yes/no deliverable criterion, not a probability of correctness or a percentage
+of the problem space solved. The final release report records the observed results. The final
+qualification report determines whether the completed narrow package satisfies all twelve
+criteria. This claim is conditional on the supplied recorded environment and does not assert
+unexecuted operating-system checks.
+ID
+Criterion
+Evidence location
+R1
+Explicit model, equations,
+assumptions and pseudocode
+supplied
+Manuscript;
+DYNAMIC_THEORY.md;
+DYADIC_LOCALITY.md;
+FILTER_THEORY.md
+R2
+Public snapshot, sparse-update,
+compact-node and exact/filter
+regressions pass
+test_public_hostile.py;
+getter_defect_reproduction.json
+R3
+Persistent JSONL pipe receives
+a complete response before
+EOF
+Persistent-pipe regression;
+strict CLI tests
+R4
+Current exact wheel installs
+without index/dependencies and
+passes runtime tests
+installation_validation.json
+R5
+Current filtered wheel runtime
+bytes match source and
+installed tests pass
+installation_validation.json
+R6
+Complete examples and all
+three cookbook Python blocks
+execute
+source_validation.json;
+cookbook_validation.json
+R7
+Source tar includes current
+code, docs, tests and launchers;
+no-install commands execute
+sdist_validation.json
+R8
+Serious exact indexed and
+certified peers, frozen paired
+report and real replay supplied
+DYNAMIC_RESULTS.md;
+results_dynamic_v1.0.0.json;
+peer/replay reports
+R9
+Current manuscript includes
+current runtime; rendered
+layout has no observed defects
+pdf_visual_validation.json
+R10
+Portable local qualifier executes
+in available and
+dependency-free modes
+qualification_available.json;
+qualification_exact.json
+R11
+Version, license, wheel
+metadata, citation and
+publication instructions agree
+VERSION; pyproject.toml;
+CITATION.cff; PUBLISHING.md
+R12
+Final extracted archive bytes
+match its manifest and working
+release
+MANIFEST_SHA256.json;
+VERIFY_RELEASE.py; verified
+archive build receipt
+The release report uses paths relative to the release root or its results/docs/ benchmarks
+directories. The final archive SHA-256 is recorded outside the ZIP to avoid a circular selfhash. Qualification reports generated before sealing show the manifest as absent; archive
+integrity is checked separately afterwards.
+Objectives that are not made complete by packaging
+113
+
+
+--- Page 114 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Objective
+Current status
+What would establish it
+Novel mathematical principle
+Unestablished; principal
+mathematics inherited
+Substantive
+mechanism/theorem and
+rigorous prior-art separation
+Broad general-purpose
+superiority
+Original target failed
+Strong matched-quality gains
+beyond the selected narrow
+regime
+Certified-filter-peer comparison
+Executed on declared dynamic
+workloads
+See DYNAMIC_RESULTS.md;
+this does not imply universal
+superiority
+Independent second-machine
+replication
+Open
+Fresh machine/environment
+report and reproduced
+performance protocol
+Audited production integration
+Open
+Calibrated real application with
+complete costs and reviewed
+failure handling
+Windows/macOS execution
+Not performed here
+Actual CI or user-host test
+reports
+Public repository/PyPI upload
+Prepared; no account uploaded
+Owner-selected authenticated
+publication
+Research completeness remains 80% (8/10 milestones). Its evidence ledger remains 65%
+verified, 30% derived, 5% conjectural, as defined in STATUS.md. Finite tests can exercise
+a universal theorem without exhausting its domain. The local release ledger is finalized only
+after all recorded checks pass; the research ledger is not relabeled.
+114
+
+
+--- Page 115 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Appendix K. Complete executable runtime reference
+The complete released runtime modules follow. The exact core and deletion adapter use the
+standard library; the filter adds NumPy. Unit tests, benchmark sources and raw measurement JSON are in the accompanying release archive.
+qzguard/init.py
+"""Exact threshold decisions and sharp envelopes for normalized interval sums."""
+from .core import NormalizedBox, GuardResult, BoundsResult, BoundsDecision, Witness, Counters
+from .deletion import DeletionGuard, DeletionGuardResult, DeletionWitness
+from .public import PreparedBank, Evaluation
+from .dynamic import DynamicBank, DynamicDecision, DynamicBounds, DynamicCounters, DynamicStats
+from .compact import CompactDynamicBank
+__all__ = ["NormalizedBox", "GuardResult", "BoundsResult", "BoundsDecision", "Witness", "Counters",
+"DeletionGuard", "DeletionGuardResult", "DeletionWitness", "PreparedBank", "Evaluation",
+"DynamicBank", "CompactDynamicBank", "DynamicDecision", "DynamicBounds", "DynamicCounters",
+"DynamicStats"]
+↪
+__version__ = "1.0.0"
+qzguard/core.py
+"""Exact binary64-input normalized-box guard and inherited KM-style sweep.
+Support-function threshold testing and sorted switch-point ratio envelopes are
+known mathematics. This reference combines them with shared dyadic integers,
+explicit input semantics, attaining witnesses, and outward binary64 endpoints.
+No floating subtraction, multiplication, or tolerance decides a guard result.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from fractions import Fraction
+from numbers import Complex, Real
+import math
+import sys
+from typing import Optional
+def _finite(value, label):
+# Some numeric complex scalars implement float() by silently discarding
+# their imaginary component. Preserve the real-input contract explicitly.
+if not isinstance(value, (int, float)) and isinstance(value, Complex) and not isinstance(value,
+Real):
+↪
+raise ValueError(f"{label} must be real")
+try:
+result = float(value)
+except (TypeError, ValueError, OverflowError) as exc:
+raise ValueError(f"{label} must be convertible to finite binary64") from exc
+if not math.isfinite(result):
+raise ValueError(f"{label} must be finite")
+return result
+def _vector(values, label):
+if isinstance(values, (str, bytes)):
+raise ValueError(f"{label} must be a sequence")
+try:
+return tuple(_finite(x, label) for x in values)
+except TypeError as exc:
+raise ValueError(f"{label} must be a sequence") from exc
+def _dyad(value):
+"""Return an odd integer mantissa and an exact power-of-two exponent."""
+n, d = value.as_integer_ratio()
+if not n:
+return 0, 0
+exponent = -(d.bit_length()-1)
+# as_integer_ratio is reduced: a nonintegral binary64 has odd numerator.
+115
+
+
+--- Page 116 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if d != 1:
+return n, exponent
+trailing = (abs(n) & -abs(n)).bit_length()-1
+return n >> trailing, exponent+trailing
+def _scaled(value, exponent):
+n, e = _dyad(value)
+return n << (e-exponent) if n else 0
+def _rescale(pair, exponent):
+n, e = pair
+return n << (e-exponent) if n else 0
+def _fraction(integer, exponent):
+return Fraction(integer << exponent, 1) if exponent >= 0 else Fraction(integer, 1 << -exponent)
+def _ratio(numerator, denominator, value_exponent):
+if value_exponent >= 0:
+return Fraction(numerator << value_exponent, denominator)
+return Fraction(numerator, denominator << -value_exponent)
+def _outward(exact, upper):
+"""Round a Fraction outward, checking the exact represented float."""
+try:
+answer = float(exact)
+except OverflowError:
+answer = math.inf if exact > 0 else -math.inf
+if math.isinf(answer):
+if upper and answer < 0:
+answer = -sys.float_info.max
+if not upper and answer > 0:
+answer = sys.float_info.max
+else:
+represented = Fraction.from_float(answer)
+if upper and represented < exact:
+answer = math.nextafter(answer, math.inf)
+elif not upper and represented > exact:
+answer = math.nextafter(answer, -math.inf)
+# float(Fraction) is nearest-rounded in Python; one outward step suffices.
+# The exact check makes the dependency visible rather than implicit.
+if math.isfinite(answer):
+represented = Fraction.from_float(answer)
+if (upper and represented < exact) or (not upper and represented > exact):
+raise ArithmeticError("binary64 outward rounding check failed")
+neighbor = math.nextafter(answer, -math.inf if upper else math.inf)
+if math.isfinite(neighbor):
+adjacent = Fraction.from_float(neighbor)
+if (upper and adjacent >= exact) or (not upper and adjacent <= exact):
+raise ArithmeticError("binary64 endpoint is not the tightest outward neighbor")
+return answer
+@dataclass(frozen=True)
+class Counters:
+rows: int
+coordinates: int
+support_terms: int = 0
+integer_products: int = 0
+sort_count: int = 0
+endpoint_segments: int = 0
+cache_hit: bool = False
+@dataclass(frozen=True)
+class Witness:
+coordinate: int
+masses: tuple[Fraction, ...]
+values: tuple[Fraction, ...]
+ratio: Fraction
+optimum: str
+116
+
+
+--- Page 117 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+threshold: Optional[Fraction] = None
+support: Optional[Fraction] = None
+@dataclass(frozen=True)
+class GuardResult:
+guaranteed: tuple[bool, ...]
+relation: str
+thresholds: tuple[Fraction, ...]
+support_mantissas: tuple[int, ...]
+support_exponent: int
+witnesses: Optional[tuple[Optional[Witness], ...]]
+counters: Counters
+@property
+def margins(self):
+"""Exact raw max/min support; <= needs <=0, >= needs >=0."""
+return tuple(_fraction(x, self.support_exponent) for x in self.support_mantissas)
+@property
+def support(self):
+return self.margins
+@property
+def decision_margins(self):
+"""Nonnegative exactly when the requested universal claim holds."""
+sign = -1 if self.relation == "<=" else 1
+return tuple(sign*x for x in self.margins)
+@property
+def all_guaranteed(self):
+return all(self.guaranteed)
+@dataclass(frozen=True)
+class BoundsResult:
+lower: tuple[Fraction, ...]
+upper: tuple[Fraction, ...]
+lower_float: tuple[float, ...]
+upper_float: tuple[float, ...]
+lower_witnesses: Optional[tuple[Witness, ...]]
+upper_witnesses: Optional[tuple[Witness, ...]]
+counters: Counters
+@dataclass(frozen=True)
+class BoundsDecision:
+guaranteed: tuple[bool, ...]
+relation: str
+thresholds: tuple[Fraction, ...]
+endpoints: tuple[Fraction, ...]
+counters: Counters
+@property
+def all_guaranteed(self):
+return all(self.guaranteed)
+class NormalizedBox:
+"""Immutable exact model of (N0 + sum w_i v_i)/(D0 + sum w_i).
+Each w_i ranges independently over [mass_lower_i, mass_upper_i]. Each
+coordinate of v_i ranges over its supplied value interval. Inputs first
+convert to finite binary64; all subsequent guarantees apply *exactly* to
+those converted numbers. Signed values and signed base numerators are
+supported. Require D0>=0 and D0+sum(mass_lower)>0 exactly.
+Shared scales represent masses as W*2**mass_exponent and values as
+V*2**value_exponent. The base numerator is exact at their combined scale.
+A direct guard uses O(M*P) integer arithmetic operations, with nonconstant
+big-integer bit costs. Sharp envelopes use inherited sorted KM-style
+switch-point sweeps and are cached for this immutable model.
+"""
+__slots__ = ("mass_lower", "mass_upper", "value_lower", "value_upper",
+"base_numerator", "base_denominator", "rows", "coordinates",
+117
+
+
+--- Page 118 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+"mass_exponent", "value_exponent", "mass_lower_integer",
+"mass_upper_integer", "value_lower_integer", "value_upper_integer",
+"base_numerator_integer", "base_denominator_integer",
+"_static_value_exponent", "_cached", "_frozen")
+def __setattr__(self, name, value):
+if getattr(self, "_frozen", False):
+raise AttributeError("NormalizedBox is immutable")
+object.__setattr__(self, name, value)
+def __init__(self, mass_lower, mass_upper, value_lower, value_upper=None,
+*, base_numerator=0, base_denominator=0):
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != len(U):
+raise ValueError("mass bounds must have equal length")
+M = len(L)
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+try:
+rawlow = tuple(value_lower)
+except TypeError as exc:
+raise ValueError("value_lower must have M entries") from exc
+if len(rawlow) != M:
+raise ValueError("value_lower must have M entries")
+rawN = base_numerator
+if M:
+try:
+_finite(rawlow[0], "value_lower")
+matrix = False
+except ValueError:
+matrix = True
+lo = tuple(_vector(row, "value_lower") for row in rawlow) if matrix else tuple((_finite(x,
+"value_lower"),) for x in rawlow)
+↪
+P = len(lo[0])
+if P < 1 or any(len(row) != P for row in lo):
+raise ValueError("value_lower must have consistent positive coordinate count")
+else:
+try:
+_finite(base_numerator, "base_numerator")
+P = 1
+except ValueError:
+rawN = tuple(base_numerator)
+P = len(rawN)
+if P < 1:
+raise ValueError("base_numerator must have positive coordinate count")
+lo = ()
+if value_upper is None:
+hi = lo
+else:
+try:
+rawhigh = tuple(value_upper)
+except TypeError as exc:
+raise ValueError("value_upper must have M entries") from exc
+if len(rawhigh) != M:
+raise ValueError("value_upper must have M entries")
+if M:
+hi = tuple(_vector(row, "value_upper") for row in rawhigh) if matrix else
+tuple((_finite(x, "value_upper"),) for x in rawhigh)
+↪
+if any(len(row) != P for row in hi):
+raise ValueError("value_upper coordinate count must match value_lower")
+else:
+hi = ()
+if any(l > h for lowrow, highrow in zip(lo, hi) for l, h in zip(lowrow, highrow)):
+raise ValueError("require value_lower <= value_upper")
+N = self._broadcast(rawN, P, "base_numerator")
+D = _finite(base_denominator, "base_denominator")
+if D < 0:
+raise ValueError("base_denominator must be nonnegative")
+# Decode each binary64 once, then scan/shift cached dyadic pairs.
+mass_pairs = tuple(_dyad(x) for x in L+U+(D,))
+ew = min((e for n, e in mass_pairs if n), default=0)
+lowpairs = tuple(tuple(_dyad(x) for x in row) for row in lo)
+highpairs = lowpairs if hi is lo else tuple(tuple(_dyad(x) for x in row) for row in hi)
+numerator_pairs = tuple(_dyad(x) for x in N)
+value_exponents = [e for row in lowpairs+highpairs for n, e in row if n]
+118
+
+
+--- Page 119 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+static_ev = min(value_exponents, default=0)
+value_exponents += [e-ew for n, e in numerator_pairs if n]
+ev = min(value_exponents, default=0)
+Li = tuple(_rescale(pair, ew) for pair in mass_pairs[:M])
+Ui = tuple(_rescale(pair, ew) for pair in mass_pairs[M:2*M])
+Di = _rescale(mass_pairs[-1], ew)
+if Di+sum(Li) <= 0:
+raise ValueError("base_denominator + sum(mass_lower) must be strictly positive")
+self.mass_lower, self.mass_upper = L, U
+self.value_lower, self.value_upper = lo, hi
+self.base_numerator, self.base_denominator = N, D
+self.rows, self.coordinates = M, P
+self.mass_exponent, self.value_exponent = ew, ev
+self.mass_lower_integer, self.mass_upper_integer = Li, Ui
+self.value_lower_integer = tuple(tuple(_rescale(pair, ev) for pair in row) for row in lowpairs)
+self.value_upper_integer = self.value_lower_integer if hi is lo else
+tuple(tuple(_rescale(pair, ev) for pair in row) for row in highpairs)
+↪
+self.base_numerator_integer = tuple(_rescale(pair, ew+ev) for pair in numerator_pairs)
+self.base_denominator_integer = Di
+self._static_value_exponent = static_ev
+self._cached = None
+self._frozen = True
+@staticmethod
+def _broadcast(value, P, label):
+try:
+scalar = _finite(value, label)
+except ValueError:
+result = _vector(value, label)
+if len(result) != P:
+raise ValueError(f"{label} must be scalar or have {P} coordinates")
+return result
+return (scalar,)*P
+def _thresholds(self, threshold):
+converted = self._broadcast(threshold, self.coordinates, "threshold")
+return converted, tuple(Fraction.from_float(t) for t in converted)
+def with_masses(self, mass_lower, mass_upper, *, base_numerator=None,
+base_denominator=None):
+"""Prepare fresh mass bounds while reusing immutable value conversion.
+Omitting a base argument retains it. Exact endpoint caches are cleared
+because changing masses changes the ratio feasible set. For the usual
+zero-base-numerator case, converted value tuples are shared directly.
+"""
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != self.rows or len(U) != self.rows:
+raise ValueError("mass bounds must preserve the number of rows")
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+N = self.base_numerator if base_numerator is None else self._broadcast(base_numerator,
+self.coordinates, "base_numerator")
+↪
+D = self.base_denominator if base_denominator is None else _finite(base_denominator,
+"base_denominator")
+↪
+if D < 0:
+raise ValueError("base_denominator must be nonnegative")
+mass_pairs = tuple(_dyad(x) for x in L+U+(D,))
+numerator_pairs = tuple(_dyad(x) for x in N)
+ew = min((e for n, e in mass_pairs if n), default=0)
+ev = min([self._static_value_exponent]+[e-ew for n, e in numerator_pairs if n])
+Li = tuple(_rescale(pair, ew) for pair in mass_pairs[:self.rows])
+Ui = tuple(_rescale(pair, ew) for pair in mass_pairs[self.rows:2*self.rows])
+Di = _rescale(mass_pairs[-1], ew)
+if Di+sum(Li) <= 0:
+raise ValueError("base_denominator + sum(mass_lower) must be strictly positive")
+result = object.__new__(NormalizedBox)
+result.mass_lower, result.mass_upper = L, U
+result.value_lower, result.value_upper = self.value_lower, self.value_upper
+result.base_numerator, result.base_denominator = N, D
+result.rows, result.coordinates = self.rows, self.coordinates
+result.mass_exponent, result.value_exponent = ew, ev
+result.mass_lower_integer, result.mass_upper_integer = Li, Ui
+shift = self.value_exponent-ev
+if shift == 0:
+119
+
+
+--- Page 120 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+result.value_lower_integer = self.value_lower_integer
+result.value_upper_integer = self.value_upper_integer
+elif shift > 0:
+result.value_lower_integer = tuple(tuple(x << shift for x in row) for row in
+self.value_lower_integer)
+↪
+result.value_upper_integer = tuple(tuple(x << shift for x in row) for row in
+self.value_upper_integer)
+↪
+else:
+result.value_lower_integer = tuple(tuple(x >> -shift for x in row) for row in
+self.value_lower_integer)
+↪
+result.value_upper_integer = tuple(tuple(x >> -shift for x in row) for row in
+self.value_upper_integer)
+↪
+result.base_numerator_integer = tuple(_rescale(pair, ew+ev) for pair in numerator_pairs)
+result.base_denominator_integer = Di
+result._static_value_exponent = self._static_value_exponent
+result._cached = None
+result._frozen = True
+return result
+def _witness(self, coordinate, weights, values, optimum, threshold=None, support=None):
+num = self.base_numerator_integer[coordinate]+sum(w*v for w, v in zip(weights, values))
+den = self.base_denominator_integer+sum(weights)
+return Witness(coordinate,
+tuple(_fraction(w, self.mass_exponent) for w in weights),
+tuple(_fraction(v, self.value_exponent) for v in values),
+_ratio(num, den, self.value_exponent), optimum, threshold, support)
+def guard(self, threshold, relation="<=", witness=False):
+"""Decide a universal threshold claim exactly, without sorting.
+For <=, support is max(N-TD); for >=, it is min(N-TD). Optional
+witnesses are returned only for coordinates where the claim fails.
+They attain the support extremum, not generally the ratio extremum.
+"""
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+thresholds, exact_thresholds = self._thresholds(threshold)
+threshold_pairs = tuple(_dyad(t) for t in thresholds)
+exponents = [e for n, e in threshold_pairs if n]
+et = min([self.value_exponent]+exponents)
+shift = self.value_exponent-et
+ti = tuple(_rescale(pair, et) for pair in threshold_pairs)
+supports, guarantees, witnesses = [], [], []
+values = self.value_upper_integer if relation == "<=" else self.value_lower_integer
+for c, T in enumerate(ti):
+support = (self.base_numerator_integer[c] << shift)-T*self.base_denominator_integer
+selected = [] if witness else None
+for i in range(self.rows):
+delta = (values[i][c] << shift)-T
+use_upper = delta > 0 if relation == "<=" else delta < 0
+w = self.mass_upper_integer[i] if use_upper else self.mass_lower_integer[i]
+support += w*delta
+if witness:
+selected.append(w)
+guaranteed = support <= 0 if relation == "<=" else support >= 0
+supports.append(support)
+guarantees.append(guaranteed)
+if witness:
+witnesses.append(None if guaranteed else self._witness(c, tuple(selected),
+tuple(row[c] for row in values), "support", exact_thresholds[c],
+_fraction(support, self.mass_exponent+et)))
+return GuardResult(tuple(guarantees), relation, exact_thresholds, tuple(supports),
+self.mass_exponent+et, tuple(witnesses) if witness else None,
+Counters(self.rows, self.coordinates, self.rows*self.coordinates,
+(self.rows+1)*self.coordinates))
+def _endpoint(self, coordinate, upper):
+"""Inherited exact sorted switch-point sweep; no bisection tolerance."""
+bounds = self.value_upper_integer if upper else self.value_lower_integer
+b = tuple(row[coordinate] for row in bounds)
+order = sorted(range(self.rows), key=b.__getitem__)
+before = self.mass_lower_integer if upper else self.mass_upper_integer
+after = self.mass_upper_integer if upper else self.mass_lower_integer
+suffixmass = [0]*(self.rows+1)
+suffixnum = [0]*(self.rows+1)
+120
+
+
+--- Page 121 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+for j in range(self.rows-1, -1, -1):
+i = order[j]
+suffixmass[j] = suffixmass[j+1]+after[i]
+suffixnum[j] = suffixnum[j+1]+after[i]*b[i]
+prefixmass = prefixnum = 0
+for j in range(self.rows+1):
+num = self.base_numerator_integer[coordinate]+prefixnum+suffixnum[j]
+den = self.base_denominator_integer+prefixmass+suffixmass[j]
+if (j == 0 or num >= b[order[j-1]]*den) and (j == self.rows or num <= b[order[j]]*den):
+chosen = list(after)
+for i in order[:j]:
+chosen[i] = before[i]
+return _ratio(num, den, self.value_exponent), tuple(chosen), b, j+1
+if j < self.rows:
+i = order[j]
+prefixmass += before[i]
+prefixnum += before[i]*b[i]
+raise ArithmeticError("positive-denominator switch-point root was not found")
+def enclose(self, witness=False):
+"""Sharp exact coordinate intervals, plus outward binary64 endpoints.
+The cached exact result belongs to immutable inputs. Per-coordinate
+endpoint witnesses need not attain all coordinate extrema together.
+"""
+cached = self._cached
+hit = cached is not None
+if cached is None:
+lower, upper, lowdata, highdata = [], [], [], []
+segments = 0
+for c in range(self.coordinates):
+lo, lowweights, lowvalues, ls = self._endpoint(c, False)
+hi, highweights, highvalues, hs = self._endpoint(c, True)
+lower.append(lo)
+upper.append(hi)
+lowdata.append((lowweights, lowvalues))
+highdata.append((highweights, highvalues))
+segments += ls+hs
+cached = (tuple(lower), tuple(upper), tuple(lowdata), tuple(highdata), segments)
+object.__setattr__(self, "_cached", cached)
+lower, upper, lowdata, highdata, segments = cached
+lowwitness = highwitness = None
+if witness:
+lowwitness = tuple(self._witness(c, *lowdata[c], "ratio") for c in range(self.coordinates))
+highwitness = tuple(self._witness(c, *highdata[c], "ratio") for c in
+range(self.coordinates))
+↪
+return BoundsResult(lower, upper, tuple(_outward(x, False) for x in lower),
+tuple(_outward(x, True) for x in upper), lowwitness, highwitness,
+Counters(self.rows, self.coordinates, sort_count=0 if hit else
+2*self.coordinates,
+↪
+endpoint_segments=0 if hit else segments, cache_hit=hit))
+def guard_from_bounds(self, threshold, relation="<="):
+"""Use cached sharp endpoints; first call computes them if necessary."""
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+_, thresholds = self._thresholds(threshold)
+if self._cached is None:
+result = self.enclose()
+endpoints = result.upper if relation == "<=" else result.lower
+counters = result.counters
+else:
+endpoints = self._cached[1] if relation == "<=" else self._cached[0]
+counters = Counters(self.rows, self.coordinates, cache_hit=True)
+guaranteed = tuple(e <= t if relation == "<=" else e >= t for e, t in zip(endpoints, thresholds))
+return BoundsDecision(guaranteed, relation, thresholds, endpoints, counters)
+qzguard/filtered.py
+"""Optional NumPy IEEE sign filter with lazy exact dyadic fallback.
+The filter is an adaptive-predicate engineering technique, not new mathematics.
+Its sign proof assumes NumPy basic operations obey IEEE binary64 round-to-nearest
+121
+
+
+--- Page 122 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+with gradual underflow. Unsupported magnitudes and uncertain signs use the
+stdlib exact implementation. A floating support enclosure is never an exact
+margin; call result.exact() when an exact support value is needed.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import math
+from numbers import Complex, Real
+from typing import Optional
+import numpy as np
+from .core import NormalizedBox, GuardResult, _outward
+_EPS = float(np.finfo(np.float64).eps)
+# Deliberately 2*u, not unit roundoff.
+_NORMAL_GUARD = float(2*np.finfo(np.float64).tiny)
+def _array(value, label, ndim=None):
+try:
+raw = np.asanyarray(value)
+if np.iscomplexobj(raw):
+raise ValueError(f"{label} must be real")
+if raw.dtype.kind == "O" and any(isinstance(x, Complex) and not isinstance(x, Real) for x in
+raw.flat):
+↪
+raise ValueError(f"{label} must be real")
+result = np.array(raw, dtype=np.float64, copy=True)
+except (TypeError, ValueError, OverflowError) as exc:
+raise ValueError(f"{label} must be a finite numeric array") from exc
+if (ndim is not None and result.ndim != ndim) or not np.all(np.isfinite(result)):
+raise ValueError(f"{label} has invalid shape or nonfinite entries")
+return result
+def _broadcast(value, P, label):
+result = _array(value, label)
+if result.ndim == 0:
+result = np.full(P, float(result), dtype=np.float64)
+if result.shape != (P,):
+raise ValueError(f"{label} must be scalar or have {P} coordinates")
+return result
+def _freeze(array):
+array.setflags(write=False)
+return array
+@dataclass(frozen=True)
+class FilteredResult:
+guaranteed: tuple[bool, ...]
+relation: str
+thresholds: tuple[float, ...]
+modes: tuple[str, ...]
+support_interval: tuple[tuple[float, float], ...]
+exact_result: Optional[GuardResult]
+_owner: "FilteredBox"
+@property
+def all_guaranteed(self):
+return all(self.guaranteed)
+@property
+def filtered_count(self):
+return self.modes.count("filtered")
+@property
+def exact_count(self):
+return self.modes.count("exact")
+def exact(self, witness=False):
+"""Resolve the full exact support, explicitly paying exact work cost."""
+if self.exact_result is not None and (not witness or self.exact_result.witnesses is not None):
+return self.exact_result
+return self._owner._exact().guard(self.thresholds, relation=self.relation, witness=witness)
+122
+
+
+--- Page 123 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+class FilteredBox:
+"""Optional fast sign predicate over the same uncertainty as NormalizedBox.
+All inputs convert to finite binary64. Floating arrays are copied and made
+read-only. No integer encoding occurs until fallback or exact() is requested.
+The exact guaranteed tuple has a *conditional IEEE filter proof* for modes
+labelled filtered, and integer-arithmetic proof for modes labelled exact.
+Equality always reaches the exact fallback. Witnesses also force exact work.
+"""
+__slots__ = ("_L", "_U", "_lo", "_hi", "_N", "_D", "rows", "coordinates",
+"_exact_model", "_frozen")
+def __setattr__(self, name, value):
+if getattr(self, "_frozen", False):
+raise AttributeError("FilteredBox is immutable")
+object.__setattr__(self, name, value)
+def __init__(self, mass_lower, mass_upper, value_lower, value_upper=None,
+*, base_numerator=0, base_denominator=0):
+L, U = _array(mass_lower, "mass_lower", 1), _array(mass_upper, "mass_upper", 1)
+if L.shape != U.shape or np.any(L < 0) or np.any(U < L):
+raise ValueError("require equal mass shapes and 0 <= lower <= upper")
+M = L.size
+lo = _array(value_lower, "value_lower")
+if M == 0 and lo.shape == (0,):
+rawN = _array(base_numerator, "base_numerator")
+P = rawN.size if rawN.ndim == 1 else 1
+lo = np.empty((0, P))
+elif lo.shape == (M,):
+lo = lo.reshape(M, 1)
+if lo.ndim != 2 or lo.shape[0] != M or lo.shape[1] == 0:
+raise ValueError("value_lower must have shape (M,) or (M, P), P >= 1")
+P = lo.shape[1]
+if value_upper is None:
+hi = lo
+else:
+hi = _array(value_upper, "value_upper")
+if hi.shape == (M,) and (P == 1 or M == 0):
+hi = hi.reshape(M, P)
+if hi.shape != lo.shape or np.any(hi < lo):
+raise ValueError("require matching value shapes and lower <= upper")
+N = _broadcast(base_numerator, P, "base_numerator")
+Darray = _array(base_denominator, "base_denominator")
+if Darray.ndim != 0:
+raise ValueError("base_denominator must be scalar")
+D = float(Darray)
+# Nonnegative terms: this is equivalent to an exact positive sum even
+# when summing the binary64 lower masses would overflow or underflow.
+if D < 0 or not (D > 0 or np.any(L > 0)):
+raise ValueError("require nonnegative base denominator and strictly positive minimum
+denominator")
+↪
+self._L, self._U, self._lo, self._hi = _freeze(L), _freeze(U), _freeze(lo), _freeze(hi)
+self._N, self._D = _freeze(N), D
+self.rows, self.coordinates = int(M), int(P)
+self._exact_model = None
+self._frozen = True
+@staticmethod
+def _view(array):
+# NumPy read-only views still expose their owned storage through
+# ``base``; callers can re-enable writes there. A public snapshot must
+# therefore own independent storage to preserve lazy exact consistency.
+result = array.copy()
+result.setflags(write=False)
+return result
+@property
+def mass_lower(self):
+return self._view(self._L)
+@property
+def mass_upper(self):
+return self._view(self._U)
+123
+
+
+--- Page 124 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+@property
+def value_lower(self):
+return self._view(self._lo)
+@property
+def value_upper(self):
+return self._view(self._hi)
+@property
+def base_numerator(self):
+return self._view(self._N)
+@property
+def base_denominator(self):
+return self._D
+@property
+def exact_model_built(self):
+return self._exact_model is not None
+def with_masses(self, mass_lower, mass_upper, *, base_numerator=None,
+base_denominator=None):
+"""Copy fresh mass bounds and reuse immutable floating value arrays."""
+L, U = _array(mass_lower, "mass_lower", 1), _array(mass_upper, "mass_upper", 1)
+if L.shape != (self.rows,) or U.shape != L.shape or np.any(L < 0) or np.any(U < L):
+raise ValueError("require unchanged mass shape and 0 <= lower <= upper")
+N = self._N if base_numerator is None else _freeze(_broadcast(base_numerator, self.coordinates,
+"base_numerator"))
+↪
+if base_denominator is None:
+D = self._D
+else:
+rawD = _array(base_denominator, "base_denominator")
+if rawD.ndim != 0:
+raise ValueError("base_denominator must be scalar")
+D = float(rawD)
+if D < 0 or not (D > 0 or np.any(L > 0)):
+raise ValueError("require strictly positive minimum denominator")
+result = object.__new__(FilteredBox)
+result._L, result._U = _freeze(L), _freeze(U)
+result._lo, result._hi, result._N, result._D = self._lo, self._hi, N, D
+result.rows, result.coordinates = self.rows, self.coordinates
+result._exact_model = None
+result._frozen = True
+return result
+def _exact(self):
+result = self._exact_model
+if result is None:
+result = NormalizedBox(self._L.tolist(), self._U.tolist(), self._lo.tolist(),
+self._hi.tolist(), base_numerator=self._N.tolist(),
+base_denominator=self._D)
+object.__setattr__(self, "_exact_model", result)
+return result
+def guard(self, threshold, relation="<=", witness=False):
+"""Vectorized support-sign filter; uncertain/unsafe signs are exact."""
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+T = _broadcast(threshold, self.coordinates, "threshold")
+if witness:
+exact = self._exact().guard(T.tolist(), relation=relation, witness=True)
+margins = exact.margins
+intervals = tuple((_outward(x, False), _outward(x, True)) for x in margins)
+return FilteredResult(exact.guaranteed, relation, tuple(T), ("exact",)*self.coordinates,
+intervals, exact, self)
+k = self.rows+8
+t = k*_EPS
+scalar_safe = t <= 1/16 and math.isfinite(t)
+with np.errstate(all="ignore"):
+g = math.nextafter(t/(1-t), math.inf) if scalar_safe else math.inf
+denlo = math.nextafter(1-g, -math.inf)
+scalar_safe = scalar_safe and math.isfinite(g) and denlo > 0
+v = self._hi if relation == "<=" else self._lo
+delta = v-T
+weights = np.where(v > T if relation == "<=" else v < T, self._U[:, None], self._L[:, None])
+124
+
+
+--- Page 125 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+products = weights*delta
+baseproduct = T*self._D
+base = self._N-baseproduct
+reduced = np.sum(products, axis=0)
+support = base+reduced
+absolute_bounds = np.abs(v)+np.abs(T)
+absolute_products = weights*absolute_bounds
+absolute_base = np.abs(T)*self._D
+Ahat = np.abs(self._N)+absolute_base+np.sum(absolute_products, axis=0)
+Aup = np.nextafter(Ahat/denlo, np.inf)
+E = np.nextafter(g*Aup, np.inf)
+interval_lo = np.nextafter(support-E, -np.inf)
+interval_hi = np.nextafter(support+E, np.inf)
+safe_delta = np.isfinite(delta)&((np.abs(delta) >= _NORMAL_GUARD)|((delta == 0)&(v == T)))
+safe_product = np.isfinite(products)&((np.abs(products) >= _NORMAL_GUARD)|(weights ==
+0)|((delta == 0)&(v == T)))
+↪
+safe_abounds = np.isfinite(absolute_bounds)&((absolute_bounds >= _NORMAL_GUARD)|((v ==
+0)&(T == 0)))
+↪
+safe_aproduct = np.isfinite(absolute_products)&((absolute_products >=
+_NORMAL_GUARD)|(weights == 0)|((v == 0)&(T == 0)))
+↪
+safe_base = np.isfinite(baseproduct)&((np.abs(baseproduct) >= _NORMAL_GUARD)|(T ==
+0)|(self._D == 0))
+↪
+safe_absbase = np.isfinite(absolute_base)&((absolute_base >= _NORMAL_GUARD)|(T ==
+0)|(self._D == 0))
+↪
+safe = (np.all(safe_delta&safe_product&safe_abounds&safe_aproduct,
+axis=0)&safe_base&safe_absbase&
+↪
+np.isfinite(base)&np.isfinite(reduced)&np.isfinite(support)&np.isfinite(Ahat)&
+np.isfinite(Aup)&np.isfinite(E))
+safe &= scalar_safe
+accepted = safe&((support < -E)|(support > E))
+guaranteed = support < -E if relation == "<=" else support > E
+exact = None
+if not np.all(accepted):
+exact = self._exact().guard(T.tolist(), relation=relation)
+for c in np.flatnonzero(~accepted):
+guaranteed[c] = exact.guaranteed[c]
+margin = exact.margins[c]
+interval_lo[c], interval_hi[c] = _outward(margin, False), _outward(margin, True)
+modes = tuple("filtered" if x else "exact" for x in accepted)
+return FilteredResult(tuple(bool(x) for x in guaranteed), relation, tuple(float(x) for x in T),
+modes,
+↪
+tuple((float(l), float(h)) for l, h in zip(interval_lo, interval_hi)),
+exact, self)
+↪
+qzguard/deletion.py
+"""Exact threshold guards for group-budgeted record deletion.
+The mathematics is inherited from trimming, order statistics and adversarial
+support evaluation. This adapter makes no algorithmic novelty claim. Inputs
+are interpreted as the exact binary values of their finite Python floats.
+"""
+from __future__ import annotations
+from bisect import bisect_left, bisect_right
+from dataclasses import dataclass, field
+from fractions import Fraction
+from heapq import heappush, heappushpop
+from itertools import zip_longest
+from math import isfinite
+from numbers import Complex, Integral, Real
+from typing import Literal
+def _float(value, name: str) -> float:
+# NumPy complex scalars can implement float() by silently dropping their
+# imaginary part. Reject the complete numeric complex family first.
+if isinstance(value, Complex) and not isinstance(value, Real):
+raise ValueError(f"{name} must be a finite real scalar")
+try:
+result = float(value)
+125
+
+
+--- Page 126 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+except (TypeError, ValueError, OverflowError) as exc:
+raise ValueError(f"{name} must be a finite real scalar") from exc
+if not isfinite(result):
+raise ValueError(f"{name} must be finite")
+return result
+def _dyadic(value: float) -> tuple[int, int]:
+numerator, denominator = value.as_integer_ratio()
+return numerator, denominator.bit_length()-1
+def _add_dyadic(total: int, scale: int, value: float) -> tuple[int, int]:
+numerator, exponent = _dyadic(value)
+if exponent > scale:
+return (total << (exponent-scale))+numerator, exponent
+return total+(numerator << (scale-exponent)), scale
+def _prefix(values: tuple[float, ...], scale: int) -> tuple[int, ...]:
+out = [0]
+for value in values:
+numerator, exponent = _dyadic(value)
+out.append(out[-1]+(numerator << (scale-exponent)))
+return tuple(out)
+@dataclass(frozen=True)
+class _GroupState:
+count: int
+budget: int
+top_values: tuple[float, ...]
+bottom_values: tuple[float, ...]
+top_prefix: tuple[int, ...]
+bottom_prefix: tuple[int, ...]
+top_ids: tuple[int, ...] | None
+bottom_ids: tuple[int, ...] | None
+@dataclass(frozen=True)
+class DeletionWitness:
+"""An admissible deletion attaining a centered support at one threshold.
+It attains the minimum/maximum of retained_sum-threshold*retained_count;
+it is not asserted to attain a minimum/maximum retained mean.
+"""
+kind: Literal["lower", "upper"]
+deleted_values: tuple[tuple[float, ...], ...]
+deleted_indices: tuple[tuple[int, ...], ...] | None
+retained_count: int
+_retained_sum: int = field(repr=False)
+_sum_scale: int = field(repr=False)
+_support: int = field(repr=False)
+_support_scale: int = field(repr=False)
+@property
+def deleted_count(self) -> int:
+return sum(len(group) for group in self.deleted_values)
+@property
+def retained_sum(self) -> Fraction:
+return Fraction(self._retained_sum, 1 << self._sum_scale)
+@property
+def retained_mean(self) -> Fraction:
+return Fraction(self._retained_sum, (1 << self._sum_scale)*self.retained_count)
+@property
+def support(self) -> Fraction:
+return Fraction(self._support, 1 << self._support_scale)
+@dataclass(frozen=True)
+class DeletionGuardResult:
+"""Exact decision and lazily materialized rational support margins."""
+126
+
+
+--- Page 127 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+guaranteed: bool
+possible: bool
+relation: Literal["<=", ">="]
+threshold: float
+_lower: int = field(repr=False)
+_upper: int = field(repr=False)
+_scale: int = field(repr=False)
+_guard: "DeletionGuard" = field(repr=False, compare=False)
+@property
+def status(self) -> str:
+return "always" if self.guaranteed else ("sometimes" if self.possible else "never")
+@property
+def lower_support(self) -> Fraction:
+return Fraction(self._lower, 1 << self._scale)
+@property
+def upper_support(self) -> Fraction:
+return Fraction(self._upper, 1 << self._scale)
+@property
+def exact_threshold(self) -> Fraction:
+return Fraction.from_float(self.threshold)
+def witness(self, kind: str = "violating") -> DeletionWitness:
+"""Recover only the deleted extreme records, without original sources."""
+if kind == "violating":
+if self.guaranteed:
+raise ValueError("the relation holds for every admissible deletion; no violating
+witness exists")
+↪
+kind = "upper" if self.relation == "<=" else "lower"
+if kind not in ("lower", "upper"):
+raise ValueError("kind must be 'lower', 'upper', or 'violating'")
+return self._guard._witness(self, kind)
+class DeletionGuard:
+"""Guard a scalar pooled mean under independently budgeted group deletions.
+``groups[g]`` contains scalar observations. At most ``budgets[g]`` records
+may be removed from group g. A complete group may be removed, provided
+``sum(len(group)-budget)>0`` globally. No original source arrays are kept.
+Setup consumes sources once and selects each group's largest/smallest r
+values with heaps, costing O(sum n_g (1+log(r_g+1))), then sorts these selected
+extremes at O(sum r_g log(r_g+1)). State is O(G+sum r_g) scalar entries,
+with exact-integer bit storage additionally dependent on input exponents.
+A query uses bisection and exact integer prefix sums in
+O(G+sum log(r_g+1)) operations, plus integer arithmetic on dyadic values.
+If N and S are the original total count and sum, the exact centered
+retained-sum supports at threshold T are
+Fmin(T)=S-T*N-sum_g sum_{j<=r_g} max(top_gj-T,0)
+Fmax(T)=S-T*N+sum_g sum_{j<=r_g} max(T-bottom_gj,0).
+The denominator of every retained mean is strictly positive. Therefore
+all means <=T iff Fmax<=0; all means >=T iff Fmin>=0. No division,
+floating-point summation, or endpoint sorting is performed during queries.
+"""
+def __init__(self, groups, budgets, *, keep_witness_ids: bool = False):
+if not isinstance(keep_witness_ids, bool):
+raise ValueError("keep_witness_ids must be Boolean")
+try:
+budgets = tuple(budgets)
+groups = iter(groups)
+except TypeError as exc:
+raise ValueError("groups and budgets must be iterable") from exc
+for budget in budgets:
+if isinstance(budget, bool) or not isinstance(budget, Integral) or budget < 0:
+raise ValueError("budgets must be nonnegative integers")
+sentinel = object()
+temporary = []
+127
+
+
+--- Page 128 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+record_count = 0
+sum_scale = 0
+for group_id, (group, budget) in enumerate(zip_longest(groups, budgets, fillvalue=sentinel)):
+if group is sentinel or budget is sentinel:
+raise ValueError("groups and budgets must have the same length")
+budget = int(budget)
+top_heap, bottom_heap = [], []
+count, total, group_scale = 0, 0, 0
+try:
+records = iter(group)
+except TypeError as exc:
+raise ValueError(f"group {group_id} must be iterable") from exc
+for record_id, raw in enumerate(records):
+value = _float(raw, f"group {group_id} record {record_id}")
+total, group_scale = _add_dyadic(total, group_scale, value)
+count += 1
+if budget:
+# On equal values, retain the earliest original record ID.
+high, low = (value, -record_id), (-value, -record_id)
+if len(top_heap) < budget:
+heappush(top_heap, high)
+heappush(bottom_heap, low)
+else:
+heappushpop(top_heap, high)
+heappushpop(bottom_heap, low)
+if budget > count:
+raise ValueError(f"budget for group {group_id} exceeds its record count")
+top = sorted(((value, -negative_id) for value, negative_id in top_heap), key=lambda x:
+(x[0], x[1]))
+↪
+bottom = sorted(((-negative_value, -negative_id) for negative_value, negative_id in
+bottom_heap), key=lambda x: (x[0], x[1]))
+↪
+temporary.append((count, budget, total, group_scale, top, bottom))
+record_count += count
+sum_scale = max(sum_scale, group_scale)
+if record_count-sum(int(r) for r in budgets) <= 0:
+raise ValueError("at least one record must remain for every admissible deletion")
+states = []
+total = 0
+for count, budget, group_sum, group_scale, top, bottom in temporary:
+total += group_sum << (sum_scale-group_scale)
+top_values, bottom_values = tuple(x[0] for x in top), tuple(x[0] for x in bottom)
+states.append(_GroupState(count, budget, top_values, bottom_values,
+_prefix(top_values, sum_scale), _prefix(bottom_values, sum_scale),
+tuple(x[1] for x in top) if keep_witness_ids else None,
+tuple(x[1] for x in bottom) if keep_witness_ids else None))
+self._groups = tuple(states)
+self._sum = total
+self._sum_scale = sum_scale
+self._record_count = record_count
+self._budgets = tuple(int(r) for r in budgets)
+self._keep_witness_ids = keep_witness_ids
+@property
+def record_count(self) -> int:
+return self._record_count
+@property
+def group_count(self) -> int:
+return len(self._groups)
+@property
+def budgets(self) -> tuple[int, ...]:
+return self._budgets
+@property
+def retained_floor(self) -> int:
+return self._record_count-sum(self._budgets)
+@property
+def stored_extreme_count(self) -> int:
+"""Count stored values; top/bottom selections may overlap."""
+return sum(len(g.top_values)+len(g.bottom_values) for g in self._groups)
+@property
+def exact_sum(self) -> Fraction:
+128
+
+
+--- Page 129 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+return Fraction(self._sum, 1 << self._sum_scale)
+def guard(self, threshold, relation: str = "<=") -> DeletionGuardResult:
+threshold = _float(threshold, "threshold")
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+threshold_num, threshold_scale = _dyadic(threshold)
+scale = max(self._sum_scale, threshold_scale)
+threshold_num <<= scale-threshold_scale
+shift = scale-self._sum_scale
+lower = upper = (self._sum << shift)-threshold_num*self._record_count
+for group in self._groups:
+cut = bisect_right(group.top_values, threshold)
+high_count = len(group.top_values)-cut
+high_sum = group.top_prefix[-1]-group.top_prefix[cut]
+lower -= (high_sum << shift)-threshold_num*high_count
+cut = bisect_left(group.bottom_values, threshold)
+low_sum = group.bottom_prefix[cut]
+upper += threshold_num*cut-(low_sum << shift)
+if relation == "<=":
+guaranteed, possible = upper <= 0, lower <= 0
+else:
+guaranteed, possible = lower >= 0, upper >= 0
+return DeletionGuardResult(guaranteed, possible, relation, threshold,
+lower, upper, scale, self)
+def _witness(self, result: DeletionGuardResult, kind: str) -> DeletionWitness:
+deleted_values, deleted_indices = [], []
+deleted_sum, deleted_count = 0, 0
+for group in self._groups:
+if kind == "lower":
+cut = bisect_right(group.top_values, result.threshold)
+values = group.top_values[cut:]
+ids = group.top_ids[cut:] if group.top_ids is not None else None
+total = group.top_prefix[-1]-group.top_prefix[cut]
+else:
+cut = bisect_left(group.bottom_values, result.threshold)
+values = group.bottom_values[:cut]
+ids = group.bottom_ids[:cut] if group.bottom_ids is not None else None
+total = group.bottom_prefix[cut]
+deleted_values.append(values)
+if ids is not None:
+deleted_indices.append(ids)
+deleted_sum += total
+deleted_count += len(values)
+return DeletionWitness(kind, tuple(deleted_values),
+tuple(deleted_indices) if self._keep_witness_ids else None,
+self._record_count-deleted_count, self._sum-deleted_sum,
+self._sum_scale, result._lower if kind == "lower" else result._upper,
+result._scale)
+qzguard/public.py
+"""Small public interface for a static value bank and changing mass bounds.
+Importing this module does not import NumPy. ``auto`` chooses the optional
+filtered backend when NumPy is available; ``exact`` always uses stdlib integers.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from collections.abc import Mapping, Set
+from importlib import import_module
+import math
+from numbers import Real
+from typing import Optional
+from .core import GuardResult, NormalizedBox
+def _backend_class(backend):
+if backend not in ("auto", "exact", "filtered"):
+raise ValueError("backend must be 'auto', 'exact', or 'filtered'")
+129
+
+
+--- Page 130 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if backend == "exact":
+return NormalizedBox, "exact"
+try:
+module = import_module(".filtered", __package__)
+except ModuleNotFoundError as exc:
+if exc.name != "numpy" and not (exc.name or "").startswith("numpy."):
+raise
+if backend == "auto":
+return NormalizedBox, "exact"
+raise ImportError(
+"filtered backend requires NumPy; install qyxo-zhaenivoth-guard[filter]"
+) from exc
+return module.FilteredBox, "filtered"
+def _numeric(value, label, numpy=None):
+"""Reject ambiguous bool/string inputs without scanning numeric ndarrays."""
+# Builtin numbers dominate JSON and Python-list use. Check them before the
+# optional NumPy and Real ABC dispatch; subclasses still use strict generic
+# validation, and bool deliberately does not share the builtin int route.
+kind = type(value)
+if kind is float:
+if not math.isfinite(value):
+raise ValueError(f"{label} must contain finite real numbers")
+return value
+if kind is int:
+try:
+valid = math.isfinite(float(value))
+except OverflowError:
+valid = False
+if not valid:
+raise ValueError(f"{label} must contain finite real numbers")
+return value
+if numpy is not None and isinstance(value, (numpy.ndarray, numpy.generic)):
+if value.dtype.kind not in "iuf":
+if value.dtype.kind == "O":
+for item in value.flat:
+_numeric(item, label)
+else:
+raise ValueError(f"{label} must contain real numbers, not booleans or strings")
+return value
+if isinstance(value, (str, bytes, bool)):
+raise ValueError(f"{label} must contain real numbers, not booleans or strings")
+if isinstance(value, (Mapping, Set)):
+raise ValueError(f"{label} must be an ordered numeric sequence or array")
+if isinstance(value, Real):
+try:
+valid = math.isfinite(float(value))
+except (OverflowError, ValueError):
+valid = False
+if not valid:
+raise ValueError(f"{label} must contain finite real numbers")
+return value
+try:
+return tuple(_numeric(item, label, numpy) for item in value)
+except TypeError as exc:
+raise ValueError(f"{label} must contain finite real numbers") from exc
+except RecursionError as exc:
+raise ValueError(f"{label} nesting is too deep") from exc
+@dataclass(frozen=True)
+class Evaluation:
+"""One universal threshold decision for each value coordinate.
+A false entry means a violating admissible configuration exists for that
+coordinate. It does not assert that every configuration violates the claim.
+``modes`` describes how each sign was decided. ``exact()`` explicitly pays
+for exact support values (and optional witnesses). Filtered support intervals
+are enclosures, never exact margins. Coordinate witnesses may differ.
+"""
+backend: str
+guaranteed: tuple[bool, ...]
+relation: str
+thresholds: tuple
+130
+
+
+--- Page 131 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+modes: tuple[str, ...]
+support_interval: Optional[tuple[tuple[float, float], ...]]
+exact_result: Optional[GuardResult]
+_model: object
+_native: object
+@property
+def all_guaranteed(self):
+return all(self.guaranteed)
+@property
+def filtered_count(self):
+return self.modes.count("filtered")
+@property
+def exact_count(self):
+return self.modes.count("exact")
+@property
+def counterexample_exists(self):
+return tuple(not answer for answer in self.guaranteed)
+def exact(self, witness=False):
+"""Return exact supports; optionally materialize violating witnesses.
+This request can perform an additional full exact calculation. For an
+unchanged box and many thresholds, consider NormalizedBox.enclose()
+followed by guard_from_bounds() instead of repeatedly calling evaluate.
+"""
+if not isinstance(witness, bool):
+raise ValueError("witness must be a boolean")
+if self.exact_result is not None and (
+not witness or self.exact_result.witnesses is not None
+):
+return self.exact_result
+if self.backend == "filtered":
+return self._native.exact(witness=witness)
+return self._model.guard(self.thresholds, relation=self.relation,
+witness=witness)
+class PreparedBank:
+"""Prepare static values once, then evaluate independent mass boxes.
+Example::
+bank = PreparedBank([0., 1.], backend="auto")
+result = bank.evaluate([1., 100.], [1., 1e6], .9, relation=">=")
+assert result.all_guaranteed
+Values have shape (M,) or (M, P). All numbers first convert to finite
+binary64. Guarantees refer to those converted values and the supplied
+independent intervals. Every evaluated box must have strictly positive
+minimum denominator. The optional filtered backend additionally assumes the
+documented IEEE/NumPy arithmetic contract. Backend selection never changes
+after bank construction, and no mass update changes the bank's defaults.
+"""
+__slots__ = ("_template", "backend", "requested_backend", "_numpy", "_frozen")
+def __setattr__(self, name, value):
+if getattr(self, "_frozen", False):
+raise AttributeError("PreparedBank is immutable")
+object.__setattr__(self, name, value)
+def __init__(self, value_lower, value_upper=None, *, backend="auto",
+base_numerator=0, base_denominator=0):
+# Materialize an outer iterator once; the numerical model owns a copied,
+# immutable value representation. Dummy positive masses prepare values
+# without imposing any restrictions on subsequent real mass boxes.
+if isinstance(value_lower, (Mapping, Set)) or isinstance(value_upper, (Mapping, Set)):
+raise ValueError("values must be an ordered numeric sequence or array")
+try:
+lo = tuple(value_lower)
+hi = None if value_upper is None else tuple(value_upper)
+except TypeError as exc:
+131
+
+
+--- Page 132 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+raise ValueError("values must be a sequence with M entries") from exc
+model_class, selected = _backend_class(backend)
+dummy = (1.0,) * len(lo)
+self._numpy = import_module(".filtered", __package__).np if selected == "filtered" else None
+lo = _numeric(lo, "value_lower", self._numpy)
+hi = None if hi is None else _numeric(hi, "value_upper", self._numpy)
+base_numerator = _numeric(base_numerator, "base_numerator", self._numpy)
+base_denominator = _numeric(base_denominator, "base_denominator", self._numpy)
+self._template = model_class(dummy, dummy, lo, hi,
+base_numerator=base_numerator,
+base_denominator=base_denominator)
+self.backend = selected
+self.requested_backend = backend
+self._frozen = True
+@property
+def rows(self):
+return self._template.rows
+@property
+def coordinates(self):
+return self._template.coordinates
+def evaluate(self, mass_lower, mass_upper, threshold, *, relation="<=",
+base_numerator=None, base_denominator=None, witness=False,
+exact_margins=False):
+"""Evaluate a new weight box, reusing the bank's static values.
+``None`` base overrides retain constructor defaults. ``witness=True``
+forces exact arithmetic and materializes a counterexample for each false
+coordinate. ``exact_margins=True`` explicitly performs exact support
+work; access the result through ``evaluation.exact_result.margins``.
+No timing claim includes these optional extra computations unless stated.
+"""
+if not isinstance(witness, bool) or not isinstance(exact_margins, bool):
+raise ValueError("witness and exact_margins must be booleans")
+mass_lower = _numeric(mass_lower, "mass_lower", self._numpy)
+mass_upper = _numeric(mass_upper, "mass_upper", self._numpy)
+threshold = _numeric(threshold, "threshold", self._numpy)
+if base_numerator is not None:
+base_numerator = _numeric(base_numerator, "base_numerator", self._numpy)
+if base_denominator is not None:
+base_denominator = _numeric(base_denominator, "base_denominator", self._numpy)
+model = self._template.with_masses(
+mass_lower, mass_upper, base_numerator=base_numerator,
+base_denominator=base_denominator)
+native = model.guard(threshold, relation=relation, witness=witness)
+if self.backend == "filtered":
+exact = native.exact_result
+if exact_margins:
+exact = native.exact(witness=witness)
+intervals = native.support_interval
+modes = native.modes
+else:
+exact = native
+intervals = None
+modes = ("exact",) * self.coordinates
+return Evaluation(self.backend, native.guaranteed, native.relation,
+native.thresholds, modes, intervals, exact, model,
+native)
+qzguard/main.py
+"""Streaming JSON command line interface: python -m qzguard --help."""
+from __future__ import annotations
+import argparse
+from contextlib import ExitStack
+from dataclasses import asdict
+import json
+import math
+from pathlib import Path
+import platform
+132

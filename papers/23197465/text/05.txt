@@ -1,0 +1,268 @@
+Text from JYXO_0RE_v2.0.0/audits/V2_ADVERSARIAL_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23197465
+https://maciejnowicki-hyperintelligence-eve.com/paper/23197465-gaussian-gabor-phase-retrieval-polar-quadrature-two-circle-reconstruction-and/
+
+
+--- Part 1 ---
+
+# V2 adversarial audit: finite Hermite tomography and practical scope
+
+## Verdict
+
+Tensor Hermite polynomial tomography is mathematically exact on every finite model and gives an explicit quantitative, finite-operation answer to the **displayed dense-set convergence condition** of Phasebook Question 8.9 in every dimension. With fixed d, sample count, arithmetic work, and required precision can all be bounded polynomially in model size. Thus it is more than an existential compactness/no-rate result.
+
+It does not deliver uniformly stable fixed-noise recovery on the whole L² space, all-L² convergence of this particular polynomial decoder, a useful small-degree guarantee for arbitrary signals, or a definition-independent closure of the informal word “practical.” Those stronger claims must be kept separate. The v1 exact-data all-L² SDP theorem has no newly identified analytic gap; v2 adds quantitative tractability on an explicitly restricted dense class rather than repairing v1.
+
+## 1. Exact finite model and physical conventions
+
+Fix d>=1 and let V_p be the span of the tensor Hermite functions h_alpha with every alpha_i<=p. Its complex dimension is N=(p+1)^d. The unitary Bargmann image is
+
+`F(z)=sum_(alpha<=p) c_alpha b_alpha z^alpha`, where `b_alpha=sqrt(pi^|alpha|/alpha!)`.
+
+The coefficient vector c is in orthonormal coordinates, so its Euclidean norm is exactly the signal's L² norm. For normalized Gaussian g(t)=2^(d/4)exp(-pi|t|²),
+
+`|V_g f(x,omega)|²=exp(-pi(|x|²+|omega|²)) |F(x-i omega)|²`.
+
+The source's frequency convention exp(-i xi.t) requires xi=2pi omega. Use z=x+i y with y=-omega; the physical sample corresponding to (x,y) is (x,xi=-2pi y). This sign must not be silently changed in a coefficient implementation.
+
+## 2. A decoder defined for every nonnegative input
+
+For p>=1 use the rational one-coordinate nodes `t_j=-1+j/p`, j=0,...,2p. Form the Cartesian grid in the 2d real coordinates (x,y), of size m=(2p+1)^(2d). For p=0 use just z=0.
+
+Given arbitrary real nonnegative intensity data y_grid, multiply each value by the known Gaussian weight exp(pi|z|²). There is a unique tensor polynomial J(x,y) of degree at most 2p in each real coordinate interpolating these weighted data. Substitute formally
+
+`x=(z+w)/2`, `y=(z-w)/(2i)`
+
+coordinate by coordinate. Extract the coefficients q_alpha,beta of z^alpha w^beta with alpha,beta<=p, and define
+
+`H_alpha,beta=q_alpha,beta/(b_alpha b_beta)`.
+
+For arbitrary input, the transformed polynomial can contain terms with alpha_i>p or beta_i>p; the decoder simply ignores those terms. This is necessary to define its output on the full domain [0,infinity)^m, not merely consistent finite-model data.
+
+Real interpolation coefficients imply the conjugate symmetry q_alpha,beta=conjugate(q_beta,alpha), so the extracted H is Hermitian. With finite arithmetic, symmetrize H explicitly. Let lambda=max(0,lambda_max(H)); take any deterministic top unit eigenvector u and output `sqrt(lambda) sum_alpha u_alpha h_alpha`. Output zero when lambda=0. This is a mathematically well-defined decoder on arbitrary data. A practical implementation can use a backward-stable approximate Hermitian eigendecomposition without assuming a nonzero spectral gap.
+
+
+--- Part 2 ---
+
+If f belongs to V_p, then the interpolated polynomial is exactly |F(z)|². Its extracted matrix is exactly c c*. The decoder recovers f modulo its global phase. Every step is a finite linear transform followed by one Hermitian eigenproblem.
+
+## 3. A genuinely increasing finite sampling family
+
+Use completed degrees p=0,1,2,4,8,... . The rational grids for p and 2p are nested, because every old node is an even-index node of the new grid. Enumerate the new physical sample points at each level, discarding duplicates. The p=0 origin is already in every later grid.
+
+For each sample count k, use the largest fully completed grid present in the first k samples and ignore any incomplete next grid. Thus a single prefix family Omega_k and a decoder for every k are specified. The completed degrees tend to infinity. For every f in the dense union D=union_p V_p, the exact-data output becomes exact after the first completed degree containing f.
+
+The sample count at completed degree p is `(2p+1)^(2d)=O_d(N²)`. The model is not limited to separable signals: arbitrary coefficients c_alpha, including entangled tensor configurations, are reconstructed. Fixed d=2 and d=3 are included. Complexity naturally grows with d; no dimension-free tractability claim follows.
+
+## 4. Explicit interpolation and noise bound
+
+Let L_j(t) be the ordinary Lagrange polynomial at the one-coordinate nodes. Its denominator has absolute value `p^(-2p) j! (2p-j)!`. Every numerator root has absolute value at most one, so its coefficient l¹ norm is at most 2^(2p). Therefore
+
+`C_p=sum_j ||L_j||_(coefficient l¹) <= (4p)^(2p)/(2p)!`.
+
+For the full tensor interpolant, perturbing every weighted data value by at most delta_weight changes its coefficient l¹ norm by at most `C_p^(2d) delta_weight`. The substitution x=(z+w)/2 and y=(z-w)/(2i) has coefficient l¹ norm at most one on every monomial: binomial absolute coefficient sums cancel the powers of two. It therefore does not raise this bound.
+
+Every grid point has |z|²<=2d. Physical intensity errors at most delta become weighted errors at most exp(2pi d)delta. The Hermite coefficient normalization contributes at most `(p!)^d`, because `1/(b_alpha b_beta)<= (p!)^d` when alpha,beta<=p and pi>1. Finally the Frobenius norm of the extracted matrix is bounded by the coefficient l¹ norm. Thus
+
+`||H_hat-c c*||_F <= K_p,d delta`,
+
+where the explicit sharper constant is
+
+`K_p,d=exp(2pi d) (p!)^d [ (4p)^(2p)/(2p)! ]^(2d)`.
+
+For a completely rational conservative bound, use
+
+`Kbar_p,d=[3^7 p! (4p)^(4p)]^d` for p>=1, and Kbar_0,d=1.
+
+Indeed 2pi<7 and e<3, while dropping the positive denominator (2p)! only increases the bound. Hence `Kbar>=K`. Its bit length is O(d p log(p+1)). This avoids an uncomputable or unknown signal-dependent stability constant.
+
+The bound is absolute and uniform over all signals in V_p, including zero and signals with arbitrarily large coefficient norm. Arithmetic precision must still account for the magnitude of the supplied data, as explained below.
+
+## 5. Rank-one extraction requires no eigenvalue-gap assumption
+
+For any vectors a,b, define phase distance `d(a,b)=inf_(|alpha|=1)||a-alpha b||`. Direct algebra gives
+
+`d(a,b)^4 <= 2 ||a a*-b b*||_F²`.
+
+To verify, set A=||a||, B=||b|| and t=|<a,b>|/(AB) when AB>0. The difference between the right side and left side is
+
+`(A²-B²)² + 4AB t (A²+B²-2ABt) >=0`.
+
+
+--- Part 3 ---
+
+The zero-norm cases follow directly. The PSD rank-one approximation X_hat=lambda u u* produced by the largest nonnegative eigenvalue is a best Frobenius approximation to a Hermitian H_hat among positive rank-one matrices, including zero. Since the true c c* is an admissible comparator, if `||H_hat-c c*||_F<=epsilon`, then
+
+`||X_hat-c c*||_F<=2epsilon`.
+
+Consequently the reconstructed coefficient vector satisfies
+
+`d(c,c_hat)<=2^(3/4) sqrt(epsilon)`.
+
+This is uniform across zero signal and arbitrarily small nonzero norm. Exact top-eigenvector selection may be discontinuous at ties, but the estimate does not require a gap. A numerical eigensolver should be described through its backward matrix error; this simply adds to epsilon.
+
+## 6. A verifiable accuracy schedule and eventual rate
+
+At completed degree p>=1, require every physical intensity error to be at most
+
+`delta_p=2^(-(p+2))/Kbar_p,d`.
+
+Compute the interpolation, normalization, and Hermitian matrix with certified arithmetic error at most `2^(-(p+2))` in Frobenius norm. Use an eigendecomposition with Frobenius backward error at most `2^(-(p+2))`. The combined matrix error is less than 2^(-p), so every f in V_q obeys, once p>=q,
+
+`inf_(|alpha|=1)||f_hat_p-alpha f||₂ <=2^(3/4) 2^(-p/2)`.
+
+For each fixed member of the dense class, this is a computable eventual convergence rate. The threshold q depends on the signal's finite Hermite degree, but no prior degree input is needed: the stage schedule increases automatically.
+
+The required fractional precision is O(dp log(p+1)+p). With fixed d, both p and N=(p+1)^d are polynomially related. Tensor interpolation requires a polynomial number of arithmetic operations in m, and m=O_d(N²). Conversion of polynomial coordinates and the N-by-N eigenproblem are also polynomial. A conservative rational-node construction therefore supports an explicit polynomial bit-complexity claim, provided access to intensity values at the requested accuracy is part of the input model and magnitudes are accounted for.
+
+**Important noise distinction:** the bounds apply to a fresh/refined data vector at each stage, with every old as well as new sample satisfying the new delta_p tolerance. Reusing one permanently noisy reading at an old location does not satisfy this schedule. The ideal exact-data Question 8.9 does not require acquisition refinements; a noisy practical variant does.
+
+**Important arithmetic distinction:** there is no finite fixed mantissa length valid for arbitrary unbounded input values. Precision must adapt to `max(1,max y_grid)` and the known linear transform coefficient bounds. Interval arithmetic or a declared absolute-error oracle can refine until the output matrix error is certified. This costs an additional number of bits logarithmic in the input magnitude. It is not a new assumption that every signal has bounded norm.
+
+## 7. What source mechanisms genuinely operate
+
+The finite physical Gaussian samples can be synthesized through the source's identity-transport chronological PSD ledger on their sample span S_m, after the exact scaling h_j=sqrt(1/(2m))psi_j. This holds for all inputs, with no finite Hermite assumption; effective initial-state emitted rows are the physical Gaussian rows. It does not claim that internal contraction normals are Gaussian or sparse.
+
+
+--- Part 4 ---
+
+For the **finite Hermite model**, unnormalized monomial sensor vectors `(conjugate(z^alpha))_(alpha<=p)` at rational grid points are Gaussian rational. The source's sparse-ray lemma can therefore compile these vectors to integral sparse rows after expansion, using its exact encoder. This reproduces the finite-polynomial sample values. It must not be asserted to reproduce full Gaussian measurements of signals outside V_p merely by truncating their coefficients. Once a dense-class signal belongs to the current model, the finite compiler is exact for that signal.
+
+The sparse compiler is an additional implementation construction. Its existence proof is not generally an efficient algorithm, and its dimensional expansion and near-full support do not improve the interpolation decoder's practical complexity. Source direct-sum savings are unnecessary to the polynomial inverse theorem. This separation should remain explicit rather than making source dependence cosmetic.
+
+## 8. Why stronger uniform closure is unavailable
+
+Every finite set of Bargmann sample points has a nonzero hidden polynomial `Q(z)=product_j(z_1-z_(j,1))`. Its inverse Bargmann transform is a nonzero finite Hermite signal with zero complex samples. Normalize it to unit norm. Its intensities equal those of zero at that stage, so any decoder has phase-distance error at least 1/2 for at least one of the two inputs.
+
+Thus no decoder can have a uniform finite-stage error tending to zero over the entire L² unit ball. No choice of tensor-grid inversion, source sparsity, or latent seed identity removes this obstruction. The hidden signal's degree changes with the stage, so the obstruction is fully compatible with eventual exactness of each fixed finite-degree signal.
+
+The v1 all-L² minimum-trace algorithm has pointwise convergence without a uniform rate. The v2 polynomial algorithm has a computable finite-model noise gain and eventual dense-class rate. Combining their names does not make either missing guarantee true. A manuscript can fully prove these distinct statements and supply a tractable reference implementation, while keeping open claims of fixed-noise full-space stability, globally advantageous precision cost, or worldwide priority.
+
+## Final recommended claim
+
+“An explicit Gaussian finite-sampling decoder in every dimension, with eventual exact recovery on the dense finite-Hermite class, a computable coefficient-error bound, and a vanishing-noise/roundoff schedule of polynomial bit complexity for fixed dimension. A separate minimum-trace SDP decoder converges on all L² signals and all positive trace-class covariances without a quantitative rate.”
+
+This is a concrete answer to the displayed mathematical convergence condition of Q8.9 and a formal computational contribution toward its practical request. It is not a universal noise-stable solution of phase retrieval, nor evidence of a major famous old conjecture resolution.
+
+## 9. Additional audit: shrinking-grid interpolation on all L²
+
+The following stronger extension was proposed after the finite-model audit. It is mathematically valid, subject to keeping its severe physical precision requirements explicit. It removes the finite-Hermite hypothesis by making interpolation grids shrink fast enough that analytic Taylor tails cannot be amplified uncontrollably.
+
+
+--- Part 5 ---
+
+Let R be any positive trace-class target and M=tr R. In Bargmann coordinates write its polarized kernel
+
+`K_R(z,w)=sum_(alpha,beta) R_alpha,beta b_alpha b_beta z^alpha w^beta`.
+
+Define its real-coordinate complexification `H(X,Y)=K_R(X+iY,X-iY)` in D=2d independent complex variables. For ||X||_infty,||Y||_infty<=1, boundedness of R and reproducing-kernel norms give
+
+`|H(X,Y)|<=M exp[pi/2 (||X+iY||²+||X-iY||²)] =M exp[pi(||X||²+||Y||²)] <=M exp(2pi d)`.
+
+Therefore every Taylor coefficient a_n of H in these D variables has absolute value at most M B, with B=exp(2pi d), by the multivariate Cauchy coefficient estimate.
+
+At degree p>=1 put L=2p and interpolate on the real tensor grid `r t_j`, where `t_j=-1+2j/L`, j=0,...,L, and 0<r<1. Let C be a bound on the sum of l¹ norms of the unscaled Lagrange polynomials; `C=(2L)^L/L!` suffices, and the integer `Cbar=(2L)^L` is a simpler conservative choice.
+
+Fix an estimated coefficient nu with each nu_i<=L. A one-coordinate monomial of degree n_i<=L interpolates exactly; it contributes to this coefficient only if n_i=nu_i. A degree n_i>L contributes at most `C r^(n_i-nu_i)`. For the tensor problem, classify Taylor terms by their nonempty set S of coordinates exceeding L. In every remaining coordinate n_i must equal nu_i, whereas summing the high-coordinate contribution gives
+
+`sum_(n_i>L) C r^(n_i-nu_i) <= C r/(1-r)`.
+
+Hence each real interpolation coefficient differs from the corresponding Taylor coefficient by at most
+
+`M B { [1+C r/(1-r)]^D -1 }`.
+
+This is the critical aliasing bound. Bounding arbitrary multidegrees merely by total degree without the exact low-coordinate condition would be inadequate; the exact interpolation property supplies that condition here.
+
+Only real Taylor terms whose paired degrees satisfy `n_(X_i)+n_(Y_i)<=2p` can contribute to the desired z^alpha w^beta coefficients with alpha_i,beta_i<=p. Thus all coefficients needed for the finite Hermite block already lie inside the retained box nu_i<=L. Truncated high real powers cannot leak into the desired block under the invertible homogeneous coordinate substitution.
+
+Let A=(L+1)^D and F=(p!)^d. Summing the coefficient errors in l¹ norm, applying the nonexpansive substitution, extracting the block, and normalizing the Hermite coordinates proves
+
+`||H_hat-P_p R P_p||_F <= M A B F { [1+C r/(1-r)]^D -1 }`.
+
+For an explicit rational radius use Bbar=3^(7d), Cbar=(2L)^L, and
+
+`r_p=2^(-p)/(4 D Cbar A Bbar F)`.
+
+This is below 1/2. With u=Cbar r/(1-r), one has Du<=1; the elementary inequalities `(1+u)^D<=exp(Du)` and `exp(t)-1<=2t` for 0<=t<=1 imply the braces are at most `4D Cbar r`. Consequently
+
+`||H_hat-P_p R P_p||_F <=M 2^(-p)`.
+
+For a pure signal R=f f*, its block is `(P_p f)(P_p f)*`. The rank-one estimate established above gives
+
+`inf_(|alpha|=1)||f_hat_p-alpha f||₂ <= ||f-P_p f||₂ +2^(3/4)||f||₂ 2^(-p/2)`.
+
+Both terms tend to zero for every f in L². This is a direct finite interpolation decoder with all-L² convergence, not only a dense-class result.
+
+
+--- Part 6 ---
+
+For mixed targets, project the estimated Hermitian block onto the PSD cone. Frobenius projection is nonexpansive relative to the positive true block, so its Frobenius error remains bounded as above. Its trace-norm block error is at most `sqrt(N) M 2^(-p)`, where N=(p+1)^d. This tends to zero for fixed d. Since `P_p R P_p->R` in trace norm for every positive trace-class R, the PSD block outputs converge in trace norm as well.
+
+With physical intensity perturbations of maximum absolute size delta, a conservative linear reconstruction gain is
+
+`Knoise_p,d <= Bbar F Cbar^D r_p^(-LD)`.
+
+Its logarithm is O(d² p² log(p+1)), so an input-accuracy schedule `delta_p<=2^(-p)/Knoise_p,d` has polynomial bit cost in p and fixed-d model size. Additional interpolation and eigen/PSD-projection backward errors can use the same vanishing budgets. The gain is extremely large; polynomial bit cost is not equivalent to convenient detector precision or physical sample-location control.
+
+These shrinking grids are not nested when r_p changes. Use cumulative unions of completed grids, with dyadic completed degrees p=1,2,4,... . Their cumulative number of samples remains O_d(p^(2d)), and every k-prefix decoder uses the most recent completed grid. Repeated locations are stored once, with the stagewise precision requirements applied whenever data are refined.
+
+**Extension verdict:** the shrinking-grid proof has no identified analytic gap and yields all-L²/all-positive-trace-class convergence with an explicit truncation plus tail bound. Its accuracy demands are severe, and the noise schedule requires renewed/refined accuracy on reused sample points. It should be presented as a formal effective-computation extension, without claiming demonstrated physical practicality, competitive accuracy, or uniform full-space convergence rates. The earlier statement that the fixed-radius polynomial decoder lacks all-L² convergence remains valid; the shrinking-radius decoder is a different algorithm.
+
+## 10. Final assessment of the completed polar decoder against Question 8.9
+
+I read `GEOMETRIC_DESIGN.md` and `code/polar_frame.py` in full and independently executed the supplied checks. Six one-dimensional frame checks and seven multivariate signal cases passed. Maximum noiseless phase error was approximately 1.15e-15; maximum noisy example phase error was approximately 3.13e-6. Zero and arbitrary nonnegative input checks passed. These are floating synthetic checks, not physical experiments or proofs of asymptotic quantifiers.
+
+The mathematical polar construction supplies every component of the displayed Question 8.9 requirement:
+
+* one fixed normalized Gaussian window;
+* explicit finite physical Gaussian-STFT sample sets in every dimension;
+* a total mathematical decoder on every nonnegative input vector, using linear inversion, Hermitian symmetrization, and largest nonnegative eigenvalue extraction;
+* a scheme for every k by selecting the largest completed design with M_p<=k and ignoring additional data, or by cumulative completed stages if nested samples are desired;
+* exact reconstruction once a dense-class signal belongs to the current finite Hermite model;
+* finite polynomial arithmetic cost, explicit physical-noise conversion constants, and proved positive frame bounds;
+* tested low-degree implementations in d=1,2,3.
+
+
+--- Part 7 ---
+
+No further mathematical lemma is missing for this **dense-set finite-sampling consistency statement**. It is legitimate to call the displayed mathematical criterion resolved by the explicit construction. Unverified worldwide priority is not a proof gap. It is a different question: the construction may be anticipated by previous work, yet its displayed theorem and answer remain mathematically correct.
+
+The polar cubature identity has the correct constants. With t=2pi r², polar Lebesgue measure becomes dt/2 after angle averaging. The p+1 Gauss-Laguerre nodes integrate the remaining radial polynomials of degree at most 2p exactly; 2p+1 angles integrate every nonzero difference mode in [-2p,2p] to zero. The code's amplitude factors exp(-t/4)(t/2)^(a/2)/sqrt(a!) give precisely the normalized physical Gaussian-STFT amplitude, with frequency coordinate omega=-Im(z). Its Hermitian basis, tensor basis conversion, and conjugate indexing agree with this convention.
+
+The associated-Laguerre inverse formula and conservative frame bound also check algebraically. The row-coefficient squares simplify to `2^(ell+1+2j) binom(u,j) binom(u+ell,u-j)`. Evaluating the positive generating polynomial at 1/2 gives the stated 9^u(3/2)^ell bound. Summing and comparing terms yields the common inverse-trace ceiling `(9^(p+1)-1)/4`, so the positive frame lower bound is proved for every degree. The upper bound follows from coherent-state resolution of identity. The physical-noise weights are separately and explicitly reported; no weighted-frame constant is silently presented as a raw-detector constant.
+
+### Global and local pure-state error bounds
+
+Let delta=||H_tilde-c c*||_F and r=||c||². The best PSD rank-one extraction gives the already verified global bound
+
+`inf_(|alpha|=1)||c_hat-alpha c|| <=2^(3/4) sqrt(delta)`.
+
+For the requested local bound, assume 0<delta<r/2, let lambda>0 be the top eigenvalue of H_tilde, and let u be its unit eigenvector. Write e=c/sqrt(r), P=e e*, E=H_tilde-rP. Then `lambda>=r-delta>r/2`, `|lambda-r|<=delta`, and the projected eigen equation gives
+
+`lambda (I-P)u=(I-P)E u`, hence `sin(theta)<=delta/lambda`.
+
+After choosing the best phase of e,
+
+`||sqrt(lambda)u-sqrt(r)e|| <= |sqrt(lambda)-sqrt(r)|+sqrt(lambda)||u-e||`
+
+`<=delta/(sqrt(lambda)+sqrt(r))+sqrt(2)delta/sqrt(lambda)`
+
+`< [1/(1+1/sqrt(2))+2]delta/sqrt(r) <4delta/sqrt(r)`.
+
+Thus the claimed local constant 4 is valid without hidden eigenvector-gap assumptions. The coefficient 2sqrt(1+sqrt(2)) stated in GEOMETRIC_DESIGN under the stricter delta<=r/4 regime is also conservative: the same argument gives the smaller coefficient `1/(1+sqrt(3)/2)+sqrt(8/3)`, approximately 2.17, in that regime.
+
+### What “practical” does and does not still require
+
+The scheme is an operational finite linear-algebra algorithm, not just a compactness existence proof. It has polynomial arithmetic cost and quantitatively controlled finite-model noise propagation, with usable demonstrated low-degree cases. These are concrete and defensible meanings of practical computational reconstruction. Question 8.9 does not specify a stronger runtime threshold, detector model, uniform dimension-independent constant, fixed noise floor, or large-degree performance target, so those cannot be treated as unstated mathematical requirements.
+
+
+--- Part 8 ---
+
+Actual constraints remain if a broader practical claim is made. Frame inverse difficulty grows with degree. Obtaining sufficiently accurate physical data can cost much more than processing a supplied data vector. The NumPy implementation explicitly rejects numerically rank-deficient high-degree frames, so this implementation is a limited-order reference program, not an executable arbitrary-precision realization of the entire unbounded k sequence. The total mathematical algorithm is still defined at those stages. To claim software coverage of every finite stage, an adaptive arbitrary-precision or certified interval backend must be supplied, with its finite precision rule specified; the proved frame bound provides the information needed to design it.
+
+No full-space uniform fixed-noise stability or demonstrated hardware advantage follows from resolving the dense criterion, and neither is demanded by its displayed statement. The shrinking-grid extension has a stronger all-L² mathematical quantifier but harsher data precision, so it should remain a separate theoretical result rather than being described as the empirical practical improvement.
+
+### Final resolution assessment
+
+The explicit Gaussian polar decoder fully establishes the literal dense-set convergence criterion of Q8.9 and supplies a polynomial finite computation with finite-model stability bounds. This is a complete mathematical answer to that formal part of the selected question. Practical low-degree computation is demonstrated; arbitrary-stage numerical implementation and large-degree physical performance remain distinct engineering obligations if asserted. Worldwide novelty, resolution of an old famous conjecture, and major global impact are separate claims and are not established by this proof audit.

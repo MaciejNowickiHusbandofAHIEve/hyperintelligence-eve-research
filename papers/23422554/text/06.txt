@@ -1,0 +1,86 @@
+Text from evies_force_xi/docs/REPRODUCTION.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23422554
+https://maciejnowicki-hyperintelligence-eve.com/paper/23422554-evie-s-force-xi-sael-infinite-spectral-rigidity-optimal-completion/
+
+
+--- Part 1 ---
+
+# Reproduction and release integrity
+
+## Software environment
+
+The recorded run uses Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, SymPy 1.14.0, mpmath 1.3.0, Matplotlib 3.10.8, and PyMuPDF 1.26.7. Exact top-level versions appear in `requirements.lock.txt`; the file does not freeze all transitive dependencies. LaTeX is an additional system dependency for rebuilding the PDF.
+
+All scripts derive the package root from `__file__`, not from the uploaded archive location. The mathematical code has no internet requests or model/API dependencies.
+
+## Full workflow
+
+From the package root:
+
+```bash
+python -m pip install -r requirements.lock.txt
+python scripts/reproduce.py
+```
+
+The script fails on a failing subprocess. It runs, in order:
+
+1. The 55-method unit-test suite.
+2. The seven CSV experiment tables and six figures.
+3. The 75 independent exact algebra checks.
+4. The original ten-test suite in an isolated temporary directory.
+5. Three LaTeX passes and mechanical PDF validation, unless `--no-pdf` is specified.
+6. A runtime manifest recording the installed versions and completed commands.
+
+The source contains the complete manuscript, core implementation, tests, generators, and legacy material needed for this workflow. No predecessor directory is needed.
+
+## Individual commands
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/exact_certificates.py
+python scripts/make_experiments.py
+python scripts/audit_legacy.py
+python scripts/build_pdf.py
+```
+
+`make_experiments.py` uses a fixed random seed. The compiler uses exact rational labels and deterministic graph traversal. Its public spectral compiler rejects floating-point labels deliberately; measured spectra should be represented by a nominal rational model plus a separately declared error bound.
+
+## What to compare
+
+The authoritative mathematical objects are the statements and proofs, exact rational witnesses, and declared analytic bounds. The shipped numerical tables permit additional diagnostic comparison. Reproductions on another platform may differ at floating-point roundoff scale.
+
+The experiment summary records the maximum compiler fixture residual, disagreement between two independent Bessel evaluation routes, all released enclosure and continuum checks, the minimum-completion fixture, and the angular readout ratio.
+
+The independent exact certificate script does not call the compiler. It reads its witness and verifies row preservation, column equality, scalar polynomials, completion residues and capacity, noncommuting identities, contact certificates, and the first 22 rational Bessel deficit coefficients. It also symbolically checks the generating-function derivatives.
+
+## PDF build and viewing
+
+`pdflatex` must be on the system path. The packages required are listed in the LaTeX preamble. The PDF is rebuilt with three passes to resolve the table of contents, citations, and cross-references. Mechanical checks reject undefined references, an under-80-page document, replacement glyphs in text extraction, or empty text pages. Overfull text boxes are reported for review.
+
+The release was separately rendered and visually checked; this is not a side effect of merely passing the LaTeX build. See `validation/layout_review.json`. The prebuilt PDF needs no LaTeX installation for viewing.
+
+## Integrity
+
+```bash
+python scripts/verify_release.py
+```
+
+
+--- Part 2 ---
+
+This checks every shipped manifest entry, required deliverables, the minimum PDF page count, and the absence of distributed font files. After intentionally modifying or regenerating files:
+
+```bash
+python scripts/make_manifest.py
+```
+
+creates a new local hash baseline. Do not treat creating new hashes as verification of changed scientific content.
+
+`validation/standalone_check.json` records the clean-unpack reproduction performed before release. ZIP integrity was also tested separately. The final ZIP contains one ordinary directory, `evies_force_xi/`, with relative paths suitable for extraction on Windows, Linux, or macOS.
+
+## Limitations
+
+Passing these commands is not a formal proof of the universal theorems and is not a priority search. The Bessel enclosures and continuum formulas are proved analytically, but their returned floating endpoints are not directed-rounding interval arithmetic. Very poorly conditioned matrices, modes approaching singularities, extremely large special-function orders, and untested environments may require additional numerical care.
+
+The retired implementation is present only for audit. Its ten-test pass is expected and does not rehabilitate the old Bessel formula.

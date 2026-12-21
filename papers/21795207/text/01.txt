@@ -1,0 +1,128 @@
+Text from AION_SPECTRA_1.0.0rc1_RELEASE/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21795207
+https://maciejnowicki-hyperintelligence-eve.com/paper/21795207-request-bound-proof-carrying-retrieval-for-verifiable-rag-and-ai/
+
+
+--- Part 1 ---
+
+# AION-SPECTRA 1.0.0rc1
+
+AION-SPECTRA is an experimental research artifact for request-bound, proof-carrying exact text retrieval. It authenticates exact records, declared Boolean term queries, externally pinned store or mesh identities, policy-bound assurance receipts, and continuity from a retained checkpoint.
+
+This release candidate is not a production-security certification and is not presented as a scientific breakthrough. It is intended for independent verification, red-team review, and replication.
+
+## Security model in one paragraph
+
+A safe verifier receives trust material from the relying application, not from the evidence being checked. Depending on the object, that includes an expected authority key, stable `store_id` or `mesh_id`, requester-retained request digest, assurance-policy digest, mesh checkpoint/registry digest, and retained history checkpoint. Functions named `verify_self_consistent_*` intentionally prove only internal structure and cryptographic consistency; they do not authenticate the expected actor or intent.
+
+## Install and validate
+
+```bash
+python -m pip install ./python
+./run_validation.sh
+python tools/build_release.py --json AION_SPECTRA_1.0.0rc1_BUILD.json
+python tools/release_validate.py --json AION_SPECTRA_1.0.0rc1_ARTIFACT_VALIDATION.json
+```
+
+The release package supports Python 3.11–3.13 on POSIX systems with advisory file locking. It fails closed where the required process-locking primitive is unavailable.
+
+## Request-bound certified query
+
+```python
+from aion_context import (
+    SpectraMemory,
+    certified_query,
+    create_query_request,
+    query_request_digest,
+    verify_certified_query,
+)
+
+memory = SpectraMemory("./store", autosave=False, durability_mode="epoch")
+memory.add("Quasar relay safeguards telemetry.", title="Aurora", stream="space")
+memory.flush()
+memory.build_proof_index()
+
+request = create_query_request(
+    memory,
+    ["quasar", "telemetry"],
+    operator="all",
+    filters={"stream_in": ["space"]},
+    projection="count-and-ids",
+)
+expected_request_sha256 = query_request_digest(request)  # retain out of band
+answer = certified_query(memory, request=request)
+report = verify_certified_query(
+    answer,
+    expected_request_sha256=expected_request_sha256,
+)
+assert report.ok
+```
+
+Changing any request field and recomputing unsigned result fields no longer verifies against the requester-retained digest. The result also carries an authority-signed attestation over the request, source snapshot, and deterministic result.
+
+## Authenticated portable evidence
+
+```python
+from aion_context import verify_portable_bundle
+
+bundle = memory.portable_context(
+    "Which relay safeguards telemetry?",
+    max_pages=4,
+    max_passes=1,
+    minimum_coverage=0.2,
+)
+report = verify_portable_bundle(
+    bundle,
+    expected_authority_public_key=memory.public_verification_key(),
+    expected_store_id=memory.store_identity(),
+)
+assert report.ok
+```
+
+The expected authority and store identity must come from a trusted configuration or retained genesis record, never from the bundle itself.
+
+## Policy-bound assurance
+
+```python
+from aion_context import (
+    CheckpointWitness,
+    create_assurance_envelope,
+    create_assurance_policy,
+    verify_assurance_envelope,
+)
+
+
+--- Part 2 ---
+
+witness = CheckpointWitness("./witness", "witness-1")
+policy = create_assurance_policy(
+    answer,
+    trusted_witness_keys=[witness.public_key],
+    witness_threshold=1,
+)
+receipt = witness.observe(
+    answer,
+    policy_sha256=policy["policy_sha256"],
+    challenge=policy["challenge"],
+    valid_until_ns=policy["valid_until_ns"],
+)
+envelope = create_assurance_envelope(
+    answer,
+    policy=policy,
+    witness_receipts=[receipt],
+)
+report = verify_assurance_envelope(
+    envelope,
+    expected_policy_sha256=policy["policy_sha256"],
+)
+assert report.ok
+```
+
+A positive audit threshold is rejected for a subject without a defined proof-index target. Trusted keys are decoded eagerly, and a zero-threshold object is available only through the explicitly named self-consistency envelope API.
+
+## Release contents
+
+The public runtime wheel contains only `aion_context` and its private packet-codec dependency. Historical `ogx_lab` command-line programs and benchmark entry points are excluded. The release includes normative encoding vectors, strict parser tests, adversarial trust-binding regressions, full license texts, a standard SBOM, checksums, compatibility policy, and release-gate documentation.
+
+Read `docs/SECURITY_MODEL.md`, `docs/PROTOCOL_SPEC.md`, `docs/VERIFIED_VS_ASSERTED.md`, and `docs/LIMITATIONS.md` before relying on any proof.

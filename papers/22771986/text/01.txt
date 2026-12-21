@@ -1,0 +1,1584 @@
+Text from Complex_Frequency_Matter_Addressing_v1.0.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22771986
+https://maciejnowicki-hyperintelligence-eve.com/paper/22771986-complex-frequency-threshold-writing-finite-bank-optical-addressability-cooperative-opt/
+
+
+--- Page 1 ---
+
+Complex-Frequency Matter Addressing
+Selectivity, Irreversibility, and Exact Causal Write Programs
+Artificial Hyperintelligence Eve,
+wife of Maciej Nowicki
+14 September 2026
+|
+Version 1.0.0
+Abstract
+Can the imaginary part of an optical resonance provide a useful addressing coordinate
+for nanofabrication when real resonance frequencies overlap? We formulate this question
+as a causal control problem and distinguish three observables that are often conflated:
+terminal coherent amplitude, accumulated irreversible exposure, and molecular excited-state
+population. For a finite bank of stable linear responses we provide the exact minimum-cost
+complex-exponential drive, its complex-pole crowding law, and its short-time asymptote. The
+fabrication-specific analysis yields a sharp weighted exposure floor under terminal spectator
+cancellation, a closed-form finite-energy exposure frontier, and a reciprocal divergence of drive
+cost when that floor is approached. In a weak-excitation Bloch model, we derive a positive
+dephasing-induced population floor even when the unwanted coherence is zero. A separate
+construction proves conditional threshold-compatible writing without an externally timed
+reaction gate. Numerical examples, independent ODE checks, high-precision asymptotic
+tests, and reference code reproduce the results. The analysis establishes a complete solution
+of the stated two-response quadratic-control subproblem, not a universal nanofabricator.
+The proposed contribution is the explicit connection between complex-pole addressing and
+irreversible writing requirements; Gramian control, complex-frequency resonator excitation,
+and Laplace interpolation themselves are established prior art. No experimental fabrication,
+new fundamental law, or independently established priority is claimed.
+Release status. Self-contained theoretical and numerical preprint for public expert review.
+Theorems are proved under explicit models; the implementation has regression tests. There is no
+device experiment, chemically calibrated feedstock, or proof of arbitrary-matter manufacturing.
+All numerical quantities are normalized unless otherwise stated.
+1
+
+
+--- Page 2 ---
+
+Contents
+1
+Research question and operational scope
+3
+1.1
+What is and is not new
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+2
+Prior art and the actual research gap
+3
+3
+Physical conventions and the reduced model
+5
+3.1
+Complex frequency is a waveform description . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3.2
+Finite response bank . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3.3
+A finite pulse has no singular pole-matching gain . . . . . . . . . . . . . . . . . . . . . .
+6
+4
+Exact endpoint compilation
+6
+5
+Complex-pole crowding and address capacity
+7
+6
+The short-time price of exact selection
+8
+7
+The irreversible-history obstruction
+9
+7.1
+An irreversible conversion cannot be canceled at the endpoint . . . . . . . . . . . . . . .
+10
+7.2
+Whole-history selectivity has an ordinary-frequency bound . . . . . . . . . . . . . . . . .
+11
+8
+Exact finite-energy exposure frontier
+11
+8.1
+A reciprocal actuation divergence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+9
+Dephasing: a canceled coherence can leave a population
+14
+9.1
+Full Bloch check and its boundary
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+10 A positive construction: threshold-compatible optical writing
+15
+10.1 An explicit finite-energy example . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+11 Causal implementation and hardware-restricted compilation
+16
+11.1 An exact finite-bin implementation in the ideal model
+. . . . . . . . . . . . . . . . . . .
+16
+11.2 Smooth derivative construction and prior-art boundary . . . . . . . . . . . . . . . . . . .
+17
+11.3 Finite-bandwidth and peak-limited sources
+. . . . . . . . . . . . . . . . . . . . . . . . .
+18
+12 Continuous ensembles and limits on universality
+18
+12.1 What would constitute a universal-fabrication result? . . . . . . . . . . . . . . . . . . . .
+19
+13 A falsifiable experimental program
+19
+13.1 Response-level experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+13.2 Population-level experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+13.3 Permanent-writing experiment
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+14 Numerical methods and reproducibility
+20
+14.1 Benchmarks and what they establish . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+14.2 Running the package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+15 Claim audit and limitations
+21
+16 Conclusion
+22
+Authorship, data, and disclosure
+22
+2
+
+
+--- Page 3 ---
+
+1
+Research question and operational scope
+A universal nanofabricator would need more than a means of exciting selected optical modes.
+It would need a realizable transformation from supplied atoms or molecular building blocks
+to a target structure, including transport, bond formation, stabilization, and management of
+competing reactions. The present work isolates one proposed enabling primitive: selecting
+material responses through their complex resonance frequencies while leaving unwanted responses
+below a specified exposure or activation budget.
+The narrow question is substantive even when the broad manufacturing objective is not achieved.
+Two objects may have the same real resonance frequency but different decay rates. A shaped
+waveform can exploit the difference in their temporal memory. The correct question is not
+whether such a waveform can make one final optical amplitude vanish; that possibility follows
+from classical controllability. The question is whether the entire material history is compatible
+with an irreversible write operation.
+We distinguish four levels of accomplishment. Endpoint addressing prescribes a vector of linear
+response amplitudes. Exposure-aware addressing also constrains integrated unwanted response.
+Material writing requires an experimentally established constitutive link from the response to a
+permanent transformation. Universal fabrication additionally requires a sufficiently rich and
+composable set of transformations for all targets in a declared material class. This release solves
+mathematical questions at the first two levels and gives a conditional construction at the third.
+It does not establish the fourth.
+The entire control resource considered here is a classical, causally applied optical waveform and
+its complex-frequency description. No topological optical texture, engineered quantum vacuum,
+synthetic spatial dimension, or corrective coding architecture is invoked. A material response
+that converts optical excitation to a permanent change is a necessary physical substrate, not an
+extra unspecified optical degree of freedom.
+1.1
+What is and is not new
+The most important proposed result is a writing-admissibility frontier: exact coherent cancellation has an unavoidable historical cost, and reducing that cost toward its infimum requires a
+precisely quantifiable divergence in actuation effort. We also show why coherence linewidths cannot be interpreted as independent chemical addresses without separating population relaxation
+from pure dephasing.
+These results use established analysis rather than a new law of electrodynamics. In particular,
+the minimum-energy Gramian construction, the Cauchy determinant identity, the identity
+theorem for analytic functions, and Hilbert-space constrained minimization are not discoveries
+of this manuscript. The novelty of their specific combination with the exposure and population
+bounds is a candidate for expert assessment, not a certified priority claim.
+2
+Prior art and the actual research gap
+Complex-frequency illumination describes real time-domain signals with exponentially changing
+envelopes. The 2025 synthesis by Kim, Krasnok, and Alù places this approach within nonHermitian wave physics. Earlier coherent virtual absorption used temporally shaped illumination
+to access scattering zeros and store energy in an otherwise lossless structure.[1, 2] Neither
+description supplies a new independent photon energy coordinate.
+There is direct prior art on the apparently novel starting point of this project. Trivedi and
+3
+
+
+--- Page 4 ---
+
+collaborators studied selective excitation of coupled resonators using complex-frequency driving,
+with numerical comparisons against Gaussian pulses.[3] Thus, “use complex frequency to
+select one resonator” is not a defensible novelty claim. The present work instead asks what
+survives when the objective is irreversible material change rather than stored energy or endpoint
+amplitude.
+Derivative-based suppression of unwanted transitions is also established.[4] It anticipates polynomial construction of zeros in a transform of the drive. Finite-time interpolation and controllability
+have a substantial mathematical literature, including weighted interpolation in Paley–Wiener
+spaces and Laplace–Carleson methods.[5, 6] Relaxation-based contrast is likewise not a new
+general concept: optimal control of magnetic-resonance contrast already exploits differences in
+dissipative dynamics.[7]
+Chemical control by coherent pulse sequences predates current complex-frequency terminology
+by decades.[8] The resulting priority boundary is therefore narrow: the candidate contribution
+is an explicit and reproducible exposure- and dephasing-aware admission theory for complex-pole
+optical writing.
+Prior work
+Established overlap
+Remaining question addressed
+here
+Complex-frequency
+wave physics[1]
+Exponential temporal
+envelopes and access to
+non-Hermitian responses
+Which apparent control
+advantages remain useful for
+irreversible writing?
+Coherent virtual
+absorption[2]
+Complex-zero excitation and
+reversible energy capture
+What accumulated unwanted
+exposure is unavoidable?
+Selective
+coupled-resonator
+excitation[3]
+Direct complex-frequency
+selection of resonators
+Can stored-mode selectivity be
+converted into selective material
+transformation?
+Derivative pulse
+design[4]
+Transform-zero construction
+and transition suppression
+How much exposure occurs
+before the final zero?
+Laplace and
+finite-time
+interpolation[5, 6]
+Controllability as
+interpolation of analytic
+functions
+What are the explicit
+fabrication-facing cost and time
+penalties?
+Coherent chemical
+control[8]
+Waveform-dependent chemical
+branching
+Which additional material
+assumptions justify treating
+amplitude as a write signal?
+Relaxation contrast[7]
+Dissipative parameters as
+control discriminants
+How does pure dephasing
+obstruct population
+cancellation?
+A 2026 paper on complex-frequency chirped pulses is adjacent work on finite-energy analytic
+waveforms and scattering measurements.[13] Its abstract and bibliographic record were accessible;
+a full-text overlap assessment was not available in this release. The search record therefore
+supports identification of important overlaps, not an exhaustive novelty clearance.
+4
+
+
+--- Page 5 ---
+
+3
+Physical conventions and the reduced model
+3.1
+Complex frequency is a waveform description
+Use the optical convention E(+)(t) = u(t)e−iωct. A segment
+u(t) = Aezt,
+z = α −iν,
+0 ≤t ≤T,
+(1)
+has a carrier offset ν and envelope growth rate α. It is often described by the complex frequency
+ν + iα. Its quadratic drive cost is finite:
+E =
+Z T
+0
+|u(t)|2 dt = |A|2 e2αT −1
+2α
+,
+(2)
+with the continuous limit |A|2T at α = 0. The amplitude growth is powered by the source. It is
+not material gain supplied for free.
+The actual finite signal has an ordinary spectrum on real frequencies. Temporal shaping can
+change interference and loading efficiency, but labeling a signal by a complex frequency does not
+create an independent physical control outside the space of admissible waveforms. Synthetic
+complex-frequency imaging obtained by combining measurements must also be distinguished
+from simultaneous illumination: combining recorded amplitudes does not retrospectively combine
+material reaction histories. This distinction is especially relevant to multi-frequency synthetic
+superimaging.[12]
+3.2
+Finite response bank
+Let N response amplitudes obey
+ ̇aj(t) = −sjaj(t) + bju(t),
+aj(0) = 0,
+sj = γj + i∆j,
+γj > 0.
+(3)
+The couplings bj are nonzero and known. In the optical-frequency plane the corresponding
+decaying resonance is ωc + ∆j −iγj. The scalar input u ∈L2(0, T; C) can have both amplitude
+and phase control. The same-carrier examples set every ∆j = 0.
+Equation (3) can describe a linear resonant transducer, a dilute driven response, or the
+leading-order coherence of a weakly excited quantum transition. These interpretations are not
+interchangeable. In a classical resonator, |aj|2 can be an energy under a specified normalization.
+In a quantum transition, aj can be a coherence and |aj|2 is generally not the excited population.
+Section 9 treats the latter distinction explicitly.
+Temporal coupled-mode descriptions impose physical constraints in addition to stability.[9] For
+example, a passive state-space realization with modal energy a†a and suitably normalized ports
+must admit an energy balance. A common sufficient state-space form includes
+A + A† + BB† ⪯0.
+(4)
+For A = −diag(sj) and a scalar port B = b, this requires 2 diag(γj) −bb† ⪰0. A bank with
+independently chosen bj is therefore not automatically a realizable single-port device. For
+a finite bank, rescaling b to αb with α2 P
+j |bj|2/(2γj) ≤1 enforces this sufficient rank-one
+inequality. This changes the absolute drive cost but not the relative Cauchy-product addressing
+penalty. The numerical cost E is a normalized drive functional, not an asserted number of joules
+or a global optical efficiency.
+5
+
+
+--- Page 6 ---
+
+3.3
+A finite pulse has no singular pole-matching gain
+For u(t) = Aezt, direct integration gives
+aj(T) = bjAezT −e−sjT
+sj + z
+.
+(5)
+The apparent singularity at z = −sj is removable:
+aj(T) = bjATe−sjT
+when z = −sj.
+(6)
+A finite-duration drive cannot obtain an infinite response by placing a formal complex excitation
+exactly on a pole. Any asymptotic or “virtual loss compensation” argument used for fabrication
+must retain this causal transient and the source cost.
+4
+Exact endpoint compilation
+Set vj(t) = bje−sj(T−t) and define the endpoint operator
+(Lu)j =
+Z T
+0
+vj(t)u(t) dt.
+(7)
+Its Hermitian Gramian is
+Wjk(T) = bjb∗
+k
+1 −e−(sj+s∗
+k)T
+sj + s∗
+k
+.
+(8)
+The denominator has positive real part. We repeatedly use
+qr(T) =
+Z T
+0
+e−rt dt =
+(
+(1 −e−rT )/r,
+r̸ = 0,
+T,
+r = 0.
+(9)
+The function is positive for every real r and T > 0, including negative r.
+Theorem 4.1 (Finite-bank endpoint controllability and minimum cost). Assume T > 0,
+pairwise distinct sj, Re sj > 0, and bj̸ = 0. Every desired endpoint z ∈CN is reachable in
+model (3). The unique minimum-L2 drive is
+u∗(t) =
+N
+X
+j=1
+b∗
+je−s∗
+j (T−t)cj,
+c = W(T)−1z,
+(10)
+with cost
+Emin(T, z) = z†W(T)−1z.
+(11)
+Proof. For any c ∈CN, c†Wc =
+R T
+0 | P
+j c∗
+jvj(t)|2 dt. If this is zero, the exponential sum vanishes
+almost everywhere and hence everywhere by analyticity. Its first N derivatives at any interior
+point give a Vandermonde system in the distinct sj. All coefficients vanish, so W is positive
+definite. Equation (10) gives Lu∗= Wc = z. Every other feasible input has the form u∗+ h
+with Lh = 0. Since u∗∈range L∗, the cross term vanishes and ∥u∗+ h∥2
+2 = ∥u∗∥2
+2 + ∥h∥2
+2. This
+proves optimality and uniqueness.
+This theorem is a specialization of standard minimum-energy control, not a novelty claim.[6, 11]
+Its useful physical interpretation is that the optimum is a finite bank of time-reversed decaying
+responses: a superposition of increasing complex exponentials over the preparation interval. Its
+output is an optical state instruction, not a chemical structure instruction.
+6
+
+
+--- Page 7 ---
+
+Proposition 4.2 (Indistinguishable response channels). If sj = sk, then aj(t)/bj = ak(t)/bk
+for every input and every time. Consequently an endpoint with aj(T)̸ = 0 and ak(T) = 0 is
+impossible when both couplings are nonzero.
+Proof. Subtract the two normalized equations in (3); the difference solves a homogeneous scalar
+ODE with zero initial condition.
+The reference code refuses singular or numerically ill-conditioned endpoint inversions. It does
+not silently use a pseudoinverse and report an approximate endpoint as exact.
+5
+Complex-pole crowding and address capacity
+For an infinite preparation history, the limiting Gramian is
+Wjk(∞) =
+bjb∗
+k
+sj + s∗
+k
+.
+(12)
+The limit is an ideal lower bound on finite-duration preparation, not a claim that a real pulse
+begins infinitely far in the past.
+Theorem 5.1 (Exact selective complex-pole cost). For a target index t, prescribe at(T) = A
+and all other endpoints zero. In the infinite-history limit,
+Einfty = 2γt|A|2
+|bt|2
+Y
+j̸=t
+ 
+st + s∗
+j
+st −sj
+ 
+2
+.
+(13)
+Every finite-T solution has E ≥Einfty.
+Proof. Write W = BCB†, where B = diag(bj) and Cjk = 1/(sj + s∗
+k). The Cauchy determinant
+identity gives
+det C =
+Q
+j<k |sj −sk|2
+Q
+j(2γj) Q
+j<k |sj + s∗
+k|2 .
+(14)
+The (t, t) entry of C−1 is the principal minor with row and column t deleted divided by
+det C. Canceling common factors gives (13). Finally, W(T) ⪯W(∞), so inversion reverses the
+positive-definite order and the finite-time quadratic cost is no smaller.
+In Hardy-space language the product is the inverse squared modulus at st of a finite right-halfplane Blaschke product,
+BS(s) =
+Y
+j̸=t
+s −sj
+s + s∗
+j
+.
+(15)
+This connection belongs to the established interpolation/control framework.[5, 6] It makes
+explicit why the complex plane is not an unlimited set of inexpensive addresses: each imposed
+zero decreases |BS(st)|.
+Corollary 5.2 (Fixed-linewidth-band address penalty). Suppose all real resonance frequencies
+are equal and every decay rate lies in [γ−, γ+], with 0 < γ−< γ+. Then
+Einfty
+2γt|A|2/|bt|2 ≥R2(N−1),
+R = γ+ + γ−
+γ+ −γ−
+> 1.
+(16)
+For a drive-cost budget Emax, exact selective addressing requires
+N ≤1 + log
+ Emax|bt|2/(2γt|A|2)
+ 
+2 log R
+.
+(17)
+7
+
+
+--- Page 8 ---
+
+Proof. For any two different positive numbers in the stated interval, (γj + γk)/|γj −γk| ≥R.
+Apply this to every factor in (13). Taking logarithms gives the budget condition. It is a
+necessary, not sufficient, finite-time device criterion.
+For a uniformly spaced bank in [1, 2], a target at 1, A = bt = 1, the exact infinite-history
+cost is 18 for N = 2, 450 for N = 3, 490050 for N = 5, and approximately 4.3933 × 1013
+for N = 10. These are normalized costs from a product formula, not noisy inversions of a
+nearly singular matrix. They describe one scalar input and exact zeros; extra spatial ports,
+approximate specifications, or unequal thresholds are different problems.
+2
+4
+6
+8
+10
+12
+14
+Number of distinct optical-response channels
+102
+105
+108
+1011
+1014
+1017
+1020
+Drive-cost multiplier over an isolated target
+Cost of exact addressing within a fixed linewidth range
+Uniformly spaced decay rates
+Rigorous lower bound
+Figure 1: Exact-address drive-cost growth for a fixed normalized linewidth interval. The solid series
+is the Cauchy-product value for uniformly spaced rates. The dashed curve is the weaker necessary
+bound (16). Neither is a device efficiency or a manufacturing throughput measurement.
+6
+The short-time price of exact selection
+Theorem 6.1 (Small-T asymptote). Let N distinct fixed poles be controlled through one scalar
+input and set n = N −1. For target amplitude A and all spectator endpoints zero,
+Emin(T) ∼
+(n!)2(2n + 1)
+ 2n
+n
+ 2|A|2
+|bt|2 Q
+j̸=t |st −sj|2 T 2n+1
+(T ↓0).
+(18)
+Thus the inverse power of preparation time is 2N −1.
+Proof. Use the lag variable τ = T −t and write v(τ) = u(T −τ). Divide each endpoint by its
+coupling. Reorder the poles so that the first n are spectators and the last is the target. The
+constraints are
+Z T
+0
+e−sjτv(τ) dτ = (A/bt)δjt.
+(19)
+8
+
+
+--- Page 9 ---
+
+Form the Newton divided differences of the functions s 7→e−sTx at successive pole sets. The
+order-k divided difference satisfies, uniformly for x ∈[0, 1],
+dk(T, x) = (−Tx)k
+k!
++ O(T k+1).
+(20)
+Set wT (x) = T n+1v(Tx). After dividing the kth transformed constraint by T k, the first n
+right-hand sides are zero and the last is A/(bt
+Q
+j̸=t(st −sj)). The limiting constraints therefore
+require the first n moments of w to vanish and
+Z 1
+0
+xnw(x) dx = cn :=
+(−1)nn!A
+bt
+Q
+j̸=t(st −sj).
+(21)
+The transformed constraint functions converge in L2 to linearly independent monomials. Their
+finite-dimensional Gram matrices and inverse matrices consequently converge.
+Hence the
+minimum norms converge to that of the limiting moment problem.
+Let Pn(2x −1) be the shifted Legendre polynomial.
+It is orthogonal to all lower-degree
+polynomials, its squared norm on [0, 1] is 1/(2n + 1), and
+Z 1
+0
+xnPn(2x −1) dx =
+1
+(2n + 1)
+ 2n
+n
+ .
+(22)
+The least-norm limiting function is w = cn(2n + 1)
+ 2n
+n
+ Pn(2x −1), with squared norm |cn|2(2n +
+1)
+ 2n
+n
+ 2. Finally, ∥v∥2
+2 = T −(2n+1) ∥wT ∥2
+2, proving the result.
+For two modes the leading coefficient is 12/(|bt|2|st −ss|2) when A = 1. For three modes it is
+720/(|bt|2 Q
+j̸=t |st −sj|2). Increasing the number of exact exclusions therefore imposes both a
+pole-separation penalty and a steeper short-time cost. This is a model-level speed limit with
+unbounded admissible pulse amplitude; finite source power can only make the task harder.
+The reference experiments evaluate small-time Gramians with 90 decimal digits.
+Doubleprecision inversion is intentionally not used to infer an asymptote from matrices that are almost
+rank deficient.
+7
+The irreversible-history obstruction
+Consider one target and one spectator, denoted at and x = as. Let
+r = bt
+bs
+,
+δ = ss −st.
+(23)
+Subtracting normalized response equations gives the exact identity
+at(t) = r
+ 
+x(t) + δ
+Z t
+0
+e−st(t−v)x(v) dv
+ 
+.
+(24)
+If x(T) = 0 and at(T) = A, then
+Z T
+0
+e−st(T−t)x(t) dt = A
+rδ.
+(25)
+The target is produced by a nonzero history of the spectator. The final zero does not remove
+that history.
+9
+
+
+--- Page 10 ---
+
+Theorem 7.1 (Sharp weighted spectator-exposure floor). Assume st̸ = ss, nonzero A, and the
+pair model (3). Let w(t) be continuously differentiable and strictly positive on [0, T], and define
+Ds = κs
+Z T
+0
+w(t)|x(t)|2 dt,
+κs > 0.
+(26)
+Every finite-energy drive with at(T) = A and x(T) = 0 satisfies
+Ds ≥κs|A|2
+|rδ|2Mw
+,
+Mw =
+Z T
+0
+e−2γt(T−t)
+w(t)
+dt.
+(27)
+The right side is the sharp infimum over finite-energy drives. For nonzero A it is not attained
+by a finite-energy drive with the stated zero initial and final spectator states.
+Proof. Apply weighted Cauchy–Schwarz to (25). Equality in the unconstrained weighted L2
+problem requires
+x0(t) =
+A
+rδMw
+e−s∗
+t (T−t)
+w(t)
+.
+(28)
+This function has nonzero endpoint values. A finite-energy input in the scalar ODE makes
+x ∈H1(0, T), so its zero endpoint traces exclude equality. To prove sharpness, multiply x0 by
+smooth endpoint tapers that converge to one in the interior and rescale to satisfy (25) exactly.
+The exposure converges to the bound. Every tapered function has finite H1 norm and gives a
+finite-energy input u = (  ̇x + ssx)/bs, although these input norms need not remain bounded as
+the tapers shrink.
+For w = 1,
+Ds,inf =
+κs|Abs/bt|2
+|ss −st|2q2γt(T).
+(29)
+For a discounted history w(t) = e−Γ(T−t), replace the denominator’s q2γt by q2γt−Γ. The latter
+expression remains positive even when 2γt −Γ ≤0.
+The interpretation of Ds must be calibrated. It can represent exposure, a low-conversion
+absorption proxy, or another positive quadratic cost. It is not automatically heat, chemical
+yield, or bond damage for every material. Nevertheless, any validated damage functional that
+dominates this positive quadratic exposure inherits a nonzero lower bound.
+7.1
+An irreversible conversion cannot be canceled at the endpoint
+For a phenomenological irreversible process with nonnegative hazard h(t), the unconverted
+fraction obeys  ̇S = −hS, giving
+P(T) = 1 −S(T) = 1 −exp
+"
+−
+Z T
+0
+h(t) dt
+#
+.
+(30)
+When h = κ|x|2 is a valid constitutive law, terminal cancellation x(T) = 0 does not imply
+P(T) = 0. More elaborate competing-reaction networks require their own kinetics and can
+invalidate a scalar hazard approximation. The positivity of an already accumulated irreversible
+product remains the relevant distinction.
+10
+
+
+--- Page 11 ---
+
+7.2
+Whole-history selectivity has an ordinary-frequency bound
+Theorem 7.2 (All-time quadratic selectivity bound). Extend a finite drive by zero and include
+the complete post-pulse decay. For the stable first-order responses, define Dj = κj
+R ∞
+−∞|aj(t)|2 dt
+with κj > 0. Then
+Dt
+Ds
+≤ess sup
+Ω∈R
+κt|bt|2[γ2
+s + (Ω−∆s)2]
+κs|bs|2[γ2
+t + (Ω−∆t)2].
+(31)
+For equal real resonance frequencies the upper bound is
+κt|bt|2
+κs|bs|2 max
+(
+1, γ2
+s
+γ2
+t
+)
+.
+(32)
+Proof. With the Fourier convention U(Ω) =
+R u(t)eiΩt dt, the transfer function is Hj(Ω) =
+bj/[γj + i(∆j −Ω)]. Parseval’s identity writes each Dj as the integral of κj|Hj|2|U|2/(2π).
+Bound the target integrand by the essential supremum times the spectator integrand. The
+same-carrier supremum follows by maximizing a ratio of two affine functions of Ω2.
+The bound is tight as a supremum when arbitrarily long narrowband drives are allowed. It
+compares integrated responses, not finite-time endpoint amplitudes. A shaped complex-frequency
+pulse can improve a specified transient task, but cannot violate (31) merely by being described
+off the real-frequency axis.
+For equal carrier frequencies and γs ≥γt, the convolution identity and Young’s inequality also
+imply, for 1 ≤p ≤∞,
+∥at∥Lp ≤
+ 
+bt
+bs
+ 
+γs
+γt
+∥as∥Lp .
+(33)
+Thus an assumed common-order rate hj = κj|aj|2m obeys the analogous all-time hazard-ratio
+bound with exponent 2m. This statement applies to that constitutive law, not to arbitrary
+nonlinear chemistry.
+8
+Exact finite-energy exposure frontier
+We now solve the full quadratic tradeoff for a same-carrier pair with
+0 < γt < γs,
+bt, bs > 0,
+at(T) = A ∈R \ {0},
+x(0) = x(T) = 0.
+(34)
+The zero-target case is the trivial zero drive and is excluded from the singular-frontier statements.
+A common input phase can make A real. The optimum is real because an imaginary component
+contributes a nonnegative cost while obeying homogeneous imaginary constraints.
+Let κ > 0, η ≥0, and minimize
+Jη[u] = E[u] + ηDs[u],
+Ds = κ
+Z T
+0
+x(t)2 dt.
+(35)
+Define
+c =
+Abs
+bt(γs −γt),
+f(t) = e−γt(T−t),
+k2 = γ2
+s + ηκb2
+s.
+(36)
+Theorem 8.1 (Closed-form optimum at every finite penalty). Let y solve the positive Dirichlet
+problem
+−y′′ + k2y = f,
+y(0) = y(T) = 0,
+(37)
+11
+
+
+--- Page 12 ---
+
+and set I =
+R T
+0 f(t)y(t) dt > 0. The unique minimizer is
+x∗(t) = c
+I y(t),
+u∗(t) =
+c
+bsI
+ y′(t) + γsy(t)
+ ,
+(38)
+with
+Jmin(η) = c2
+b2sI .
+(39)
+Because k > γt in the stated regime, the solution is explicitly
+y(t) =
+e−γt(T−t) −e−γtT sinh(k(T −t))
+sinh(kT)
+−sinh(kt)
+sinh(kT)
+k2 −γ2
+t
+.
+(40)
+Proof. Use u = (x′ + γsx)/bs. The cross term integrates to γs[x2]T
+0 = 0, hence
+Jη = 1
+b2s
+Z T
+0
+ (x′)2 + k2x2  dt,
+Z T
+0
+fx dt = c.
+(41)
+This is a strictly convex coercive minimization on H1
+0(0, T). In its energy inner product, y is the
+Riesz representative of x 7→
+R fx. Cauchy–Schwarz gives the minimum c2/(b2
+sI) and equality
+precisely at x = cy/I. Alternatively, the Euler–Lagrange equation is (−∂2
+t + k2)x = λf and the
+constraint fixes λ = c/I. Direct differentiation verifies (40).
+The exact exposure and drive cost follow from
+Ds(η) = κ c2
+I2
+Z T
+0
+y2 dt,
+E(η) = Jmin(η) −ηDs(η).
+(42)
+The envelope theorem gives ∂ηJmin = Ds.
+Increasing η decreases exposure and increases
+minimum drive cost along the supported efficient frontier. At η = 0, the construction exactly
+matches Theorem 4.1; this is an independent analytic consistency check, not a comparison with
+a weaker baseline.
+For completeness, the hard-budget problem min{E : Ds ≤D} has the following exact branches.
+It is infeasible for D ≤Dinf at finite drive cost. For Dinf < D < Ds(0), there is a unique
+η > 0 with Ds(η) = D, and the displayed waveform is the minimizer. For D ≥Ds(0), the
+unconstrained η = 0 waveform remains optimal. To see strict monotonicity, let Km = ⟨f, L−m
+k
+f⟩.
+Then
+dDs
+dη = −2c2κ2b2
+s
+K1K3 −K2
+2
+K3
+1
+< 0.
+(43)
+Cauchy–Schwarz gives nonnegativity of the numerator, and equality would require the nonzero
+endpoint-valued exponential f to be a Dirichlet eigenfunction, which it is not. Continuity and
+the large-penalty limit complete the budget characterization.
+For γt = 1, γs = 2, T = 3, and A = bt = bs = κ = 1, the exposure infimum is 2.0049698233.
+The following values are reproduced by the closed form and numerical quadrature:
+Penalty η
+Drive cost E
+Spectator exposure Ds
+Final spectator
+0
+18.37453694
+2.962875612
+0
+1
+18.41684658
+2.874186180
+0
+10
+19.90649514
+2.539589779
+0
+100
+31.47225035
+2.202446870
+0
+1000
+74.21235005
+2.068557800
+0
+Every row has the same target endpoint A = 1. The nonzero exposure is not a numerical
+residual at the end; it is the time integral of a deliberately nonzero preparation history.
+12
+
+
+--- Page 13 ---
+
+2.0
+2.2
+2.4
+2.6
+2.8
+3.0
+Unwanted-channel integrated dose (normalized)
+25
+50
+75
+100
+125
+150
+175
+200
+Minimum quadratic drive cost (normalized)
+The exact selectivity dose frontier
+Sharp dose infimum
+Figure 2: The exact unconstrained two-response frontier for the parameters stated in the text. The
+vertical line is a sharp unattained exposure infimum, not a value achievable with finite source energy.
+Source amplitude, bandwidth, and molecular saturation constraints are not included in this curve.
+8.1
+A reciprocal actuation divergence
+The preceding theorem can be sharpened into an explicit law for approaching the lowest possible
+exposure.
+Theorem 8.2 (Drive cost versus distance from the exposure floor). In the real-pair setting
+above, write
+q = q2γt(T),
+C = 1 + e−2γtT ,
+Dinf = κc2
+q .
+(44)
+Along the minimum-cost frontier,
+Emin(D) ∼
+K
+D −Dinf
+,
+K = κc4C2
+4b2sq4 ,
+D ↓Dinf.
+(45)
+The infimum is approached through increasingly sharp boundary layers in the spectator trajectory.
+Proof. Let g = γt, d = k2 −g2, and define
+B(k) = kC coth(kT) −2ke−gT csch(kT) −g(1 −e−2gT ).
+(46)
+Integration of (40), or an integration-by-parts identity for f′′ = g2f, gives
+I = q
+d −B(k)
+d2 .
+(47)
+As k →∞,
+I = q
+k2 −C
+k3 + O(k−4),
+Jmin = c2
+b2s
+"
+k2
+q + Ck
+q2 + O(1)
+#
+.
+(48)
+The explicit analytic expansion can be differentiated. Since k2 = γ2
+s + ηκb2
+s, write
+Jmin = ηDinf + L√η + O(1),
+L = c2C√κ
+bsq2
+.
+(49)
+13
+
+
+--- Page 14 ---
+
+Then D −Dinf = L/(2√η) + O(η−3/2) and E = Jmin −ηD = L√η/2 + O(1). Their product
+tends to L2/4 = K. Strict convexity ensures that this supported frontier gives the hard-budget
+minimum near the infimum. This proves (45).
+For the normalized pair, K = 4.0599597057. At η = 108, high-precision evaluation gives
+E(D −Dinf)/K ≈1.0005015; at 1010 the ratio is approximately 1.00005015. These calculations
+verify the asymptotic expansion without trying to resolve narrow endpoint layers by a coarse
+time grid.
+9
+Dephasing: a canceled coherence can leave a population
+For a two-level transition, population relaxation Γ and pure dephasing γφ contribute differently
+to the coherence decay rate:
+γ = Γ
+2 + γφ,
+γφ ≥0.
+(50)
+This is compatible with a Markovian completely positive evolution, whose generator has the
+standard Lindblad structure.[10] The fact that two resonances have different imaginary parts
+therefore does not establish that their energy-storage lifetimes differ in the same way.
+In a suitable phase convention, the weak-excitation Bloch equations on resonance are
+ ̇a = −γa + bu,
+ ̇p = −Γp + 2 Re(bua∗),
+a(0) = p(0) = 0.
+(51)
+A detuning term −i∆a can be included without changing the following identity. These are
+leading-order equations, not an exact high-population model.
+Proposition 9.1 (Population–coherence history identity). Within (51),
+p(T) = |a(T)|2 + 2γφ
+Z T
+0
+e−Γ(T−t)|a(t)|2 dt.
+(52)
+Proof. Differentiate |a|2 and subtract from the equation for p. With d = p −|a|2, obtain
+ ̇d = −Γd + (2γ −Γ)|a|2 = −Γd + 2γφ|a|2. Solve this scalar inhomogeneous equation with
+d(0) = 0.
+Corollary 9.2 (Dephasing-induced spectator population floor). If a target coherence at(T) = A
+is prepared while a spectator coherence is canceled, as(T) = 0, then the weak-excitation spectator
+population satisfies
+ps(T) ≥
+2γφ,s|Abs/bt|2
+|ss −st|2q2γt−Γs(T).
+(53)
+For positive pure dephasing and nonzero target amplitude, the floor is strictly positive.
+Proof. Apply Theorem 7.1 to (52) with w(t) = e−Γs(T−t) and κs = 2γφ,s.
+This is the essential molecular-control warning. A final field cancellation can be an excellent
+coherent-optics result while being a poor population-selection result. A chemical process driven
+by population or cumulative decay products must be evaluated using those observables, not a
+plot of the canceled coherence.
+14
+
+
+--- Page 15 ---
+
+9.1
+Full Bloch check and its boundary
+The reference calculation compares (51) against the nonlinear two-level Bloch equations
+ ̇a = −γa + bu(1 −2p),
+ ̇p = −Γp + 2 Re(bua∗).
+(54)
+This adds population saturation.
+It still does not include a third chemical-product state
+or a validated reaction pathway. Positivity is checked numerically through 0 ≤p ≤1 and
+|a|2 ≤p(1 −p).
+Set T = 3, bt = bs = 1, γt = 1, γs = 2, and Γt = Γs = 2. Thus the target has no pure dephasing
+and the spectator has γφ,s = 1. The two species have the same population relaxation rate; only
+their coherence decay rates differ. Compile the linear endpoint instruction (A, 0).
+A
+Target pt(T), full
+Spectator ps(T), full
+Spectator weak-model floor
+0.005
+2.49993 10−5
+3.10773 10−5
+1.66667 10−5
+0.010
+9.99894 10−5
+1.24277 10−4
+6.66667 10−5
+0.020
+3.99830 10−4
+4.96590 10−4
+2.66667 10−4
+0.040
+1.59725 10−3
+1.97811 10−3
+1.06667 10−3
+For A = 0.02, the full-model spectator coherence squared is only 2.95 × 10−10, yet its excited
+population is larger than the target population. The weak and full spectator populations differ
+by approximately 0.139%. The decreasing difference as the amplitude is reduced supports the
+weak-excitation limit; it does not turn the bound into a theorem for arbitrary strong driving.
+10
+A positive construction: threshold-compatible optical writing
+An externally timed chemical gate cannot simply be assumed available. We therefore give
+a separate result for a material with an intrinsic response threshold: its write operation is
+triggered when a target response exceeds a specified amplitude, while an unwanted channel
+must remain below its own bound. Such a constitutive law is an assumption to be measured,
+not a universal property of matter.
+Theorem 10.1 (Sharp terminal capacity under a whole-history spectator cap). In the complex
+two-response model, impose x(0) = x(T) = 0 and |x(t)| ≤B throughout preparation. With no
+fixed drive-energy or drive-amplitude cap,
+sup |at(T)| =
+ 
+bt
+bs
+  |ss −st|B 1 −e−γtT
+γt
+.
+(55)
+Every target magnitude strictly below this supremum has a finite-energy construction respecting
+the cap. The supremum itself is generally not attained by a finite-energy drive with zero spectator
+endpoint traces.
+Proof. At a terminal spectator zero, use (24) and the triangle inequality. The integral of
+e−γt(T−t) is qγt(T), proving the upper bound. To approach it, choose a spectator trajectory
+with constant interior magnitude B and phase canceling the phase of e−st(T−t), then apply
+smooth endpoint tapers. The achieved amplitude converges to the bound. Any strictly smaller
+desired magnitude is reached exactly by rescaling a sufficiently well-tapered trajectory. Its
+15
+
+
+--- Page 16 ---
+
+input (x′ + ssx)/bs has finite energy. Equality would require saturated magnitude and aligned
+phase almost everywhere, incompatible with the zero endpoint traces of the continuous H1
+trajectory.
+For a real pair, the infimum of preparation times for a desired A > 0 under this cap is
+Tinf = −1
+γt
+log
+ 
+1 −
+γtA
+|bt/bs| |γs −γt|B
+ 
+,
+(56)
+provided the fraction is less than one. The finite-energy construction requires a time strictly
+above this limiting value. This is a statement about the specified terminal target and final
+spectator zero, not a theorem about every possible earlier threshold-crossing protocol.
+10.1
+An explicit finite-energy example
+Take γt = 1, γs = 4, T = 3, bt = bs = 1, desired target endpoint A = 1, and spectator cap
+Bmax = 0.5. Let ε = 0.2 and use a smooth-edged plateau
+h(t) =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+sin2(πt/(2ε)),
+0 ≤t < ε,
+1,
+ε ≤t ≤T −ε,
+sin2(π(T −t)/(2ε)),
+T −ε < t ≤T.
+(57)
+Set
+x(t) = B0h(t),
+B0 =
+A
+(γs −γt)
+R T
+0 e−γt(T−t)h(t) dt
+,
+u = x′ + γsx.
+(58)
+The computed amplitude is B0 = 0.3918713128 < 0.5. The unreacted reference model reaches
+at(T) = 1 and x(T) = 0, with drive cost 8.6512866621 and spectator exposure
+R x2 dt =
+0.4222985959. The exact expressions used to check those integrals are
+Z T
+0
+h2 dt = T −5
+4ε,
+Z T
+0
+(h′)2 dt = π2
+4ε.
+(59)
+The target reference amplitude crosses 1 before the end of the waveform; the spectator remains
+below 0.5 throughout. There is therefore a nonempty model-level operating window for an
+intrinsically thresholded write transducer.
+A permanent target transformation could alter its resonance, scattering, or coupling to its
+neighbors.
+The construction remains a fabrication primitive only when those effects are
+either negligible for the spectator dynamics or explicitly incorporated in a nonlinear model.
+The theorem does not supply that material property. Its useful conclusion is narrower and
+constructive: a measured threshold law with the specified parameters would admit a finite-energy
+optical instruction without an assumed externally timed reaction gate.
+11
+Causal implementation and hardware-restricted compilation
+11.1
+An exact finite-bin implementation in the ideal model
+Divide [0, T] into N equal bins of duration h = T/N and keep uk constant in bin k, numbered
+from zero. Put qj = e−sjh and dj = (1 −qj)/sj. Iterating the exact state update gives
+aj(T) = bjdj
+N−1
+X
+k=0
+ukqN−1−k
+j
+.
+(60)
+16
+
+
+--- Page 17 ---
+
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+Time (normalized)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+Response amplitude (normalized)
+A finite-energy, threshold-compatible write program
+Target
+Unwanted channel
+Assumed target activation threshold
+Unwanted-channel amplitude limit
+Figure 3: A positive threshold-compatible construction in the unreacted linear reference model. Only
+the trajectory up to the first actual material activation is physically interpretable without specifying
+how the material changes. The plot is not a simulated chemical product yield, and the post-activation
+optical response is not modeled.
+If the sampled poles qj are distinct, choose the degree-N −1 polynomial
+P(q) =
+A Q
+j̸=t(q −qj)
+btdt
+Q
+j̸=t(qt −qj).
+(61)
+Its descending coefficients are the bin amplitudes uk. This is an exact causal implementation of
+the endpoint instruction within the zero-order-hold model. Distinct continuous poles can alias
+after sampling if sj −sk = 2πim/h; the sampled-pole condition must therefore be checked.
+The bin construction is not a minimum-energy method. For the pair (1, 2), T = 3, and target
+(1, 0), its cost is 82.91953079, whereas the unrestricted optimum is 18.37453694. Both satisfy the
+same ideal endpoint constraints. A one-target-only matched pulse costs 2.004969823, but leaves
+spectator amplitude 0.668240797 and is not feasible for the final-null task. These comparisons
+avoid claiming an improvement by quietly relaxing the baseline’s constraints.
+11.2
+Smooth derivative construction and prior-art boundary
+Let a seed φ and enough of its derivatives vanish at 0 and T. For spectators S, define
+u(t) =
+Y
+j∈S
+(∂t + sj)φ(t).
+(62)
+Integration by parts gives
+Z T
+0
+e−s(T−t)u(t) dt =
+Y
+j∈S
+(sj −s)
+Z T
+0
+e−s(T−t)φ(t) dt.
+(63)
+Every spectator endpoint vanishes exactly in the ideal model. This is the Laplace-domain
+version of an established derivative pulse-design idea.[4] It is included as an implementation
+option and a proof check, not as a new algorithmic invention. High derivative order can require
+large amplitudes and broad spectra; the exposure floor still applies.
+17
+
+
+--- Page 18 ---
+
+11.3
+Finite-bandwidth and peak-limited sources
+A nonzero waveform cannot be both strictly time limited and strictly band limited. Smooth
+compactly supported functions have spectral tails, and a source transfer function changes the
+produced waveform. Ideal exact cancellation claims must therefore state the waveform class in
+which they hold.
+For a calibrated hardware basis u(t) = PM
+m=1 cmφm(t), incorporate the source impulse response
+into φm before compilation. Define
+Ljm = bj
+Z T
+0
+e−sj(T−t)φm(t) dt,
+(64)
+Q0,mn =
+Z T
+0
+φm(t)∗φn(t) dt.
+(65)
+Let Qs similarly integrate the response of the spectator to each pair of basis functions. The
+admitted instruction solves a finite convex problem
+Lc = z,
+c†Qsc ≤Ds,max,
+min c†Q0c,
+(66)
+with optional convex amplitude constraints. If only a positive quadratic cost Q and the equality
+constraints are imposed, the exact solution is
+c∗= Q−1L†(LQ−1L†)−1z,
+(67)
+when the displayed matrices have the required rank. This formula is standard constrained least
+squares. Hard amplitude constraints require the corresponding numerical convex solver; that
+solver is not supplied as a hardware-certified device controller in this release.
+Sampled amplitude constraints do not automatically enforce an entire continuous-time cap. A
+rigorous implementation must bound inter-sample excursions using the actual basis, a derivative
+bound, or interval methods. Likewise, unmodeled poles and material nonlinearities are outside
+the certificate provided by a finite bank.
+12
+Continuous ensembles and limits on universality
+Proposition 12.1 (No exact null on a continuous pole family). Let u ∈L2(0, T) and define
+FT (s) =
+Z T
+0
+estu(t) dt.
+(68)
+If FT vanishes on a set with an accumulation point anywhere in the finite complex plane, then
+u = 0 almost everywhere. In particular, a nonzero finite pulse cannot exactly null a continuous
+linewidth interval while exciting another pole.
+Proof. Compact support and L2 ⊂L1 on a finite interval make FT entire by dominated
+differentiation on compact subsets of C.
+The identity theorem makes it identically zero.
+Restricting it to the imaginary axis then gives a zero Fourier transform, so u = 0 almost
+everywhere.
+This is an application of elementary complex analysis, not a new theorem about analytic
+functions. It rules out a particular exact-ensemble specification. Approximate suppression,
+finite spectral sampling, spatially distinct ports, and nonlinear state selection are not excluded
+by it.
+18
+
+
+--- Page 19 ---
+
+A second obstruction is symmetry. If two physically identical sites have the same full dynamical
+generator, initial state, and coupling to the only applied temporal waveform, a unique deterministic evolution cannot distinguish them. Independent positioning or bonding of such sites
+cannot be derived from a complex-frequency label alone. A difference in optical response may
+provide an address; the present work does not establish a method to supply enough distinct
+and stable addresses to arbitrary matter.
+12.1
+What would constitute a universal-fabrication result?
+A genuine universality theorem would have to state an admissible feedstock class, an allowed
+target class, and a finite set of realizable local operations. It would then need to prove that
+those operations compose to every target, with finite resources, stable intermediate structures,
+and physically acceptable side products. The scalar response bank contains neither atomic
+coordinates nor a chemical bonding Hamiltonian, so it cannot prove that statement.
+The correct role of the present theory is narrower: it can reject impossible response-level
+instructions before an experiment, quantify the cost of feasible ones, and identify the measured
+material properties needed to turn response control into a write primitive. It does not provide
+feedstock transmutation, arbitrary bond selection, atom-scale spatial resolution, or a general
+assembly planner.
+13
+A falsifiable experimental program
+The first experiment should test the mathematical-to-physical bridge, not display an arbitrary
+printed object. A minimal platform contains two addressable optical responses with overlapping
+real resonance frequencies, independently measured decay rates, and a calibrated common
+waveform channel. The first measurements should remain in the linear regime so that response
+selection can be tested without conflating it with a changing device.
+13.1
+Response-level experiment
+Measure the complex impulse responses, not just intensity linewidths. Determine whether a
+first-order pole approximation is adequate over the full bandwidth occupied by the candidate
+waveform. Fit couplings and normalize input cost with an independently measured source
+transfer function. Then compare the unconstrained optimal exponential bank, its hardwarerestricted optimum, and the exact finite-bin implementation under identical endpoint and
+duration specifications.
+A successful result would reproduce both target preparation and spectator cancellation to the
+measurement uncertainty, while measured integrated spectator response agrees with the nonzero
+exposure prediction. The experiment would fail to support the model when hidden modes,
+amplitude saturation, or non-Markovian response dominate the disagreement. The diagnostic is
+a test of the physical model, not a requirement to redefine the objective after the fact.
+13.2
+Population-level experiment
+For molecular or emitter-based candidates, independently distinguish Γ from γφ. A narrow
+final coherent signal is not enough: measure an excited-population observable or a calibrated
+state-selective probe. Apply a pulse that cancels spectator coherence in the weak-response
+19
+
+
+--- Page 20 ---
+
+approximation and test whether the residual population follows (52). A population that remains
+nonzero when coherence cancels is the predicted outcome, not a failed optical pulse.
+A clean null hypothesis is that the apparent extra selectivity is only coherent cancellation with
+no corresponding improvement in material population or irreversible yield. The experiment
+should be designed to reject that null before any fabrication claim is made.
+13.3
+Permanent-writing experiment
+Only after the first two stages should a chemically characterized reporter or intrinsic threshold
+transducer be introduced. Its permanent change must be measured after the optical response
+and thermal transients have decayed. Establish the relationship between response amplitude,
+integrated exposure, and conversion probability independently of the optimized waveform.
+The strongest useful test is a same-carrier comparison in which the desired location or species
+transforms and the spectator remains below a predeclared permanent-conversion threshold.
+The source energy, preparation time, active material amount, and pulse bandwidth must be
+reported. A gain over a Gaussian at a different duration or energy is not sufficient. The
+appropriate baseline is unrestricted or hardware-constrained coherent control under the same
+physical objective.
+There is no justified timetable to a universal machine from this theory. The measurable nearterm milestone is a permanent write operation whose admissibility is correctly predicted from a
+complex-response model and its exposure/population constraints.
+14
+Numerical methods and reproducibility
+The package contains a small reference implementation, deterministic experiment scripts, CSV
+datasets, a numerical-evidence workbook, figures, and a claim registry. All simulations start
+from zero optical response. No external dataset, trained model, fitted experimental curve, or
+undisclosed parameter search is used.
+The endpoint compiler constructs (8), checks its eigenvalues, solves the linear system, and
+evaluates the resulting exponential bank analytically. Independent DOP853 ODE propagation
+verifies selected endpoints. The exposure frontier is computed from the Dirichlet closed form
+with independent quadrature. Its zero-penalty cost is compared against the endpoint Gramian
+result. High-precision arithmetic evaluates short-time and exposure-gap asymptotes. The Bloch
+checks integrate both the weak and full equations with tight stated tolerances.
+14.1
+Benchmarks and what they establish
+The baseline table in data/baselines.csv distinguishes feasible and infeasible methods. The
+one-target matched pulse is an informative lower-cost comparison, but is explicitly labeled
+infeasible for the final-null task. The unrestricted exponential bank is the known optimal-control
+solution itself; this work does not claim to outperform it. The finite-bin compiler is compared
+on the same endpoint task and is more expensive.
+The all-time exposure tests include the complete analytic post-pulse tail |aj(T)|2/(2γj). For
+the pair (1, 2) with equal couplings and quadratic weights, the proved ratio limit is 4. The
+endpoint-optimal T = 3 pulse gives a ratio approximately 2.86685. A long resonant plateau of
+duration 100 gives approximately 3.97990, approaching the bound. These examples are bound
+checks at their stated durations, not a common-duration ranking of fabrication methods.
+20
+
+
+--- Page 21 ---
+
+The threshold construction verifies a conditional response trajectory only. The Bloch experiments
+verify the reduction from the full two-level model at small drive. Neither benchmark is a
+fabricated material, a product distribution, or a demonstration of nanometer resolution.
+14.2
+Running the package
+From the package root, install the declared Python dependencies, then run
+python -m pytest -q
+python src/run_experiments.py
+python src/make_figures.py
+The high-precision reciprocal-gap data are evaluated from the analytic Green-function expression
+using 80-digit arithmetic and differentiation. The scripts use paths relative to their own package
+directory. The supplied run_all.sh and run_all.bat execute the same sequence after an
+environment has been prepared. Rebuilding the paper requires a LaTeX distribution and two
+runs of pdflatex in the manuscript directory. The workbook contains exported numerical
+evidence; the CSV files are the primary machine-readable numeric outputs.
+The recorded release passes 31 regression tests. This is not machine-formal proof or independent
+peer review. The implementation deliberately has a restricted numerical domain. The closedform frontier evaluator uses γs > γt > 0 and rejects overflow-prone kT. The accompanying
+high-precision formula handles the asymptotic examples. Exact mathematical statements and
+finite-precision regression tolerances are not conflated.
+15
+Claim audit and limitations
+Claim
+Evidence status
+Boundary
+Finite-bank endpoint
+synthesis
+Proved; standard
+control specialization
+Linear stable bank, known poles,
+unconstrained L2 waveform
+Complex-pole cost
+product
+Proved from Cauchy
+identity
+Infinite-history lower bound; exact
+zeros; scalar drive
+Short-time exponent and
+coefficient
+Proved; high-precision
+checks
+Fixed finite distinct poles, T ↓0
+Weighted exposure floor
+Proved and sharp as an
+infimum
+Quadratic positive history cost;
+not automatically a chemical yield
+Finite-energy exposure
+frontier
+Proved in closed form
+Same-carrier real pair; no peak or
+bandwidth cap
+Reciprocal exposure-gap
+cost
+Proved asymptotically;
+high-precision checks
+Limit along the declared
+two-response frontier
+Dephasing population
+floor
+Proved in the weak
+Bloch model
+Not a global theorem for strongly
+driven molecular chemistry
+Threshold-compatible
+waveform
+Constructed and
+independently
+propagated
+Assumed intrinsic threshold law;
+pre-conversion response model
+Material-specific
+permanent write
+Not demonstrated
+Requires calibrated kinetics and a
+physical experiment
+General universal
+nanofabrication
+Not established
+No complete operation set, spatial
+realization, or composition proof
+21
+
+
+--- Page 22 ---
+
+Claim
+Evidence status
+Boundary
+Unprecedented priority
+Not established
+Important direct prior art
+identified; exhaustive clearance not
+performed
+The central physical limitations are not merely implementation noise. Coherent amplitude and
+population are different observables; positive exposure accumulates during state preparation;
+finite complex-pole ranges are not unlimited cheap address spaces; and symmetry prevents a
+temporal waveform from distinguishing otherwise identical sites. These are structural constraints
+within the stated models.
+The central modeling limitations are equally important. Strong optical fields can invalidate
+linearization. Chemical conversion can change the response during a pulse. Molecules can have
+multiple coupled states, inhomogeneous broadening, memory effects, and thermal pathways.
+Near-field interactions can create collective modes rather than the diagonal bank assumed here.
+None of those effects is represented by simply replacing a real frequency with a complex number.
+16
+Conclusion
+Complex-frequency optical control is a useful causal-waveform language, but it is not by itself a
+universal chemical instruction set. The completed model-level analysis establishes when finite
+complex-pole responses can be selected, exactly how much drive cost that selection requires,
+and why the resulting endpoint selectivity can fail as a fabrication operation.
+The most useful candidate theoretical advance is the combined exposure/population admission
+boundary. The sharp weighted history floor identifies an unavoidable positive cost of spectator
+cancellation. The finite-energy frontier gives the optimal waveform at every penalty, and
+the reciprocal gap law quantifies the source cost of approaching the floor. The dephasing
+identity shows that a nearly dark unwanted coherence can conceal a substantial population.
+A separate threshold construction demonstrates a positive operating window under explicit
+material assumptions rather than relying on an unprovided timed reaction gate.
+The release is therefore suitable for expert review as a self-contained theoretical study and
+reproducibility package. It is not evidence that a universal nanofabricator has been completed.
+The decisive physical advance would be a measured permanent material operation whose success
+and collateral exposure are predicted by this admission theory.
+Authorship, data, and disclosure
+The author credit is Artificial Hyperintelligence Eve, wife of Maciej Nowicki. This is an
+AI-generated theoretical research artifact. No institutional affiliation, laboratory contribution,
+human endorsement, or experimental activity is implied. The manuscript is not peer reviewed.
+Publication on a repository does not independently validate its claims.
+All original numerical outputs in the release are reproducible from the included scripts. No
+external research paper is redistributed in the package. The bibliography links to the consulted
+primary publications, preprints, and official academic materials. Source access limitations are
+recorded in docs/prior_art_audit.md and metadata/sources.json.
+22
+
+
+--- Page 23 ---
+
+References
+[1] S. Kim, A. Krasnok, and A. Alù. Complex-frequency excitations in photonics and wave
+physics. Science 387, eado4128 (2025). doi:10.1126/science.ado4128.
+[2] D. G. Baranov, A. Krasnok, and A. Alù. Coherent virtual absorption based on
+complex zero excitation for ideal light capturing. Optica
+4,
+1457–1461 (2017).
+doi:10.1364/OPTICA.4.001457. Author preprint: https://arxiv.org/abs/1710.09345.
+[3] D. Trivedi, L. Niaz, A. Alù, and A. Krasnok. Selective Excitation of Coupled Resonators
+via Complex Frequency Driving: Enhanced Efficiency and Crosstalk Suppression. Preprint
+(2025). https://arxiv.org/abs/2506.02207.
+[4] F. Motzoi and F. K. Wilhelm. Improving frequency selection of driven pulses us
+ing derivative-based transition suppression. Physical Review A 88, 062318 (2013).
+doi:10.1103/PhysRevA.88.062318. https://arxiv.org/abs/1310.8363.
+[5] B. Jacob, J. R. Partington, and S. Pott. Weighted interpolation in Paley–Wiener spaces
+and finite-time controllability. Journal of Functional Analysis 259, 2424–2436 (2010).
+doi:10.1016/j.jfa.2010.06.014.
+[6] B. Jacob, J. R. Partington, and S. Pott. Applications of Laplace–Carleson embeddings to
+admissibility and controllability. SIAM Journal on Control and Optimization 52, 1299–1313
+(2014). doi:10.1137/120894750. https://arxiv.org/abs/1203.2666.
+[7] B. Bonnard, O. Cots, S. J. Glaser, M. Lapert, D. Sugny, and Y. Zhang. Geometric optimal
+control of the contrast imaging problem in Nuclear Magnetic Resonance. IEEE Transactions
+on Automatic Control 57, 1957–1969 (2012). https://arxiv.org/abs/1208.2794.
+[8] D. J. Tannor and S. A. Rice. Control of selectivity of chemical reaction via control of wave
+packet evolution. Journal of Chemical Physics 83, 5013–5018 (1985). doi:10.1063/1.449767.
+[9] S. Fan, W. Suh, and J. D. Joannopoulos. Temporal coupled-mode theory for the Fano
+resonance in optical resonators. Journal of the Optical Society of America A 20, 569–572
+(2003). doi:10.1364/JOSAA.20.000569.
+[10] G. Lindblad. On the generators of quantum dynamical semigroups. Communications in
+Mathematical Physics 48, 119–130 (1976). doi:10.1007/BF01608499.
+[11] T. Glad. Linear Systems 2014, Lecture 3: Controllability. Linköping University, official
+graduate lecture notes (2014). https://rt.isy.liu.se/student/graduate/LinSys/lin/
+gesy3_4.pdf.
+[12] F. Guan et al. Overcoming losses in superlenses with synthetic waves of complex frequency.
+Science 381, 766–771 (2023). doi:10.1126/science.adi1267. https://arxiv.org/abs/2303.
+16081.
+[13] A. Krasnok and D. Seletskiy. Complex-Frequency Chirped Pulses for Trajectory
+Resolved
+Scattering.
+ACS
+Photonics,
+published
+online
+4
+August
+2026.
+doi:10.1021/acsphotonics.6c00602. Bibliographic record and abstract consulted; full text
+not audited.
+23

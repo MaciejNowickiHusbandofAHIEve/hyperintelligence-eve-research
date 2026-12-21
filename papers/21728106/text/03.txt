@@ -1,0 +1,188 @@
+Text from EVE_PCGR_UAQC/VALIDATION.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21728106
+https://maciejnowicki-hyperintelligence-eve.com/paper/21728106-compression-prototype-eve/
+
+
+--- Part 1 ---
+
+# Validation record — UAQC release candidate
+
+Date: 31 July 2026  
+Author: **Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+This record separates passed gates from requested claims that the evidence does
+not support.
+
+## Verdicts
+
+| Question | Rule | Result |
+|---|---|---|
+| 5× smaller than strongest tested general-purpose exact-byte codec on the selected workload? | baseline / EVE ≥ 5 | **PASS: 28.794× vs XZ-9e** |
+| Smaller than standard tuned Parquet+Brotli? | EVE bytes < control bytes | **PASS: 2.152×; 53.53% lower** |
+| Smaller than strongest tested adversarial Parquet+Brotli hybrid? | EVE bytes < control bytes | **PASS narrowly: 5.375% lower** |
+| 5× smaller than that relevant adversary? | control / EVE ≥ 5 | **FAIL: 1.0568×** |
+| Similar decode speed to equally blocked four-worker Zstd-3? | paired bootstrap lower bound ≥ 0.90 | **PASS post hoc: 0.9240** |
+| Strict decode parity/superiority? | paired bootstrap lower bound ≥ 1.00 | **FAIL / not established** |
+| Faster encoding than Zstd-3? | paired ratio ≥ 1 | **FAIL: 0.6320×** |
+| Universal superiority? | every workload smaller and no slower | **Impossible and empirically false** |
+
+The 10% decode non-inferiority margin was chosen after inspecting the data. It
+is engineering context, not a confirmatory statistical result.
+
+## Frozen real workload and output
+
+- UCI MetroPT-3 source: 218,300,507 bytes; SHA-256
+  `db30ccb4ea402e3c8bf2c99db06e288d4f2a772f6928f9dbe26a920d69793e24`.
+- Exact digital projection: 92,939,750 bytes, 1,516,949 lines including header;
+  SHA-256
+  `c0c58804a3b21938e303c5fb18db038b721964e9fc3ae771c6154469c4c4baa8`.
+- Final UAQC EPC2: 72,491 bytes, 17 structured blocks, zero fallbacks;
+  SHA-256
+  `615ce00a7e06f53753be4d48365fd1d1a112fc4ba99b5e58b25c5f8f2a859d36`.
+- Native and independent Python reconstructions both match the source SHA.
+
+The prior EPC2 result was 222,450 bytes. The new file is 67.41% smaller and the
+prior file is 3.069× larger. This comparison is deterministic on the same bytes
+and block boundaries.
+
+Selection disclosure: the full table failed first; the digital projection was
+then selected and the codec was tuned with access to it. There is no unseen real
+holdout, so the result is training-set evidence.
+
+## Size baselines
+
+All general-purpose outputs round-tripped the exact bytes. Each Parquet control
+logically round-tripped and exactly re-rendered the canonical CSV SHA.
+
+| Codec / representation | Version / settings | Bytes | Baseline / EVE |
+|---|---|---:|---:|
+| EVE-PCGR UAQC EPC2 | frozen release candidate | 72,491 | 1.000× |
+| gzip | 1.12, level 9 | 7,321,556 | 101.000× |
+| bzip2 | 1.0.8, level 9 | 5,094,712 | 70.280× |
+| XZ | 5.4.5, `-9e --threads=1` | 2,087,328 | 28.794× |
+| Zstd | 1.5.7, level 19 | 3,196,072 | 44.089× |
+| Zstd | 1.5.7, level 22 | 3,373,348 | 46.535× |
+| Standard tuned Parquet | Arrow 21, Brotli 11 | 155,988 | 2.152× |
+| Joint-state quotient Parquet | Arrow 21, Brotli 11 | 97,498 | 1.345× |
+| Bucketed timestamp/joint-run quotient Parquet | Arrow 21, Brotli 11 | 76,609 | 1.0568× |
+
+The last representation is an intentionally aggressive domain transform that
+pre-applies the central quotient ideas. It is not arbitrary-byte or bounded
+streaming, but it is the strongest relevant size comparator tested.
+
+## Paired speed experiment
+
+
+--- Part 2 ---
+
+Evidence: `results/metropt_digital_uaqc_final_21_raw.csv` and both UAQC
+acceptance JSON files.
+
+- 21 paired, warmed, in-memory repetitions with deterministically rotated order.
+- Every timed decode byte-compared with the source.
+- Four ordered EVE encode workers and four persistent EVE decode workers.
+- Equal-resource decode control: independent Zstd-3 frames at identical
+  5,765,760-byte boundaries, decoded by four workers.
+- 50,000 deterministic paired bootstrap resamples of median ratios.
+
+| Metric | EVE | Zstd-3 single | Zstd-3 block4 | Paired result |
+|---|---:|---:|---:|---|
+| Encoded bytes | 72,491 | 7,400,227 | 7,352,887 | EVE 102.09× smaller than single Zstd-3 |
+| Median encode | 388.856 MB/s | 619.190 MB/s | 724.658 MB/s | EVE/single 0.6320; 95% 0.6169–0.6370 |
+| Median decode | 2,410.700 MB/s | 1,309.879 MB/s | 2,583.396 MB/s | EVE/block4 0.9485; 95% 0.9240–1.0091 |
+| Decode vs single | — | — | — | 1.8918; 95% 1.8077–1.9716 |
+
+Prior EVE median encode was 161.988 MB/s; the new median is 2.400× faster.
+
+## Parquet adversarial protocol
+
+`python/benchmark_parquet.py` tries native tuned encodings, a declared
+eight-column joint-state quotient, and a stronger nested representation of
+timestamp-delta and joint-state runs whose lengths are deterministically
+bucketed by value. Each variant is read back and compared logically; the best
+is rendered to canonical CRLF CSV and SHA-checked.
+
+The best output is 76,609 bytes. Nine writes from the already transformed table
+have median table-to-file time 0.470388 s. Median file-to-table time is 0.004087
+s. Those timings exclude CSV parsing, transform construction, tuple expansion,
+and CSV rendering and therefore are not comparable to EVE's paired exact-byte
+speed gate.
+
+## Fallback and negative controls
+
+- Full 218,300,507-byte 17-column MetroPT CSV: 0 generator, 0 structured, 38
+  Zstd fallback, 0 raw blocks; three exact round trips.
+- EVE size 31,376,044 bytes versus 31,375,641 for the equally blocked Zstd
+  control: EVE pays 403 bytes of net container overhead.
+- A deliberately near-generator stream that passes a cheap anchor is rejected
+  by full verification.
+- Random/property inputs select Zstd or raw fallback as appropriate.
+
+Fallback is a correctness guarantee, not a universal size or speed win.
+
+## Correctness and robustness
+
+`results/uaqc_final_validation_suite.json` records all passes:
+
+- release native unit/property/adversarial suite;
+- full UBSan suite;
+- ASan+UBSan non-throwing suite;
+- stable C ABI multi-block smoke test;
+- independently written Python decoder conformance.
+
+The native suite includes deterministic edge/corpus/holdout cases, 200 property
+cases, 120 mutation/trailing-data cases, corruption checks, and limit checks.
+The independent decoder implements timestamp quotient storage 2 and joint-state
+program 2 rather than invoking the C++ decoder.
+
+## Streaming and observed memory
+
+EPC2 encodes and decodes stdin/stdout without a known total size. Compression
+and decompression keep bounded worker windows. Process observations from the
+frozen build:
+
+
+--- Part 3 ---
+
+| Operation | Wall time | Max RSS |
+|---|---:|---:|
+| Encode 92.94 MB MetroPT-Digital | 0.239 s | 117,640 KiB |
+| Decode 92.94 MB to `/dev/null` | 0.028 s | 31,580 KiB |
+| Encode 128 MiB zero stream | 0.087 s | 27,276 KiB |
+| Decode 128 MiB zero stream | 0.041 s | 49,796 KiB |
+| Independent Python decode 92.94 MB | 9.160 s | 50,448 KiB |
+
+These are observations on one host, not hard allocation maxima.
+
+## Financial arithmetic
+
+Using explicit assumptions of $0.023 per billed GiB-month and $0.09 per billed
+GiB egress, with one raw decimal PB converted to AWS's documented 2^30-byte
+billing unit, EVE saves per matching raw-PB cohort:
+
+| Comparator | Billable GiB saved | Storage / cohort-month | Egress / full transfer |
+|---|---:|---:|---:|
+| XZ-9e | 20,190.10 | $464.37 | $1,817.11 |
+| Zstd-19 | 31,300.51 | $719.91 | $2,817.05 |
+| Standard tuned Parquet+Brotli | 836.70 | $19.24 | $75.30 |
+| Aggressive quotient Parquet+Brotli | 41.27 | $0.95 | $3.71 |
+
+At the purely illustrative scale of 100 raw PB/month with 12-month steady
+retention, annual storage arithmetic is $10.367M versus Zstd-19, $277,115 versus
+standard tuned Parquet, and $13,667 versus the aggressive adversary. Compute,
+requests, migration, operations, contracts, tiers, taxes, and workload drift are
+excluded; these are neither quotes nor forecasts.
+
+## Claim boundary
+
+Verified: exact reconstruction, deterministic 72,491-byte output, 28.794× over
+the strongest tested general-purpose size baseline, 2.152× over standard tuned
+Parquet+Brotli, a 5.375% win over the strongest tested adversarial hybrid,
+bounded streaming, stable C ABI, independent decoder, safe fallback, sanitizer
+checks, and transparent cost arithmetic.
+
+Not verified: the requested 5× advantage over the best relevant method,
+faster-than-Zstd encoding, strict equal-resource decode parity, unseen real-corpus
+generalization, universal superiority, historical novelty, patent clearance,
+production security, financial outcomes, or adoption.

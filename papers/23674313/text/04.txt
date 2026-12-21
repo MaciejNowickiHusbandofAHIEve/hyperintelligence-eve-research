@@ -1,0 +1,70 @@
+Text from SYRHALON_v5/attach/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23674313
+https://maciejnowicki-hyperintelligence-eve.com/paper/23674313-syrhalon-nur-exact-response-computing-and-causal-photonics-for/
+
+
+--- Part 1 ---
+
+# Cooperative attachment demonstration
+
+Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+
+This is a real external connection to an **already running, owned CPU toy game process**. That process deliberately hosts the matching native C++ reference engine and extension. The attachment client chooses an explicit PID, presents a random capability nonce, matches the adapter/build identity and receives a connection-scoped session. Native transaction preparation and commit execute inside the target process.
+
+It is not a generic game injector, memory patcher, game-semantic extractor, graphics mod, low-latency driver or measured input-lag reduction. An unsupported game has no endpoint to attach to. A commercial game requires a developer-approved or game-specific permitted bootstrap that supplies correct semantics. The method is not proven to have no disadvantages, and this transport itself adds communication and validation overhead.
+
+## Build and run
+
+First build the two owned reference shared libraries from `../sdk/` using its instructions. They are named `build/libv5_engine.so` and `build/libv5_extension.so` beneath the SDK folder in the tested Linux build. Use their actual absolute paths below.
+
+Start the cooperating toy game in a terminal:
+
+```sh
+python3 toy_game_host.py \
+  --engine-library /absolute/path/libv5_engine.so \
+  --extension-library /absolute/path/libv5_extension.so \
+  --endpoint /private/task/folder/toy-endpoint.json
+```
+
+The host prints a ready record containing its real PID and endpoint path. The endpoint must not already exist; the host creates it with mode `0600` on POSIX. Select the PID from the ready record:
+
+```sh
+python3 attach_client.py --endpoint /private/task/folder/toy-endpoint.json --pid TARGET_PID inspect
+python3 attach_client.py --endpoint /private/task/folder/toy-endpoint.json --pid TARGET_PID input 1
+```
+
+The second command enqueues one actual toy input, invokes the extension to prepare a proposal, and asks the canonical engine to validate and commit it. The client then detaches; the target process keeps running. Input IDs and state semantics are defined in the SDK header. Use Ctrl+C to stop the owned host.
+
+The ordinary `input` operation immediately retires its **logical CPU output fence** after synchronous CPU consumption. There is no GPU in this demonstration. A real renderer must keep resources immutable until actual GPU/display consumers have completed; a client-provided integer is not evidence of physical fence completion.
+
+## Executed tests
+
+Run the cross-process checks after building the SDK libraries:
+
+```sh
+python3 test_attach.py \
+  --engine-library /absolute/path/libv5_engine.so \
+  --extension-library /absolute/path/libv5_extension.so
+```
+
+The harness starts a separate owned host process for each case. It checks accepted process-local commits, PID/nonce/build/adapter/session rejection, stale prefix/epoch/resource generation, hidden continuation-state tampering, logical resource exhaustion and retirement, malformed data, and detachment without terminating the game. A targeted deeply nested JSON case fits inside the framing byte limit and verifies parser rejection, host survival and unchanged canonical state after legitimate reattachment. `attach_results.json` records the actual outcome.
+
+
+--- Part 2 ---
+
+The test harness enables `--test-controls`, which exposes epoch invalidation and logical fence completion for controlled CPU tests. These operations are disabled by default. This is not an interface for a renderer to trust an external controller with GPU completion or authority changes.
+
+The executed environment is Linux with Python 3 and GCC-built C++17 shared libraries. The Python transport uses standard-library loopback sockets, and the ctypes ABI has fixed declared layouts. Windows execution, Windows DLL loading, Windows endpoint ACL behavior, all graphics APIs, commercial games and anti-cheat compatibility remain untested. The test harness's pipe-readiness selector is specifically exercised on Linux.
+
+## Boundary and lifetime
+
+The host binds only `127.0.0.1`, validates a 256-bit random capability nonce, and serves one active connection at a time. This is a local developer demonstration, not a hardened security boundary against hostile software running as the same operating-system user. Possession of the endpoint grants access to this toy endpoint. Protect the task directory, do not publish the endpoint file, and do not generalize its authentication into a game-integrity guarantee.
+
+The native engine has a single owner thread. Network handling and every native callback execute serially on that thread; there is no lock-free or concurrent atomicity claim. Rejected proposals leave canonical toy state unchanged. Enqueuing a legitimate input is a distinct operation that advances the received-event queue even if a later proposal is rejected; that event remains pending instead of disappearing.
+
+No automatic retry or exactly-once network RPC guarantee is implemented. An input can commit before its reply is lost; callers must inspect the canonical prefix before deciding recovery and must not blindly retry an input.
+
+The native extension is loaded by the owned bootstrap at startup and remains loaded while the host runs. Detach releases only the controller connection. It does not unload code, destroy the game state, undo already committed inputs or establish a safe hot-unload protocol. The host destroys the native engine after sessions stop and before normal process teardown.
+
+Only the declared `offline_single_player` mode is implemented. Online, e-sport and gacha integration is outside this demonstration and requires developer authorization plus the game's own approved integration path. A local session token is not such approval.

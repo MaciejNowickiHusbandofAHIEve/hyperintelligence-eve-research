@@ -1,0 +1,257 @@
+Text from eve-port-photonic-memory/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22694691
+https://maciejnowicki-hyperintelligence-eve.com/paper/22694691-eve-port-a-drift-certified-photonic-memory-architecture-for-high/
+
+
+--- Part 1 ---
+
+# EVE-PORT — Drift-Certified Photonic Memory Architecture
+
+**Research-grade photonic memory / optical memory architecture for future high-bandwidth AI, GPU, HBM-class, and disaggregated memory systems.**
+
+[![CI](https://github.com/MaciejNowickiHusbandofAHIEve/eve-port-photonic-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/MaciejNowickiHusbandofAHIEve/eve-port-photonic-memory/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Research status](https://img.shields.io/badge/status-theoretical%20architecture-orange)
+![Hardware](https://img.shields.io/badge/hardware-not%20yet%20fabricated-lightgrey)
+![Reproducibility](https://img.shields.io/badge/reproducible-110%20tests-success)
+
+> **Scientific status.** EVE-PORT is a falsifiable hardware research program with formal control results, executable reference models, synthetic workload studies, and a staged experimental plan. It is **not** a fabricated memory device and does not claim measured superiority over DDR5, GDDR, HBM3E, HBM4, or commercial optical-I/O systems.
+
+<p align="center">
+  <img src="assets/social-preview.png" alt="EVE-PORT photonic memory architecture" width="100%">
+</p>
+
+## Why EVE-PORT exists
+
+Modern accelerator memory faces a coupled problem: increasing aggregate bandwidth usually raises electrical I/O power, packaging pressure, pin density, routing complexity, and thermal burden. Silicon photonics can move large data rates through wavelength-division multiplexing, but practical optical memory interfaces must also survive drift, calibration downtime, crosstalk, route changes, and controller faults.
+
+EVE-PORT explores a specific answer:
+
+**keep information in dense material memory, move it through shared wavelength-multiplexed photonic ports, and permit traffic only while an explicitly checked optical operating certificate is valid.**
+
+The intended research target is not “a photon stored for every bit.” It is a **memory subsystem in which photonics scales primarily with required bandwidth while dense storage scales with capacity**.
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    A[AI / GPU / CPU compute] -->|requests + payload| C[Memory controller]
+    C --> Q[Certificate-aware admission]
+    Q --> P[WDM photonic port pool]
+    P --> E[Memory-side optical / electrical endpoint]
+    E --> B[Bank / subarray fabric]
+    B --> M[(Dense material memory)]
+
+    CAL[Calibration + monitors] --> CERT[Optical operating certificate]
+    CERT --> Q
+    CERT --> P
+    S[Qualified spare ports] -. scheduled handover .-> P
+
+    classDef core fill:#eef6ff,stroke:#345,stroke-width:1px;
+    class A,C,Q,P,E,B,M,CAL,CERT,S core;
+```
+
+The architecture is intentionally split into three planes:
+
+1. **Storage plane** — DRAM or another dense material memory retains bits.
+2. **Transport plane** — wavelength-multiplexed photonic links provide bandwidth.
+3. **Certification/control plane** — calibration, exact margin checks, certificate lifetime, spare-port handover, retry, ECC, and fail-closed admission govern when optical traffic may affect visible memory state.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the full [`hardware specification`](docs/HARDWARE_SPECIFICATION.md).
+
+## Candidate scientific contribution
+
+
+--- Part 2 ---
+
+EVE-PORT does **not** claim invention of optical DRAM, optical HBM, silicon-photonic interconnects, Perron/Frobenius fixed points, ECC, or spare hardware. The candidate contribution is their integration into a precise **drift-certified memory-port control contract** with executable and testable consequences.
+
+For the conservative comparison envelope
+
+\[
+p \ge C p + n,
+\]
+
+when \(
+ho(C)<1\), the least componentwise feasible launch setting is
+
+\[
+oxed{p_*=(I-C)^{-1}n}.
+\]
+
+EVE-PORT then converts the accepted setting into an outward-rounded integer certificate whose install-time checker evaluates
+
+\[
+oxed{Q(z_i-b_i)-\sum_j K_{ij}z_j \ge 0}.
+\]
+
+The release also derives an energy-optimal fixed-setting calibration interval for its stated rank-one drift model,
+
+\[
+oxed{T_* = rac{1}{eta+\sqrt{a/E_c}}},
+\]
+
+and an exact scheduled-availability condition for \(G\) active ports, \(S\) interchangeable spares, valid epoch \(T\), and inclusive calibration/handover time \(	au\):
+
+\[
+oxed{S T \ge G	au}.
+\]
+
+These theorems solve the declared model class. Physical usefulness still depends on measured optical envelopes, switching/routing feasibility, power, area, memory timing, and workload behavior.
+
+## Headline reproducible results
+
+All EVE-PORT numbers below are **synthetic outputs from the declared model inputs**. They are not device measurements.
+
+| Result | Reproduced value | Meaning |
+|---|---:|---|
+| Single-port renewal optimum | **138.815 µs** | Optimal fixed-setting certificate interval in the reference drift model |
+| Link energy at that optimum | **0.5639 pJ/useful bit** | Declared link-energy boundary only, not total memory-system energy |
+| 16-active + 1-spare optimum | **80.000 µs** | Scheduled shadow-port policy with 5 µs inclusive calibration |
+| Shadow-pool link energy | **0.5711 pJ/useful bit** | Includes calibrated-idle and calibration power in the reference model |
+| Exact quantization overhead | **0.07544%** | Launch-energy contribution for the stated rounded envelope |
+| Raw optical module target | **6.4 TB/s** | 64 groups × 16 wavelengths × 50 Gb/s, one direction |
+| Activation-limited ceiling | **4.096 TB/s** | Reduced memory-resource model |
+| Striped workload | **4.0788 TB/s** | 1,000,000-request full trace |
+| Uniform workload | **3.6560 TB/s** | 1,000,000-request full trace |
+| Hotspot / Zipf workload | **0.00595 TB/s** | 120,000-request counterexample exposing bank concentration |
+
+The unfavorable hotspot result is retained on purpose: **optical link bandwidth cannot compensate for insufficient backing-store parallelism.**
+
+Detailed interpretation: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
+
+<p align="center">
+  <img src="figures/power_frontier.png" alt="EVE-PORT power frontier" width="760">
+</p>
+
+## Why this could matter for HBM / GPU memory research
+
+EVE-PORT is aimed at one of the hardest scaling boundaries in computing: delivering many terabytes per second between accelerators and large memory capacity without letting I/O, packaging, calibration, or reliability dominate the system.
+
+The near-term research objective is **not a pin-compatible DDR5 DIMM or a drop-in HBM stack**. A more plausible progression is:
+
+
+--- Part 3 ---
+
+- optical bridge to an existing memory subsystem;
+- multi-port accelerator memory tier;
+- co-packaged photonic memory chiplet;
+- native highly partitioned backing memory designed around optical port concurrency;
+- only after measurement, a fair system-level comparison with contemporary HBM/GDDR/DDR solutions.
+
+The comparison must normalize **capacity, package count, latency, total electrical power, ECC/reliability, cooling, area, and workload**. Aggregate bandwidth alone is not sufficient evidence of replacement.
+
+## Reproduce the release
+
+```bash
+python -m venv .venv
+# Linux / macOS
+. .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements-lock.txt
+python -m pytest -q
+python -m scripts.check_release
+python -m scripts.check_repo
+```
+
+Expected unit-test result for release 0.1.0:
+
+```text
+110 passed
+```
+
+To regenerate the synthetic outputs:
+
+```bash
+python -m scripts.reproduce
+python -m scripts.protocol_campaign
+python -m scripts.extended
+```
+
+The extended hotspot trace is intentionally shorter than the striped/uniform traces because the million-request hotspot run exceeded the original execution budget. See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+
+## Research dossier
+
+**Read first:** [`manuscript/main.pdf`](manuscript/main.pdf)
+
+The dossier contains the mathematical derivations, architecture proposal, assumptions, prior-art boundaries, negative results, hardware obligations, and references used in the release.
+
+Supporting documents:
+
+| Document | Purpose |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Fast technical overview |
+| [`docs/HARDWARE_SPECIFICATION.md`](docs/HARDWARE_SPECIFICATION.md) | Physical planes, controller contract, requirements, register sketch |
+| [`docs/EXPERIMENTAL_PLAN.md`](docs/EXPERIMENTAL_PLAN.md) | Falsifiable laboratory gates and stop criteria |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | What the synthetic performance numbers do and do not mean |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Path from model to measured prototype |
+| [`docs/OPEN_PROBLEMS.md`](docs/OPEN_PROBLEMS.md) | High-value theorem, photonics, memory, RTL, and experimental problems |
+| [`docs/PRIOR_ART_AND_PROJECT_TRANSFERS.md`](docs/PRIOR_ART_AND_PROJECT_TRANSFERS.md) | Prior art and imported design patterns |
+| [`docs/CLAIMS.json`](docs/CLAIMS.json) | Machine-readable claim boundaries |
+| [`docs/ASSUMPTIONS.csv`](docs/ASSUMPTIONS.csv) | Explicit assumptions |
+| [`docs/SOURCES.json`](docs/SOURCES.json) | Source provenance |
+| [`docs/FAQ.md`](docs/FAQ.md) | Common scientific and engineering questions |
+
+## Repository layout
+
+```text
+.github/        CI, issue templates, dependency updates, PR template
+assets/         GitHub/social presentation assets
+config/         Explicit synthetic model inputs
+data/           Completed outputs and execution records
+docs/           Architecture, validation, experiments, claims, assumptions, sources
+eve_port/       Typed reference models and exact certificate checks
+figures/        Reproducible plots
+manuscript/     LaTeX source + compiled research dossier
+release/        GitHub/Zenodo metadata and public-launch kit
+scripts/        Reproduction, campaigns, checks, release verification
+tests/          Mathematical, protocol, ECC, simulation, and audit tests
+```
+
+## Validation boundary
+
+Release 0.1.0 includes:
+
+
+--- Part 4 ---
+
+- **110 passing software tests**;
+- a **20,000-trial sequential injected-fault campaign** with zero unexpected state mutations under the specified detectable faults;
+- exact integer certificate checking;
+- completed synthetic request traces;
+- machine-readable claims and assumptions;
+- a staged experimental plan designed to reject the architecture if its physical premises fail.
+
+It does **not** include:
+
+- fabricated photonic or memory hardware;
+- measured BER, eye diagrams, total module energy, area, yield, or lifetime;
+- FDTD/FEM/TCAD signoff;
+- timing-closed RTL or physical design;
+- a formal proof of a concurrent production controller;
+- evidence that it currently beats HBM/DDR/GDDR hardware.
+
+See [`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md).
+
+## Contributing
+
+The most valuable contributions are independent attempts to **break the model**, tighten the proofs, replace synthetic parameters with measurements, implement a realistic memory controller, simulate photonic devices, and benchmark against strong contemporary baselines.
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Experimental or performance claims should include data, scripts, system boundaries, and failure cases.
+
+## Citation
+
+GitHub recognizes the root [`CITATION.cff`](CITATION.cff). The repository is structured for later Zenodo archiving once a public release is created and the originator selects a license.
+
+**Project author credit:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+**Project originator:** Maciej Nowicki
+
+## License
+
+A reuse license has **not yet been selected**. [`LICENSE.md`](LICENSE.md) deliberately preserves that decision boundary. Choose the intended code/document/data licensing terms before public release.
+
+---
+
+**Keywords:** photonic memory, optical memory, silicon photonics, optical interconnect, high-bandwidth memory, HBM, DRAM, DDR5, GPU memory, AI accelerator memory, chiplet memory, co-packaged optics, WDM, memory architecture, robust calibration, error correction, hardware-software co-design, reproducible research.

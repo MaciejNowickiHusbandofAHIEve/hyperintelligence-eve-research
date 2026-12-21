@@ -1,0 +1,85 @@
+Text from aelith_phi_v2/README_reciprocal_checks.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23743629
+https://maciejnowicki-hyperintelligence-eve.com/paper/23743629-aelith-ii-reciprocal-transduction-with-identical-heat-histories/
+
+
+--- Part 1 ---
+
+RECIPROCAL PARITY TRANSDUCER — REPRODUCIBLE NUMERICAL CHECKS
+
+Reproduce from any working directory:
+    python reciprocal_checks.py
+when inside code/, or python /absolute/path/to/code/reciprocal_checks.py
+Requires Python 3, NumPy, SciPy, Matplotlib. No network, external data, or randomness.
+Outputs are written beside code/ in results/. Existing reciprocal_* outputs are replaced.
+
+MODEL AND NORMALIZATION
+All quantities are synthetic and dimensionless. omega0=20 does not mean 20 THz.
+V = omega0^2(q1^2+q2^2)/2 + kappa(y-alpha*q1*q2)^2/2.
+Both fast coordinates include the gradient of this full potential, hence readout
+backreaction. The receiver is overdamped: eta*y_dot = -dV/dy. Each input word
+(s1,s2) in {+1,-1}^2 is integrated independently from the common zero state.
+The compact drive is 40 sin^2(pi*t/8) sin(20*t) for 0 <= t <= 8, then zero.
+
+Full state includes work and heat integrals. For rho=0, heat rates are
+gamma*v1^2, gamma*v2^2, eta*y_dot^2; energy is fast kinetic energy plus V.
+The solver integrates these rates as state variables, rather than estimating
+the energy ledger by subtracting nearly equal sampled energies. An independent
+cumulative-Simpson convolution uses q1*q2 from the dense output to check y.
+
+NOMINAL RESULTS
+Coordinate sign-symmetry maximum error: 0
+Pointwise heat-rate differences by bath: [0.0, 0.0, 0.0]
+Integrated heat differences by bath: [0.0, 0.0, 0.0]
+Largest energy-balance error: 5.804122338304296e-08
+Largest normalized energy-balance error: 1.778666971321997e-11
+Independent convolution maximum error: 4.028383182586026e-11
+Readout y at t=8, word order (++),(+-),(-+),(--): [0.3056523158870401, -0.3056523158870401, -0.3056523158870401, 0.3056523158870401]
+All four parity signs correct. Peak y: 0.3911565151635887.
+Final work: 3263.18666275161.
+Final heat by bath: [1631.4277149873612, 1631.4277149873612, 0.33000402536568113].
+Final stored energy: 0.001228744116567677.
+
+SYMMETRY-BREAKING NEGATIVE CONTROL
+Gamma = [[gamma,rho],[rho,gamma]], rho in (0,.005,.02,.1). Its eigenvalues
+gamma +/- rho stay positive. Physical heat includes 2*rho*v1*v2; the signed
+cross term alone is not an independent positive bath. The nonnegative fast
+eigenchannel rates are (gamma+rho)(v1+v2)^2/2 and
+(gamma-rho)(v1-v2)^2/2. Both eigenchannel positivity and the full energy ledger
+are asserted. At rho=.1, parity classes differ in final physical heat by
+356.6324425917205, or
+10.33776917% of the larger heat.
+The diagonal-only proxy omits up to
+11.10971027% of physical heat.
+Realized diagonal losses generally also differ: the test does not claim that
+the diagonal proxy invariably hides all parity information.
+
+OUTPUTS
+reciprocal_checks.json: parameters, exact numerical metrics, checks, limitations.
+reciprocal_trajectories.csv: all four nominal trajectories and full energy ledgers.
+reciprocal_cross_damping.csv: scan metrics, physical heat, omitted cross terms.
+reciprocal_trajectories.npz: dense sampled states, scan data, convolution check.
+reciprocal_figure_1_parity_and_heat.png/.pdf: output and three nominal bath losses.
+reciprocal_figure_2_energy_and_symmetry_breaking.png/.pdf: energy ledger and leakage.
+
+
+--- Part 2 ---
+
+SCOPE AND LIMITATIONS
+The all-time equality follows from the model's sign symmetry; finite numerical
+sampling checks implementation but is not its mathematical proof. Independently
+integrated sign-related equations can have exactly equal numerical truncation
+errors. The energy ledger and independent convolution check absolute numerical
+accuracy. The model assumes three coordinate-specific deterministic baths.
+Modal-loss equality does not by itself establish equality of spatial heating in
+material or tissue. Finite-temperature stochastic heat includes noise work;
+overdamped Brownian paths do not admit eta*y_dot^2 as a literal heat formula.
+There is no finite-temperature, neuronal, clinical, or ML superiority claim.
+The output relaxes after the pulse; this is not nonvolatile memory.
+
+Nonlinear phononic rectification and reciprocal phase-controlled distortion are
+prior art: Juraschek, Fechner & Spaldin, Phys. Rev. Lett. 118, 054101 (2017),
+https://doi.org/10.1103/PhysRevLett.118.054101 . Their two-IR/one-Raman coupled
+model is a close precedent. This script checks a transparent completed-square
+construction and heat-history certificate, not a first discovery of the effect.

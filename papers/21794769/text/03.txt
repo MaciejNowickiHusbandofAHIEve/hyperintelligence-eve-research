@@ -1,0 +1,206 @@
+Text from EVIE_Research_Package_2026-08-04/prototype/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21794769
+https://maciejnowicki-hyperintelligence-eve.com/paper/21794769-verified-dependency-basis-preprocessing/
+
+
+--- Part 1 ---
+
+# EVIE v1 exact prototype
+
+EVIE v1 is a deterministic, bounded research archiver for exact **portable
+content** reconstruction of a regular file or directory tree. A single-file
+archive restores as a new destination directory containing that original file.
+It is intentionally conservative: it stores literal
+bytes whenever no fully accounted candidate is smaller, and it rejects archive
+graphs or paths that cannot be validated safely before output begins.
+
+It does not claim that arbitrary data can always shrink. Random, encrypted, and
+already entropy-coded chunks normally select the `raw` leaf.
+
+## Fidelity contract
+
+`PORTABLE_CONTENT_V1` preserves:
+
+- regular-file bytes and SHA-256 identity;
+- canonical relative names and complete directory structure;
+- portable mode bits;
+- nanosecond modification time when the destination filesystem can represent it.
+
+It rejects symlinks, junctions/reparse points, special files, and hardlink
+topology. The pure-Python backend cannot enumerate or restore arbitrary NTFS
+alternate data streams, ACLs, ownership, sparse allocation, compression flags,
+or every platform attribute. `--metadata full` therefore fails explicitly.
+Benchmarks of this implementation must be labeled **portable-content** and must
+account separately for excluded ADS. In particular, a `Zone.Identifier` stream
+is not silently counted as restored metadata.
+
+## Commands
+
+```powershell
+python evie_v1.py pack "C:\input" --mode eco --output "D:\archive.evie"
+python evie_v1.py estimate "C:\input" --output "D:\archive.evie"
+python evie_v1.py pack "C:\input" --output "D:\archive.evie" --dry-run
+python evie_v1.py verify "D:\archive.evie"
+python evie_v1.py unpack "D:\archive.evie" --output "D:\restored"
+python evie_v1.py inspect "D:\archive.evie"
+```
+
+The extraction destination must not exist. This permits extraction into a
+random sibling staging directory followed by a same-volume rename, without
+merging with or deleting user data.
+
+Important controls:
+
+```text
+pack:   --mode eco|balanced|maximum --threads N --memory-limit SIZE
+        --cpu-percent 1..100 --pause-file PATH --chunk-size SIZE
+        --no-pnccr --no-provenance --overwrite
+
+decode: --max-output SIZE --max-file-size SIZE --max-chunk-size SIZE
+        --max-manifest-size SIZE --max-entries N --max-chunks N
+        --memory-limit SIZE --lzma-memory-limit SIZE
+        --cpu-percent 1..100 --pause-file PATH
+```
+
+`Eco` defaults to one compression worker and DEFLATE level 1. `Balanced` uses a
+memory-capped worker set and evaluates DEFLATE, BZip2, and low-preset LZMA.
+`Maximum` searches stronger standard-library settings, but its worker count is
+reduced automatically to respect the requested memory budget. The CPU target is
+a portable batch duty-cycle approximation; it is not a temperature reading.
+While the pause file exists, work pauses at bounded checkpoints.
+`estimate` and `pack --dry-run` read metadata only and write nothing. They report
+a conservative raw-fallback archive upper bound, worst-case temporary space,
+staged-unpack space, memory-capped worker count, and free-space fit; they do not
+pretend to predict a compression ratio without reading payloads.
+
+
+--- Part 2 ---
+
+Ctrl-C is handled cooperatively. Before publication it removes only owned random
+temporaries/staging and leaves no archive/destination; if interruption coincides
+with the atomic rename, the visible object is complete rather than partial.
+
+## Archive structure
+
+```text
+32-byte little-endian header:
+  magic[8], compressed_manifest_length[u64],
+  raw_manifest_length[u64], payload_length[u64]
+
+zlib-compressed canonical JSON manifest
+stored unique chunks in strict chunk-ID order
+SHA-256(header || compressed manifest || payload)
+```
+
+The manifest schema is exact and closed. Validation rejects unknown keys,
+duplicate JSON keys, excessive nesting, noncanonical JSON, unsupported version
+or fidelity, unordered paths, Windows case/normalization aliases, ADS markers,
+reserved device names, parent/file conflicts, orphan chunks, non-contiguous
+payloads, invalid references, impossible sizes, false accounting, and outputs
+beyond caller limits.
+
+The footer is a corruption commitment, not an authenticity signature.
+
+## Determinism and collision safety
+
+Paths and entries are sorted; chunk IDs use first occurrence; compression ties
+have fixed order; completed worker jobs are drained by chunk ID; no clock, host
+path, nonce, or thread count is stored. Tests produce byte-identical archives
+across repeated packs and different thread limits on the same Python/zlib
+runtime. Bit-identical DEFLATE output across different zlib versions is not yet
+promised, although every conforming archive remains decodable.
+
+SHA-256 is only a deduplication candidate locator. Before a chunk ID is reused,
+the earlier source bytes are reread and compared byte-for-byte. A forced digest
+collision test confirms unequal chunks retain distinct IDs.
+
+## PNCCR branch
+
+PNCCR is a bounded, deterministic candidate family, not an information-law
+exception. For each chunk it may predict bytes from:
+
+- a constant fill;
+- a short repeating pattern;
+- an 8-bit modular counter;
+- an 8-bit affine recurrence;
+- an explicit bounded block-SHAKE coordinate supplied by an archived sidecar.
+
+The exact XOR residual is stored as zero, raw bytes, or bounded DEFLATE. Runtime,
+model, parameters, coordinate, residual codec, residual payload, chunk hash, and
+final file hash are all included. A PNCCR representation is selected only when
+its descriptor-aware local score beats the best ordinary leaf. The manifest
+reports PNCCR raw bytes, payload bytes, selected chunk count, and estimated local
+savings. For an exact archive-size control, pack the same tree with `--no-pnccr`
+or `--no-provenance` and compare complete `.evie` files.
+
+Explicit provenance sidecar suffix: `.evie-pnccr.json`.
+
+```json
+{
+  "runtime": "EVIE-SHAKE256-BLOCK-V1",
+  "generator": "shake256-block",
+  "target": "generated.bin",
+  "seed_b64": "...",
+  "size": 1048576,
+  "block_size": 65536
+}
+```
+
+The sidecar itself remains an ordinary archived input. Wrong coordinates tend to
+produce an expensive residual and lose to raw/codec fallback; a one-byte
+perturbation remains exact through its residual. Tests cover valid, withheld,
+wrong, and perturbed coordinates.
+
+## Safety model
+
+
+--- Part 3 ---
+
+- The archive and all packing temporaries must resolve outside the source.
+- Packing records a source snapshot, checks open-handle identity and before/after
+  file state, re-enumerates the tree after verified temporary archive creation,
+  and publishes only if it is still stable.
+- Payload results are written deterministically to an exclusive spool. The final
+  archive uses an unpredictable exclusive sibling file, flush + `fsync`, complete
+  verification, and atomic no-clobber publish. Explicit `--overwrite` uses atomic
+  replacement only after the new archive verifies.
+- Decode verifies the envelope digest and complete manifest graph before creating
+  staging output. Chunk expansion, cache bytes, file bytes, total bytes, LZMA
+  memory, counts, and paths are bounded. Each file is hashed before publication.
+- Extraction cleanup can remove only a nonce-marked staging directory created by
+  that operation. There are no predictable `*.evie-part` targets and no
+  caller-selected recursive demo deletion.
+- Metadata-only estimate, worst-case pack preflight, and exact unpack-staging
+  preflight check free disk before committing work.
+
+## Tests
+
+```powershell
+python -m unittest -v test_evie_v1.py
+```
+
+The suite covers folder and single-file round trips, deterministic multithreaded output,
+corruption, random fallback, traversal/ADS/device/case paths, source/output
+containment, caller output limits, forged size graphs, existing user data,
+forced digest collisions, source mutation, every standard codec, decompression
+expansion, PNCCR controls, estimate bounds, cancellation cleanup, Windows `.exe`
+path/handle behavior, and explicit refusal of full metadata.
+
+## Known limitations and next extension points
+
+- No CDC or near-duplicate XOR delta graph yet; chunking is fixed-size.
+- No EVIE-Omega finite causal-state/context-merging predictor yet. The existing
+  `_pnccr_models` / `_pnccr_candidate` boundary is the safe extension point: a
+  future state machine must include its entire transition table and coordinates,
+  close with an exact residual, obey a finite search budget, and beat the direct
+  path including descriptor bytes.
+- Source-stat checks detect ordinary mutation but cannot provide a coherent
+  snapshot against an adversary who rewrites bytes while restoring all observable
+  metadata. VSS or platform handle controls are required for that threat model.
+- Pure standard-library directory rename lacks a portable no-replace primitive;
+  v1 checks that the destination is absent immediately before same-volume rename.
+- Encoder memory estimates conservatively cap workers but Python allocator and
+  codec internals cannot provide a hard process working-set guarantee.
+- Python 3 is currently required; this is an auditable prototype, not yet a
+  self-contained native executable.

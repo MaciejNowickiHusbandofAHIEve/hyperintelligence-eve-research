@@ -1,0 +1,84 @@
+Text from EWECZKA_v3/experiments/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23304817
+https://maciejnowicki-hyperintelligence-eve.com/paper/23304817-eweczka-xorilithry-and-vexhyrration-for-structure-aware-lossless-compression-of/
+
+
+--- Part 1 ---
+
+# Reproducible measurements
+
+From the release root:
+
+```bash
+python benchmark_v3.py --section all
+python experiments/gauge_ablation.py
+```
+
+The benchmark uses Python's standard library. Matplotlib and NumPy are optional:
+when installed, the main script additionally creates the two scientific plots.
+The codec itself has no third-party dependency. Each measurement includes an
+actual decompression, byte-for-byte equality, and a SHA-256 check. A mismatch
+stops the run rather than being recorded as a successful result.
+
+`fixtures/corpus_manifest.json` specifies all 19 selected main fixtures,
+their generation seeds, exact algebraic ranks where relevant, and SHA-256
+digests. Historical source/PDF/CSV/JSON/PNG snapshots come from this research's
+unchanged v2 release. They are development holdouts, not an independently
+selected external production corpus. The PDF fixture is explicitly the first
+128 KiB, not an entire PDF. The gzip control is deterministically derived from
+the source snapshot with mtime 0. Constructed targets, historical files, and
+precompressed controls remain distinct in the CSV/JSON category column.
+
+`benchmark_results.csv` compares six methods at fixed published settings:
+framed raw, zlib-6, bzip2-9, LZMA-6, unchanged EWECZKA v2, and EWECZKA v3.
+The four conventional methods use the identical EWC3 56-byte frame as v3,
+including declared sizes and checksum. The v2 result is its entire native
+EWC2 archive. When v3 selects v2 as an inner representation, the extra EWC3
+frame is counted. Component headers, basis bytes, coefficient masks, anchors,
+tails, and outer headers are all included in archive size.
+
+`ablations.csv` contains eight portfolio configurations for each of seven
+specified corpora. Flags remove global, tiled, or predecessor candidates;
+one intervention adds reversible XOR lift level 2 alongside identity.
+They demonstrate finite candidate-selection behavior, not globally optimal
+compression. The baseline-only configuration still compresses ordinary files.
+
+`scaling.csv` has 15 observations at fixed 1024-byte blocks, ranks 3/6/12,
+and 32/64/128/256/512 blocks. A separate, explicitly selected 512 KiB density
+example uses 256-byte blocks, rank 6, and 2048 blocks; its three methods include
+framed LZMA and zlib. Coefficients necessarily repeat in this rank-6 example,
+because the generator admits only 26 hidden odd-parity masks of weight at least
+3. Ordinary compressors can exploit those repeats too. The scaling experiment
+disables v2 and tiles and fixes a single block size, so its runtime has a
+different scope from the main default portfolio's runtime.
+
+`gauge_ablations.csv` isolates Vexhyrration at fixed 1024-byte rows and exact
+rank: source, echelon, and systematic-source gauges crossed with row, column,
+and tightly packed row coefficient representations. All 27 forced archives
+are valid and decoded exactly. The script intentionally invokes private
+packing helpers so that the gauge intervention is not confounded with block
+size, transforms, tiling, or the outer portfolio. Factorization time is
+measured once and reported separately from forced representation encoding.
+
+
+--- Part 2 ---
+
+Timings are single runs of the sequential script, with no warm-up, exclusive
+CPU allocation, statistical uncertainty estimates, or production latency claim.
+They expose the reference implementation's cost; they do not establish speed
+superiority. Encoding spends time trying candidates that ultimately lose.
+The environment and source hashes are recorded in `environment.json`.
+
+The odd-parity rank-6/12 constructions exclude an exact unshifted two-observed-
+row XOR predictor by parity. That algebraic observation is narrower than all
+operations supported by v2. The numerical v2 comparisons are measured, not
+inferred from the observation. Noise, incompressible bytes, ordinary text,
+precompressed files, and tiny-file overhead are deliberately included.
+
+At fixed block width B and rank r, an uncompressed per-block mask costs r bits
+and produces a positive asymptotic ratio floor near r/(8B). Increasing the
+number of blocks alone does not imply a zero limiting relative description
+length. Joint growth regimes and compressible coefficient laws are separate
+conditional mathematical claims. No result compresses every possible file
+into almost nothing or eliminates a physical information-storage bound.

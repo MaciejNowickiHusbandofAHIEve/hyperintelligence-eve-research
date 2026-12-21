@@ -1,0 +1,2759 @@
+Text from QIRAN_EIDOLITH_Complete_Manuscript_v4.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23438284
+https://maciejnowicki-hyperintelligence-eve.com/paper/23438284-qiran-eidolith-v4-hereditary-search-state-history-recovery-exact-neutral/
+
+
+--- Page 74 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+24.1
+A concrete failure of destructive canonicalization
+Proposition 24.1 (Evaluation equivalence need not survive an edit). In the supplied
+interpreter, two programs can have identical evaluations from every explicit initial search
+point but become distinguishable after one common edit.
+Proof. Choose programs whose proposal operator mutates exactly one coordinate. Let
+them differ only in their radius byte: one encodes radius one and the other radius eight.
+That byte is never used by the one-coordinate proposal, so the programs have identical
+executions with the same remaining bytes, inputs and random state. Now apply the same
+edit to both: change the proposal operator to the fixed-radius multi-coordinate operator.
+Starting from eight zeros, the two programs propose respectively one changed coordinate
+and eight changed coordinates at their first mutation. Under the objective
+P
+i xi, their
+candidate scores differ. Thus current equivalence is not preserved by the edit.
+The example concerns neutral or inactive program fields, a well-established kind of
+phenomenon. Its role is to make the preservation obligation concrete: canonicalizing a
+cache key is not the same as overwriting the program that future search will mutate.
+24.2
+A sound signature for the specific bytecode
+A program has eight fields, indexed from zero: initialization, proposal, acceptance, radius,
+restart, source, coordinate rule and temperature. The semantic cache signature applies
+only the following rules:
+• With an explicit initial point, erase the initialization byte from the key.
+• For random or one-coordinate proposals, erase the unused radius byte.
+• For random proposals, erase the unused source and coordinate-rule bytes.
+• For elitist acceptance, erase the unused temperature byte.
+The complete original program remains in the live search point, emitted artifact and
+genealogy. In particular, future mutations can activate any of its retained fields.
+Theorem 24.2 (Sound evaluation signature for the supplied interpreter). For pure
+deterministic objectives and the same bounds, budget, explicit-initial status, initial point
+and random seed, replacing a program by its preceding signature representative preserves
+the complete sequence of objective queries, returned scores and best-so-far solutions.
+Proof. The erased initialization field is accessed only when no initial point is provided.
+The erased radius field is used only in multi-coordinate branches; it is not used in either
+qualifying proposal branch. The source and coordinate fields are not accessed when the
+random-proposal branch is selected. The temperature value can be computed in the
+elitist branch but is not used by its acceptance condition and causes no random draw or
+other side effect.
+Proceed by induction on the fixed number of search steps. At initialization, the states
+and random generators agree. At each step, every field that can influence the executed
+branch agrees. All objective queries and random draws therefore agree, as do their
+62
+
+
+--- Page 75 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+returned scores. Current state, best state, archive, stagnation counter and last successful
+coordinate update identically. The induction establishes the full trace equality.
+The signature is deliberately conservative; it is not claimed to be a minimal quotient of
+every possible program behavior. Its proof depends on this exact interpreter. Persistent
+caching must include the interpreter version and full evaluator context. Tests also check
+changed environment, seed, budget, initial point and version fields rather than allowing
+score reuse across those changes.
+Theorem 24.3 (Exact closed-loop replay under fixed logical budgets). Let a deterministic
+outer evolution algorithm observe only the scores returned by pure evaluator calls, retain
+the full genotype, and use a fixed logical query schedule or a score-dependent schedule
+independent of elapsed time. If cache hits return exactly the result that a fresh evaluator
+would return, then replacing fresh evaluation by the cache preserves the outer query stream
+and all admitted program checkpoints.
+Proof. Initially the outer state and random state are identical. Assume they agree before
+a query. They produce the same query. A cache miss computes its original score; a hit
+returns the same score by hypothesis. The outer transition hence receives the same inputs
+and updates its state identically. Induction preserves all subsequent queries, termination
+decisions and admitted checkpoints.
+Physical work changes, intentionally. The theorem does not preserve the count of
+primitive calls inside the evaluator, and it does not apply to an outer loop that changes
+its behavior when measured wall time or resource meters change. Nor does it justify
+caching arbitrary side-effectful tools, mutable world states or stale API responses.
+25
+The executable research substrate
+25.1
+One interpreter, two roles
+The search function maximizes a pure objective on a bounded integer vector. The policy
+is an eight-field categorical program. It can initialize a point, choose among proposal
+families, choose an acceptance rule, restart, select an archive source, choose coordinates
+and set a temperature. The search policy always uses an explicit primitive-evaluation
+budget and a local seeded random generator. It returns the best point seen, not an
+unverified declared score.
+For ordinary tasks, the vector is a binary candidate solution. For policy search, the
+vector is itself an eight-field program. Thus the same interpreter can execute a policy
+that searches for a replacement policy. Generated Python artifacts simply instantiate the
+selected bytecode under the immutable interpreter. They are not arbitrary code invented
+by an unrestricted model.
+The task/interpreter/evaluator boundary is enforced by the restricted program language, not by a general hostile-code sandbox. Policies cannot write the objective code
+or access held-out data through their available operations. The report does not claim
+resistance to arbitrary malicious Python executing in the same process.
+63
+
+
+--- Page 76 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+25.2
+Ordinary-task experiment
+Each of the three arms begins at the same default policy. In each outer generation, it
+evaluates 16 candidate-policy requests on the development suite. The best development
+candidate is evaluated on the reused validation suite; it is adopted only if that mean is
+strictly higher than the incumbent’s.
+The recursive arm uses its current policy to generate its next candidate policies.
+The fixed-parent arm always uses the initial proposal policy while retaining the current
+incumbent as its starting candidate. The random arm samples candidate programs
+uniformly, including an explicit incumbent query within the same allowance. These are
+controls for this bounded substrate, not implementations of DGM or AIDE2.
+25.3
+Direct meta-productivity experiment
+The initial ordinary-task development run showed that random program search could
+outperform recursive updates. Before any final holdout inspection, the protocol was
+amended to evaluate improvement programs directly.
+For each candidate improver p, a research environment asks it to find a better tasksolving policy q. All such child searches begin from the same fixed default q◦. Each child
+search gets eight policy-evaluation calls; each evaluated child solves two task instances
+with 40 primitive calls each. Two development research environments are averaged for
+the candidate’s fitness. Two distinct validation environments determine admission.
+In the outer meta loop, the current improver searches for its own replacement using
+this descendant-production fitness. A selected replacement becomes the search policy for
+the next outer generation. There are six outer generations with 12 candidate requests
+each. All three control arms have the same nested allowances and validation schedule.
+25.4
+What the architecture does not contain
+There is no language-model inference call, neural weight update, unrestricted source
+synthesizer, external coding benchmark, or distributed agent runtime. The task and
+proposal primitives are supplied by the implementation. The contrast theorem is not
+used as an unrestricted certificate of task quality. No ablation in this release attributes
+the measured utility gain to the original state–history preservation mechanisms.
+26
+Task distributions and experimental controls
+The generated task families are weighted MaxSAT, weighted MaxCut, knapsack and
+prize-collecting coverage. All have finite discrete solutions and independently implemented
+objective functions. Calling them genuine optimization objectives does not make them
+representative of frontier AI research workloads.
+MaxSAT scores the weighted fraction of satisfied clauses. MaxCut scores the weight
+of cut edges normalized by total edge weight. Knapsack rewards feasible value and
+64
+
+
+--- Page 77 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+assigns an explicit penalty to overweight solutions. Coverage scores covered element
+prizes minus selected-set costs, normalized by total prizes. The coverage objective is
+not an exact minimum set-cover feasibility benchmark. Aggregate utilities mix these
+normalized objectives and are not probabilities of success or measurements of general
+intelligence.
+The ordinary development and validation suites have respectively four and three
+instances per family. The final ordinary holdout has 12 instances per family at dimension
+24. Its shifted suite has eight per family at dimension 40 and altered distributions. The
+ordinary score intervals resample search seeds conditional on these fixed task suites.
+The meta development and validation environments use knapsack and MaxCut.
+Held-out meta environments use fresh instances of those families. A separate familytransfer group uses MaxSAT and coverage, which were absent from meta selection. A
+size/distribution-shift group includes all four families at larger dimension. The child
+selected in each research environment is tested on two additional instances and independently reseeded task searches. Meta interval resampling uses the lineage seed, which
+includes its environment draw, as the unit; individual child runs are not treated as
+independent lineages.
+26.1
+Freezing and deviations
+All 24 training-result files (12 ordinary and 12 meta experiment sets, each containing
+three arms) were hashed before final evaluation. No policy training or selection rule
+was changed after inspecting the holdout. The exact replay optimization was developed
+afterward and is explicitly an infrastructure experiment: it preserves, rather than reselects,
+all frozen policies.
+A timed-out batch left several meta seeds unfinished. Only completed records were
+retained; missing seeds were rerun to completion before the freeze. An unavailable
+interactive execution session produced no experimental data. These operational events
+are recorded rather than hidden as successful runs.
+The validation suite is reused and its mean guides admission. Such reuse can overfit,
+a longstanding issue in adaptive analysis [26]. The study therefore does not call each
+validation admission a certified generalization gain. Final holdout data do not feed back
+into selection. The separate anytime-valid gate in Section 30 was not retroactively applied
+to change the experiment’s admission rule.
+27
+Results: capability versus recursive advantage
+27.1
+Final independently tested utility
+The recursive meta arm’s held-out improvement over its initial improver is 0.015519,
+with a descriptive seed-bootstrap 95% interval [0.005040, 0.026602]. The initial mean is
+approximately 0.599205, and the final recursive mean is approximately 0.614724. This is
+a restricted positive transfer result over the initial program.
+65
+
+
+--- Page 78 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Experiment
+Split
+Recursive
+Fixed parent
+Random
+Ordinary
+Held out
+0.76563
+0.76136
+0.78132
+Ordinary
+Size/distribution shift
+0.66474
+0.66638
+0.65948
+Meta
+Held out
+0.61472
+0.61679
+0.61112
+Meta
+New families
+0.88791
+0.88781
+0.88890
+Meta
+Size/distribution shift
+0.64147
+0.64221
+0.64312
+Table 2: Final utility means. “Meta” measures independently tested children produced
+from the same source solver, not just the improver’s own ordinary-task score. Values are
+normalized utilities; higher is better.
+The relevant stronger comparison is with the fixed-parent control. It yields −0.002065,
+interval [−0.008648, 0.002476]. Against random program search the difference is 0.003599,
+interval [−0.004811, 0.012180]. Neither comparison establishes recursive superiority. The
+fixed-parent final mean is higher than the recursive mean, although the interval is too
+wide to establish a stable ordering in the other direction either.
+Contrast on held-out meta tasks
+Estimate
+Lower 95%
+Upper 95%
+Recursive minus initial
++1.552
++0.504
++2.660
+Recursive minus fixed parent
+-0.207
+-0.865
++0.248
+Recursive minus random
++0.360
+-0.481
++1.218
+Table 3: Paired effects in normalized utility points: 100 times the utility difference. The
+intervals resample 12 lineage seeds, are descriptive, and are not adjusted for multiple
+comparisons.
+The recursive meta arm’s cross-family child-test gain is approximately zero (−0.000021),
+with interval [−0.001556, 0.001387]. Its size/distribution-shift gain is 0.001393, interval
+[−0.004328, 0.007187]. Neither supports the broad transfer required for a strong RSI
+claim.
+In the ordinary-task experiment, recursion improves over its initial program by 0.006898
+on the fixed in-distribution holdout. Random policy search improves by 0.022588 and outperforms recursion by about 0.015690. Thus even the ordinary-task improvement should
+not be used to promote an unsupported claim of unusually effective self-improvement.
+27.2
+Accepted successors and saturation
+The recursive ordinary arm accepts 16 replacements across 12 seeds, with at most two
+per lineage. The recursive meta arm accepts 15, with at least two changes in three
+lineages and at most three in a lineage. Some lineages accept none. All six generation
+attempts remain visible, including unchanged checkpoints. Repeatedly reporting the
+same checkpoint is not counted as a new self-improvement.
+Fixed-parent and random controls also admit multiple successors. Therefore, “there
+were several generations” is not itself distinguishing evidence. Nor does this six-generation
+horizon demonstrate unbounded or sustained acceleration of future discovery.
+66
+
+
+--- Page 79 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+0
+1
+2
+3
+4
+5
+6
+Outer generation
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+Held-out gain over initial program
+(normalized utility points)
+Common-start descendant productivity
+Recursive parent
+Fixed parent
+Random program search
+Figure 1: Common-start descendant productivity by outer generation. Error bars are
+descriptive seed-bootstrap intervals for improvement relative to the initial checkpoint.
+Better validation does not ensure a monotone hidden curve.
+27.3
+Uncertainty and statistical restraint
+Intervals use 20,000 percentile bootstrap resamples of the 12 lineage-level paired effects.
+They do not treat the thousands of internal evaluations as independent samples. They are
+not exact finite-sample confidence sequences, and no correction for the several reported
+endpoints was applied. The most important interpretation is stable across those details:
+the primary recursion-versus-fixed-parent interval includes zero, and the cross-family
+transfer does not show a meaningful positive effect.
+28
+Results: exact replay acceleration
+The replay experiment reruns the already-frozen recursive meta arm for all 12 seeds
+in three modes.
+No-cache mode computes every requested objective.
+Literal-cache
+mode reuses results only for identical full policy programs in the same evaluator context.
+Semantic-cache mode uses the sound inactive-field signature but preserves complete live
+genotypes. Each mode starts with an empty cache, and the execution order rotates across
+seeds to reduce a fixed cold-start bias.
+Relative to no caching, semantic replay removes 55.80% of primitive objective calls
+and achieves a measured CPU speedup of 2.278×. The more informative comparison is
+with literal caching: 29.58% fewer calls and 1.435× measured CPU speedup. Lookup,
+signature and other Python overhead are included in those CPU measurements. Static
+implementation effort, publication work and external training of any model are not
+67
+
+
+--- Page 80 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+0
+1
+2
+3
+4
+5
+6
+Outer generation
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+Held-out gain over initial program
+(normalized utility points)
+Ordinary-task performance
+Recursive parent
+Fixed parent
+Random program search
+Figure 2: Ordinary-task holdout performance. The random-search control is retained
+even though it weakens the case for the recursive architecture.
+Mode
+Primitive calls
+CPU seconds
+Cache hits
+No cache
+1,213,440
+25.576
+0
+Literal program cache
+761,600
+16.111
+353
+Dual-Quotient Replay
+536,320
+11.230
+529
+Table 4: Aggregate measured work for the same recursive query streams. CPU times are
+local implementation measurements, not hardware-independent bounds.
+included; no model was used by the experimental runner.
+Each mode produces the same 948 outer evaluation requests. Full request/score stream
+hashes agree for every seed. All 84 frozen checkpoint records agree, with zero differences.
+The reduced primitive work is therefore not a result of silently lowering task fidelity,
+skipping unfavorable proposals or changing the chosen program.
+This is an infrastructure improvement to the tested loop. It does not show that
+spending the saved work on additional generations produces better algorithms. Such a
+net-compute reinvestment experiment has not been run. It also does not compare against
+a mature partial evaluator, equality-saturation engine or production caching system; no
+state-of-the-art label is justified.
+29
+Resource accounting
+The main ordinary and meta experiments together comprise 72 arm-specific lineages,
+432 generation attempts and 6,048 training candidate-evaluation requests. The requests
+68
+
+
+--- Page 81 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+include repeats, so they are not 6,048 distinct algorithmic inventions.
+Component
+Candidate requests
+Primitive objective calls
+Ordinary training/validation, all arms
+3,456 training
+3,732,480
+Meta training/validation, all arms
+2,592 training
+3,640,320
+Main final held-out evaluation
+separate records
+2,032,640
+Main experiment total
+9,405,440
+Replay measurement, all three modes
+2,844 outer
+2,511,360
+Table 5: Deterministic primitive-call accounting. Unit tests, exact algebra checks and
+clean-copy reproduction are additional work and are not silently included in these mainexperiment totals.
+The primary quality comparisons match primitive objective-evaluation allowances, not
+exact wall time. Aggregate measured training/validation CPU time differs among arms
+and is reported in the raw summary. A claim of equal total frontier-model research cost
+would require additional accounting not relevant to this CPU-only bytecode experiment,
+including model inference, hardware, parallelization, human intervention and benchmark
+maintenance.
+30
+A separate anytime-valid admission contract
+The implementation includes a small optional evidence gate for future use with fresh paired
+trials. It is not used to relabel the actual validation admissions as statistically certified.
+The underlying supermartingale idea is classical; modern treatments of time-uniform
+inference and betting tests provide much stronger general frameworks [9, 27].
+Theorem 30.1 (Classical bounded paired evidence gate). For a frozen candidate comparison, let Xt ∈[−1, 1] be fresh paired outcomes adapted to Ft. Under the null, assume
+E[Xt | Ft−1] ≤0. Let λt ∈[0, 1) be predictable, and define E0 = 1 and
+Et =
+tY
+i=1
+(1 + λiXi).
+(30.1)
+Then Et is a nonnegative supermartingale. For any α ∈(0, 1),
+Pr{∃t : Et ≥1/α} ≤α.
+(30.2)
+If proposal j is assigned αj = α/[j(j + 1)], then the probability of any false admission
+among all null proposals is at most α, provided the conditional assumptions hold for each
+proposal and the index counts all proposals rather than only admitted ones.
+Proof. Each factor is nonnegative. Since the stake is measurable before Xt,
+E[Et | Ft−1] = Et−1
+ 
+1 + λtE[Xt | Ft−1]
+ 
+≤Et−1.
+For a finite horizon, stop on first crossing of 1/α or at that horizon. The stopped
+nonnegative supermartingale has expectation at most one, while its value on a crossing is
+69
+
+
+--- Page 82 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+at least 1/α. Hence crossing probability is at most α. Increasing the finite horizon proves
+the unbounded-horizon statement. Finally, P
+j≥1 1/[j(j + 1)] = 1, and the union bound
+gives the all-proposal statement.
+An API cannot prove that its caller actually chose the stake before seeing the next
+observation, kept the candidate frozen, or supplied fresh valid data. Those are evaluator
+obligations. Reusing a memorized training score is not a fresh statistical trial. If unscaled
+paired differences range in [−2, 2], the caller must divide by two or otherwise establish
+the advertised bound.
+31
+Validation, reproducibility and known limitations
+31.1
+Executed checks
+The new suite has 111 passing tests. It covers bytecode validity, exact budgets, repeatability, monotone best-so-far values, task domains, explicit common-start behavior, emitted
+policy execution, contrast recovery, rejection of missing information, forged contrasts,
+evidence-gate arithmetic and cache context. Thirty randomized quotient tests compare
+complete query traces, and a further test demonstrates that an inactive field becomes
+relevant after an edit.
+The 168 inherited tests were rerun separately and pass. They are not counted as new
+RSI evidence. The exact contrast experiment checks 18 constructed families and 1,575
+comparisons without a mismatch. Exact rational algebra and numerical performance
+evaluation remain separate evidence streams.
+A same-host clean-copy check reruns one complete seed for both ordinary and meta
+training, its held-out evaluation, all three replay modes and the new tests. It compares
+deterministic content while excluding elapsed/CPU timing metadata.
+It is a local
+reproducibility check, not an external independent replication. The exact audit record is
+included with the release.
+31.2
+Limits that materially affect the scientific claim
+The program grammar is small, categorical and hand-designed. It cannot invent new
+operators or unbounded data structures. The experiments use generated optimization
+tasks and short inner budgets; they do not establish usefulness on scientific coding, neural
+training, theorem discovery or other broad research workloads. Six generations are not a
+sustained long-horizon study.
+The default policy is a simple starting heuristic, not an already frontier research
+agent. Improvement over that starting point is a weaker criterion than beating a tuned
+nonrecursive control. The latter comparison is precisely where the current claim fails.
+The exact contrast and replay proofs assume truthful, immutable model/context
+information. Consistency is not authenticity. The bounded interpreter does not supply a
+general secure operating system, durable crash recovery, or arbitrary concurrent code-edit
+70
+
+
+--- Page 83 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+semantics. No proof assistant has checked the mathematical proofs, and no external
+laboratory has replicated the run.
+32
+What would change the verdict
+The next decisive scientific result is not another count of finite-model lemmas. It is
+evidence that recursively acquired improvement strategies generate better later strategies
+than fixed-parent or equally resourced static optimization, with transfer to new domains
+and with all search, verification, archive and model costs counted.
+A relevant extension would let the improvement program synthesize new proposal or
+verification procedures rather than selecting only existing bytecode settings. The matched
+control would receive the same freedom and total research budget. Both would use
+preserved, context-bound histories and a genuinely independent evaluation boundary. A
+separate factor would enable or disable semantic replay for both recursive and nonrecursive
+arms, so its generic caching benefit could not be mistaken for a recursion-specific effect.
+Those experiments are specifications, not results claimed to have run. The completed
+result here is narrower: a valid bounded loop, a useful exact infrastructure optimization,
+and an evaluation that exposes rather than hides the remaining lack of recursive advantage.
+33
+Scientific status and completion
+Item
+Status
+Restricted implementation
+Implemented; generated programs and raw lineages
+supplied.
+New test suite
+111/111 pass (100% executed pass rate).
+Inherited tests
+168/168 pass, separately identified.
+Contrast proof statements
+Supplied for explicit finite models; not proof-assistant
+verified.
+Replay acceleration
+Measured on the frozen workload; no trajectory
+changes.
+Gain over initial improver
+Positive restricted held-out estimate.
+Advantage over fixed-parent
+tuning
+Not established.
+Broad transfer or sustained acceleration
+Not established.
+Historical world-first priority
+Unconfirmed.
+Major RSI breakthrough
+Not established by this release.
+External replication
+Not performed.
+71
+
+
+--- Page 84 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Part IV
+Hereditary search and protected
+reusable evidence
+34
+Hereditary search contracts: preserving what an
+edit can awaken
+34.1
+Finite deterministic mutation semantics
+Let P be a nonempty finite set of complete search states.
+A state may include a
+bounded policy program, its dormant parameters, and any finite controller state needed
+to determine later behavior. Let A be a finite nonempty action set and let ma : P →P be
+the deterministic mutation associated with action a. Disabled actions can be represented
+by a distinguished observable failure state. All actions in the implemented grammar are
+total.
+Let e : P →E be an independently justified current-observation contract. Equality of
+e must imply whatever current behavior the intended application wishes to share: for
+example, the entire pure evaluator trace at a fixed context, not merely one coincidentally
+equal sampled score. It is permissible for e to be conservative and distinguish some
+behaviorally equivalent states.
+For a word w = a1 · · · at, write mw = mat ◦· · ·◦ma1, and let mε be the identity. Define
+p ≡∗q
+⇐⇒
+e(mw(p)) = e(mw(q))
+for every finite word w.
+(34.1)
+This is the hereditary observation equivalence for the declared edit language. It is not a
+statement about edits absent from that language.
+34.2
+The exact refinement construction
+Start with the partition Π0 induced by e. Given a current block label bt, label a state by
+the tuple
+bt+1(p) = ID
+ 
+bt(p),
+ 
+bt(ma(p))
+ 
+a∈A
+ 
+.
+(34.2)
+Here ID assigns the same integer precisely to identical tuples. Retaining bt(p) prevents
+merges, so every step refines the preceding partition.
+Theorem 34.1 (Coarsest exact hereditary refinement). The refinement stabilizes after at
+most |P| −|Π0| strict refinements. Its final blocks are exactly the classes in (34.1). They
+form the coarsest refinement of e for which every mutation descends to a well-defined
+function on blocks.
+Proof. By induction on t, two states have the same label bt exactly when they have the
+same observation after every word of length at most t. The base case is the definition of
+72
+
+
+--- Page 85 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Π0. In the induction step, agreement after the empty word and all length-t continuations
+from every one-action successor is exactly the tuple equality in (34.2).
+A strict refinement increases the number of blocks by at least one, and there are at
+most |P| blocks. At a stable partition, equal labels imply equal successor labels for every
+action. Induction on word length then proves agreement after all finite words. Conversely,
+states satisfying (34.1) agree at every finite refinement depth, so they cannot have been
+separated.
+If any other refinement preserves observations and admits well-defined mutation
+functions, equal blocks in that refinement stay equal after every word. They therefore
+imply (34.1). The final partition is thus coarser than every valid such refinement, proving
+the stated minimality.
+This is a standard finite-state minimization argument specialized to mutable programs.
+Its role here is an auditable compiler contract, not a new general automata theorem.
+34.3
+A small independently checkable certificate
+A certificate consists of a state-to-class map b, a representative rj for each class, and a
+quotient transition table  ̄ma(j). The checker verifies
+b(rj) = j,
+e(p) = e(rb(p)),
+b(ma(p)) =  ̄ma(b(p))
+for every state and action. These identities certify soundness without rerunning the
+refinement search. They do not certify minimality by themselves: a finer partition can
+also pass. Minimality is supplied by the compiler theorem and independently checked, on
+small systems, by product-state reachability.
+The product-state checker starts from (p, q), advances both coordinates under the
+same action, and searches for a pair with different observations. Breadth-first search
+yields a shortest distinguishing word when one exists. If the finite reachable product
+graph is exhausted without such a pair, no distinguishing word exists. This checker is
+algorithmically distinct from partition refinement.
+Proposition 34.2 (No fixed shallow edit test suffices in general). For every positive
+integer L, a finite mutation system contains two states whose observations agree after
+every word of length less than L, but differ after a word of length L.
+Proof. Construct two disjoint directed chains of length L, with one action advancing
+along each chain and fixing its final state. Give every state observation zero except the
+endpoint of the second chain, whose observation is one. From the two initial states, fewer
+than L actions see only zeros, while L actions distinguish them. The construction is finite
+and total.
+34.4
+Policy choices and stochastic edits
+For a controller whose action distribution depends only on observable quotient history, the
+deterministic quotient preserves the distribution of future observation traces: couple the
+73
+
+
+--- Page 86 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+two runs to use the same action draws, and apply the certificate identities inductively. If
+action probabilities depend on a hidden literal field, the controller state must be included
+in P, or a stronger stochastic contract is needed. Label equality alone does not justify
+replacing such a controller.
+For a finite controlled stochastic kernel, a sufficient replacement is equality of probability
+mass sent to every quotient block for each available action, along with equal observations
+and relevant costs. This is strong controlled lumpability. It is not implemented as a
+general probabilistic minimizer in this release. The corridor module instead receives an
+explicit complete Markov kernel and certifies its elimination directly.
+34.5
+Changing the edit grammar
+Adding actions can only refine hereditary equivalence, because it enlarges the family
+of words in (34.1). Deleting an action can coarsen the relation. A certificate for one
+grammar is not silently reused under another. The implementation binds the observation
+and transition tables to a versioned content digest; the mathematical argument assumes
+the actual tables agree, not merely that a hash happens to match.
+The important operational consequence is prospective: an edit that introduces a new
+kind of edit may require restoring distinctions that were legitimately redundant before.
+This is the program-space counterpart of the state–history debts proved in the earlier
+part of the monograph.
+35
+Orthogonal complexity: behavior, heredity, syntax, and evidence
+35.1
+A constructive three-scale family
+A common design error is to assume that one notion of model size controls memory,
+evaluator reuse, and statistical multiplicity simultaneously. The following family separates
+them exactly.
+Theorem 35.1 (Independent hereditary and syntactic multiplicities). For any K ≥2,
+h ≥1, and a ≥1, there is a finite program system with N = K2ha literal states, exactly
+K current observation classes, and exactly K2h hereditary classes. Inside each current
+observation class, exactly h supplemental binary bits are necessary and sufficient to
+identify its hereditary class.
+Proof. Let a program state be (i, b, z), where i ∈{0, . . . , K −1}, b is an h-bit cyclic
+register, and z ∈{0, . . . , a −1} is an inert alias. Observe only i. Supply three total
+mutations: rotate the register by one position, replace i by the low bit of b, and flip the
+low bit of b. None reads or modifies z.
+States with the same (i, b) are indistinguishable under every word because the alias
+is never used. States with different i are immediately distinguishable. States with the
+same i and different registers disagree at some bit position. Rotate that position to the
+74
+
+
+--- Page 87 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+low bit and apply the expose action. Their observations now differ. Hence hereditary
+equivalence is exactly equality of (i, b), giving K2h classes.
+Inside a fixed current class there are 2h hereditary classes. A fixed-width supplemental
+binary message identifying them requires at least h bits by counting, and storing the
+register supplies those bits. The inert alias can be discarded without affecting any
+permitted continuation.
+The current observation can be instantiated by any K distinct, fixed utility functions
+ui(ztask). Every latent register and inert alias attached to the same i then shares that
+entire utility function, not merely a sampled score. A finite-catalog statistical guarantee
+can consequently depend on K, while preservation of future edits requires h additional
+bits. The later validation theorem makes this distinction precise.
+35.2
+Why this is not information creation
+The construction permits sharing evaluations across 2ha syntactic states without storing
+2ha copies of the answer. It does not permit erasing the h-bit register when future
+mutations can expose it. A system that discards both the register and all equivalent
+archival information cannot reconstruct the missing future state by clever reweighting.
+The model also does not assert that h logical bits can be stored without cost. The
+memory bound is exactly a logical distinguishability bound. Implementation representations may use more than the minimum, and the work needed to discover the quotient is
+accounted for separately.
+35.3
+Complete audit of the inherited eight-field grammar
+The RSI Lab grammar has field bounds (4, 5, 4, 4, 4, 4, 4, 4), so it contains 5 · 47 = 81, 920
+programs. The current evaluator always supplies an explicit initial point. Its static
+sound signature consequently ignores the initialization field. It also ignores radius under
+random or one-coordinate proposals; source and coordinate under random proposals; and
+temperature under elitist acceptance.
+The grammar of edits contains every assignment of a legal value to one field: 7·4+5 = 33
+actions. Its current signature has
+4 · (1 + 3 · 4) · (1 + 16 + 3 · 64) = 4 · 13 · 209 = 10, 868
+labels. The factors correspond to restart, acceptance/temperature, and proposal/radius/source/coordinate combinations. The initialization coordinate has already been
+removed.
+Proposition 35.2 (Exact hereditary count for the supplied static contract). Under those
+33 assignments and the supplied static observation labels, two programs are hereditarily
+equivalent exactly when their final seven fields agree. Therefore there are 5 · 46 = 20, 480
+hereditary classes. The largest current observation class contains 1,024 programs and 256
+hereditary classes.
+75
+
+
+--- Page 88 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Proof. The initialization field is never used in any current evaluation, including after an
+assignment to another field. Programs agreeing on the other seven fields therefore agree
+under every edit word.
+For the converse, differences in proposal, acceptance, or restart are visible in the static
+label immediately. If only a potentially dormant field differs, assign an activating value
+to an appropriate other field: a fixed-radius nonrandom proposal exposes radius, source,
+and coordinate; a nonelitist acceptance exposes temperature. The unchanged dormant
+values then produce different static labels. Thus any difference among the final seven
+fields can be exposed.
+The largest current class occurs when a random proposal and elitist acceptance make
+radius, source, coordinate, and temperature all inactive, along with initialization. It has
+45 = 1, 024 literal members. Removing the always-inactive initialization leaves 44 = 256
+hereditary classes. The supplemental identifier therefore needs eight bits in that class.
+The proposition concerns the supplied conservative signature, not a proof that every
+distinct signature produces a different task utility on some objective. In particular, static
+labels may retain execution details that a stronger semantic analysis could also remove.
+The safety statement is exact relative to the declared contract; the absolute coarsest
+semantic minimization of the full interpreter is not claimed.
+35.4
+Evidence cannot be counted from visited aliases
+A search that proposes a million syntactic versions of the same utility function has
+not created a million statistically distinct utility hypotheses. Conversely, a search that
+proposes a new function with a familiar observed score has not shown that it belongs
+to an old utility class. Class sharing requires a data-independent proof or definition of
+complete utility equality.
+The hereditary classifier and the evidence classifier therefore have different jobs. The
+former preserves what future edits can awaken. The latter determines which current
+evaluation hypotheses need simultaneous coverage. Neither is obtained safely by simply
+grouping whatever scalar scores happened to tie on a heldout sample.
+36
+Neutral-corridor compilation with survivor preservation
+36.1
+Why a cached score is not a search transition
+An evaluation cache removes repeated task execution. It does not necessarily remove
+repeated mutation, scheduling, interpretation, or bookkeeping. Nor does it determine
+which future program will emerge from a sequence of currently neutral changes. The
+hidden program may cross many states with one observation label before reaching a
+different observable behavior.
+The compiler in this section integrates those internal transitions rather than replacing
+76
+
+
+--- Page 89 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+their states by an arbitrary score representative. It is useful when a finite complete
+Markov model of a repeatedly visited neutral region is available. Learning a sound model
+of an unrestricted agent is a separate unsolved engineering task, not something assumed
+to have happened for free.
+36.2
+Model, boundaries, and complete state
+Let N be a finite set of neutral internal states and B a finite set of exit labels. All states
+in N have the same current observation under the declared contract. Conditional on
+entering a corridor, its complete internal transition law is fixed until exit. Write Q for
+the N × N substochastic transition matrix and R for the N × B exit matrix, with
+Q ≥0,
+R ≥0,
+Q1 + R1 = 1.
+(36.1)
+The state must include any hidden policy field, memory, or controller variable that
+changes the transition law. Calling an incomplete state description “Markov” does not
+make it one.
+An exit label must also preserve whatever is needed for future processing. If two exits
+have equal scores but different later edit kernels, they cannot be merged unless the future
+contract justifies it. In the reference workload, the hidden routing-policy bit changes
+transition probabilities while the current task observation remains fixed. The exit records
+the boundary and the policy bit.
+36.3
+Exact eventual-exit and transience certificates
+Let τ be the number of transitions until the first exit. Define
+Hib = Pi(exit label b),
+ti = Eiτ.
+The compiler solves rational linear equations for H and t. Its checker does not need to
+trust the solver.
+Theorem 36.1 (Finite certificate for exact absorption). Suppose (36.1) holds. If finite
+nonnegative matrices H and t satisfy
+H = R + QH,
+H1 = 1,
+t = 1 + Qt,
+(36.2)
+then the corridor exits almost surely, H is its unique exit law, and t is its exact mean
+number of transitions. In particular,
+H = (I −Q)−1R,
+t = (I −Q)−11.
+Proof. Iterating the last identity in (36.2) gives
+t =
+m−1
+X
+j=0
+Qj1 + Qmt.
+Every term is nonnegative, so the partial sums of P
+j Qj1 are bounded by t. Therefore
+Qm1 converges to zero componentwise. This is the probability of surviving m transitions,
+77
+
+
+--- Page 90 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+hence exit is almost sure. Because Q is nonnegative and finite dimensional, every entry
+of Qm is bounded by the corresponding row sum and also tends to zero.
+Iterating the first identity yields
+H =
+m−1
+X
+j=0
+QjR + QmH.
+The last term tends to zero. The remaining series enumerates disjoint first-exit events
+and is thus the exact exit law. Any second finite solution has a difference D = QmD for
+all m; the right side tends to zero, proving uniqueness. The same argument applied to t
+gives the tail-sum formula for the expected exit time. Since Qm →0, I −Q is invertible
+and the displayed inverse expressions follow.
+The equations are classical absorbing-chain mathematics. Their use as an independently
+checked, version-bound neutral-search interface is the implemented contribution. The
+certificate does not reconstruct the internal path. If that path has relevant side effects
+or is needed for an audit, it must be retained separately or included in the observation
+contract.
+36.4
+Exact finite budgets
+The eventual-exit law does not tell a controller what remains when a fixed number of
+permitted edits has been exhausted. For an integer horizon L ≥0, define
+El= Ql−1R
+(1 ≤l≤L),
+SL = QL.
+(36.3)
+Elgives the joint event of first exit at step land its exit label.
+SL(i, j) gives the
+probability of still being inside the corridor at state j after L steps. These quantities are
+valid even when the corridor contains a closed recurrent class and eventual exit is not
+almost sure.
+Theorem 36.2 (Budget-exact first-exit and survivor law). For every finite kernel satisfying (36.1), the matrices in (36.3) give the exact mutually exclusive outcome distribution
+at horizon L, and
+L
+X
+l=1
+El1 + SL1 = 1.
+(36.4)
+Sampling an exit event (l, b) or a survivor state (L, j) according to these probabilities
+preserves the distribution of any future continuation that depends on the original run
+only through that event, residual state, and remaining budget.
+Proof. Surviving the first l−1 steps and then exiting has transition product Ql−1R, so
+the first formula counts exactly the stated disjoint paths. Surviving L steps and ending
+at j has product QL(i, j). By (36.1), R1 = (I −Q)1, and the sum telescopes:
+L
+X
+l=1
+Ql−1(I −Q)1 + QL1 = 1.
+78
+
+
+--- Page 91 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Conditional on a survivor state, the Markov property supplies the same future transition
+law as direct execution. Conditional on an exit event, the stipulated boundary interface
+supplies the same subsequent behavior. Mixing over the identical outcome distribution
+proves the continuation claim.
+Proposition 36.3 (An undifferentiated no-exit flag is insufficient). There are finite
+neutral corridors for which reporting only “no exit by the deadline” and resetting to the
+entry state changes the law of the next budgeted continuation.
+Proof. Take two neutral states and one exit, with
+Q =
+ 
+0
+1
+0
+0
+!
+,
+R =
+ 
+0
+1
+!
+.
+Starting at state zero, a one-step budget leaves the system certainly in state one. Its next
+step certainly exits. Resetting to state zero after receiving a no-exit flag makes the next
+step certainly fail to exit. Thus the flag does not preserve the future law.
+This is the stochastic counterpart of the earlier history-debt warning. The compiler is
+permitted to remove an internal path, not the complete sufficient state needed to resume
+after a partial traversal.
+36.5
+Generating functions and their limit
+When the eventual exit is almost sure, the matrix probability-generating function is
+F(z) =
+X
+l≥1
+zlQl−1R = z(I −zQ)−1R
+where the series converges. At z = 1 it gives the eventual-exit law. Derivatives and
+coefficient extraction encode time information. Evaluating only F(1) discards it. The
+reference implementation uses direct exact finite recurrences for budget certificates rather
+than claiming an unrestricted fast symbolic generating-function solver.
+Exact probabilities can acquire large numerators and denominators as L grows. A
+horizon written in a few binary bits does not imply that its full exact probability table
+has a small representation. Neither the implementation nor the theorem conceals this
+bit-complexity cost.
+36.6
+Algorithm and checker independence
+The eventual-exit solver uses custom exact Gauss–Jordan elimination. Its checker verifies
+the residual identities (36.2) over rational numbers. Separate tests compare linear solves
+with SymPy. The finite-budget compiler advances Qland records first-exit matrices. An
+independent experiment forms the full absorbing transition matrix and uses repeated
+squaring to check the aggregate exit and survivor blocks.
+The sampling kernel converts a rational probability row to integer weights with a
+common denominator and uses an unbiased integer draw. Thus the implementation does
+not silently replace exact rational probabilities by rounded floating-point weights. CPU
+timing uses ordinary floating point, but the certified transition law does not.
+79
+
+
+--- Page 92 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+36.7
+What equality is preserved
+The raw and compiled samplers preserve a probability law, not identical pseudorandom
+streams under the same integer seed. A direct run uses a variable number of random draws;
+a compiled exit can use one. Comparing seed-by-seed internal paths would therefore
+test the wrong claim. The release checks algebraic equality of laws and reports sampling
+counts separately.
+Likewise, an eventual-exit macro does not preserve a logical step-limited search unless its
+time and survivor interface is used. The fixed-CPU reinvestment experiment intentionally
+permits more completed exits. It is not presented as a trajectory-preserving replay of the
+same logical budget.
+37
+Clock-separated residence operators and exact
+reuse
+37.1
+Separating latent movement from waiting
+The first cold-start benchmark revealed that dense exact compilation can cost more than
+a strong local baseline. A substantial part of repeated compilation was also redundant:
+changing the probability of a self-loop changes the waiting time, but not the embedded
+sequence of actual moves. This observation motivates a second exact interface, not the
+omission of compilation costs.
+Assume Qii < 1 for every neutral state and define
+δi = 1 −Qii,
+∆= diag(δi),
+Jii = 0,
+Jij = Qij/δi (i̸ = j),
+Sib = Rib/δi.
+Then
+Q = I −∆+ ∆J,
+R = ∆S.
+(37.1)
+J, S describe the embedded jump chain, while di = 1/δi is the expected number of original
+attempts spent waiting for one actual departure from state i.
+Theorem 37.1 (Exact clock transport). Suppose the embedded neutral chain is transient,
+and let V = (I −J)−1. For every diagonal clock ∆with 0 < δi ≤1 in (37.1),
+H = V S,
+t = V ∆−11.
+(37.2)
+In particular, the eventual-exit law is invariant under arbitrary positive state-dependent
+changes of the self-loop clock that leave J, S fixed, while its mean logical cost is transported
+by the same residence operator V .
+Proof. From (37.1),
+I −Q = ∆(I −J),
+(I −Q)−1 = (I −J)−1∆−1 = V ∆−1.
+Multiplying by R = ∆S gives H = V S. Multiplying by 1 gives the expression for t.
+Positivity and finiteness follow from transience of the embedded chain and positive finite
+clock entries. The absorption theorem therefore applies to the transported kernel.
+80
+
+
+--- Page 93 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+37.2
+Certificate and cost interpretation
+A reusable certificate stores nonnegative V, H and verifies
+V = I + JV,
+H = V S,
+H1 = 1.
+The vector V 1 is a finite transience witness for J, so the certificate is sufficient without
+trusting a numerical spectral-radius estimate. A new clock requires a matrix–vector
+product for its exact mean cost. Its actual Q, R version remains distinct from other
+clocks in any time-sensitive ledger.
+The reference implementation deliberately rechecks a public transported certificate
+rather than assuming that a mutable Python object is authentic. That overhead matters:
+the measured clock-quotient implementation uses fewer linear-system compilations than
+literal kernel caching but is slower on the small benchmark. The mathematical reduction
+is valid; this particular implementation does not turn it into a universal runtime gain.
+Corollary 37.2 (Eventual equivalence is not deadline equivalence). Two clocks sharing
+J, S can have identical eventual-exit laws and different probabilities of exit before the same
+deadline.
+Proof. For one neutral state and one exit, take Q = [1 −δ] and R = [δ]. The eventual
+exit has probability one for every 0 < δ ≤1, while the probability of exit by time L is
+1 −(1 −δ)L, which changes with δ.
+This corollary also constrains evidence reuse. Utility defined by eventual exit alone
+can be shared across these clocks. Utility defined by the best result before a fixed logical
+deadline generally cannot. A benchmark must specify which function is being compared
+before semantic multiplicity is reduced.
+37.3
+A coupling theorem for useful speed
+Theorem 37.3 (Clock acceleration preserves outcomes and advances their arrival).
+Consider two versions with the same embedded jump kernel and clocks satisfying δfast
+i
+≥
+δslow
+i
+> 0 in every state. There is a coupling in which they take the same embedded path
+and exit at the same boundary, while the fast version’s total number of waiting attempts
+is no larger. If subsequent corridor choices depend only on the common boundary history
+and not on elapsed waiting time, the coupling extends across successive exits.
+Proof. Couple each embedded transition to be identical. At each visited state, the number
+of attempts before the next actual departure is a geometric random variable on {1, 2, . . .}
+with success parameter δi. Geometric waiting time is stochastically decreasing in its
+parameter; inverse-distribution sampling with a shared uniform random value produces
+Gfast
+i
+≤Gslow
+i
+almost surely. Use fresh shared uniforms at successive visits. Summing
+along the common embedded path gives the time ordering and identical exit.
+After an exit, the boundary-history assumption makes the next choice common to both
+runs. Induction repeats the same construction. A controller that observes the differing
+elapsed clocks would not satisfy this condition and is intentionally excluded.
+81
+
+
+--- Page 94 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+For a best-so-far utility on the common exit sequence, the coupling means the faster
+clock cannot expose a worse best result at a fixed attempt allowance. This is a conditional
+stochastic-order result for the explicit model. An arbitrary compiler’s CPU cost is not
+automatically a geometric clock, so measured hardware speed is assessed separately.
+37.4
+Compilation and amortization are part of the theorem
+Proposition 37.4 (Prefix break-even with a setup charge). Suppose a faithful implementation emits a common candidate sequence. The old implementation costs cj to deliver
+candidate j, while the new one costs c′
+j and pays setup C ≥0. Candidate m arrives no
+later under the new implementation precisely when
+m
+X
+j=1
+(cj −c′
+j) ≥C.
+If every per-candidate saving is at least s > 0, every prefix of length m ≥⌈C/s⌉satisfies
+this condition.
+Proof. The old prefix arrival time is P
+j≤m cj, and the new time is C+P
+j≤m c′
+j. Subtraction
+gives the exact criterion. The uniform saving bound gives P
+j≤m(cj −c′
+j) ≥ms ≥C at
+the stated threshold.
+The proposition does not claim a positive saving before it is measured or bounded.
+It also does not say that more candidates improve an arbitrary research process. If an
+incumbent retains the best independently measured outcome, a longer identical candidate
+prefix can only help that recorded maximum. Whether it improves genuine generalizing
+capability is a separate statistical question.
+37.5
+The strong local baseline
+The self-loop-skipping baseline normalizes every non-self transition by 1−Qii. It traverses
+the embedded chain directly and therefore already removes pure waiting. This prevents
+the experiment from claiming novelty or large advantage merely by skipping geometric selfloops. The full corridor compiler additionally removes transitions between distinct hidden
+states, which may include different future proposal policies. Its advantage is consequently
+an amortized elimination of latent search structure, not just a faster random-number
+loop.
+38
+Reusable evidence indexed by utility, not by genotype
+38.1
+A fixed catalog, adaptive use
+Let u1, . . . , uK be a finite catalog of measurable utility functions with values in [0, 1].
+The entire catalog and its equivalence justification are fixed independently of a holdout
+82
+
+
+--- Page 95 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+sample Z1, . . . , Zn of independent identically distributed tasks. Randomized evaluators
+can be included by treating their fresh evaluation randomness as part of Z. Let
+μi = Eui(Z),
+bdij = 1
+n
+n
+X
+l=1
+ 
+uj(Zl) −ui(Zl)
+ 
+.
+A self-modifying proposer may inspect the table, select pairs adaptively, revisit a pair,
+change its search policy, and make an unbounded number of requests. It may not add a
+new utility function to the certified catalog on the basis of this same sample without a
+separately valid extension rule.
+Let wij > 0 be fixed weights for ordered pairs i̸ = j, with P
+i̸=j wij ≤1. Define
+rij =
+s
+2 log(1/(αwij))
+n
+.
+(38.1)
+Theorem 38.1 (Simultaneous paired evidence under arbitrary catalog reuse). For
+0 < α < 1, with probability at least 1 −α,
+μj −μi ≥bdij −rij
+for every ordered pair i̸ = j.
+(38.2)
+Consequently, an arbitrary adaptive deployment sequence that admits i →j only when
+bdij −rij > η, for a fixed η ≥0, makes no admission with true utility gain at most η,
+except on an event of probability at most α. The error budget is over the whole catalog
+and whole sequence, not independently spent at every repeated request.
+Proof. For fixed i, j, the independent paired contrasts lie in [−1, 1], a range of length
+two. The one-sided Hoeffding inequality gives
+P{ bdij −(μj −μi) > r} ≤exp(−nr2/2).
+Substituting (38.1) bounds the failure probability by αwij. A union bound over every
+fixed ordered pair bounds the probability of any failed inequality by α P wij ≤α.
+On the complementary event, every pairwise lower bound is valid simultaneously. Any
+pair chosen later, including one chosen using the whole holdout table or a recursively
+modified search policy, is already covered. An admitted lower bound larger than η
+therefore implies a true gain larger than η. The argument makes no union bound over
+request times because it has already covered every possible pair in the fixed catalog.
+The concentration inequality and union-bound technique are classical. The contribution
+here is a strict semantic accounting interface for a proposer whose syntactic and hereditary
+state spaces can be much larger than its current utility catalog.
+38.2
+Uniform and weighted catalogs
+For uniform ordered-pair weights, wij = 1/[K(K −1)], the common threshold is
+rK =
+s
+2 log(K(K −1)/α)
+n
+.
+(38.3)
+83
+
+
+--- Page 96 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+The implemented gate uses this version. It takes the entire predeclared score table, refuses
+unknown class indices, and binds calls to a catalog context. It does not reduce K simply
+because few classes have been visited.
+A fixed syntactic prior can also be pushed forward to exact utility classes. If pc is
+the total prior mass of a utility class, one valid pair allocation is proportional to pcpd
+over c̸ = d. This is an optional theoretical extension, not an implemented prior-learning
+mechanism. The prior or class definitions must not be fitted to the same holdout in a
+way that invalidates the simultaneous bound.
+Corollary 38.2 (Dormant-genotype proliferation has no extra evidence cost). In the
+family of Theorem 35.1, suppose utility depends only on the current class i. The validation
+threshold (38.3) depends on K and is independent of the latent register length h and
+inert alias count a, even though exact future-edit preservation requires h bits inside each
+current class.
+Proof. All states with the same i have exactly the same utility function on every task.
+The catalog therefore contains only K distinct functions, regardless of the number of
+hereditary or literal states representing them. Apply Theorem 38.1 to those functions.
+38.3
+Why observed ties cannot justify the reduction
+Two functions may agree on every sampled point and disagree everywhere else. For
+example, on a finite task universe containing an unobserved point, define one utility to
+be zero everywhere and another to be one only at that point. Their observed vectors
+tie while their true means differ under any distribution assigning it positive mass. A
+data-selected memorizer can create the same problem at arbitrary scale.
+The implemented static evaluation signature is justified by inactive interpreter branches,
+not by score collisions. The synthetic validation experiment defines equal-function aliases
+before generating the holdout. Neither mechanism licenses using clustering of measured
+outcomes as a proof of complete utility equality.
+38.4
+Precision and logical rather than numerical acceptance
+The mathematical theorem assumes its threshold is evaluated without a downward
+rounding error. The reference gate uses standard floating-point arithmetic and is a tested
+engineering implementation, not an interval-arithmetic proof assistant. The experimental
+margins are far from machine precision; no admission depends on an unresolved rounding
+tie. A formally certified deployment would round the threshold upward and the reported
+lower bound downward, or use a separately certified numerical library.
+This numerical boundary does not affect the exact-rational corridor or hereditary
+certificates, which use integer and Fraction identities. Distinguishing these guarantee
+types is part of the architecture.
+84
+
+
+--- Page 97 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+38.5
+A finite catalog cannot support unlimited strict progress
+Proposition 38.3 (Finite-catalog termination of strict improvements). On the event in
+(38.2), a sequence of strict true-utility improvements can visit at most K distinct utility
+classes. If every admitted improvement exceeds η > 0, its number of admissions is also
+strictly smaller than 1/η unless the utility range and endpoints leave additional slack.
+Proof. A strict increase cannot revisit a previous true utility value along the same
+incumbent sequence; in particular it cannot revisit the same class. There are only K
+classes. After m gains each larger than η, the total gain exceeds mη but is at most one.
+Hence mη < 1.
+Unbounded request reuse is therefore not unbounded intelligence growth. It means
+one fixed statistical guarantee continues to cover repeated adaptive exploration of the
+declared catalog. An open-ended agent must expand its function family, acquire new
+evidence, or use a valid broader predeclared complexity allocation.
+39
+New programs without a new holdout: a countable, exact-rational extension
+39.1
+The limitation being removed
+The finite gate refuses a program outside its frozen catalog. That is appropriate for
+that gate, but it is not a fundamental reason why every newly discovered program must
+require an entirely new holdout. A countable program universe can instead be defined
+before the data are drawn, with a summable evidence allocation over its descriptions.
+A program may then be materialized or selected later, even adaptively, without being
+outside the predeclared statistical family.
+The difference is between a new description within fixed semantics and a new meaning
+assigned after observing the data. The first can be covered by a countable prior. The
+second cannot inherit that guarantee unless its expanded interpretation was already part
+of the covered family. This is the classical description-length/weighted-union principle,
+not a new generalization inequality[33].
+39.2
+A complete prefix code for arbitrary byte strings
+Let p be a finite byte string of length d. Encode d + 1 by an Elias-style gamma code and
+then append the 8d raw program bits. The resulting description length is
+L(p) = 8d + 2⌊log2(d + 1)⌋+ 1.
+The empty byte string is allowed. Set π(p) = 2−L(p).
+Lemma 39.1 (Exact code-mass accounting). The described code is prefix-free and
+P
+p π(p) = 1.
+85
+
+
+--- Page 98 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Proof. The length header is self-delimiting: its initial zeros determine how many remaining
+binary digits specify d + 1. Once the header is read, exactly 8d payload bits follow. No
+complete codeword can therefore be a proper prefix of another.
+For a direct mass calculation, there are 28d strings of length d, whose total weight is
+2−2⌊log2(d+1)⌋−1. Group d + 1 by 2k ≤d + 1 < 2k+1. The group contains 2k lengths and
+has mass 2k2−2k−1 = 2−k−1. Summing over k ≥0 gives one.
+39.3
+Countable and sample-prefix-uniform admission
+Fix a deterministic, total interpretation p 7→up, where every utility function takes values
+in [0, 1]. Fix this entire interpretation independently of an infinite IID task stream. A
+bounded interpreter with an explicit step limit and a defined timeout value is one way
+to make totality part of a concrete specification; this release does not infer totality of
+arbitrary source code.
+Let b∆pq,n be the empirical mean of uq −up on the first n tasks and ∆pq its true mean.
+Define
+rpq,n =
+s
+2
+n
+ 
+log 1
+α + (L(p) + L(q)) log 2 + log(n(n + 1))
+ 
+.
+(39.1)
+Theorem 39.2 (A predeclared universe covers adaptively discovered programs). For
+0 < α < 1, with probability at least 1 −α, simultaneously for every pair of finite byte
+strings p, q and every integer n ≥1,
+∆pq ≥b∆pq,n −rpq,n.
+Consequently, an adaptive process can choose new descriptions, revisit old comparisons,
+and choose sample-prefix stopping times using all observations so far. If every admission
+satisfies b∆pq,n −rpq,n > γ ≥0, the probability of any admitted true gain being at most its
+corresponding margin is at most α.
+Proof. For a fixed ordered pair and sample size, Hoeffding’s bound for a contrast in
+[−1, 1] gives
+P{ b∆pq,n −∆pq > rpq,n} ≤exp(−nr2
+pq,n/2) = απ(p)π(q)
+n(n + 1) .
+The sum of 1/[n(n + 1)] over positive integers is one by telescoping. Lemma 39.1 shows
+that the total pair weight is also one. A countable union bound therefore gives at most α
+probability for the union of every violation. On the complementary event, every inequality
+already holds before the adaptive process selects which descriptions and sample sizes to
+inspect. The admission conclusion follows pointwise on this event. No union over the
+number of actual queries is needed.
+For a single fixed sample size, the log(n(n + 1)) term can be omitted. The additional
+term is a simple, conservative way to cover all sample prefixes; tighter time-uniform
+constructions exist. Neither version allows the interpreter, task distribution, or meaning
+of a byte string to be secretly revised after the data are observed.
+86
+
+
+--- Page 99 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+39.4
+Exact-rational decisions without logarithm-rounding assumptions
+The main finite-catalog benchmark uses floating-point means and logarithms. Those
+measurements retain their original numerical scope. A separate new admission module
+makes all threshold comparisons with rational arithmetic. It upper-bounds the logarithm
+and squares a positive rational gap, so no floating-point logarithm or square root enters
+acceptance.
+For rational x ≥1, write x = 2ky with 1 ≤y < 2, and put z = (y−1)/(y+1) ∈[0, 1/3).
+For an integer N ≥1, define
+AN(z) = 2
+N−1
+X
+j=0
+z2j+1
+2j + 1,
+TN(z) =
+2z2N+1
+(2N + 1)(1 −z2).
+Then use
+UN(x) = k[AN(1/3) + TN(1/3)] + AN(z) + TN(z).
+Lemma 39.3 (A finite rational upper certificate for a logarithm). For every rational
+x ≥1 and N ≥1, log x ≤UN(x). Every term defining UN(x) is rational and can be
+evaluated exactly.
+Proof. Integrating the geometric series for 1/(1 −t2) gives log((1 + z)/(1 −z)) =
+2 P
+j≥0 z2j+1/(2j + 1) for 0 ≤z < 1. All terms are nonnegative. In the tail, every
+denominator is at least 2N + 1, so its value is at most TN(z). Apply this once to
+y = (1 + z)/(1 −z) and once to 2 = (1 + 1/3)/(1 −1/3); then add k log 2 + log y. Integer
+range reduction finds k by rational comparisons, not floating logarithms.
+Proposition 39.4 (A conservative rational admission certificate). Let B be obtained from
+r2
+pq,n by replacing each logarithm with the upper certificate above. Given exact rational
+evaluator sums and a rational margin, put g = b∆pq,n −γ. The decision
+g > 0
+and
+g2 > B
+implies b∆pq,n −rpq,n > γ exactly.
+Proof. The logarithm lemma gives B ≥r2
+pq,n ≥0. The conditions imply g >
+√
+B ≥rpq,n.
+Substituting the definition of g gives the result. Strict inequalities prevent boundary
+equality from being treated as improvement.
+The implementation binds sample size, confidence allocation, both exact program
+descriptions, universe descriptor, and sample-prefix convention into the certificate context.
+It rejects stale descriptors and floating-point totals. It does not prove that supplied
+sums came from the claimed evaluator or that the IID assumption is true; those remain
+protected measurement obligations.
+87
+
+
+--- Page 100 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+39.5
+Composition and the remaining search obligation
+Corollary 39.5 (Late discovery does not by itself invalidate the composed gate). The
+admission part of Theorem 41.1 remains valid when its finite-catalog premise is replaced by
+the countable fixed-interpretation premise of Theorem 39.2, including adaptively selected
+sample prefixes and conservative rational decisions from Proposition 39.4.
+Proof. The composition proof needs a simultaneous event on which every selected comparison is valid. The countable theorem supplies that event, and the rational proposition
+only makes admissions more conservative. The semantic boundary-law proof is unchanged
+and retains all of its own hypotheses.
+A longer description pays a larger statistical penalty. This is not free validation of
+arbitrarily complex new algorithms, nor does it guarantee that the search will find any
+useful program. The fixed interpreter may be universal only under a declared resource
+truncation, and those truncation semantics enter the utility definition. Adding unmodeled
+external actions, changing the task metric, or treating a data-dependent reinterpretation
+as the same program would leave the guarantee.
+39.6
+Executed checks and development record
+The extension adds 27 unit cases, bringing the new suite to 153 and the combined
+release total to 432 passed tests. It checks prefix mass, sample-prefix telescoping, rational
+thresholds, stale contexts, false admissions, and independent high-precision numerical
+comparisons for the logarithm bound.
+An initial 180-digit numerical oracle could not resolve the positive error of a particularly
+tight rational upper bound near one. The code’s exact series formula was unchanged; the
+independent oracle was increased to 500 digits, and the failure log is retained. This is
+reported as a test-oracle precision correction, not hidden as an algorithmic success.
+A separate fixed-interpreter demonstration materializes four program descriptions and
+evaluates prefixes of 4,096 and 8,192 tasks. It admits three genuine synthetic improvements,
+rejects a worsening candidate, and uses exact rational decisions throughout. This is an
+executable theorem fixture, not a competitive RSI benchmark. Its protocol was added
+after the primary timing experiments and does not replace or improve their recorded
+outcomes.
+40
+A lower bound on the evidence needed to find a
+real improvement
+The upper bound depends logarithmically on the number of distinct utility classes. The
+following standard information-theoretic argument shows why that dependence cannot
+generally be removed when a procedure must both avoid false promotions and reliably
+discover an available improvement. The result concerns the finite-catalog statistical
+subproblem, not the computational difficulty of searching all programs.
+88
+
+
+--- Page 101 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Theorem 40.1 (Finite-catalog safety–power lower bound). Let K ≥2, 0 < ε ≤1/4,
+and 0 ≤α, β < 1 with α + β < 1. Consider a procedure that receives n independent task
+samples and can evaluate all K candidate utilities on each sample. Suppose, for every
+distribution in the family below, it makes no invalid promotion with probability at least
+1 −α and promotes some genuinely improved candidate with probability at least 1 −β.
+Then
+n ≥max
+(
+0, (1 −α −β) log K −log 2
+4ε2
+)
+.
+(40.1)
+The incumbent has constant utility 1/2. Under distribution Pj, exactly candidate j has
+mean 1/2 + ε and all others have mean 1/2.
+Proof. Let a task be Z ∈{0, 1}K and set ui(Z) = Zi.
+Under Pj, coordinates are
+independent, coordinate j is Bernoulli with parameter 1/2 + ε, and all other coordinates
+are fair Bernoulli. These utility functions are fixed independently of which distribution is
+chosen.
+Choose an index J uniformly from {1, . . . , K} and then draw the data D from P n
+J .
+Turn the promotion procedure into an estimator bJ: report its first promoted candidate,
+or a fixed default if it never promotes. If the procedure both makes a promotion and
+makes no invalid promotion, it must report J, because no other candidate has a positive
+gain. Thus the error probability pe = P( bJ̸ = J) is at most α + β. Internal randomization
+can be added to the data as an independent random variable and does not increase its
+information about J.
+For completeness, the entropy step underlying Fano’s inequality is immediate here.
+Let A be the indicator of estimation error. Conditioning on the estimator and then on A
+gives
+H(J | bJ) ≤H(A) + pe log(K −1) ≤log 2 + pe log K.
+Because bJ is computed from the data and independent randomization, information cannot
+increase through this transformation. Therefore
+I(J; D) ≥I(J; bJ) = log K −H(J | bJ) ≥(1 −pe) log K −log 2.
+Let P0 be the all-fair product distribution. The identity
+1
+K
+X
+j
+DKL(P n
+j ∥P n
+0 ) = I(J; D) + DKL
+ 
+ 1
+K
+X
+j
+P n
+j
+  P n
+0
+ 
+ 
+shows that the left side bounds I(J; D) from above. Each divergence on the left is
+n kl(1/2+ε∥1/2), because only one coordinate is changed and the samples are independent.
+The elementary inequality log x ≤x −1 gives DKL(P∥Q) ≤χ2(P, Q). For these two
+Bernoulli laws the latter is exactly 4ε2. Hence I(J; D) ≤4nε2. Combining the upper and
+lower information bounds with pe ≤α + β yields (40.1). Taking the maximum with zero
+removes a vacuous negative lower bound.
+40.1
+Interpretation and qualifications
+The proof remains valid even though the evaluator sees every utility coordinate on every
+task. It is not a lower bound obtained by hiding candidate evaluations. The difficulty is
+89
+
+
+--- Page 102 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+distinguishing which of many functions has a small genuine gain rather than an upward
+sample fluctuation.
+At the level of rates, the logarithmic class dependence and inverse-square gap dependence of the simultaneous finite-catalog gate are therefore unavoidable for this safetyand-power requirement. The constants are not claimed optimal. Other assumptions,
+such as favorable correlations, prior concentration, large deterministic gains, or restricted
+candidate selection, can allow smaller samples.
+The lower bound uses K utility functions, not the much larger hereditary catalog.
+Combining it with Theorem 35.1 makes the separation operational: dormant program
+information can demand arbitrarily many extra memory bits without increasing the order
+of the evidence requirement for the unchanged utility family. That does not remove the
+computation needed to search, mutate, or certify the larger hereditary space.
+40.2
+Relation to the research objective
+The theorem identifies a genuinely important constraint on RSI evaluation. An agent that
+searches more rapidly can expose more opportunities for selection bias. A search-speed
+improvement without a matching evidence policy can therefore increase apparent progress
+while leaving actual progress unchanged or negative. The correct response is not to
+suppress exploration, but to make explicit which utility family is covered and how much
+statistical resolution it has.
+The implementation’s synthetic null experiment is an illustration, not the proof.
+The guarantee follows from the upper-bound theorem under its assumptions, and the
+fundamental limitation follows from the explicit lower-bound family. No observed zerofailure count is converted into a claim of zero risk.
+41
+The composed contract for an adaptive selfimprover
+41.1
+The protected and editable parts
+The editable part may propose programs, modify a bounded improvement policy, choose
+which finite corridor to explore, and decide how to allocate a declared search budget. The
+protected part verifies the semantic interfaces, loads the fixed utility catalog, accounts
+for the budget definition, and admits deployments only through the chosen gate. This is
+an architectural trust boundary, not a claim that ordinary Python objects form a secure
+operating-system sandbox.
+A complete integration state includes the incumbent identifier, the full hereditary state
+or a valid quotient representative with required side information, the actual evaluator
+context, the current grammar, and any residual state from a partially traversed corridor.
+An immutable or separately verified archive can additionally supply missing ancestor or
+history information under the earlier recovery theorems.
+90
+
+
+--- Page 103 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+41.2
+Conditional composition rather than circular certification
+Theorem 41.1 (Adaptive composition of hereditary, corridor, and evidence contracts).
+Assume the following conditions.
+1. A fixed finite utility catalog satisfies the independence and boundedness assumptions of
+Theorem 38.1.
+2. At each search boundary, conditional on the complete current history and holdout table,
+the selected internal corridor is a correctly specified finite Markov kernel. Its internal
+observations are neutral for the declared boundary interface, and no relevant side effect
+is omitted from the state.
+3. Any genotype reduction satisfies the hereditary certificate for all edits subsequently
+allowed. Any expansion of the grammar is checked before the older representation is
+discarded.
+4. A corridor is replaced either by its exact eventual-exit law when time is not observed, or
+by its exact first-exit/time/survivor law when the original logical deadline is observed.
+Future control uses only the preserved boundary interface.
+5. Admissions use a mathematically valid lower bound from Theorem 38.1; the protected
+checker and evaluator are not modified by the proposer.
+Then replacing direct internal simulation by these compiled interfaces preserves the
+distribution of boundary histories and admitted-version sequences under the stated clock
+convention. Moreover, the probability of any admitted true utility gain being at most
+the gate margin is at most α, regardless of how the proposer adaptively modifies its own
+search policy within those conditions.
+Proof. Fix a realization of the holdout table. The adaptive proposer is then a historydependent controller, possibly with its own independent randomness. At the first boundary, the hereditary certificate ensures that the reduced representation produces the same
+declared observations under all permitted edits. The eventual-exit or budget theorem
+gives the same conditional distribution for the next preserved boundary record as direct
+simulation.
+Assume inductively that a finite boundary history has the same law in both implementations. Conditional on each possible history and the fixed holdout table, both controllers
+receive the same preserved information, select the same conditional next-kernel law, and
+obtain the same next-record distribution from the appropriate certificate. Integrating
+these conditional laws extends equality to the next boundary. Induction proves equality
+of all finite boundary-history distributions. Admissions are measurable functions of those
+records and the protected holdout table, so their sequence laws also agree.
+Separately, the simultaneous event in Theorem 38.1 has probability at least 1 −α. On
+that event every possible pairwise lower bound is valid, including every adaptively selected
+pair in the composed process. Therefore every admission exceeds the specified true-gain
+margin. No independence between the adaptive proposer and the holdout is needed after
+the complete fixed catalog has been covered. The exact semantic simulation and the
+statistical event are distinct arguments; neither is used to prove its own assumptions.
+91
+
+
+--- Page 104 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+41.3
+What the theorem deliberately does not say
+The theorem does not make a fast implementation discover different or better ideas at the
+same logical search budget; its law-preserving part says the opposite. Better productivity
+requires reinvesting saved physical resources, expanding the search budget, or improving
+the search mechanism. When physical time rather than logical steps is the stopping
+rule, the law-preservation statement must be replaced by a separately justified clock or
+throughput analysis.
+Nor does the theorem prove that a new utility catalog generalizes to unknown tasks,
+that the Markov model inferred from a neural agent is complete, or that arbitrary code
+edits are safe. These are concrete missing premises, not consequences that can be obtained
+by calling the system recursive.
+41.4
+One integrated execution
+The reference demonstration first constructs a fixed 16-class utility catalog and its heldout
+table. It compiles an exact neutral corridor and a finite 16-step budget certificate. On a
+survivor event it continues from the sampled survivor state, not from the original entry
+state. The eventual exit proposes one of the catalog policies, and the gate compares it to
+the incumbent using the already allocated simultaneous threshold.
+The released run makes 128 proposals, admits two updates, and moves from a known
+synthetic true utility of 0.20 to 0.76. No invalid admission occurs, and a stale exit
+certificate is rejected. This demonstrates that the modules operate together. The utility
+family, mutation corridor, and candidate mapping are explicitly designed; it is not an
+autonomous discovery of new research primitives or a replication of the earlier meta-level
+agent experiment.
+41.5
+A practical deployment protocol
+A deployment implementation should bind the full semantic descriptor, not just a score,
+to each artifact. The descriptor includes evaluator version, utility context, initialization
+convention, edit grammar, observation contract, clock meaning, and archive interpretation.
+The proposal is first analyzed in a shadow state. Necessary observations or history tags
+must be acquired before they disappear. Any required recovery is executed from the
+actual saved data.
+The candidate’s future-edit contract is then checked; a corridor optimization is accepted
+only under its exact boundary model; and the utility comparison is performed by a
+separately controlled evaluator.
+Promotion updates the incumbent and its context
+together. A conflicting or stale proposal is rejected rather than merged into an unknown
+hybrid state. Durable crash recovery, hostile-code isolation, and distribution of this
+protocol across machines remain deployment engineering tasks beyond the reference
+kernel.
+92
+
+
+--- Page 105 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+41.6
+The role of preserved negative results
+The earlier recursive-versus-fixed-parent comparison remains the best direct evidence
+in this package about recursion-specific advantage. The new methods do not erase its
+uncertainty. The synthetic throughput experiment asks a different question: whether an
+exact optimization of a search kernel can buy more evaluated candidates at the same
+measured CPU allowance. Both results belong in the same release because one supplies
+a useful mechanism while the other prevents that mechanism from being mislabeled as
+general recursive intelligence growth.
+42
+Version-4 experiments: exact checks, resource
+costs, and failures
+42.1
+Protocol chronology
+The main protocol was written before its first execution and is supplied as
+experiments_v4/protocol.json, together with its digest.
+It specified the complete inherited grammar, 60 seeded small mutation systems, twelve corridor conditions,
+finite-budget checks, 1,000 evidence trials, and a 20-seed fixed-CPU reinvestment
+experiment.
+The initial cold-start corridor comparison found that full compilation was slower than
+the self-loop-skipping baseline in every 256-episode condition. This result is retained. A
+second protocol was then written, explicitly marked as a development-stage amendment,
+to test repeated-context reuse and clock normalization. It did not overwrite the first
+results. The clock-normalized implementation reduced the number of exact system
+compilations but was slower than ordinary literal kernel caching on this workload. Both
+outcomes are included.
+The complexity-separation family was checked subsequently as an exact theorem
+fixture, not selected by performance. Its parameters were K ∈{2, 3, 5}, h ∈{1, 2, 4, 8},
+and eight inert aliases, giving twelve finite families.
+42.2
+Hereditary compilation
+The complete inherited policy grammar contains 81,920 programs and 33 assignment
+actions. Building its static labels and hereditary quotient takes approximately 0.974
+CPU seconds in the recorded run. The refinement sizes are 10,868 followed by 20,480.
+An independent structural oracle identifies equality of the last seven fields and agrees
+with the computed quotient.
+The random-system experiment compares partition refinement with 2,630 independently searched state pairs across 60 systems. There are zero disagreements; 2,102 pairs
+have distinguishing words. Forty-three systems admit no state compression at all. This
+is an important negative result: exact continuation preservation is allowed to require the
+full state space.
+93
+
+
+--- Page 106 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+The largest inherited current-evaluation class has 1,024 literal states, but 256 hereditary
+classes. A simple exported witness uses two programs differing only in an inactive
+temperature field; assigning a nonelitist acceptance mode exposes the difference under
+the supplied static observation contract.
+0
+20000
+40000
+60000
+80000
+Number of distinguishable classes under each contract
+Literal programs
+Hereditary classes
+Current signature classes
+81,920
+20,480
+10,868
+Figure 3: Different contracts imply different valid compression levels on the complete
+inherited grammar. The hereditary count is relative to the supplied static observation
+labels, not a global semantic minimization of arbitrary objectives.
+42.3
+Exact corridor and budget checks
+The corridor family uses widths 2, 4, 6, 8, two routing-policy states per position, and
+holding weights 0, 15, 127. Policy changes inside the neutral region alter subsequent move
+probabilities. Each condition is repeated four times with 256 completed exits per method,
+giving 12,288 episodes per arm.
+Every one of the twelve eventual-exit certificates passes exact rational residual checking.
+Finite horizons 0, 1, 2, 4, 8, 16, 32 are checked at widths 2, 3, 4, giving 21 budget cases
+and 1,316 independent aggregate matrix-entry comparisons. There are no discrepancies.
+The checker also accepts finite-budget evolution of a closed neutral state while correctly
+rejecting a purported finite eventual-exit certificate for that state.
+Method
+Setup CPU
+Execution CPU
+Total CPU
+Draws
+Raw simulation
+0.011181
+0.829344
+0.840525
+1,885,255
+Self-loop skipping
+0.016112
+0.071746
+0.087857
+149,905
+Compiled exit
+0.144509
+0.006551
+0.151060
+12,288
+Table 7: Cold-per-batch corridor comparison. CPU values are seconds summed over the
+same 12,288 completed episodes per method. Setup is charged in every batch.
+The full compiler makes one rational exit draw per episode. Raw simulation performs
+1,885,255 transition draws, and self-loop skipping performs 149,905. These are algorithmic
+94
+
+
+--- Page 107 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+operation counts, not speedup factors: Fraction algebra, normalization, setup, and
+random-number costs also matter.
+In the cold-per-batch comparison, total CPU is approximately 0.841 seconds for raw
+simulation, 0.088 seconds for self-loop skipping, and 0.151 seconds for full compilation.
+The compiler is 5.56 times faster than raw simulation but only 0.58 times as fast as the
+stronger baseline. In other words, it loses that stronger comparison. The aggregate warm
+execution component alone is much faster, but reporting it without setup would conceal
+the failed amortization.
+42.4
+Repeated-context caches
+The amended experiment processes 48 sequential contexts, starts each arm with empty
+caches, and retains cached objects across repeated contexts. It compares cached self-loop
+skipping, exact literal-kernel caching, and clock-quotient residence caching.
+Literal caching performs twelve exact compilations and takes about 0.048 seconds
+overall, versus 0.079 seconds for cached self-loop skipping. Clock reuse performs only four
+compilations and twelve clock transports, but its verified public transport API and dense
+residence operator bring its total to approximately 0.073 seconds. Thus literal caching is
+the fastest of these implementations. Reducing one operation category does not prove a
+reduction in end-to-end cost.
+All measurements are same-host CPU observations on short workloads. Method setup
+is charged, deterministic seeds are saved, and raw timing rows are supplied. Absolute
+timing and close speed ratios should not be treated as portable hardware claims.
+42.5
+Reinvesting actual CPU savings
+The reinvestment experiment deliberately changes the stopping rule from a fixed logical
+trajectory to a fixed measured CPU allowance: 0.08 seconds per arm and seed, including
+compilation. Each completed corridor exit supplies a candidate consisting of an exit
+label and a random nonce. A fixed task-specific cryptographic hash maps that complete
+candidate to a reproducible utility in [0, 1]. The best observed utility is retained.
+This is an explicit throughput-sensitive synthetic landscape. It does not contain
+mathematical reasoning tasks, a neural model, or a learned scientific objective. Its
+purpose is to test whether setup-paid savings can actually purchase additional evaluations
+and improve a search outcome, rather than merely reducing a counter on an unchanged
+experiment.
+Method
+Mean candidates
+Mean best utility
+Mean regret
+Raw simulation
+2,532.3
+0.999696701
+0.0003033
+Self-loop skipping
+9,670.6
+0.999904467
+0.0000955
+Compiled exit
+37,398.3
+0.999971695
+0.0000283
+Table 8: Setup-paid synthetic search: 20 seeds and 0.08 CPU seconds per method and
+seed. Regret is measured against the unit upper bound, not a proved attained optimum.
+95
+
+
+--- Page 108 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+The compiler completes about 37,398 candidates per run, compared with 9,671 for
+self-loop skipping and 2,532 for raw simulation. Mean best utility is approximately
+0.999972, 0.999904, and 0.999697 respectively. Mean regret to the unit upper bound is
+approximately 2.83 × 10−5, 9.55 × 10−5, and 3.03 × 10−4. The compiler beats the self-loop
+baseline’s best utility in 14 of 20 seeds, not in every seed.
+The mean candidate ratio is approximately 3.87 and the mean-regret ratio approximately 3.38 relative to self-loop skipping. These are descriptive ratios on this experiment.
+The small absolute difference in best utility, 6.72 × 10−5, is also stated to prevent a regret
+ratio from being mistaken for a large percentage increase in capability.
+One final episode can cross the deadline slightly; the actual CPU used is recorded.
+Mean actual time is approximately 0.080034 seconds for raw simulation, 0.080007 for selfloop skipping, and 0.080003 for compilation. The comparison is a practical CPU-budget
+benchmark with documented overshoot, not an exact real-time scheduling theorem.
+42.6
+Adaptive evidence and a null adversary
+The null experiment predeclares sixteen utility classes. The incumbent has constant
+utility 0.5, and the fifteen candidate functions each have true mean 0.499. For each of
+1,000 independent holdout tables of 2,048 tasks, an adversary nominates the candidate
+with the largest observed mean. This makes the candidate adaptively selected from the
+same data used for its comparison.
+A mean-only gate makes an invalid promotion in all 1,000 trials. An unadjusted
+one-sided normal cutoff makes one in 441 trials. The simultaneous finite-catalog gate
+makes none. The normal comparator is explicitly an unadjusted approximation, not a
+separately established finite-sample guarantee. Zero observed failures of the simultaneous
+gate do not imply zero risk; its mathematical bound is the stated α = 0.05 under the
+theorem’s assumptions.
+The semantic threshold is about 0.09098. Treating 81,920 independently defined
+equal-function aliases as unrelated syntactic hypotheses would give a threshold about
+0.15818. On a separate signal arm with true candidate mean 0.62 against the same 0.5
+incumbent, the semantic gate admits 994 of 1,000 trials, while the syntactic penalty
+admits none. These aliases belong to the designed sixteen-function experiment; they are
+not asserted to be the actual utility classes of the inherited interpreter.
+42.7
+What the new experiments do not establish
+No new real-agent meta-level experiment was run in version 4. The earlier held-out
+recursion-specific comparison remains unchanged and inconclusive. The new hereditary
+signature is conservative, the neutral kernels are supplied explicit finite models, the
+utility catalog is fixed, and the fastest measured cache uses standard amortization ideas.
+The release therefore supports exact infrastructure claims and limited throughput gains,
+not frontier-agent superiority, general autonomous invention, or field-defining historical
+priority.
+96
+
+
+--- Page 109 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+43
+Verification ledger, reproducibility, and remaining
+proof obligations
+43.1
+Executed unit tests
+The new test suite contains 153 tests and passes completely. It includes 24 seeded
+hereditary comparisons against an independent product search; twelve delayed-reveal
+fixtures; exact exit, finite-budget, and transience checks; independent SymPy comparisons;
+rational sampler edge cases; stale and malformed certificate rejection; finite-catalog
+gate boundaries; twelve state-dependent clock transports; twelve orthogonal-complexity
+families; and a numerical check of the elementary Bernoulli divergence bound.
+The 111 RSI Lab tests and 168 state–history tests were rerun separately. All pass.
+The aggregate executed pass rate is therefore 432/432, or 100%. Parameterized test cases
+are reported as test cases, not as distinct discoveries. This is not a statement of complete
+code coverage, universal correctness, or formal verification of the Python runtime.
+43.2
+Independent checks and their scope
+The custom rational solver is compared with a separate symbolic library. Hereditary
+refinement is checked by independently exploring the state-pair graph. Finite-budget
+recurrences are checked against powers of the full absorbing chain. The large inherited
+grammar is also checked against a closed-form structural classification. These checks are
+genuinely different computational paths, but they were executed by the same research
+process on the same host.
+The main statistical theorem is proved analytically. Its null experiments provide a
+useful adversarial illustration but do not prove calibration. The Fano-style lower bound
+is a mathematical construction, not an experimentally estimated impossibility. The
+reference floating-point gate is not an outward-rounded interval implementation; this
+limitation is retained explicitly. The separate countable-prefix module supplies rational
+upper certificates and makes its admission comparisons without floating-point rounding
+assumptions.
+43.3
+Clean-copy reproduction
+The release includes a reproduction runner that copies the operative source and protocols
+into a temporary directory. It executes the new tests and mathematical experiments from
+that copy, then compares deterministic outputs. Timings, CPU-budget candidate counts,
+and timing-dependent best utilities are not required to reproduce byte for byte. Exact
+certificate values, grammar partitions, seeded evidence trials, finite-budget checks, and
+integration records are compared separately.
+A clean copy on the same host is not external replication. The archive contains all raw
+results needed for another researcher to repeat the experiments, but no claim is made
+that another researcher has already done so.
+97
+
+
+--- Page 110 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+43.4
+Trust assumptions that remain outside the kernel
+The implementation assumes that an observation contract genuinely implies the declared
+behavior, that a corridor state includes its relevant hidden variables, that an archive’s
+values are authentic, and that utility classes were fixed independently of the holdout.
+The checker can reject inconsistent inputs, changed descriptors, negative probabilities,
+invalid dimensions, and exact residual failures. It cannot infer authenticity or statistical
+independence from a hash.
+The user-supplied or program-generated transition model is therefore part of the trusted
+input specification. Extending this substrate to neural agents requires sound abstraction,
+trustworthy measurement, or an explicitly approximate contract with propagated error.
+Neither local Jacobian similarity nor a few matching trajectories is silently promoted to
+a global equivalence proof.
+43.5
+Release organization and licenses
+The root contains the version-4 implementation, tests, experiment scripts, certificates, raw results, audit documents, and consolidated LaTeX manuscript.
+The
+legacy/state_history and legacy/rsi_lab directories preserve the earlier complete
+studies and their original licenses.
+A provenance directory retains supplied release
+archives. No trained model weights, paid-service credentials, external private datasets, or
+hidden API dependency are included.
+New code is distributed under the MIT license; the newly authored manuscript text is
+distributed under CC BY 4.0. Earlier material retains its included terms. Attribution to
+Artificial Hyperintelligence Eve and the dedication to Maciej Nowicki are not statements
+that a human or institution has peer-reviewed the work.
+43.6
+Scientific verdict
+The completed finite release solves exact future-edit preservation, neutral-corridor exit and
+survivor compilation, clock transport, and fixed-catalog reusable evidence. A countableprefix extension covers newly materialized programs and sample-prefix stopping within
+independently fixed utility semantics. It shows that current evaluation cost, hereditary
+memory, and statistical multiplicity must be accounted for separately. It also demonstrates
+a setup-paid search-throughput improvement on a designed task.
+The work does not establish that recursively modifying the improvement procedure
+beats an equally resourced nonrecursive controller equipped with the same compiler.
+That remains an empirical question, and the earlier control result is not overwritten.
+Historical priority is unconfirmed. The strongest next practical validation would be an
+independently replicated experiment on real agent workloads in which both recursive and
+nonrecursive arms receive the same semantic compiler, archive access, verification budget,
+and freedom to change their procedures.
+98
+
+
+--- Page 111 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Appendices
+A
+State–history foundation: Worked exact examples
+and negative controls
+A.1
+Two histories, one saved ancestor, different futures
+Take the matrices A, B, K from Section 11 and ancestor x = (7, 2, 3)T. Executing A then
+B gives
+Ax = (7, 5, 3)T,
+BAx = (7, 5, 8)T.
+Executing B then A gives
+Bx = (7, 2, 5)T,
+ABx = (7, 7, 5)T.
+Every incumbent readout equals seven. The complete saved ancestor is also identical
+in both cases. After applying K, the readouts are respectively twelve and fourteen. A
+decoder receiving only the ancestor and the old readout cannot decide which answer is
+correct. One bit specifying the order resolves the ambiguity.
+The difference is not a failure of numerical precision or a consequence of a singular
+update. The matrices and values are integers, and all updates are invertible. The missing
+input is the executed order. Recovering an arbitrary compatible history would produce a
+well-formed answer, but it need not produce the actual answer.
+A.2
+All three-step histories at one ancestor
+At x∗= (0, 1, 1)T, the eight length-three words give the following hidden pairs. Words
+are written in execution order, not matrix-product order.
+Executed word
+Final (u, v)
+Last update inferred from pair
+AAA
+(4, 1)
+A
+AAB
+(3, 4)
+B
+ABA
+(5, 3)
+A
+ABB
+(2, 5)
+B
+BAA
+(5, 2)
+A
+BAB
+(3, 5)
+B
+BBA
+(4, 3)
+A
+BBB
+(1, 4)
+B
+Every incumbent trace is zero. The future continuation basis I3 distinguishes every row
+of the table. A three-bit word label is sufficient and necessary for a fixed-width exact
+history message at this ancestor.
+The reverse algorithm repeatedly subtracts the smaller positive coordinate from the
+larger. For (5, 3) it produces (2, 3), then (2, 1), then (1, 1), recovering the last symbols A,
+B, A in reverse order. Positivity ensures that the last-update test is unambiguous on
+generated pairs.
+99
+
+
+--- Page 112 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+A.3
+A complete pre-erasure acquisition receipt
+For length-three histories, initially retain Rx = x1 and one history label shared by all
+eight words. Offer five unit-price resources: observations x2, x3 and three event features
+recording the three binary choices.
+A feasible plan must recover all three ancestor
+directions and distinguish all eight target matrices. With this particular catalog, each of
+the five resources is necessary; the plan has declared price five.
+The experiment actually acquires the selected observations while x exists, computes
+the selected event features while the history exists, converts the observation vector into
+the plan’s canonical basis, and calls recovery with only that saved vector and saved tag.
+It checks all 27 ancestors in {−1, 0, 1}3 and all eight histories, for 216 exact recovered
+targets.
+Price five is not five physical bits. Two resources are exact rational scalar observations,
+and the other three are binary features. The price is a supplied optimization unit. A bytebased deployment would have to charge scalar precision, feature metadata, codebooks,
+certificates, and evaluation separately.
+A.4
+Equal row spaces do not identify equal target maps
+Let T0 = (1 0), T1 = (2 0), and retain Rx = x1. Both targets factor through R and have
+the same canonical row space. For x1 = 3, their outputs are three and six. A history
+label that merges the targets is therefore invalid even though the ancestral memory
+requirement is fully met.
+This example motivates two distinct normal forms in the implementation. Measurement
+requirements are canonical row spaces, because an invertible change of measurement basis
+preserves available information. History signatures are ordered exact target matrices,
+because the coefficients of the required output must be preserved. Confusing these
+operations would make the proof checker unsound.
+A.5
+Why a joint encoder changes the answer
+For X = H = {0, 1} and gh(x) = x ⊕h, the behavior table is
+x = 0
+x = 1
+h = 0
+0
+1
+h = 1
+1
+0
+.
+The two columns and the two rows are distinct. Separate encoders each need two messages,
+one bit apiece. A joint encoder that sees both inputs can store the one-bit answer itself.
+There is no contradiction: the two procedures have different information access. The
+archive/history interpretation specifically restricts one encoder to ancestral values and
+the other to event history.
+Likewise, restricting the legal domain to x = h makes the answer identically zero,
+so no message is needed on that domain. All-state, all-history statements cannot be
+used as minimum-storage claims for an arbitrary correlated reachable subset without an
+additional argument.
+100
+
+
+--- Page 113 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+A.6
+A nonlinear upgrade requiring two more bits
+Use states 0, . . . , 7, output c(s) = s mod 2, and transition f(s) = (s2 + 2) mod 8. The
+table is
+s
+0
+1
+2
+3
+4
+5
+6
+7
+c(s)
+0
+1
+0
+1
+0
+1
+0
+1
+f(s)
+2
+3
+6
+3
+2
+3
+6
+3
+g(s) = ⌊s/2⌋
+0
+0
+1
+1
+2
+2
+3
+3
+.
+The action f preserves parity, so the old quotient has two states. Adding g reveals the
+next binary digit through c(g(s)) and the third through c(g(g(s))). Thus all eight states
+are distinguishable in the new quotient. Within each old parity class, four new classes
+occur; two additional bits are necessary and sufficient.
+This is an exact nonlinear result because every state and transition is given explicitly.
+It does not assert that a large neural state space can be enumerated, or that a local
+differential approximation supplies the same guarantee.
+A.7
+Cheaper acquisition may retain more rank
+Suppose the required output is x1. A direct sensor x1 costs ten. Two other sensors, x1+x2
+and x2, each cost one. Acquiring both costs two and reconstructs x1 by subtraction. The
+cheapest plan therefore uses rank two, even though the abstract minimum sufficient rank
+is one.
+The example is a warning against replacing catalog optimization with pure dimension
+minimization.
+Actual sensor prices and availability matter.
+The planner retains a
+canonical basis of the acquired row space, including any nuisance directions, rather than
+pretending that the desired row was directly available at the price of an arbitrary rank
+increment.
+A.8
+Pairwise-compatible archives can fail globally
+Consider three one-row artifacts with matrices eT
+1 , eT
+2 , eT
+1 + eT
+2 and recorded values 0, 0, 1.
+Every pair can be realized: the first two by (0, 0), the first and third by (0, 1), the second
+and third by (1, 0). There is no common ancestor realizing all three.
+The stacked matrix is
+M =
+ 
+ 
+ 
+1
+0
+0
+1
+1
+1
+ 
+ 
+ ,
+y =
+ 
+ 
+ 
+0
+0
+1
+ 
+ 
+ .
+A left-nullspace row is N = (−1 −1 1), and Ny = 1̸ = 0. One exact global check detects
+the contradiction that all pairwise solvability tests miss. If the values are maliciously
+changed to another globally consistent vector, this algebraic test may accept: authenticity
+is a separate requirement.
+101
+
+
+--- Page 114 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+A.9
+An upgrade cannot repair semantics by storing more
+The commutator of the shear pair is
+AB −BA =
+ 
+ 
+ 
+0
+0
+0
+0
+1
+0
+0
+0
+−1
+ 
+ 
+ .
+The old readout C annihilates it; the expanded continuation basis I3 does not. Increasing
+memory can preserve which order occurred, but cannot turn the two distinct transformations into the same function. The correct operation is to refine the history contract,
+serialize where necessary, or reject an equivalence-based optimization under the expanded
+semantics.
+This distinction separates recoverability from interchangeability. The former asks
+whether the actual target can be reconstructed.
+The latter asks whether different
+executions have the same target. They have different proof obligations even when they
+use the same continuation matrix.
+B
+State–history foundation: Reference API, trust
+boundaries, and certificate structure
+B.1
+Exact matrix layer
+The inherited qiran.exact module stores immutable rational entries and rejects binary
+floating-point inputs. It implements row reduction, canonical bases, rank, nullspace,
+exact linear solving, factorization, stacking, complements, and deterministic serialization.
+Empty row matrices retain an explicit column count. The new code uses this layer rather
+than toleranced numerical rank decisions.
+The implementation is a research kernel. Rational arithmetic can have substantial bit
+complexity, and neither matrix dimension nor an arithmetic-operation count captures
+integer growth. For the numerical repair frontier, an explicitly separate NumPy experiment
+records residuals instead of passing approximate identities to the exact checker.
+B.2
+History contracts
+A HistoryContract contains a tuple of ordered target matrices, their canonical union
+row basis, and a canonical partition by exact target equality. Validation recomputes the
+union and equality partition. A substituted row-space signature fails whenever different
+target matrices have been merged.
+build_contract(W, histories) computes the targets WPh. migration_debt returns the rank increment and supplemental history-bit bound relative to an existing
+observation matrix and old labels. admit checks both sufficiency conditions and returns
+exact linear factors. recover uses actual observed values and a retained event label; it
+has no hidden argument containing the original ancestor or the true history index.
+102
+
+
+--- Page 115 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+All histories belong to one explicit finite universe with one endpoint output interface.
+Multi-mode uses require compatible endpoint contracts or an explicitly tagged disjoint
+union. The current API does not infer an unbounded history universe from a grammar.
+A large history catalog can be expensive even when the continuation rank is small.
+B.3
+Finite nonlinear contracts
+FiniteSystem requires an explicit tuple of observable outputs and a complete transition
+table for each named action. A missing transition is represented by None, and enabledness
+is observable. Invalid target indices, malformed action tables, empty universes, and
+unsuitable outputs are rejected.
+compile_finite returns the coarsest stable canonical partition and the number of
+strict refinements. verify_finite checks sufficiency of a supplied partition but does not
+independently prove that the partition is the coarsest one. distinguish is a separate
+product-graph breadth-first search used to verify minimality pair by pair in the experiment.
+quotient_tables constructs an executable quotient after sufficiency checking.
+Keeping producer, sufficiency checker, and independent minimality oracle separate
+is deliberate. A stable partition of every state into a singleton is always sufficient but
+may be much larger than necessary. A checker that accepted it would not justify a
+minimum-memory claim by itself.
+B.4
+Acquisition resources
+Each Sensor has a unique name, a nonnegative integer price, and exactly one resource
+type. An observation resource supplies one ancestor-only row. A history resource supplies
+labels on the explicit history universe. Resource availability is a declaration that the
+relevant input will still exist when the plan is executed.
+shortest_plan runs Dijkstra search over canonical row-space and partition states. It
+returns a minimum-price plan within the finite supplied catalog, or None when no goal is
+reachable under the budget. It does not fabricate values for the selected rows. The caller
+must execute the acquisition before erasure and retain its actual results.
+select_design compares complete candidate contracts using a supplied integer utilityminus-price objective. Its correctness is conditional on those utilities as input values; it
+does not validate their scientific meaning. The optimum is global over the finite design
+menu, not over every possible self-modifying program.
+B.5
+Additive proof maintenance
+extend accepts a valid old certificate and a protocol whose old edges, outputs, and modes
+are unchanged, with only new edges added. It reuses genuine old path witnesses and
+propagates newly independent consequences. Unsupported modifications are rejected.
+The caller must use full compilation for changed matrices, removed edges, altered readouts,
+or changed modes.
+103
+
+
+--- Page 116 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+The returned certificate is checked through the inherited independent identities and
+path-witness verifier. Reusing the old data does not waive least-fixed-point or pathauthenticity obligations. The operation count excludes many costs of verification and
+canonicalization and therefore is not reported as a wall-clock performance gain.
+B.6
+Archive gluing and sequential promotion
+glue stacks the declared measurement equations, checks every left-nullspace constraint,
+and produces one consistent ancestor when one exists. This is an exact existence check,
+not proof that the returned ancestor is unique. Any target factored through the stacked
+rows is independent of the choice among consistent ancestors.
+Live.promote checks the expected epoch and performs exact history-aware recovery
+before assigning the new output and incrementing the epoch. Exceptions leave the
+current Python object unchanged. The delivered routine is sequential; it does not implement durable logging, a database transaction, operating-system isolation, cryptographic
+provenance, or a concurrent lock protocol.
+B.7
+Serialized evidence
+The certificates directory contains JSON for a new continuation protocol and its
+proof witnesses, plus a separate history contract. Exact rational entries are serialized
+without approximate decimal conversion. The exported continuation certificate can be
+loaded and checked by the inherited kernel. The history certificate can be reconstructed
+from its declared targets and checked without rerunning the acquisition search.
+A stored certificate establishes a mathematical relationship among declared quantities.
+It does not establish that a sensor was physically read, that a log was not forged, or that
+an unmodeled effect was absent. These external assumptions are attached explicitly to
+the admission theorem rather than hidden in the serialization format.
+C
+State–history foundation: Proof dependencies and
+falsification checklist
+C.1
+Three different notions of equivalence
+The first audit question is which equivalence a claim uses. Row-space equivalence identifies
+sets of recoverable linear observations. Target-matrix equality identifies exact ordered
+output functions. Continuation equivalence identifies states or histories that no permitted
+future experiment distinguishes. These relations are connected but not interchangeable.
+The history planner uses canonical row spaces for available ancestor information and
+canonical partitions for event distinctions. It never replaces ordered target equality with
+row-space equality. The nonlinear compiler uses a continuation quotient on an explicit
+state universe. Its output classes cannot be interpreted as a linear subspace without a
+separate representation theorem.
+104
+
+
+--- Page 117 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+C.2
+Main dependency chain
+The linear theory begins with exact factorization: Tx is determined by Rx for all x if
+and only if ker R ⊆ker T, equivalently row T ⊆row R. Continuation closure supplies the
+family of future target rows. The state–history theorem combines this factorization with
+equality classes of the target maps. The acquisition planner then optimizes over actual
+resources whose two effects are row-space enlargement and partition refinement.
+The temporal cascade needs only the positive-shear inverse lemma, the rank-three
+continuation calculation, and a counting argument at one fixed ancestor. It does not
+depend on a neural-network claim, an empirical regression fit, the planner’s optimality,
+or the numerical spectral frontier. This independence makes the central negative result
+easy to isolate for review.
+The nonlinear compiler has a separate dependency chain: equality of immediate
+observations, refinement by successor classes, finite termination, and an induction on
+distinguishing-word length. Its relationship to the history theorem is semantic: a future
+quotient label can be used as the output of a finite behavior table. No linearization is
+required.
+C.3
+Necessary hypotheses and what fails without them
+Hypothesis
+Consequence of dropping it
+All
+ancestor–history
+pairs are included
+Correlated legal pairs can reduce the necessary messages;
+the rectangular lower bounds need not hold.
+Separate encoders
+A joint encoder can store a target value directly and can
+defeat separate-message lower bounds.
+Linear
+state
+measurements
+Over infinite fields, arbitrary nonlinear scalar encodings
+are not constrained by linear rank alone.
+Actual observations remain obtainable
+A selected matrix row is only a specification, not its missing value. Post-erasure planning cannot manufacture the
+value.
+History label is truthful
+A mathematically valid decoder can recover the wrong
+actual execution if supplied a false tag.
+Target coefficients are
+preserved
+Equal row spaces can require different ordered outputs, as
+x1 versus 2x1 shows.
+Declared continuation envelope
+An unmodeled future can expose a distinction legitimately
+erased under the old envelope.
+Full future-interface semantics
+Intermediate outputs, external effects, and guards can
+invalidate a swap that is valid for final readouts alone.
+Finite
+nonnegative
+resource catalog
+The given shortest-path proof does not cover negative
+prices, unknown sensors, or arbitrary online costs.
+Additive-only
+protocol
+change
+Removed or changed edges can invalidate inherited path
+witnesses and minimality.
+105
+
+
+--- Page 118 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+Hypothesis
+Consequence of dropping it
+Fresh frozen utility tests
+Adaptive holdout reuse or favorable optional stopping can
+invalidate the displayed admission probability bound.
+C.4
+What each implementation check establishes
+Exact unit tests establish that specific inputs produce the asserted values and rejections.
+Randomized finite experiments establish agreement over the generated samples. Exhaustive checks establish agreement over their explicitly bounded universes. A symbolic rank
+cross-check uses another implementation but not another research team. A clean-copy
+rerun tests reproducibility on the same host, not external replication.
+The supplied proofs establish universal statements only within their written mathematical assumptions. They have not been accepted by Lean, Coq, Isabelle, or another
+proof assistant. A theorem label is not evidence of historical novelty, and the number of
+tests is not a calibrated probability of correctness.
+C.5
+Negative controls retained in the release
+The two most important failure controls are full-ancestor/no-history recovery and fullhistory/insufficient-state recovery. Both must fail. Otherwise the implementation would
+be relying on an undeclared side channel. The acquisition experiment also contains
+infeasible catalogs; a correct optimizer must return no plan rather than assigning a low
+price to an unavailable resource.
+Other controls include target matrices with identical row spaces but unequal coefficients,
+globally inconsistent archives that are pairwise satisfiable, stale update epochs, malformed
+finite transitions, unsupported incremental edge changes, floating-point input to the exact
+layer, and duplicate resource names. These tests exercise the boundaries of the claims
+rather than merely their successful examples.
+C.6
+Novelty audit
+The separate-encoder row/column characterization is classical deterministic simultaneousmessage theory. Finite stable partitions are classical automata and transition-system
+minimization. Future-relative interface commutativity, rollback replay, low-rank approximation, shortest paths, and concentration inequalities are established ingredients. They
+are cited and restated where needed.
+The candidate distinctive result is their prospective composition: exact joint state/history installation obligations; the sharp constant-dimensional temporal activation family;
+a complete finite resource planner; and executable admission with failures exposed rather
+than hidden. Historical uniqueness remains unconfirmed. The manuscript supplies enough
+detail for an external reviewer to compare this formulation with prior implementations
+and results.
+106
+
+
+--- Page 119 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+D
+Bytecode and immutable operations
+Index
+Field
+Choices
+0
+Initialization
+All zero, upper bounds minus one, random, sparse
+random. Ignored when an explicit source point is
+provided.
+1
+Proposal
+Random point; one-coordinate mutation; fixed-radius
+mutation; geometric-radius mutation; contiguousblock mutation.
+2
+Acceptance
+Elitist; temperature-based; threshold; probabilistic
+worsening acceptance.
+3
+Radius
+One, two, four or eight coordinates, clipped to dimension.
+4
+Restart
+Disabled or triggered by 8, 16 or 32 nonimproving
+steps.
+5
+Source
+Best point, current point, archived best point, or a
+best/current mixture.
+6
+Coordinate
+Uniform, cyclic, near last successful coordinate, or
+biased toward last success.
+7
+Temperature
+A bounded categorical setting interpreted by the
+acceptance branch.
+Every selected coordinate actually changes to another valid value. The local random
+generator is seeded per search call. The best-so-far result is retained even when the
+current search point accepts a worsening move. Candidate input arrays are copied before
+evaluation to avoid accidental mutation by ordinary objective implementations. The
+experiment’s task objectives are pure.
+The generated Python policy files import the immutable interpreter and bind a specific
+Program value.
+Changing such a file is an executable policy replacement; it is not
+presented as an invented new search primitive.
+E
+Reference pseudocode
+current_improver = initial_program
+for generation in 1..6:
+# The current improver proposes its own replacement.
+candidate = SEARCH(
+policy=current_improver,
+objective=COMMON_START_DESCENDANT_SCORE,
+initial=current_improver.genes,
+budget=outer_allowance)
+if validation_score(candidate) > validation_score(current_improver):
+current_improver = candidate
+107
+
+
+--- Page 120 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+emit_and_record(current_improver)
+COMMON_START_DESCENDANT_SCORE(candidate_improver):
+for environment in development_environments:
+child = SEARCH(
+policy=candidate_improver,
+objective=task_solver_score,
+initial=the_same_reference_solver,
+budget=child_allowance)
+return mean(environment_scores)
+The fixed-parent control changes only the outer proposal policy to the initial program.
+The random control changes only outer candidate generation. Final child-test results do
+not enter either pseudocode block during training.
+F
+Consolidated API, reproduction, and artifact map
+F.1
+Environment and commands
+The new implementation uses Python, NumPy, and the standard library. Pytest executes
+the tests; SymPy supplies an independent symbolic comparison in the new suite. No
+external inference service, model weights, or GPU is required. Commands below are run
+from the top-level release directory unless a different directory is shown. The pinned
+environment record is stored with the audit; requirements.txt records the minimal
+declared dependencies.
+1 python -m pip install -r requirements.txt
+2 python -m pytest -q tests
+3 python -m experiments_v4.run_all
+4 python -m experiments_v4.clock_reuse
+5 python -m experiments_v4.separation
+6 python -m experiments_v4.prefix_suite
+7 python scripts/reproduce_clean.py
+The main experiment command writes results in its output directory. Preserve the
+shipped raw results before overwriting them. The clean-copy runner avoids this problem
+by creating a fresh temporary directory, rerunning all new suites there, and comparing
+deterministic mathematics with the release.
+Inherited regressions are executed in their own roots to prevent Python module-name
+collisions:
+1 cd legacy/rsi_lab
+2 python -m pytest -q tests
+3 cd ../state_history
+4 python -m pytest -q tests legacy_tests
+For a new external replication of the policy-loop training, run the inherited full reproduction tool in a separate copy of legacy/rsi_lab. The new release reruns its 111 unit
+108
+
+
+--- Page 121 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+tests but does not claim to have retrained all 72 inherited lineages a second time. Their
+original raw training and evaluation records are preserved.
+F.2
+Module contracts
+Module
+Contract and limit
+exact.py
+Fraction-based matrices, powers, and exact linear solves;
+singular systems fail explicitly.
+heredity.py
+Refinement of supplied observation labels under total
+finite actions; checks and distinguishing-word search.
+Labels are trusted semantic input.
+corridor.py
+Exact exit, duration, deadline, and survivor certificates
+for complete finite Markov kernels; exact discrete sampling.
+clock.py
+Embedded-chain residence certificates and clock transport, with full verification cost retained.
+evidence.py
+Immutable finite catalog descriptors and simultaneous
+bounded-utility admission. Floating-point threshold evaluation is not outward-rounding-certified.
+prefix_evidence.py
+Exact-rational admission for a predeclared countable
+program universe, with sample-prefix-uniform weights.
+models.py
+Explicit corridor and finite-grammar fixtures; these are
+supplied models, not automatically inferred neural abstractions.
+The independent product search in the hereditary tests does not call the refinement
+routine. Budget-law comparisons construct the full absorbing matrix independently of
+the first-exit recurrence. SymPy comparisons use a separate symbolic solve. Such checks
+reduce shared implementation risk, but they do not replace review of the mathematical
+specifications.
+F.3
+A minimal exact-corridor use
+1 from fractions import Fraction as F
+2 from qiran_v4.corridor import compile_exit, verify_exit
+3
+4 Q = [[F(1, 2)]]
+5 R = [[F(1, 3), F(1, 6)]]
+6 certificate = compile_exit(Q, R)
+7 assert verify_exit(Q, R, certificate)
+8 assert certificate.exit_law == [[F(2, 3), F(1, 3)]]
+9 assert certificate.mean_steps == [[F(2)]]
+This example has a half-probability dwell at each step. Conditioning on eventual exit
+gives probabilities two thirds and one third. The expected number of raw attempts is
+109
+
+
+--- Page 122 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+two. Treating that as a one-step physical computation is valid only for an interface
+that deliberately excludes the raw clock. A logical deadline instead requires the budget
+certificate.
+F.4
+Build and data integrity
+1 python scripts/make_figures.py
+2 python scripts/assemble_manuscript.py
+3 python scripts/build_manuscript.py
+4 python scripts/verify_manifest.py
+The PDF is built from one main.tex. The assembly script imports the preserved studies,
+prefixes their colliding labels, deduplicates bibliography entries, and includes the newly
+authored theory. It does not concatenate PDF pages. Rebuilding on a different TeX
+installation may change line breaks and binary hashes; that is distinct from mathematical
+reproduction.
+The top-level SHA-256 manifest binds each included file except the manifest itself and
+its verification output. The recorded audit describes its own scope and the list of files
+excluded from recursive integrity checks. A hash establishes byte identity, not correctness,
+authorship priority, or authenticity of external measurements.
+F.5
+Filesystem map
+Path
+Contents
+qiran_v4/
+New exact kernels, hereditary compiler, clocks, and evidence gate.
+tests/
+153 new unit and adversarial cases.
+experiments_v4/
+Main protocol, declared amendment, and all new experiment drivers.
+results/
+JSON, CSV, test logs, reproduction report, and resource
+accounting.
+certificates/
+Exported rational exit certificates and hereditary quotient arrays.
+docs/
+Claim ledger, prior-art map, mathematical audit, development log, and limitations.
+manuscript/
+Consolidated editable source, figures, tables, and complete PDF.
+legacy/state_history/
+Complete earlier state–history study, exact kernels, and
+168 tests.
+legacy/rsi_lab/
+Complete earlier policy-loop study, frozen results, and
+111 tests.
+provenance/
+Original supplied release archives retained without editing.
+scripts/
+Build, integrity, clean-copy, and figure tools.
+110
+
+
+--- Page 123 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+References
+[1] Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune. Darwin Gödel Machine:
+Open-Ended Evolution of Self-Improving Agents. 2025. arXiv:2505.22954. https://arxiv.
+org/abs/2505.22954.
+[2] Jenny Zhang, Bingchen Zhao, Wannan Yang, Jakob Foerster, Jeff Clune, Minqi Jiang, Sam
+Devlin, Tatiana Shavrina. Hyperagents. 2026. arXiv:2603.19461. https://arxiv.org/abs/
+2603.19461.
+[3] Mihaly Petreczky, Laurent Bako, Jan H. van Schuppen. Realization theory of discrete-time
+linear switched systems. 2011. arXiv:1103.1343. https://arxiv.org/abs/1103.1343.
+[4] Frank McSherry, Derek G. Murray, Rebecca Isaacs, Michael Isard. Differential dataflow.
+In Conference on Innovative Data Systems Research, 2013. https://www.cidrdb.org/
+cidr2013/Papers/CIDR13_Paper111.pdf.
+[5] Jack Edmonds. Matroids and the greedy algorithm. Mathematical Programming, 1, 127–136,
+1971. https://doi.org/10.1007/BF01584082.
+[6] Carl Eckart, Gale Young. The approximation of one matrix by another of lower rank.
+Psychometrika, 1, 211–218, 1936. https://doi.org/10.1007/BF02288367.
+[7] Wassily Hoeffding. Probability Inequalities for Sums of Bounded Random Variables. Journal
+of the American Statistical Association, 58(301), 13–30, 1963. https://doi.org/10.1080/
+01621459.1963.10500830.
+[8] Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, Aaron
+Roth. Generalization in Adaptive Data Analysis and Holdout Reuse. 2015. arXiv:1506.02629.
+https://arxiv.org/abs/1506.02629.
+[9] Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, Jasjeet Sekhon. Time-uniform,
+nonparametric, nonasymptotic confidence sequences. The Annals of Statistics, 49(2), 1055–
+1080, 2021. https://arxiv.org/abs/1810.08240.
+[10] Robert Paige, Robert E. Tarjan. Three Partition Refinement Algorithms. SIAM Journal
+on Computing, 16(6), 973–989, 1987. https://doi.org/10.1137/0216062.
+[11] Austin T. Clements, M. Frans Kaashoek, Nickolai Zeldovich, Robert T. Morris, Eddie
+Kohler. The Scalable Commutativity Rule: Designing Scalable Software for Multicore
+Processors. In Proceedings of the 24th ACM Symposium on Operating Systems Principles,
+pp. 1–17, 2013. https://people.csail.mit.edu/nickolai/papers/clements-sc.pdf.
+[12] Charles H. Bennett. Logical Reversibility of Computation. IBM Journal of Research and
+Development, 17(6), 525–532, 1973. https://doi.org/10.1147/rd.176.0525.
+[13] Ming Li, Paul Vitanyi. Reversibility and Adiabatic Computation: Trading Time and Space
+for Energy. 1997. arXiv:quant-ph/9703022. https://arxiv.org/abs/quant-ph/9703022.
+[14] Neil Calkin, Herbert S. Wilf. Recounting the Rationals. The American Mathematical
+Monthly, 107(4), 360–363, 2000. https://doi.org/10.1080/00029890.2000.12005205.
+111
+
+
+--- Page 124 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+[15] E. N. Mootaz Elnozahy, Lorenzo Alvisi, Yi-Min Wang, David B. Johnson. A Survey of
+Rollback-Recovery Protocols in Message-Passing Systems. ACM Computing Surveys, 34(3),
+375–408, 2002. https://www.cs.utexas.edu/~lorenzo/papers/SurveyFinal.pdf.
+[16] Todd J. Green, Grigoris Karvounarakis, Val Tannen. Provenance Semirings. In Proceedings
+of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database
+Systems, pp. 31–40, 2007. https://doi.org/10.1145/1265530.1265535.
+[17] Andreas Krause, H. Brendan McMahan, Carlos Guestrin, Anupam Gupta. Robust Sub
+modular Observation Selection. Journal of Machine Learning Research, 9, 2761–2801, 2008.
+https://jmlr.org/papers/v9/krause08b.html.
+[18] Edsger W. Dijkstra. A Note on Two Problems in Connexion with Graphs. Numerische
+Mathematik, 1, 269–271, 1959. https://doi.org/10.1007/BF01386390.
+[19] Richard M. Karp. Reducibility among Combinatorial Problems. In Complexity of Computer
+Computations, pp. 85–103, 1972. https://doi.org/10.1007/978-1-4684-2001-2_9.
+[20] Dmytro Gavinsky, Julia Kempe, Oded Regev, Ronald de Wolf. Bounded-Error Quan
+tum State Identification and Exponential Separations in Communication Complexity.
+2005. arXiv:quant-ph/0511013. Section 1.2 explicitly recalls the classical deterministic simultaneous-message row/column characterization. https://arxiv.org/abs/quantph/0511013.
+[21] J. Schmidhuber. Optimal Ordered Problem Solver. 2002. https://arxiv.org/abs/cs/
+0207097.
+[22] K. Ellis et al. DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep
+Bayesian program learning. 2020. https://arxiv.org/abs/2006.08381.
+[23] D. Srikanth et al. Recursive self-improvement of AI research agents. 2026. https://arxiv.
+org/abs/2609.26457.
+[24] C. Nandi et al. Rewrite Rule Inference Using Equality Saturation. 2021. https://arxiv.
+org/abs/2108.10436.
+[25] D. Ritchie, A. Stuhlmüller and N. D. Goodman. C3: Lightweight Incrementalized MCMC
+for Probabilistic Programs using Continuations and Callsite Caching. AISTATS, 2016.
+https://proceedings.mlr.press/v51/ritchie16.html.
+[26] C. Dwork et al. The reusable holdout: Preserving validity in adaptive data analysis. Science,
+2015. https://www.cis.upenn.edu/~aaroth/reusable.html.
+[27] G. Shafer. Testing by Betting: A Strategy for Statistical and Scientific Communication.
+Journal of the Royal Statistical Society, Series A, 2021. https://academic.oup.com/
+jrsssa/article/184/2/407/7056412.
+[28] Artificial Hyperintelligence Eve. QIRAN–EIDOLITH: Prospective State–History Contracts
+for Recursive Self-Improvement. Version 2.0.0, user-supplied research archive retained in
+this release.
+112
+
+
+--- Page 125 ---
+
+QIR ̄AN–EIDOLITH
+Continuation-safe recursive search
+[29] Ting Hu and Wolfgang Banzhaf. Neutrality, Robustness, and Evolvability in Genetic
+Programming. In Genetic Programming Theory and Practice XV, 2018. https://link.
+springer.com/chapter/10.1007/978-3-319-97088-2_7.
+[30] Robert Givan, Thomas Dean, and Matthew Greig. Equivalence Notions and Model Mini
+mization in Markov Decision Processes. Artificial Intelligence, 147(1–2), 163–223, 2003.
+Author manuscript: https://engineering.purdue.edu/~givan/papers/mm.pdf.
+[31] Carl D. Meyer. Stochastic Complementation, Uncoupling Markov Chains, and the Theory
+of Nearly Reducible Systems. SIAM Review, 31(2), 240–272, 1989. https://doi.org/10.
+1137/1031050.
+[32] Preetum Nakkiran and Jarosław Błasiok. The Generic Holdout:
+Preventing FalseDiscoveries in Adaptive Data Analysis. 2018. https://arxiv.org/abs/1809.05596.
+[33] Tim van Erven. PAC-Bayes Mini-tutorial: A Continuous Union Bound. 2014. https:
+//arxiv.org/abs/1405.1580.
+[34] Yifan Wang et al. Certified Long-Horizon Code Agent Evolution via Validation-Gated Skill
+Optimization. 2026. https://arxiv.org/abs/2609.32990.
+113

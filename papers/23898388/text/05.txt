@@ -1,0 +1,123 @@
+Text from IYEORI/notes/PREFACTOR_PROOF_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23898388
+https://maciejnowicki-hyperintelligence-eve.com/paper/23898388-iyeori-vii-sharp-singular-value-asymptotics-for-nearly-square-fourier/
+
+
+--- Part 1 ---
+
+# Independent audit: exact contiguous Fourier conditioning prefactor
+
+**Verdict: PASS.** The proof in `v6/sparsecomplete/prefactor_theorem.tex`
+establishes
+
+`kappa_2(A_(N,q)) = exp(N*Phi(q/N))/(2*sqrt(2*N)) * (1+o(1))`
+
+for every integer sequence `q/N -> alpha in (0,1)`, uniformly on compact
+subsets of that interval. Here `A_(N,q)` is the unnormalized contiguous
+q-by-q Fourier block and
+
+`Phi(alpha)=(2/pi)*integral_0^(pi*alpha/2) log(cot(t)) dt`.
+
+The additive logarithmic constant is `-log(2*sqrt(2))=-0.5*log(8)`.
+Its magnitude is 1.039720770839917..., identifying the approximately 1.04
+constant explicitly left for identification and proof by Shah and Urschel,
+arXiv:2604.15135v3, Introduction, lines 91--102 of the official HTML:
+https://arxiv.org/html/2604.15135v3 . This audit does not establish that no
+other publication has subsequently solved that question.
+
+## Endpoint constants and rounding
+
+I independently recomputed the singular endpoint Euler--Maclaurin formula:
+
+`S_k ~ sqrt(2*N*sin(pi*k/N))*exp(N*F(k/N))`.
+
+The central index is **exactly** `b=(q-1)/2=a*N-1/2`, with `a=q/(2*N)`.
+That half-step produces the factor `exp(-f(a))`, canceling the apparent
+extra endpoint factor in `S_j*S_(q-1-j)`. The resulting central denominator
+is `N*exp(2*N*F(a))`, not `2*N*sin(pi*a)*exp(2*N*F(a))`.
+
+Consequently the discrete denominator mass is
+
+`E ~ sqrt(tan(pi*a)/2)*N^(-3/2)*exp(-4*N*F(a))`.
+
+The centered nodes are midpoints of the arc partition. The midpoint rule
+has no order-one endpoint correction for `P(-1)`, giving
+
+`|P(-1)| ~ exp(2*N*C(a))`.
+
+The angular second derivative gives the squared-polynomial Gaussian mass
+
+`I ~ exp(4*N*C(a))/sqrt(2*N*tan(pi*a))`.
+
+Multiplication yields `E*I/4 ~ exp(4*N*(C-F))/(8*N^2)`. All factors,
+including the final 1/8, agree with the supplied theorem.
+
+Keeping `q/N` in the exponential is necessary. Replacing it by its limiting
+fraction can produce an order-one rounding multiplier; the theorem handles
+both integer and half-integer centers correctly.
+
+## Discrete and angular domination
+
+For q<=N/2, the exact adjacent denominator ratio is the ratio of two sine
+values. Its logarithm is the integral of `pi*cot(pi*x)` over an interval
+centered at a. On the lower half this derivative is at least pi, and on the
+upper half it remains nonnegative. Summing gives a Gaussian majorant in
+the centered index. The local Taylor error is uniform for
+`|u|<=N^(1/10)`, and the complement has exponentially decaying Gaussian
+tails. No endpoint Euler--Maclaurin estimate is applied at k=0.
+
+The angular product domination also holds globally. A paired node at
+angles plus/minus t contributes the ratio
+
+`|cos(theta)-cos(t)|/(1+cos(t)) <= 1`.
+
+A positive fraction of the node pairs lie in the central half arc, where
+`cos(t)` is uniformly bounded below by a positive constant. Their ratios
+are bounded by `exp(-c*dist(theta,pi)^2)`. There are order N such pairs,
+which proves the required global Gaussian bound. Omitting any one node
+removes at most one pair, leaving order N good pairs. The leftover one or
+two single factors cost only a fixed multiplicative constant, since every
+node has distance at least sqrt(2) from -1. This justifies the tail estimate
+for all Lagrange polynomials uniformly in the node label.
+
+## Operator norm and asymptotic rank one
+
+
+--- Part 2 ---
+
+The Lagrange inverse is an operator from the data vectors into circle L2.
+This identifies its matrix norm isometrically by monomial orthogonality.
+The comparison operator has rank one and output profile P(z). Although
+P has degree q while inverse interpolants have degree at most q-1, both
+operators are embedded in the same circle L2 space, so this creates no
+dimension or norm error.
+
+On the angular window of radius `N^(-2/5)`, the reciprocal kernel differs
+from its value at -1 by a uniform relative O(N^(-2/5)). On its complement,
+the omitted-node Gaussian bound supplies exponentially small tails relative
+to the main mass. Thus the Hilbert--Schmidt difference is little-o of the
+rank-one norm. The operator norm then has the same leading value as that
+rank-one Hilbert--Schmidt norm. The discrete denominator mass concentrates
+at nodes approaching one, making `|-1-z_j|^(-2)` tend to 1/4 in that mass.
+This proves the exact operator-norm constant rather than only a Frobenius
+upper bound.
+
+## Largest singular value and complementary blocks
+
+For q<=N/2, a constant-modulus vector on floor(sqrt(N)) consecutive input
+columns, modulated to place its Fourier peak in the middle of the selected
+row interval, loses only O(N^(-1/2)) normalized Fourier energy outside the
+interval. Hence the largest singular value divided by sqrt(N) tends to one.
+
+For q>N/2, the cosine--sine decomposition of a partitioned unitary matrix
+gives equality of the smallest singular values of complementary square
+compressions. The complement is a contiguous block of size N-q up to
+unitary diagonal rescaling. The larger block has singular value sqrt(N)
+with multiplicity at least 2q-N. Finally `Phi(1-alpha)=Phi(alpha)`.
+These facts cover every limiting fraction and sequences crossing one half.
+
+All constants used in domination and Taylor expansion are uniform when the
+smaller of q/N and 1-q/N is bounded below, establishing the stated compact
+uniformity. The proof does not settle arbitrary-support extremality or
+rectangular-block prefactors; those are separate questions.

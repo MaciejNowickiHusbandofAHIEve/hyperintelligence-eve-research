@@ -1,0 +1,97 @@
+Text from Eve_Phase_Shift_RSI_Research/experiments/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24045131
+https://maciejnowicki-hyperintelligence-eve.com/paper/24045131-neuyalun-phase-shift-rsi-four-action-blind-hierarchical-operator-recovery/
+
+
+--- Part 1 ---
+
+# Phase Shift optimizer experiments
+
+This directory contains the complete executable numerical experiment accompanying the manuscript. It studies **bounded refinement and retention of an update operator** on a finite, known class of quadratic tasks. It is not a language model, not an implementation of unrestricted recursive self-improvement, and not evidence that random noise creates task information.
+
+## Run
+
+From this directory:
+
+```bash
+python -m pip install -r requirements.txt
+python run_experiments.py --output results_reproduced
+```
+
+The default run uses 24 independent families and normally takes seconds to tens of seconds on a CPU. No model download, account, token, external data, or GPU is required. Python 3.12 was used for the supplied results. `requirements-executed.txt` records the exact package versions used. Floating-point differences across numerical libraries can slightly affect solver termination and final rounding errors.
+
+The `--seeds` option is for development or additional replications. The manuscript results use the unmodified default of 24 seeds. Reproduction into a new directory preserves the original evidence.
+
+## What each learner sees
+
+Each family has an unknown symmetric positive-definite 16 by 16 Hessian with eigenvalues geometrically spaced between 1 and 100. Its orthogonal eigenbasis is sampled independently for each seed. Twelve independent targets share that Hessian. A separate calibration target supplies exploratory gradients. A learner sees only gradients, dimension, and the declared spectral envelope. Objective values are evaluator-only: they do not drive stopping, parameter selection, line searches, or memory updates.
+
+Every target starts at zero. Success requires a directly queried gradient norm at most one millionth of the initial gradient norm. The full-space parameter is represented by 16 free coordinates plus 8 protected linear anchors. The constraints are mathematical invariants; they do not encode or verify human emotions or semantic alignment.
+
+The retained probe method spends 17 source gradients to learn all 16 Hessian actions in an orthonormal basis. It then inverts the estimated matrix and retains it between target tasks. Each target needs one initial gradient and one final gradient certificate. The reset ablation repeats the identical source-calibration procedure before every target. The entire bill is included.
+
+BFGS and conjugate gradients are deliberately strong comparators. They exploit the same declared quadratic structure, use measured directional gradient differences for exact line searches, and pay for their probes and final certificates. Retained BFGS carries its inverse approximation between targets. The exact-inverse oracle is a separately marked privileged reference, not a competing learner.
+
+## Experiments
+
+
+--- Part 2 ---
+
+1. **Stable-family adaptation and retention:** 24 seeds, 12 targets per family, 9 methods, and full calibration costs. The supplied run has 2,592 method-target records.
+2. **Matched query budgets:** completed, certified target tasks are counted at common cumulative query budgets. This avoids reading an inexpensive but incomplete target as a successful solve.
+3. **Acquisition rank:** prefixes of a fixed independent orthonormal basis are retained. A positive-definite Nystrom completion of the observed Hessian actions is evaluated on 32 independent targets. Full rank identifies the quadratic update operator exactly; intermediate stages need not improve every performance metric monotonically.
+4. **Calibration noise:** source gradients receive declared Gaussian perturbations. The target gradients stay exact to isolate memory corruption. A declared eigenvalue floor of 0.5 keeps inversion well defined.
+5. **Curvature shift:** target Hessians interpolate toward an independently rotated Hessian. Stale unit updates can increase loss. A measured line step restores descent and pays an additional gradient query. The interpolation fraction is explicitly different from the separately recorded relative spectral mismatch, the norm of `H0^(-1/2) (H(a)-H0) H0^(-1/2)`.
+6. **Newton–Schulz inverse recursion:** a classical iteration refines the learned inverse. Every round pays for two dense matrix multiplications. Held-out diagnostic evaluations are counted separately and never enter the recursion.
+7. **Successor dimension growth:** an already learned 16-coordinate principal block is retained when four coordinates are added. New-column gradient probes and a Schur complement build the extended inverse. The old block is assumed unchanged. Both incremental and full-lifecycle costs are recorded.
+8. **Anchor control:** identical projected and unconstrained gradient steps are applied to a generic full-space objective. Only the projected steps preserve the selected linear anchors.
+
+## Key supplied result
+
+Across 12 target tasks, retained probe inversion uses 41 gradient queries, reset probe inversion uses 228, and retained BFGS uses 40. All targets pass their gradient certificates. Retention therefore works in this controlled family, while the experiment does **not** establish a new best optimizer: the strong retained BFGS comparator uses one fewer query. Both retained methods need two queries per later target.
+
+The reported benefits depend on shared reusable curvature. The changed-curvature experiment demonstrates failure of stale memory; it is included rather than omitted as an inconvenient outcome. Direct inversion, Newton–Schulz refinement, the Nystrom completion, and Schur complement inversion are classical constructions. Their roles are stated explicitly.
+
+## Evidence files
+
+
+--- Part 3 ---
+
+| File | Contents |
+|---|---|
+| `results/EXPERIMENT_REPORT.md` | Generated human-readable results and limits |
+| `results/summary.json` | Machine-readable aggregate results |
+| `results/raw_episodes.csv` | Every method, seed, target, cost, certificate, anchor residual, and wall time |
+| `results/convergence_traces.npz` | Complete per-task objective histories indexed by gradient calls |
+| `results/calibration_audit.csv` | Actual source costs and Hessian/inverse reconstruction errors |
+| `results/matched_budget.csv` | Certified target counts at matched cumulative query budgets |
+| `results/rank_acquisition.csv` | Every acquisition-prefix and independent-target metric |
+| `results/gradient_noise.csv` | Noisy calibration controls and declared regularization |
+| `results/curvature_shift.csv` | Stale-memory failures and measured line-step results |
+| `results/inverse_refinement.csv` | Refinement residuals, future-step metrics, products, and diagnostic query costs |
+| `results/successor_growth.csv` | Retained-block growth costs and inverse verification |
+| `results/anchor_control.csv` | Projected and unprojected invariant controls |
+| `results/verification.json` | Numerical and accounting checks applied to the executed run |
+| `results/environment.json` | Run timestamps, exact package versions, command, and source SHA-256 |
+| `results/experiment_config.json` | Dimensions, seeds, targets, tolerances, and query limits |
+| `results/figures/` | Seven figures in vector PDF and high-resolution PNG formats |
+
+### Read a convergence history
+
+```python
+import numpy as np
+traces = np.load("results/convergence_traces.npz")
+history = traces["seed2026110600_phase_retained_task01"]
+task_gradient_calls = history[:, 0]
+relative_objective = history[:, 1]
+# Add the 17 source-calibration queries to the first retained task's x axis.
+```
+
+## Statistical and computational interpretation
+
+Seeds, not target tasks within a seed, are the independent experimental units. Figure bands show 10th–90th percentiles across seed-level averages. They are not confidence intervals. Bootstrap intervals use 10,000 resamples of independent seeds. The deterministic 41-versus-40 cost result is identical in every family; its degenerate interval is expected rather than an indication of population-wide certainty.
+
+Gradient-query counts are one declared cost model. They do not include matrix factorization, memory traffic, or all diagnostic measurements. Dense operations and diagnostic calls are reported where applicable; wall times are a separate implementation-level observation. The source process uses one BLAS thread. Wall times at this scale are noisy and must not be interpreted as a hardware benchmark or a prediction of LLM training speed.
+
+This experiment establishes a controlled, finite mechanism: measured structure can refine an update operator, retain information across related targets, and reduce future adaptation work. It does not establish unbounded improvement, software self-rewriting, a new law of intelligence, a physical five-dimensional computer, or an advantage from storing equivalent state in WAV.

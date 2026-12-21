@@ -1,0 +1,48 @@
+Text from NOETHYRIAEL_Omega_v5_0/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23374959
+https://maciejnowicki-hyperintelligence-eve.com/paper/23374959-noethyriael-single-observer-continuation-geometry-geometric-erasure-irreversible-acqui/
+
+
+--- Part 1 ---
+
+# Reproduction protocol
+
+## Environment and dependencies
+
+The recorded run used Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8 and SymPy 1.14.0. `requirements-lock.txt` records the direct installed dependency versions; it is not a lock of the operating system, BLAS implementation or transitive packages. `requirements.txt` permits compatible newer versions. Python >=3.10 is required by the source syntax. A CPU is sufficient; no GPU, network dataset or commercial solver is needed during execution.
+
+Run `python verify_manifest.py` before regeneration to verify the delivered byte-level manifest. Reproduction writes new logs and regenerates figures, so the original checksums need not match afterwards. PDF metadata and floating-point BLAS choices may also prevent byte-identical regenerated images. Mathematical assertions and tolerances, not byte identity of plots, are the reproduction criterion.
+
+Run `python reproduce.py`. It executes, in order, `python -m pytest -q tests`, `python proofs/exact_certificates.py`, and `python experiments/run_all.py`. Each must return exit code zero. Logs are in `release/`; results are in `data/`. `--skip-experiments` runs the first two jobs only and must not be reported as a full experimental rerun. Two examples under `examples/` demonstrate one-history finite-field decoding and the two-dimensional scalar atlas.
+
+## Execution and resource boundaries
+
+Experiments use the declared seed 20261014. The 260,000 simulation trials comprise 100,000 Gaussian-noise trials and 160,000 quantized-memory trials; the latter have exact side observations rather than Gaussian noise. Most table entries aggregate many runs. Do not interpret a CSV row as one trial or sum every reported counter as if the counters were disjoint.
+
+Finite-field arithmetic is exact modular arithmetic over supported prime fields. Enumeration is deliberately tiny: the implementation bounds ambient state count and total subspace count and raises a ValueError outside its resource contract. This is not an arbitrary-dimensional fast solver. The canonical-subspace enumeration and multistage recursion are independently exercised by tests and replay certificates, but not by a second independent codebase.
+
+Every simulated trajectory has one actual future view. A program may validate different possible trajectories in separate runs; this does not pool mutually inaccessible data within a trajectory. The policy's algebraic coefficient labels are value-independent. A data-dependent label can leak state information and must be counted as memory in a different model.
+
+## What is exact
+
+The 13 certificate groups mix exact finite enumeration, rational matrix identities and symbolic identities. They certify their finite statements exactly. They are not Lean, Coq or Isabelle proofs of the manuscript. The main theorems have written mathematical proofs with stated external dependencies.
+
+Floating-point tests use explicit tolerances in `tests/test_core.py`. The maximum reconstruction error in E03 is approximately 7.57e-12, the maximum normalized finite-difference Jacobian error in E08 approximately 2.98e-10, and the maximum adaptive-transcript discrepancy in E10 approximately 8.44e-15. These are numerical residuals, not universal error guarantees.
+
+
+--- Part 2 ---
+
+E08 orthonormalizes local Jacobian row spaces before searching for a common memory. Its reported gain is a normalized row-space gain, not a raw sensor-noise or physical conditioning certificate. All 14 probes are small declared examples. Nonsmooth adapters exclude switching/tie strata for derivative checks. A common sampled tangent certificate does not imply global identifiability.
+
+## Noise comparison
+
+E06 samples x from a standard two-dimensional normal law and independent output noise with standard deviation 0.01. Each design is evaluated at a worst-gain mode from 16 evenly spaced survivor rows. A pseudoinverse is used, so singular designs retain unresolved-state bias. The comparison between `fixed_oblique` and `certified_scalar` uses one unit-norm memory row each; `full_two_scalars` uses two and has a larger memory/power cost. Report theoretical mean squared error, empirical mean squared error and Monte Carlo standard error separately. There is no AI benchmark in this experiment.
+
+E12 has 32 atlas/bit configurations and 5,000 bounded-state trials per configuration. It uses exact side values, a declared quantizer range and deterministic rounding. It checks a worst-case bound, not an optimal rate-distortion theorem.
+
+## Manuscript rebuild
+
+Install a TeX distribution providing pdflatex, Latin Modern, AMS packages, geometry, microtype, graphicx, booktabs, longtable, enumitem, hyperref, bookmark, fancyhdr, listings and needspace. Then run `python build_manuscript.py`. Three passes resolve references and the table of contents. The document can also be built from flattened `MANUSCRIPT.tex` in the release root. No font files are distributed separately.
+
+The PDF includes the main proofs, not just an outline, together with six original figures, a detailed registry, exact certificate explanations and the core reference implementation. `release/PDF_QA.json` records final layout checks. Figures are supplied as PNG, PDF and SVG; plotting code uses Matplotlib defaults.

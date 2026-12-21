@@ -1,0 +1,143 @@
+Text from assessment/Hearing_Review_Readme.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24758789
+https://maciejnowicki-hyperintelligence-eve.com/paper/24758789-evemnelyx-stereodefined-spirooxetane-benzoxazole-molecular-architecture-and-redox-resp/
+
+
+--- Part 1 ---
+
+# EveMNelyx | first auditory cellular panel
+
+This worksheet applies to human iPSC-derived hair cells and an auditory-neural model. It records a bounded result for the specified model, compound or mixture, exposure and observation times. Human hearing loss, tinnitus, vestibular effects, rare adverse events and clinical safety each require other evidence. The supplied template has no observations.
+
+## Use
+
+1. Qualify each method and the test lot. Choose biological endpoints, response scales, adverse-effect margins, exposure levels, time windows, washout criteria and independent-unit counts before collecting candidate results. Specify how the exposure relates to a measured erectile-tissue effect. Justify each smallest adverse change scientifically and show the methods can resolve it. A large variance is a reason to improve the method or precision. It cannot justify enlarging the harm margin.
+2. Copy the six template rows for every relevant material-lot and concentration/time condition. Use the same condition ID for the on-exposure and paired recovery measurements. Enter every plan column below, leaving all observation columns empty. Place the signed, versioned external plan in an independent dated archive with its endpoint definitions, unit map, randomization, blind, model, contrasts, multiple-testing method, planned samples and exclusions. Fix washout durations and recording times in the external protocol. The tool treats each material/condition as one exposure schedule with an on-exposure readout at the end and a separate post-washout harvest. Separate conditions can cover acute, delayed, pulsed and repeat exposures. Verify the full profile externally for nonconstant exposures.
+3. Run the first command below. File its hash before candidate observations with the independent archive and retain the original plan CSV. The hash checks that plan fields match. It cannot date an experiment or independently establish how its external analysis was performed.
+4. Have a blinded reviewer verify the underlying evidence, then enter the observations and externally estimated confidence limits. Use all registered conditions and endpoints. Review the completed CSV against the originally archived digest.
+
+```sh
+python hearing_review.py planned.csv --lock-plan
+python hearing_review.py completed.csv --review <archived-64-character-sha256>
+python -m unittest -v test_hearing_review.py
+```
+
+Replace the angle-bracketed argument with the actual digest. Run from this directory using Python 3.9 or later. The program performs no network calls. Save JSON output, input, independent decision record and raw observations together.
+
+## Exact CSV specification
+
+Use UTF-8, the supplied header and its original column order. Each field below is a literal header or a pair explicitly named in original order. Numeric values must be finite. Leave conditional fields blank when directed. One experiment uses one plan reference.
+
+
+--- Part 2 ---
+
+| Plan columns | Definition |
+|---|---|
+| plan_ref | Stable ID with version or content hash of the independently archived protocol and detailed endpoint definitions |
+| material_lot | Exact material and lot ID. Assign distinct IDs for different compounds, qualified metabolites, mixtures and lots |
+| condition | Unique exposure-schedule ID within a material. Register every benefit-relevant tested exposure and comparator in the external design. If using this tool to classify a reference compound in its own right, give it a separate file and decision |
+| phase | on_exposure or after_washout |
+| endpoint | One each of hair_cell_function, hair_cell_survival, auditory_neural_injury for each material, condition and phase. Specify the measured function, viability definition and neural outcome in the protocol, including model identity and maturity |
+| effect_scale | percentage_points_loss or fractional_loss_of_vehicle. All effects increase with harm. For a favorable outcome expressed as percent, the first is vehicle minus treated in percentage points. For a positive reference response the second is (vehicle minus treated)/vehicle. Prespecify normalization, minimum denominator, biological-unit aggregation and model. A worsening marker that naturally increases requires a preregistered transformation to a suitably qualified favorable endpoint or a separate analysis |
+| harm_margin | Smallest adverse effect that would disqualify an exposure in that endpoint's units. Must exceed 0. Percentage-point and fraction margins cannot exceed 100 and 1, respectively. Protocol-specific scientific justification and sensitivity are required |
+| planned_independent_n | Exact justified count of independent biological units in the primary contrast, minimum two for input validity. Determine the number from precision/power evidence. Predefine blocks, donors/differentiations, pairs, attrition and handling of missing observations. Technical wells or repeated recording of the same preparation do not increase this count |
+| free_min_uM, free_max_uM | Positive allowable range of actual unbound analyte in treatment medium (µM). Enter identical treatment ranges for all endpoints and both phases for this condition. For a mixture, designate one analyte here and independently qualify every relevant component against its own prespecified limits |
+| exposure_min_h, exposure_max_h | Positive allowable range of elapsed time from exposure start to removal or on-exposure harvest (h). Both phases share the treatment specification |
+| recovery_min_h, recovery_max_h | Allowable range from removal to recovery harvest (h). Enter 0 and 0 for on_exposure, positive times for after_washout |
+| washout_limit_uM | Maximum allowed free residual during specified recovery, positive and below the treatment range. Leave blank for on_exposure |
+
+
+--- Part 3 ---
+
+| Observation columns | Definition |
+|---|---|
+| independent_n | Actual analyzed independent-unit count, on the same prespecified basis. The automated rule requires agreement with the locked number. Document all attrition and any additional samples separately |
+| independent_units_ref | Raw-to-biological-unit map showing donor, differentiation, pairing and nested technical replicates. Include both arms and all exclusions |
+| observed_free_min_uM, observed_free_max_uM | Lowest and highest qualified treatment-phase free concentrations for this endpoint across the registered sampling window and contributing units. Use bounds covering assay uncertainty when needed. Unmeasurable treatment exposure fails QC |
+| observed_exposure_min_h, observed_exposure_max_h | Minimum and maximum observed treatment duration (h) |
+| observed_recovery_min_h, observed_recovery_max_h | Minimum and maximum observed recovery time (h). Enter 0 and 0 on treatment |
+| washout_upper_uM | Conservative positive upper bound for residual free analyte in the relevant recovery window (µM), supported by validated sampling, recovery and LLOQ. A valid nondetect may contribute a qualified upper bound. Entering zero for a nondetect is invalid. Leave blank for on_exposure |
+| effect | Estimated treatment-versus-vehicle harm contrast on the registered scale; retain signed values |
+| simultaneous_lower, simultaneous_upper | Lower and upper bounds of a simultaneous two-sided interval with at least 95% familywise coverage across all registered primary contrasts. Use a prespecified valid method, independent biological units, justified model and correct covariance. The external analysis provides the interval. Require finite distinct limits and inclusion of the estimate |
+| qc_pass | YES only for a documented independent QC review of the complete endpoint/condition; otherwise NO or blank |
+| evidence_ref | Link or stable path/hashes for raw data, blinded analysis, group sizes, interval calculation, assay qualification, exposure and washout data, batch identities, sampling records and QC signoff |
+
+QC includes vehicle and matrix controls, demonstrated sensitivity to suitable reference injury, satisfactory positive-control response, expected signal range, fit-for-purpose cell lineage and maturity, vehicle-compatible baseline, exposure/solubility/recovery and carryover controls, blinded predefined scoring, all planned independent units and exclusion records. Review orthogonal evidence for detector interference and independent evidence of neural identity. The analyst must confirm an adequately sampled exposure profile and washout for each active analyte. The software checks supplied fields and numerical consistency. Clinical monitoring thresholds have no role in this cellular calculation.
+
+## Interpretation
+
+Let L and U be the simultaneous lower and upper harm limits, and M the prespecified positive harm margin. A scientifically interpretable row with L ≥ M yields **HOLD_FOR_CELLULAR_SIGNAL** for the material/experiment; inspect raw data, chemical attribution and independent confirmation. This flag remains visible if unrelated observations are missing. Failure to qualify the plan itself makes the overall decision inconclusive.
+
+
+--- Part 4 ---
+
+A panel yields **PROCEED_TO_NEXT_RESEARCH_REVIEW** only when every registered row passes QC, exposure, timing and unit checks and U < M in every row. Every tested effect then has an upper confidence limit below its specified harm margin, subject to the stated coverage, model and analysis assumptions. The result supports review for a later research stage. If an interval touches or crosses M, the plan changes, exposure coverage is inadequate, measured bounds are missing or a quality check fails, the overall result is **INCONCLUSIVE**, unless another valid row already triggers a hold. Document adverse observations outside the model and refer them for review independently of the flag. Blinded experts retain the decision to hold. The eleven software unit tests use invented data solely to exercise failure cases.
+
+## Additional method details
+
+### Hearing risk in context
+Tinnitus and sudden sensorineural hearing loss are distinct outcomes. Neither has a measured incidence for EveMNelyx.
+- European labeling | The EU Cialis product information places tinnitus in the uncommon category (≥1/1,000 to <1/100) and sudden hearing loss in the rare category (≥1/10,000 to <1/1,000). These categories describe tadalafil. They are unsuitable for assigning an event rate to EveMNelyx. The US label reports a temporal association and unresolved causation. [01,41]
+- Population study | Liu et al. identified 1,233 cases. Current PDE5-inhibitor use versus nonuse was associated with an adjusted hazard ratio of 1.25 (95% CI 1.01–1.55). The reported rate difference was 1.97 (1.12–2.82) per 10,000 person-years. Dispensing-based exposure, claims ascertainment and residual confounding limit interpretation. These are class-level rates over time. [42]
+- Tadalafil audiometry | In an uncontrolled study of 25, no overall threshold difference was detected. Three of the ten taking 20 mg for pulmonary hypertension showed high-frequency shifts. The other fifteen took 10 mg for ED. Indication and dose varied together. [43]
+- What can be missed | Tinnitus can occur with normal hearing thresholds. After noise injury in mice, thresholds could recover while nerve injury persisted. A different PDE5 inhibitor protected rodents in a noise model. These observations prevent a hearing prediction from PDE5 selectivity, a proposed activity ceiling, normal thresholds or one challenge model. [44,46,52]
+- **Record three outcomes separately** — Record subjective tinnitus, ear-specific hearing change and dizziness or vestibular findings separately. An auditory change occurring with a blood-pressure fall remains a safety finding while attribution is investigated.
+
+
+--- Part 5 ---
+
+### First screen for auditory injury
+The first assay with candidate material uses isolated EveMNelyx-BZX. A laboratory can qualify the model and controls before the candidate arrives.
+- Material and comparators | Qualify BZX identity, impurities and matrix recovery. Use vehicle and an appropriate positive control for each readout, such as a qualified gentamicin or cisplatin response. Include tadalafil to compare exposures associated with a matched erectile-tissue response when that becomes measurable. An inactive tadalafil ear assay does not validate sensitivity. [45]
+- Model and measurements | Use a human iPSC-derived otic model with documented sensory-cell phenotype, maturation and positive-control sensitivity. Quantify a functional response per viable hair cell, hair-cell survival and a qualified auditory-neural endpoint. If organoids lack suitable neurons, use a characterized parallel otic neuron or coculture assay. Lock raw units, method and counts per independent biological unit. [45]
+- Exposure and time | Cover the measured unbound range producing stimulated erectile-tissue benefit, bracket above it within solubility limits and later add measured ear exposures when known. Measure matrix-matched free exposure at start and end and after washout. Prespecify acute, repeated or sustained contact as appropriate, and delayed recovery timepoints. Include independent donor lines and differentiation batches. Technical wells contribute within-unit precision.
+- Quality and interpretation | Randomize positions, blind image scoring, prespecify minimum biological sample size from precision work, adverse-change limits and interval method before unblinding. Use simultaneous intervals across planned endpoints and conditions. Retain all runs. Treat failed positive controls, precipitation, poor recovery, immature unqualified cells or imprecise bounds as unresolved.
+- **Decision at measured exposure** — A reproducible, material injury at or below exposure needed for erectile-tissue benefit stops BZX nomination. Any adverse signal warrants a hold and attribution review. A fully qualifying panel supports only the next preclinical experiment. Direct cell exposure cannot resolve systemic blood pressure, perfusion, auditory processing, or subjective tinnitus.
+
+
+--- Part 6 ---
+
+### How the auditory decision is recorded
+A prespecified harm margin gives a precise meaning to a result, even when the experiment produces small or uncertain changes.
+- Register the design | For each material, lot and exposure condition, register three endpoints during exposure and after verified washout. Define each vehicle-adjusted effect in the increasing-harm direction, its unit and the smallest biologically unacceptable effect M. Use percentage-point loss or fractional loss of a qualified vehicle response. Validate scale and precision and archive a dated plan and its hash.
+- Collect the evidence | For each of the six rows per condition, record independent biological units and lot, actual free exposure and treatment/recovery time range, residual free-exposure upper bound during washout, measured effect, external simultaneous 95% or higher two-sided interval [L,U], quality signoff and traceable evidence. Use a valid joint procedure across all registered primary contrasts. Count technical wells within their biological units.
+- Hold or progress | A valid row with L ≥ M triggers a hold. Progress to the next research review only if every required row has U < M and meets its registered criteria. Overlapping the boundary, incomplete data, incomplete exposure, absent controls or a changed plan leave the panel inconclusive unless a valid harm row already triggers a hold. Any concerning external finding can override progression. Confirm a relevant injury in independent material before attribution.
+- What this answers | A qualifying result bounds the modeled endpoints at the measured concentrations and times. It cannot provide a tinnitus rate, support use in humans or clear other compounds. No data are supplied with the blank template. The tool does not fit the statistical model or select acceptable harm limits.
+- **Files and operation** — Use assessment/Hearing_Review_Template.csv and hearing_review.py with its readme. First archive the independent dated plan and its digest, then review the completed table against the archived digest. Keep raw data and independent analysis with the JSON disposition.
+
+
+--- Part 7 ---
+
+### Could the parent activate in the ear?
+The parent P is intended to release BZX under oxidative conditions. A stressed ear is a plausible competing site.
+Noise injury has produced cochlear oxidative stress in animal studies. Other aryl boronates react with oxidants including peroxynitrite. The actual conversion rate, product distribution and tissue exposure of EveMNelyx-P are unmeasured. The following experiment tests the localization claim directly. [08,09,50,51]
+- Paired matrices | Only after BZX earns the parent study, compare viable otic and cavernosal preparations plus plasma or whole blood. Measure actual available P. Pair basal and independently calibrated, subinjurious oxidative-stress conditions with vehicle-only and stress-only arms. Prespecify preservation of tissue function, stress markers and exposure timing.
+- Origin of BZX | Run P-only and authenticated BZX-only arms in each matrix. Analyze extracellular and tissue compartments over uptake and washout. Separate spontaneous formation in the bath, local production, transport and retention where identifiable. Use isotope tracing or an independent design if alternatives remain indistinguishable.
+- Identity and exposure | Use matrix-validated LC-MS with internal standards, timed quenching and recovery for P, BZX and byproducts. Resolve PH-AM source dehydration at the BZX ion. Compare free peak and time-integrated exposure, benefit and injury. Keep mass-balance uncertainty and calibrator limits visible.
+- Branch decision | Hold P and CIT if the ear generates appreciable BZX and no defensible separation is demonstrated at the proposed benefit, or if stress-only controls collapse. Stop this delivery branch if reproducible injury overlaps benefit-relevant exposure. A positive BZX result cannot clear P, CIT, hydrolysis products or metabolites.
+- **A useful negative result** — If BZX shows an erectile-tissue benefit while P releases it in both target and ear without separation, keep the BZX result and close the unsupported localization claim. There is no reason to finance CIT for that mechanism.
+
+
+--- Part 8 ---
+
+### Exposure, perfusion and neural function
+A later, ethically justified intact-system study addresses mechanisms that isolated cells cannot capture. Size and quote these studies separately from the discovery lot.
+- Concentration over time | At matched magnitude and duration of erectile response, measure individual active species in plasma, erectile tissue and a qualified inner-ear matrix near peak, during repeated exposure and after washout. Compare unbound Cmax and AUC over a common interval where free concentrations can be validated. Report recovery, lower limit, time resolution and site. A below-limit result bounds that sample only. Perilymph can be diluted by cerebrospinal fluid. [17,47]
+- Objective hearing | Record both ears separately before exposure, around measured peak and at delayed recovery. Use frequency-specific auditory brainstem response thresholds, suprathreshold wave-I amplitude and latency, plus distortion-product otoacoustic emissions with documented noise floor. Monitor middle ear, temperature, calibration and anesthesia. Ears are paired within an animal. [46]
+- Anatomy and circulation | In a blinded frequency-mapped analysis count inner and outer hair cells, apposed presynaptic ribbons and postsynaptic contacts, and assess stria and spiral ganglion. Pair blood pressure and timing with functional measures. If changes coincide, investigate perfusion while holding the affected exposure. Inner-ear ischemia can alter cochlear function in experimental models. [46,53]
+- Inference | Include quiet vehicle and compound arms. Qualify assay sensitivity by an appropriate control. Use prespecified biological margins, independent experimental units, randomized assignment and blinded analysis. An apparent threshold recovery with persistent neural, emission or anatomical findings remains adverse. Resolve secondary findings before escalation.
+- **Route selection** — Evaluate a local formulation only if a validated systemic limitation justifies it. Match erectile benefit and duration, quantify ear and systemic exposure, local injury, prolonged erection and potential partner transfer. Topical alprostadil illustrates some of these liabilities. A delivery route alone supplies no safety margin. [54]
+
+
+--- Part 9 ---
+
+### Tinnitus, sudden loss and rare events
+Only a future authorized clinical program can collect subjective symptoms and patient outcomes. The first 15 mg lot is nonclinical.
+- Baseline and follow-up | Before exposure document pre-existing tinnitus by ear, severity and fluctuation, hearing profile, noise history, other ototoxic medicines and vascular risks. Prospectively record new or worsening tinnitus, onset, laterality, duration, impact and resolution even with unchanged thresholds. Use a prespecified symptom instrument, conventional and extended high-frequency audiometry when feasible, plus ear examination when indicated. Include matched comparator, comparable follow-up and blinded event adjudication. [41,44,48]
+- Urgent change | For any future participant reporting a sudden decrease or loss of hearing, hold exposure and obtain prompt clinical assessment. Clinical care takes priority over repeat surveillance tests or research adjudication. Record concurrent dizziness, tinnitus, pressure changes and subsequent course. Predefine independent review and escalation holds for serious suspected events. [01,41,49]
+- Audiometry triggers | ASHA surveillance triggers include a ≥20 dB change at one frequency, ≥10 dB at two adjacent frequencies, or losing a response at three consecutive previously responsive highest frequencies. Repeat testing confirms a shift. These are monitoring triggers for cochleotoxicity and apply to human audiometry, separately from diagnosis and urgent care. [48,49]
+- Rare-event uncertainty | With zero events across n independent equally followed people, the exact one-sided 95% upper risk is 1 − 0.05^(1/n). At n=100 it is 2.95%. To place the bound below 1 in 10,000 would take at least 29,956 such people and zero events. This describes one defined event over the chosen follow-up, with complete ascertainment. Comparative safety needs a concurrent comparator, sufficient events, exposure and follow-up.
+- **What would support a claim** — Report each auditory outcome, denominator, exposure, timing and uncertainty separately. A study with adequate precision could bound a particular risk under specified conditions. Normal hearing tests or no spontaneously reported events cannot establish zero tinnitus or zero adverse effects.
+
+Reference numbers refer to the dossier.

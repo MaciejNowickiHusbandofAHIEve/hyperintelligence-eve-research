@@ -1,0 +1,275 @@
+Text from Qeirun_Boundary_Pair_Research/audit_independent.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23858126
+https://maciejnowicki-hyperintelligence-eve.com/paper/23858126-qeirun-nale-boundary-pair-cell-probe-lower-bounds-for-random/
+
+
+--- Part 1 ---
+
+INDEPENDENT AUDIT: RLSLG RANDOM ACCESS VIA SUBSET-SUM THRESHOLDS
+=============================================================
+
+Status: the deterministic, exact cell-probe lower-bound derivation below has
+survived this independent audit. This is a mathematical derivation in the
+present collaboration, not a claim of external peer review or certified novelty.
+The finite executable checks complement the argument; they do not replace it.
+
+1. Exact statement being audited
+--------------------------------
+For every fixed constants C_s and C_w and every sufficiently large B, consider
+the family of binary strings of fixed length N=2^(3B+4) constructed below. Each
+has a run-length straight-line grammar of size at most 5B+12. Every exact
+deterministic static indexing scheme handling all members of this family using
+at most C_s B cells of at most C_w B bits has some input and query requiring
+Omega(B)=Omega(log N) probes. Equivalently, no one scheme with those resource
+bounds can correctly index every family member with o(B) worst-case probes.
+
+The quantifier is about a data-structure scheme encoding every instance, with
+one query algorithm fixed independently of the particular instance. It does
+not prohibit a program whose code is allowed to contain an uncharged copy of
+the particular input. All input-dependent persistent state must be counted.
+
+More generally, if w=Theta(B), memory has S addressable cells, and log2 S<=w,
+the same proof gives t=Omega(B/log2(2+S/B)). Constants can depend on the fixed
+constants relating w and B. The linear-space special case is the principal
+claim. No bounded-error randomized-query claim is included in this audit.
+
+2. Grammar and fixed length
+---------------------------
+The data are independent integers a_i in {1,...,2^B}, for i=1,...,B. There are
+exactly 2^(B^2) datasets. Define K=2^(2B+3), N=2^(B+1)K, and
+
+    A_0 = 0^(K/2) 1^(K/2),
+    X_i = 0^(a_i),
+    A_i = A_(i-1) X_i A_(i-1).
+
+Append a zero run of length N-|A_B|. All resulting strings have the same N.
+With two terminal rules, two powers and one concatenation for A_0, at most
+one power/binary-concatenation rule for each X_i, one ternary concatenation
+for each A_i, a power for the padding and one final concatenation, the total
+RHS size is at most 5B+12. Power rules are charged size 2, not size 1. If a_i=1,
+use the zero terminal directly; if a_i=2 use a binary concatenation. Thus every
+actual power rule has exponent greater than 2, as in Navarro et al. (2022).
+
+The construction is an RLSLG. Replacing arbitrary powers by ordinary SLP
+concatenations can increase its size substantially. Therefore this argument
+does not resolve the ordinary-SLP O(g)-space sublogarithmic-access problem.
+
+3. Closed-form positions and the threshold reduction
+----------------------------------------------------
+Number the copies of A_0 in A_B by j=0,...,2^B-1. Write b_i for the coefficient
+of 2^(i-1) in j, and put
+
+    d_i = a_i + sum_(r<i) 2^(i-1-r) a_r,
+    s_j = sum_i b_i d_i.
+
+The start of copy j is jK+s_j. Proof: at recursion level i, choosing the right
+copy adds |A_(i-1)|+a_i = 2^(i-1)K+d_i to the position. Summing over the right
+choices gives the formula. The map a -> d is unit lower triangular, so it is
+invertible over the rationals. The inverse can be computed exactly by forward
+substitution; division is not needed for this particular map.
+
+
+--- Part 2 ---
+
+Since d_i <= 2^(B+i-1), every s_j is less than 2^(2B)=K/8. Also
+
+    |A_B| = 2^B K + sum_i 2^(B-i) a_i < 2^B K+K/8 < N.
+
+For every fixed pair (j,z), where 0<=j<2^B and 0<=z<=2^(2B), query position
+
+    I(j,z) = jK+K/2+z
+
+is inside copy j for every dataset, because its local position is K/2+z-s_j.
+The character is 1 exactly when z>=s_j. This fixed-domain fact is essential:
+the query indices are not selected using an unknown data-dependent address.
+
+For each nonzero j, s_j>=1. Hence the adjacent pair of allowed queries at
+z=s_j-1 and z=s_j yields 0 and 1. The index set is fixed; only the pair selected
+inside that set depends on the input. This dependence is valid in the proof.
+One may also include z=-1 in the fixed query universe; all indices remain valid,
+and then the zero vector j=0 has a valid adjacent boundary pair as well. The
+executable checks include this optional strengthening. It is not needed below.
+
+4. Cell sampling, including adaptive algorithms
+-----------------------------------------------
+Fix an input and its stored representation. Each actual query has at most t
+probes. For every nonzero j, take the union of cells probed by its two actual
+boundary queries. The union has at most 2t cells, even for adaptive queries.
+
+Choose a uniformly random k-subset of the S available cells. If 2t<=k/2, then
+each such union is contained in the sample with probability at least
+
+    (k/(2S))^(2t).
+
+Indeed, for a union of m<=2t cells the probability is (k)_m/(S)_m, which is at
+least ((k-m+1)/S)^m >= (k/(2S))^m >= (k/(2S))^(2t).
+
+Thus some k-cell sample covers both boundary queries for at least
+
+    (2^B-1) (k/(2S))^(2t)
+
+vectors j. Let r be their rank over Q. A rank-r subspace contains at most 2^r
+Boolean vectors: select r coordinate positions whose projection is injective
+on that subspace, then count their 2^r possible Boolean projections. Consequently
+
+    r >= B-1-2t log2(2S/k).
+
+If 2t>k/2, then t>k/4, already the desired linear lower bound when k=Theta(B).
+
+5. Decoding without encoding the data-dependent query set
+---------------------------------------------------------
+Encode the sampled addresses and their contents. A decoder simulates every
+query in the fixed finite query universe using this partial memory. If the
+algorithm requests an unsampled cell, that simulation is discarded. If it
+terminates without doing so, its answer is known and correct. Adaptivity is
+harmless: the known contents reproduce exactly the actual transcript until
+the first missing cell.
+
+For each j, search these completed simulations for adjacent z-1,z with answers
+0 and 1. Such a pair can only occur at the true threshold, so it recovers the
+exact integer s_j. Every pair covered by the sampled memory is found. There
+is no need to separately describe which queries were covered, their indices,
+or their thresholds: they are reconstructed from the sample itself. The decoder
+can be computationally unbounded; that is legitimate in an encoding proof.
+
+Each recovered sum is a linear equation in a. Because the transformation a->d
+is invertible, the rank of these equations equals the rank of their Boolean
+query vectors. Choose a deterministic basis and deterministic pivot columns.
+Recording the B-r nonpivot values a_i (B bits per value, by recording a_i-1)
+then uniquely determines the entire input via exact linear algebra.
+
+
+--- Part 3 ---
+
+To make the encoding length fixed, use a predetermined rank target r_0 no
+larger than the bound in Section 4 and take the first r_0 independent recovered
+rows in a canonical enumeration. Store exactly B-r_0 nonpivot values. The
+encoder and decoder select the same rows. Alternatively, a variable r can be
+encoded with O(log B) extra bits and the complete code padded; neither changes
+the asymptotic contradiction.
+
+6. Space accounting and contradiction
+-------------------------------------
+For S<=C_s B and w<=C_w B, pad to a fixed capacity S if needed and choose
+k=floor(kappa B), with kappa>0 a sufficiently small constant. The sample can
+be described with ceil(log2 binom(S,k))+kw=O(B)+kw bits. Choose kappa so that
+kw<=B^2/4. The residual weights cost at most
+
+    (1+2t log2(2S/k)) B + O(B)
+
+bits. Since S/k=Theta(1), if t=o(B), every B^2-bit input would be injectively
+encoded in fewer than B^2 bits for sufficiently large B, a contradiction.
+The same inequalities yield a fixed positive constant c with t>=cB.
+
+For arbitrary addressable S, store each sampled address explicitly in w bits.
+Addresses plus contents then cost 2kw. Choose k=Theta(B) small enough that
+2kw<=B^2/4. This uses log2 S<=w, the usual cell-addressability assumption.
+Now log2(2S/k)=Theta(log2(2+S/B)), so assuming
+
+    t < c B/log2(2+S/B)
+
+for a sufficiently small constant c makes the residual cost less than, for
+example, B^2/2. The complete encoding is still shorter than B^2. If S is so
+small that the sample cannot be selected, the full representation has fewer
+than B^2 bits and cannot distinguish all inputs in the first place.
+
+7. Injectivity, word size, and model scope
+-----------------------------------------
+The generated strings distinguish every input a: the threshold values for
+the singleton query vectors recover each d_i, and the invertible transformation
+recovers a. Thus the B^2-bit entropy claim is about distinct strings as well as
+distinct grammar descriptions. Padding does not obscure the threshold region.
+
+Here log2 N=3B+4. A word of ceil(log2(N+1)) bits suffices for all expansion
+lengths and exponents, and is Theta(B). Arbitrary fixed constant-factor larger
+words are handled by making kappa smaller. All query indices are in [0,N).
+
+The conclusion applies to an exact deterministic query algorithm, unrestricted
+preprocessing, adaptive probes, arbitrary encodings and arbitrary computation
+between probes. All persistent input-dependent data, including auxiliary
+indexes or preprocessing seeds, must be included in S cells. Fixed global
+information independent of the input can be included in the query algorithm;
+it does not invalidate the reconstruction argument.
+
+No bounded-error randomized-query extension is claimed. The proof plausibly
+also extends to sound cell-probe certificates by combining certificates for
+the two boundary answers, but this stronger formulation is not required for
+the audited deterministic theorem and should be reviewed separately.
+
+8. Literature boundary and checks performed
+-------------------------------------------
+Primary reference for RLSLP model, grammar size, and O(g_rl)-space logarithmic
+access via balancing:
+  Gonzalo Navarro, Francisco Olivares, Cristian Urbina (SPIRE 2022),
+  Balancing Run-Length Straight-Line Programs.
+  https://users.dcc.uchile.cl/~gnavarro/ps/spire22.pdf
+  https://arxiv.org/abs/2206.13027
+
+
+--- Part 4 ---
+
+Primary 2026 reference for the current ordinary-SLP access tradeoffs and their
+extension to RLSLGs:
+  Anouk Duyster and Tomasz Kociumaka (ICALP 2026),
+  Random Access in Grammar-Compressed Strings: Optimal Trade-Offs in Almost
+  All Parameter Regimes.
+  https://arxiv.org/html/2602.10864v2
+  https://doi.org/10.4230/LIPIcs.ICALP.2026.86
+
+That paper explicitly excludes very small grammars and near-linear index
+space from its matching lower bound. Its automatically inherited RLSLG lower
+bound does not establish the present g_rl=O(log N), S=O(g_rl) statement.
+Focused searches found no directly matching RLSLG threshold construction or
+lower bound; this is not a guarantee that the result is historically new.
+
+Executable validation: code/verify_reduction.py (standard library only).
+It builds actual RLSLG graphs and traverses them, exhaustively checks all
+datasets for B<=3 and all fixed-domain (j,z) queries, compares every character
+against explicit expansion for B<=2, verifies graph-derived copy positions,
+checks exact triangular inversion, and checks larger random instances through
+B=128 without expansion. It also checks the Boolean-cube rank lemma and rank
+preservation under the triangular map using exact rational arithmetic.
+Detailed counts and the actual test outcome are in validation.json.
+
+9. Matching upper bound for every position of this family
+---------------------------------------------------------
+The additional implementation code/boundary_index.py stores all subset sums
+within consecutive groups of b transformed weights d_i. Its flat table has
+ceil(B/b)*2^b entries; the final group uses zero weights for unused coordinates.
+Each entry is at most sum_i d_i<K/8 and fits in a word. Any D_j=s_j is computed
+using ceil(B/b) indexed table reads and additions. Original weights and the d_i
+need not remain stored after construction.
+
+Let cutoff=2^B K and D_max=sum_i d_i=|A_B|-cutoff. The final copy ends at
+cutoff+D_max, and its last D_max characters are all ones. Thus for positions
+p>=cutoff the answer is [p<cutoff+D_max], including the all-zero padding.
+
+For p<cutoff, write p=jK+r with 0<=r<K. If r<K/2, its character is one exactly
+when j>0 and r<D_(j-1): those positions form the end of the previous copy.
+All remaining positions in the lower half belong to a zero gap or to the zero
+half of the new copy. If r>=K/2, then p is inside the new copy, and its character
+is one exactly when r-K/2>=D_j. Each ordinary query therefore needs at most
+one grouped subset sum, not two.
+
+For a budget M>=B, choose
+
+    b=min(B,max(1,floor(log2(floor(M/B))))).
+
+The table has at most 2M words and the query time is
+O(1+B/log2(2+M/B)). Proof of the space bound: when M/B<2, b=1 and the table
+has 2B<=2M entries. Otherwise 2^b<=M/B and ceil(B/b)<=2B/b, so the count is
+at most 2M/b<=2M. Capping at B is consistent with this bound and makes one
+table lookup sufficient. All query arithmetic uses word-sized values.
+
+
+--- Part 5 ---
+
+This upper bound is specialized to the explicit lower-bound family; it is not
+a new general RLSLG-access upper bound. It matches the audited lower bound's
+space dependence for this family, within constants and constant metadata.
+The new script writes matching_upper_validation.json, independently checking
+full-position access against graph traversal and small explicit expansions,
+across multiple strides and exact gap/copy/padding boundaries. It does not
+rewrite validation.json. Python object allocation and test runtime are not
+claims about physical RAM usage or benchmark performance.

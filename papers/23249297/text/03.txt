@@ -1,0 +1,144 @@
+Text from Eidrion_v1.0.0/extensions/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23249297
+https://maciejnowicki-hyperintelligence-eve.com/paper/23249297-eidrion-a-shared-center-theory-of-functional-memory-and-all/
+
+
+--- Part 1 ---
+
+# Executable extensions: feature streams, fresh renewal, and bounded LoRA
+
+These are runnable extension paths, with generated-array engineering checks. **No CIFAR100, PermutedMNIST, ImageNet feature-extraction, or pretrained-adapter benchmark was performed for this extension.** The larger configuration files are unrun protocols. Their existence is not a result, a performance claim, or a claim that their calibration budgets will admit a useful model.
+
+The extension does not modify the release core. Keep this directory adjacent to `src/avenyra_omega/` when copying it: the scripts import that sibling package and record its source hashes before fitting. Every output directory must be new; existing results are not silently replaced.
+
+## Install dependencies
+
+Use a matching PyTorch/Torchvision pair from the [official installation selector](https://pytorch.org/get-started/locally/). For a CPU environment, the official wheel index can be selected explicitly:
+
+```sh
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy scipy scikit-learn threadpoolctl
+```
+
+Choose the corresponding installation command for your CUDA environment if applicable. The generated-array checks here used PyTorch2.14.1+cpu, NumPy2.3.5, SciPy1.17.0, scikit-learn1.8.0, and threadpoolctl3.6.0. Torchvision was not installed in that checking environment; its optional dataset/download/model paths remain unexecuted. Their API usage was checked against primary documentation. Torchvision is imported lazily, so the generic feature CLI and LoRA checks do not require it.
+
+## Standard feature interface
+
+`feature_stream.py` consumes an NPZ file through a standard PyTorch `TensorDataset`. Required arrays are:
+
+| Array | Type and shape | Meaning |
+|---|---|---|
+| `features` | finite numeric `[N,d]` | Fixed supplied input vectors or frozen embeddings |
+| `labels` | integer `[N]` | Labels in the fixed output universe `0,...,C−1` |
+| `source_ids` | nonnegative integer `[N]` | Underlying original observation identity |
+| `split` | integer `[N]` | `0`: fitting; `1`: sealed calibration reserve; `2`: evaluation |
+| `task_ids` | optional integer `[N]` | Acquisition/reporting schedule; never supplied to a predictor |
+
+A sidecar with the same filename stem and `.json` extension must include `backbone_tensor_bytes`. Set it to zero for raw numeric vectors with no retained encoder; otherwise count the actual frozen backbone. The supplied converter records checkpoint hash, preprocessing, software versions, and both tensor/file byte counts. User-provided metadata is a declaration, not independent proof that the encoder avoided calibration data.
+
+The loader rejects original-source overlap between fitting, calibration, and evaluation. Calibration source IDs must be globally unique. Repeated fitting or evaluation observations under different transforms may share their original ID. An augmented view must not be given a fictitious new source ID to make reused evidence appear independent. The loader cannot establish provenance from numbers alone.
+
+
+--- Part 2 ---
+
+If `task_ids` are absent, the predeclared class order and classes-per-task configuration produce a class-incremental schedule. Explicit `task_ids` enable domain streams such as PermutedMNIST. All predictors receive only feature vectors. Task/class membership is used for training batches, independent calibration strata, and evaluation tables, not as an inference oracle.
+
+Per-example feature normalization and an optional constant coordinate are fixed in the configuration. They use no fitted statistics or future examples. A pretrained encoder must remain frozen and identified by its declared checkpoint/transform throughout a certified run.
+
+## Runnable methods
+
+The same CLI implements:
+
+* **Nearest prototypes:** current-fit-only class prototypes are accumulated and all compete at inference. One prototype uses a mean; larger budgets use MiniBatchKMeans. This is an ordinary nearest-prototype baseline.
+* **Cumulative ridge:** fixed-feature cumulative Gram/right-hand-side sufficient statistics, centered one-hot targets, and a declared mean-objective regularizer. It can revise old coefficients; it is not a nested-innovation certificate.
+* **Reservoir replay MLP:** a trainable feature-space MLP with SGD and fixed-capacity reservoir replay. This is ordinary experience replay, not ER-ACE or a claimed state-of-the-art implementation.
+* **Fresh renewal:** the identical accumulated-prototype proposal is frozen before fresh evidence is opened. Every previously required and newly introduced `(task,class)` stratum gets a new disjoint block. All tests must pass to deploy the candidate; a refusal retains the old checkpoint. Before the first acceptance, the deployed predictor abstains. Calibration exhaustion is recorded and does not trigger reuse or a fitted-data substitute.
+
+Fresh renewal certifies declared per-class error of accepted checkpoints under its independence/model assumptions. It is **not** the nested envelope's ever-flip theorem, and it does not imply one fixed set of examples remains correct at every renewal. The controller's confidence allocation covers every predeclared test for every configured seed, including refused candidates. Current calibration outcomes never train or select prototypes. Changing hyperparameters after inspecting these outcomes requires an appropriately independent new reserve or a separately justified correction.
+
+The default larger configurations use risk.30, a total failure budget.05, and32 examples per stratum per attempt. These are declared experimental choices, not recommendations that a useful certificate will succeed. In particular, many-class multiple testing can make a checkpoint very hard to accept. Every refusal and evidence shortage stays in the output.
+
+## CIFAR100 with a frozen public ResNet18
+
+Run from this directory after installing Torchvision:
+
+```sh
+python prepare_vision_features.py --dataset cifar100 \
+  --data-root data --output artifacts/cifar100_resnet18.npz \
+  --download --fit-per-class 150 --seed 1 --device cpu
+
+python feature_stream.py --config configs/cifar100_resnet18.json \
+  --data artifacts/cifar100_resnet18.npz --output runs/cifar100_resnet18
+```
+
+
+--- Part 3 ---
+
+The explicit `--download` flag authorizes the converter's dataset and public weight downloads. With that flag absent, both the required data and pretrained checkpoint must already be cached. Use `--device cuda` only if that is the intended available device. No such download or extraction was performed for this extension release.
+
+The converter uses the named public `ResNet18_Weights.IMAGENET1K_V1` checkpoint, its official inference transforms, and the model with its final classifier replaced by identity. It freezes all parameters, uses evaluation/inference mode, and exports512-dimensional features. It retains a separate backbone checkpoint and counts its actual tensor and file sizes. It does not train ResNet18 on CIFAR100. The downstream MLP operates on embeddings; this must not be described as image-backbone fine-tuning.
+
+The training set is split by original index into150 fitting images per class and an independent remaining calibration reserve. The official test set is used only for evaluation. Every compared method receives the same fitting subset. This is a deliberately reserved-data CIFAR100 protocol, not a claim of a conventional full-training-set result. The preprocessing and backbone weights are fixed before any calibration.
+
+## PermutedMNIST with independently reserved originals
+
+```sh
+python prepare_vision_features.py --dataset permuted_mnist \
+  --data-root data --output artifacts/permuted_mnist_reserved.npz \
+  --download --tasks 10 --fit-per-class 1000 \
+  --calibration-per-attempt 32 --seed 1
+
+python feature_stream.py --config configs/permuted_mnist_reserved.json \
+  --data artifacts/permuted_mnist_reserved.npz --output runs/permuted_mnist_reserved
+```
+
+The first domain uses identity pixels and subsequent domains use fixed seeded permutations. Fit originals may recur in differently permuted domains, as in the usual domain-stream construction. Calibration originals are allocated **before** transformations and are assigned to only one domain and one future evidence block. No calibration original ever appears in another domain's fit set. Official test originals are separate and can be evaluated under every permutation.
+
+The reserved allocation needs `calibration_per_attempt * tasks * (tasks+1)/2` distinct original training images per class, in addition to the declared fit subset. The converter checks that requirement before constructing the stream and raises an explicit error if the requested evidence is unavailable. The default is a reserved-data protocol with1000 fit originals per class, not standard full60000-image training. Its NPZ can be large because it stores each observed permutation explicitly; `raw_array_bytes` and compressed file bytes are reported. This storage is part of the executable design, not hidden free data.
+
+## Storage accounting
+
+Every phase records the frozen backbone tensor cost, current learner/proposal state, any separate deployed checkpoint, calibration archive, pool indices/cursors, controller metadata including consumed IDs and failed attempts, and configuration/feature metadata. Replay includes its feature vectors, labels, original IDs, RNG state and optimizer metadata. The full calibration archive is counted even after portions are consumed. Fresh renewal pays for both a candidate representation and its deployed checkpoint when both exist.
+
+
+--- Part 4 ---
+
+Serialized model checkpoints and calibration archives are exported and their file sizes recorded separately. The feature-input NPZ's raw/compressed bytes and any downloaded backbone cache are also declared in provenance. Tensor/JSON payload totals are not Python process peak RSS or peak training memory; transient minibatches, gradients, runtime allocations, and evaluation data are not relabeled as persistent model state. The byte estimates are explicit so comparisons can include the resources appropriate to the intended deployment.
+
+## Bounded LoRA integration
+
+```sh
+python lora_bounded_demo.py --output runs/lora_generated_check
+python lora_bounded_demo.py --output runs/lora_and_base_generated_check --train-base
+```
+
+`LoRALinear` implements `base(x) + (alpha/rank) B A x`. It initializes `A` randomly and `B` at zero, preserving the initial base function while avoiding the all-zero multiplicative dead branch. `inject_lora` replaces every `nn.Linear` in the supplied raw network. The example wraps three linear layers across a nonlinear network and puts that entire raw model inside the existing `BoundedResidualClassifier`.
+
+By default only the312 adapter parameters train; all base matrices remain frozen and are included in byte counts. The optional `--train-base` path also trains the original linear weights. The fixed envelope feature map remains frozen in both modes. “Adapters throughout the network” does not mean a pretrained backbone was trained, and neither example uses pretrained weights.
+
+The generated-array check verifies initial-function preservation, gradients at every wrapped depth, motion of both adapter factors after multiple updates, frozen-base immutability, and the output-norm envelope. Three stored anchors have near-zero residual power. This checks architecture and numerical behavior only: no population calibration is performed in the LoRA example and no unseen-input retention certificate is asserted.
+
+## What was checked
+
+```sh
+python smoke_extensions.py --output /tmp/omega_extension_smoke
+```
+
+`engineering_checks/reviewed_smoke/smoke_report.json` records the executed generated-data checks: all four feature-stream methods over two tasks, two accepted fresh renewals consuming 96 unique source IDs, explicit evidence-exhaustion abstention, fit/calibration source-leak rejection, tiny frozen feature extraction, disjoint base-source allocation before permutations, three-depth LoRA gradients, and optional base-weight training. These are engineering tests, not benchmark evidence.
+
+The dataset/weight download paths, actual ResNet18 extraction, full CIFAR100 stream, and full reserved PermutedMNIST conversion/stream remain unexecuted. The optional converter's CLI parses without importing Torchvision, and its shared extraction/allocation functions were exercised on generated arrays. Results must be reported only after the desired larger commands are actually run and their provenance reviewed.
+
+## Primary dependency references
+
+
+--- Part 5 ---
+
+* [PyTorch installation](https://pytorch.org/get-started/locally/)
+* [PyTorch data utilities and TensorDataset](https://docs.pytorch.org/docs/stable/data.html)
+* [Torchvision ResNet18 weights and transforms](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html)
+* [Torchvision CIFAR100](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CIFAR100.html)
+* [Torchvision MNIST](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html)
+* [LoRA original paper](https://arxiv.org/abs/2106.09685)
+
+The LoRA primitive, standard baselines, and fresh Bernoulli validation are established methods. These extension scripts make the release usable in additional settings; their implementation is not claimed as a new mathematical breakthrough.

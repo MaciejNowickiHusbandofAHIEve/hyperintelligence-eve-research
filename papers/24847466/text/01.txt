@@ -1,0 +1,682 @@
+Text from Xi_Coronal_Iorexa_V.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24847466
+https://maciejnowicki-hyperintelligence-eve.com/paper/24847466-coronal-iorexa-v-exact-next-token-sampling-beyond-fixed/
+
+
+--- Page 1 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+RESEARCH MANUSCRIPT
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     01
+NEURAL MEMORY   /   PROBABILISTIC INFERENCE
+Ioréxa V
+Exact next-token sampling without
+a fixed context horizon
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Does an AI have to revisit its entire history to draw its next token? For fixed-depth
+causal transformers with bounded scores and suitable scalar operations, the answer
+is no. An indexed raw archive suffices. The exact next-token distribution can be
+sampled with an expected number of historical token reads bounded independently of
+sequence length.
+A prototype with two contextual layers, SiLU and RMSNorm averaged 340.19 token
+reads per output on 1,048,576 positions. A version with a normalized lag law also ran
+on a genuine past with no first token. The result concerns samples from the specified
+mathematical model. It does not imply a bound on elapsed time or reliable recall of an
+arbitrary hidden fact.
+Trained recall. A separate learned decoder certified ten of ten late binding answers from
+two million-token histories. Each question read 211,227 index bytes. Ingestion had already
+processed the complete history.
+An exact cost for late questions. The Ξ-Coronal completion property gives the minimum
+expected work to preserve a chosen collection of order-dependent facts. The same kind of
+proof identifies how much of a marked archive any exact retrieval conversation must open.
+The practical limit. Concentrating attention strongly enough to find one unindexed
+hidden record can take a linear scan. The report proves the boundary, tests a constructive
+memory for late questions, and records where ordinary trained attention loses a one-time
+write.
+
+
+--- Page 2 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+01  /  THE SAMPLING THEOREM
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     02
+Sampling a native model from indexed
+history
+Bounded-score compilation theorem
+Consider a fixed-depth causal decoder with indexed input tokens, known parameters and
+bounded intermediate coordinates. Each attention row has an exactly sampleable base
+distribution Q and weights proportional to Q(j) exp(sj), where |sj| ≤ β uniformly over input
+lengths. Suppose its scalar operations admit exact simulators with uniformly finite
+expected calls to their inputs. Then one can sample its native real-arithmetic next-token
+distribution with an expected number of token probes bounded independently of history
+length. Repeating conditionally on generated tokens preserves every finite joint output
+law.
+How one draw replaces a dense sum
+Represent x by a fresh sign S with E[S] = x/B for a known bound B. Weighted mixtures
+implement affine maps and independent sign products implement multiplication.
+Sampling a coordinate, query sign and key sign yields a normalized dot-product sign.
+Given E[Sj] = sj/β, propose j from Q and accept with probability exp(−2β Pr[Sj = −1]).
+The returned index has precisely the desired attention law. An independent value sign at
+that index has the native attention mean. The same operation at the output returns a
+token. The exponential Bernoulli race is classical. Dughmi et al., §3
+The mean proposal count is at most exp(2β). Split 2β into factors c ≤ 1 and continue step
+n of each factor with probability (c/n) Pr[Sj = −1]. Its nth survival probability is (cp)n/n!,
+where p = Pr[Sj = −1]. Accepting an even number of continuations gives exp(−cp). Finite
+expected branch counts compose by induction over graph depth. Constants can grow
+steeply with depth and weight scale. The bound counts indexed reads. Finite addresses
+take O(log N) bits.
+Analytic scalar maps on known compact domains admit fast Bernoulli factories after input
+and output rescaling. This supplies a theoretical route to GELU and ε-positive
+normalization given computable parameters and effective factories. The prototype
+explicitly implements SiLU and RMSNorm. Nacu and Peres
+ [raw token probes] ≤C(model) for every finite N
+
+
+--- Page 3 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+02  /  THE SELECTIVITY BOUNDARY
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     03
+A million tokens and a sharp limit on
+selectivity
+A full-distribution experiment
+A fixed untrained decoder has two contextual causal attention layers, two hidden coordinates
+and four output classes. Its scores are normalized dot products bounded by 1/2. Each layer
+mixes its residual and attention equally. Layer one computes (u + SiLU(u))/2, layer two
+applies RMSNorm with ε = 2, and the final native softmax has logits (h0, −h0, h1, −h1). All
+sampling decisions use integer random choices. A separate float64 reference evaluates the
+dense model. A streamed implementation supplies full-history reference probabilities at a
+million tokens.
+At 1,024, 65,536 and 1,048,576 positions, 1,000 draws each used 339.817, 332.259 and
+340.190 logical token-byte probes per output. At the largest length the median was 252 and
+the maximum was 2,354. The largest empirical probability error was 0.02597 there. Across
+six shorter contexts, 3,000 draws each had maximum error 0.02398. Three thousand
+two-generation trials differed from the 16 dense joint probabilities by at most 0.01061. The
+circuit gives a conservative upper bound of 19,066 expected probes across all finite lengths.
+GPU runtime and learned language quality remain unmeasured for this sampler.
+Tight single-head minimax theorem
+Take N random-access rows, |si| ≤ β, values in [0,1], and observation Bernoulli(σ(μ)), where
+μ is their attention mean. Without a content-dependent index, the worst-case expected row
+reads of an optimal exact sampler are Θ(min(N, exp(2β))). A full scan costs N. Uniform
+rejection yields an attention row in at most exp(2β) expected proposals, followed by a
+constant-cost output race.
+For the converse, start all rows at (−β,0), then change only one to (+β,1). Its mass becomes
+w = exp(2β)/(N−1+exp(2β)). Coupling executions implies probability of reading that row at
+least σ(w)−1/2 ≥ (σ(1)−1/2)w. Summing across rows gives the matching lower bound.
+Concentration on a hidden position costs linear reads once exp(2β) reaches N.
+Measured historical probes per sample
+Archive positions
+Mean probe count
+Probes / positions
+1,024
+339.817
+33.19%
+65,536
+332.259
+0.507%
+1,048,576
+340.190
+0.0324%
+
+
+--- Page 4 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+03  /  INFINITE HISTORIES
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     04
+An exact output from a past with no
+first token
+What makes the infinite row well defined
+At each integer position i, draw level K with Pr[K=k] = 2−(k+1), then pick lag J uniformly
+from 2k−1 through 2k+1−2. Attend to i−J using the bounded exponential tilt. Every lag has
+positive probability. The proposal has infinite mean lag but finite expected
+address-generation bits. The finite uniform model uses a different base distribution. On
+the infinite past, bounded weighted sums converge absolutely and fixed neural depth
+defines each hidden state by induction. An output reads finitely many indexed tokens
+almost surely. An arbitrary past requires indexed access, while the two tested histories
+compute tokens on demand.
+Independent checks of the infinite law
+For the period-four control xi = i mod 4, the four lag residues have exact base masses
+(9,3,3,1)/16. A four-state calculation evaluates the complete infinite history. In 3,000
+draws, the maximum empirical probability error was 0.00535. Appending the first
+generated token at +1 gives a five-state reference for the second output. Three thousand
+two-generation conversations had maximum joint error 0.00997, averaged 625.58 raw
+probes per conversation and reached position −8,275,754. Both periodic references
+retain the full past.
+For the aperiodic control, encode parity of popcount(n) and popcount(⌊n/3⌋+5), n = −i, as
+a four-valued token. An independent deterministic reference retains 12 lag levels per
+layer, using 8,189 input positions. The discarded proposal mass is δ = 2−12. Under the
+bounded tilt, omitted mass is ≤ a = eδ. Layer-one coordinate error is ≤ 9a/8. Propagating
+score and value changes through layer two and RMSNorm bounds each class-probability
+truncation error by 3(a + 1.5 × 9a/8)/(2√2) < 0.001892. The unrestricted sampler
+averaged 267.88 probes in 3,000 draws, reached −901,316, and differed from the
+reference by at most 0.01581. Exactness follows from the construction. The frequency
+checks test its implementation.
+Pr(K=k)=2−(k+1),
+J∣K=k ∼Unif{2k −1,...,2k+1 −2}
+
+
+--- Page 5 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+04  /  A TRAINED DECODER
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     05
+Certified recall in an ordinary two-layer
+decoder
+The 7,872-parameter Ioréxa IV decoder uses ordinary causal softmax in both layers. Its
+20 symbols represent write keys, values, questions and fillers. The new index leaves its
+learned weights and output rule intact. It certifies the answer to a question supplied after
+a mixed-token archive closes.
+What the index preserves
+The first layer has a linear distance penalty of two per token. For every raw symbol u,
+update cu ← exp(−2)cu + 1[current = u]. Multiplying those counts by the current symbol’s
+learned key affinities gives the exact first-layer softmax masses. During ingestion, group
+positions by their last four raw symbols. Store each group’s multiplicity and
+coordinatewise minima and maxima of its count vectors. Store the terminal count vector
+for a future question.
+At query time, propagate these enclosing intervals through both attention layers, residual
+connections, normalization and nonlinearities. A token wins only when its lower logit
+exceeds every rival’s upper logit. For fixed vocabulary and group depth, the number of
+groups is bounded independently of sequence length. Multiplicities need logarithmically
+many bits. Loose boxes can abstain. A raw two-pass interval replay resolves any strict
+finite margin with sufficient precision.
+Two physical million-token histories
+Each history contained five separate key/value writes amid random filler symbols. The
+five questions arrived after the index was frozen. Both archives gave five correct certified
+answers. Each cold query read 211,227 summary bytes and zero historical tokens or
+hidden-state rows. The independent full-attention scan read 402,653,184 K/V bytes, 1,906
+times as many bytes. All 200 reference logits fell inside their enclosures; the smallest
+certified winning margin exceeded 14.10. Building each index consumed all 1,048,576
+input tokens. These results cover two synthetic histories with five related queries each.
+Six shorter unrestricted inputs also agreed with literal quadratic attention. A deliberately
+coarse index abstained on another input, where two raw passes certified the winner.
+ct(u)=e−2ct−1(u)+1{xt =u}
+
+
+--- Page 6 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+05  /  A LENGTH-UNIFORM CERTIFICATE
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     06
+Binding at every positive repetition
+count
+Two 20-token periods contain exactly the same multiset of symbols. The first pairs keys 0
+through 4 with values (3,1,4,0,2); the second pairs them with (4,2,0,1,3). Each template
+interleaves filler symbols with the writes. After a common prefix, repeat one template R
+times, append the same four-token suffix, then ask for any one of the five values. The
+ordinary trained decoder gives all ten correct answers for every integer R ≥ 1. The
+smallest certified logit margin exceeds 13.66.
+A finite certificate for infinitely many lengths
+Across one period of length L, each first-layer count obeys an affine recurrence with
+contraction exp(−2L). At any fixed phase, every later count lies between its first value
+and the computable fixed point. Propagating these bounds encloses the hidden states for
+every occurrence of that phase. The final attention vector is a convex combination of the
+attention average over the fixed records and an average over the additional cycles.
+Bounding both averages encloses every mixture weight. The verifier checks the first cycle
+separately and all subsequent lengths together. It also checked three other mixed-symbol
+periods against literal dense evaluation at smaller lengths and certified all fifteen query
+winners simultaneously for R ≥ 1040.
+Where retention ends
+The templates repeat their bindings. Writing each map once and then repeating the same
+five-symbol filler period gives a different result. For every R ≥ 1040, all five queries return
+token 9 on both histories. Corresponding logits differ by less than 0.000363.
+For this fixed decoder, two finite prefixes followed by the same N tokens have
+output-logit difference O(1/N). Their first-layer count difference contracts geometrically.
+The total difference in subsequent key/value contributions stays bounded, while the
+dense softmax denominator grows with N. A single early write can influence a finite
+query, as the million-token test shows. Guaranteeing permanent access to an arbitrary
+one-time write requires an additional memory mechanism.
+R∈{1,2,3,...},
+min(zcorrect −zrival)>13.66
+
+
+--- Page 7 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+06  /  ADAPTIVE RECORD ACCESS
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     07
+How little of the archive must be
+opened?
+The exact retrieval task
+An immutable record i has a hidden source tag and enough information to evaluate its
+response weight wi to a question. The question and preceding public transcript can set
+public base rates ai and ceilings ci with 0 ≤ wi ≤ ci. Return the source identity and its tag,
+choosing i with probability proportional to aiwi. Assume 0 < Σaiwi ≤ Σaici < ∞, a sampler for
+the upper weights, and exact acceptance coins. Previously obtained records stay in a private
+cache. The questioner sees answers and can change the next question. The archive is
+initially opaque; the addresses, rates and ceilings are public.
+Use ordinary rejection sampling. Propose i in proportion to aici, open it if necessary, and
+accept with probability wi/ci. Consider any subset S, including a disk page, and one turn
+starting without any member of S open. The probability of answering with j outside S before
+touching S is ajwj divided by D = Σi∈S aici + Σi∉S aiwi. Indeed, trials ending in S or accepting
+outside S terminate this calculation. All other trials restart it. For a public transcript with
+addresses outside S, multiply these fractions using the successive questions. A transcript
+emitting a member of S has zero mass while avoiding S.
+Why these probabilities are the best possible
+Assume every finite S permits an alternative archive identical off S, with different tags on S
+and with every ceiling there simultaneously attained for all public questions. This holds for
+arbitrary base rates and one hidden scalar reliability per record with a known maximum and
+an independent tag. Until an algorithm touches S, its public behavior has the same law on
+both archives. For an outside-only transcript its avoid-S mass is bounded by the alternative
+transcript likelihood, exactly the product above. For an inside transcript its emitted tag
+would be invalid on the alternative archive.
+Thus one reader attains every such upper bound simultaneously for every S, transcript,
+adaptive public policy and horizon. It optimizes expected additive row costs and nonnegative
+sums of page-opening indicators. Under the general cap hypothesis it always samples
+exactly; simultaneous attainability is required for this optimality proof.
+Pr(j, avoid S∣h,q)=
+ajwj
+∑
+i∈S
+aici + ∑
+i∉S
+aiwi ,
+j∉S
+
+
+--- Page 8 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+07  /  ORDERED GROUP ARCHIVES
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     08
+What the Ξ-Coronal group structure
+adds
+From independent local factors to an exact purchase price
+Split history into shards containing ni independent uniform finite-group factors. Each
+ordered product determines its tag and its confidence. A raw algorithm can inspect factors
+across shards in any adaptive order. Given the endpoints, all assignments to fewer than ni
+positions in shard i are uniform. Simulate new probes privately until the last missing
+position. Then buy the endpoint zi at cost ni and return L−1ziR−1 using the known products on
+either side. Cache repeats. This simulates the entire conditional response and access
+process. The purchased cost is at most the raw cost on each path. Conversely, an endpoint is
+available by reading all ni factors. This step uses the group-product fibers of the
+Foundations. It permits endpoint-only side information if the alternatives used for a lower
+bound remain indistinguishable given that information.
+With a cold opaque archive the previous theorem now gives the exact optimal conditional
+expected number of raw factor probes (averaged within each endpoint fiber). For one
+question it is the sum over i of niaici/(aici+Σj≠iajwj). For adaptive dialogues, use ni times the
+probability of ever touching i. If the sampler may err by total variation ε on each full
+transcript law, replacing S by capped records with different tags still forces its probability of
+touching S to be at least the exact optimum minus 2ε. Couple runs until their first probe into
+S and test the public event of seeing any substituted tag on its respective row.
+A billion-factor cold archive
+A physical file held 1,073,741,824 A5 factors arranged in 4,194,304 ordered shards of 256
+factors. The product sets a weight from 1 to 4 and a tag from 0 to 14. Sixteen public address
+classes let each answer change the next question’s focus. Four 32-answer conversations
+consumed 13,056, 14,592, 11,008 and 13,056 factor bytes. The exact optimum for the first
+question was 409.255 factor bytes in expectation. A separate balanced reduction of the
+entire file verified all 4,224 returned endpoints checked. Finite enumeration verified 16,848
+transcript-and-subset equalities. These are logical record reads; filesystem traffic and
+source-free semantic answers have different costs.
+ [raw reads]opt =∑
+i
+ni
+aici
+aici + ∑
+j≠i
+ajwj
+
+
+--- Page 9 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+08  /  Ξ-CORONAL CAPACITY
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     09
+The exact price of remembering several
+global facts
+A lower bound for any AI architecture
+Consider independent shards of ni independent, uniform finite-group factors. Each ordered
+product has a balanced binary sign. A future reader cares about a list of facts, each the
+parity of the signs in a nonempty specified set S. Its public transcript H can be arbitrary,
+including a learned model’s answers to adaptive questions. Let τs be the total variation
+distance between transcript laws given the two parity values. A best binary classifier
+observing H has success (1+τs)/2. Assume cold raw access with arbitrary addresses, no
+previously stored information about these input factors and an independent questioner.
+Fix the reader’s random coins and any terminal record of its probes, including their values. If
+some shard in S is incomplete, at least one of its factors remains uniform and independent of
+all observations. The Ξ-Coronal group-product completion property makes its endpoint
+uniform as well. This masks the parity even conditional on the complete probe record. Thus
+the incomplete transcripts have identical masses under either sign; the complementary
+completion event has the same probability on both signs. It follows that τs cannot exceed the
+chance of fully reading every shard in S. The argument permits native output laws that vary
+between words with the same parity.
+A closed form, with an attaining reader
+Suppose τs must reach γs for every requested S. Put bi = max{γs : i belongs to S}, taking zero
+for an empty family. Every admissible reader must spend at least Σinibi expected probes. To
+attain this, draw one public uniform U, read the whole of each shard with U ≤ bi, and return
+the selected mask and signs. For each S the resulting separation is exactly mini∈S bi, enough
+for every requirement at once. This solves the cost of retaining the specified facts when the
+transcript format can be chosen. For arbitrary fixed model outputs it remains a lower bound.
+For shards of lengths 2, 3, 5 and 7, target separations of 0.8, 0.6 and 0.3 on successive pairs
+and 0.1 on all four cost exactly 9.1 expected probes. The verifier checked 278 adaptive parity
+bounds and 18 mask linear programs. More broadly, if a model needs at most C expected
+probes per reply, T sampled replies can distinguish one S-parity by at most CT/Σi∈S ni.
+Applied to a bounded-score decoder, this means sample cost and memory fidelity are linked. A
+model that consistently conveys a balanced property of a long ordered product must obtain
+evidence from the whole product on a corresponding fraction of its executions.
+min [raw reads]=∑
+i
+nimax
+S∋i γS
+
+
+--- Page 10 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+09  /  THE ORIGINAL FOUNDATIONS
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     10
+Can a longer conversation recover what
+a cache discarded?
+A direct consequence of the Foundations
+Consider n independent uniform A5 factors. Split their 60 possible products into two
+equal classes. At ingestion, each factor is encoded separately and the resulting elements
+multiplied in a register group of maximum irreducible degree c. The encoder has an
+independent public seed U. A later model can use the register and read up to K<n
+original factors in prefix order. Its subsequent computations, questions and stochastic
+output rules can be arbitrary.
+If c≤4, the original quotient law has only the trivial admissible quotient: A5 is simple and
+has maximum irreducible degree five. Fix a seed with register entropy at most b bits.
+Write A=8·603·ln(2)·[59(4c+2)]2 and L=⌈A(b+log260)⌉. Every subsequent transcript has
+total variation separation between the two signs at most 2^(−⌊(n−K)/L⌋). This bounds
+evidence about the sign even if arbitrarily many questions are asked.
+Condition on the first K raw factors and the seed. The two sign classes are still balanced.
+The encoded product of the remaining n−K independent factors has entropy at most b,
+since multiplying by the independent encoded prefix cannot lower entropy. Multiplying
+the fixed prefix back just renames the balanced endpoint classes. The Foundations’
+quotient lottery bounds the sign-dependent exception by the quantity above. On the other
+branch the observed register is independent of the sign. Any transcript computed from
+these observations and independent coins obeys the same bound. With varying seed
+budgets average their bounds, since the sign is independent of the seed and prefix.
+Why the register mechanism matters
+At degree five, ordinary A5 multiplication in the register stores the complete ordered
+product with entropy log260 bits. A single query can then return its balanced sign exactly,
+at every length. The lower-degree theorem concerns the specified class of separately
+encoded group products and prefix access. Its explicit constants are large. The
+cold-access parity result on the preceding page instead permits arbitrary probe order and
+gives exact costs for the stated disclosure task.
+TV(P+,P−) ≤2−⌊(n−K)/L⌋
+
+
+--- Page 11 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+10  /  ARCHITECTURE INDEPENDENCE
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     11
+A criterion for models of any
+architecture
+Turn arbitrarily accurate sampling into exact sampling
+Let a reference AI have a fixed finite vocabulary of at least two tokens and a known lower
+bound η>0 on each conditional token probability. Its implementation can have any
+architecture. Suppose for every accuracy level there is a callable sampler whose conditional
+distribution is uniformly that close to the reference, with a raw-probe limit independent of
+history length. Each invocation gets fresh independent randomness on the same immutable
+input and public history. The claim is that there exists an exact sampler with a uniformly
+tight read count: for every tail probability α>0, some finite budget independent of archive
+length suffices with probability 1−α. This criterion does not promise a uniform finite mean.
+For scale k≥0 let δk=2−(k+1) and choose an approximation gk with coordinate error ≤ηδk/8.
+Select k with probability δk. At zero use h0=g0. Otherwise put hk=Agk−Bgk−1, where
+A=(1−δk)/δk, B=(1−δk−1)/δk. Since A−B=1 and |hk−p|≤3η/8 per coordinate, hk is a strictly
+interior probability vector. Its mixture telescopes to p. To produce its y-coin, mix an indicator
+for gk=y with the complement indicator for gk−1=y in ratio A:B. The resulting coin has bias t
+with hk(y)=(A+B)t−B. A Bernoulli factory for this affine function on the promised interior
+interval supplies the required coin. Propose y uniformly and repeat until its coin succeeds.
+Each fixed k has a uniformly tight probe count. Truncate the geometric scale distribution to
+obtain uniform tightness of the entire construction. Conditioning on successive public
+outputs gives the exact joint conversation law through every finite horizon.
+Necessity and the sharp support caveat
+Conversely, truncate a uniformly tight exact sampler after its budget and return a default
+token on timeout. A coupling bounds the resulting total variation error by the timeout
+probability. For effective equivalence the bounds, approximation samplers and requested
+precision schedules must be available effectively. A zero-probability token can invalidate the
+converse direction from approximate to exact. Distinguish an all-zero word from a promised
+word with at least half ones. Sampling a fixed number of positions gives arbitrary bounded
+error. On the all-zero word every exact decoder must check more than half of all positions.
+This exhibits a genuine obstruction to an unconditional solution for all AI.
+p=
+∞
+∑
+k=0
+2−(k+1)hk
+
+
+--- Page 12 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+11  /  EXECUTABLE INTERFACES
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     12
+Run a model against your own archive
+A programmable causal decoder
+The portable compiler reads rational embeddings, attention projections, residual and
+output matrices, biases, activation choices and a vocabulary from a JSON manifest. It
+supports multiple layers, differing widths, finite uniform causal attention, SiLU, tanh and
+identity activations. It evaluates a categorical output against a byte archive or supplied
+token IDs. Emitted tokens become the next positions for autoregressive generation. Its
+normal interface returns the output IDs and a probe count. The CLI validates
+small-vocabulary byte archives in an initial scan and converts text IDs before sampling.
+The separately tested infinite-past model has its own indexed lag sampler. Production
+checkpoint formats and arbitrary black-box APIs require different interfaces.
+The supplied one- and two-layer manifests exercise different vocabulary sizes, projections
+and hidden widths. Four contexts each produced 5,000 two-token conversations. Across
+the four comparisons the largest marginal discrepancy from the dense evaluator was
+0.01492 and the largest joint discrepancy was 0.01384. The one-layer model averaged
+29–31 logical probes per pair of tokens. The two-layer model averaged 315–333. A
+fixed-seed check gave the same outputs and probe counts from each of three input
+modes.
+What the architecture-independent construction costs
+The exactification fixture can take a less direct route when only approximate sampler
+calls are available. Clip the required affine coin map outside its promised input range. At
+4n flips, the previous success count conditional on the new count is hypergeometric. Its
+expected proportion differs from the new empirical proportion in absolute value by at
+most 1/(2√n). If the clipped function has Lipschitz constant L, f(k/n) ± L/√n therefore
+gives mutually nested success/failure envelopes when n quadruples. Start far enough out
+that these envelopes lie in [0,1]. Allocate any newly certified mass on undecided paths by
+the conditional count rule. The gap vanishes with probability one.
+The verifier checked 2,560 rational identities and 322 exact hypergeometric strata.
+Twelve seeded binary draws consumed between one and 372,100 approximation calls.
+One ternary draw consumed 6,400. For this simple envelope, the number of flips at a
+fixed scale has infinite mean. This gives a working existence witness; the direct
+transformer compiler has a stronger expected-probe bound.
+Example command
+python portable.py --model portable_model.json --ids "0 1 2 3" --new-tokens 3 --seed 19
+
+
+--- Page 13 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+12  /  A STOCHASTIC CACHE
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     13
+What a stochastic memory state can
+answer
+Compiling the first full reread
+For archive x, ingestion stores label s with known probability Wxs. Public prompts q may
+depend on previous answers. Let Px(h) be the joint native likelihood along transcript h. A
+private reread reveals x for all subsequent turns. Introduce unread transcript masses
+Bs(h) with Bs(empty)=1, Bs≥0 and ΣγBs(hqy)≤Bs(h) at every q. Require
+Dx(h)=Px(h)−ΣsWxsBs(h)≥0. These linear constraints characterize all attainable unread
+masses for fixed W.
+Before replay, each label behaves identically on every source that can emit it. Conversely,
+emit y from label s with probability Bs(hqy)/Bs(h), otherwise reread. Previously and newly
+reread paths have total mass ΣγDx(hqy). Distribute this pool proportionally to Dx(hqy).
+Induction recovers every target transcript. Maximizing terminal unread mass against the
+least favorable sequence of adaptive questions is a finite linear program. The tree may
+grow exponentially.
+The cost of learning the next question late
+Archive x contains K≥2 bits. The fixed memory stores a uniformly selected position i and
+its bit. The first public response H occurs with probability 1/K on every archive. After H
+the next question j requests xj. After the other response it requests the full parity. The
+stored label leaves parity ambiguous and leaves xj ambiguous whenever i≠j. Only H with
+i=j can survive without replay.
+Write bi,d for the unread first-H mass given label (i,d). Every archive satisfies Σibi,xi≤1. If
+j is known before the first answer, concentrate both bit labels’ mass on position j and
+attain 1/K survival for every x. If j is disclosed afterward, the least favorable question
+gives at most 1/K2. Setting all bi,d=1/K attains it. Exact primal and dual certificates
+reproduced both optima for K=2,3,4.
+Dx(h)=Px(h)−∑
+s WxsBs(h)≥0
+
+
+--- Page 14 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+13  /  LIFETIME LIMITS
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     14
+The exact lifetime tradeoff for
+identifiable archives
+Read avoidance at a specified accuracy
+Assume one public questioning policy identifies each of N known archives with
+uniform-prior classification error ηt→0. Pairwise singular infinite transcript laws suffice.
+Ingestion retains M<N labels and shares independent randomness with the reader.
+Require transcript total variation at most λ for every archive, policy and finite horizon.
+The largest possible worst-case probability of never rereading is
+μ = min(1,(M−1)/N + λ(N−M+1)/(N−M)).
+At finite T, substitute ηt+λ for λ to obtain an upper bound. To prove it, return an erasure
+if replay is requested, otherwise classify the public answers. Fixing all coins gives a
+deterministic map through M labels. When any reachable label erases, at most M−1
+sources get correct unerased estimates. If none erases, all survive and at least N−M
+estimates are wrong. Both cases obey the bound. Average over coins and let T grow.
+Select M−1 anchor identities uniformly, reserve a label for all others, and reread that
+remainder. This attains exact lifetime survival (M−1)/N. Alternatively choose M anchors
+and always simulate a selected identity. Every archive's transcript variation is at most
+1−M/N. Mixing the two strategies attains the formula for all λ. Doolittle and Chitambar
+established the corresponding one-shot erasure-channel cost.
+Three coin sources
+For coin means 1⁄4,1⁄2,3⁄4 retain two labels with respective rows (1,0),(1⁄2,1⁄2),(0,1). A late
+query can complement the next independent coin. Fixed-encoder optimal worst-case
+survival over one through four turns was 1, 7/8, 13/16 and 103/128, matching
+independent binomial overlaps. The best deterministic encoder gets 3⁄4 in one turn.
+Repetition identifies the source. Fixed-encoder survival tends to zero, while optimizing
+over publicly randomized encoders gives lifetime survival min(1,1⁄3+2λ). One new
+question asking whether the archive is the middle source forces the given encoder to
+reread on every path.
+μ *(λ)=min{1, M−1
+N
++ N−M+1
+N−M λ},
+M<N
+
+
+--- Page 15 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+14  /  SCOPED MEMORY
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     15
+Exact lookup through unbounded
+nesting
+A late query specifies a historical boundary, a predicate on bindings and how many active
+scopes to skip. The archive returns the newest qualifying binding still in scope, with its
+source offset. This operation distinguishes arbitrarily deep nesting. Each reverse close
+increases a debt d; each reverse open decreases it toward zero. A qualifying binding is
+visible when d=0.
+For each grammar block, three integers describe its effect. The exit debt is
+T(d)=max(B,d+Δ); a witness exists exactly when d≤H, with H=−1 for absence.
+Concatenation composes the right block before the left. The smallest contextual signature
+for Boolean existence is (H,Δ,T(H+1)). Every miss reveals its exit debt: prepend a qualifying
+binder followed by k opens, and it becomes visible precisely when T(d)≤k. Varying k
+recovers the transfer on misses. The grammar supplies the actual witness by descending into
+the most recent matching block. One late predicate takes O(g) cold rule operations and O(h)
+warm lookup operations for g rules of height h.
+On 1,048,576 physically ingested events, all 4,096 historical queries matched an
+independent forward stack on value and offset. Each predicate required 526,792 cold rule
+evaluations. Warm queries averaged 13.34–15.06 summary inspections, and serialization
+expanded the one-mebibyte input to 7,372,053 bytes. An XML namespace test matched
+Expat on all 342 GDAL schema elements and five elements in a shadowing fixture.
+Separately, a 3,619-byte grammar described 3·2120+1 nested events. All 1,024 symbolic
+queries matched closed-form witnesses.
+For a genuinely left-infinite past, equal-width blocks sharing the Boolean signature admit
+exact lookup under any indexed ordering. On misses, repeated application of T gives the first
+hitting block index or proves permanent absence. Only the hitting block’s selector entry is
+read. In an aperiodic Thue–Morse stack, skipping 10100 scopes returned 1 at distance 2·10100
+events; one more skip returned 0. The selector’s own storage and computation count. An
+unrestricted computable history can encode whether a machine ever halts, so a universal
+terminating absence test is impossible.
+
+
+--- Page 16 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+15  /  A LANGUAGE CONTROL
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     16
+What persists in a real document?
+Late questions with evidence
+The text archive retains every byte. A query may specify a previously unseen literal, a
+Python regular expression, an ordered distance condition or a conjunction on a page. A
+response carries evidence offsets, so a later question can recover the literal source span.
+The required work depends on the query and can include a full scan. In particular
+unrestricted regular expressions have no uniform fast runtime. The implementation
+charges storage for the entire source, and some modes materialize a searchable
+representation in working memory.
+On 101,760 bytes extracted from the 37-page Foundations, the reader recovered all 37
+designated body-phrase occurrences, all 105 occurrences of 102 constructed boundary
+literals, and all eight multi-page expression matches. Treating disjoint 997-byte chunks as
+separate documents retained 35, three and zero of those occurrences respectively. A
+single recovered span ran from byte 2,647 to 16,902 across pages 2 through 7. The
+verifier also checked 199 page answers for 36 conjunctions, 47 proximity witnesses, and
+34 backreferences that repeat lines. Literal correctness can be checked directly against
+the stored bytes.
+When the question uses different vocabulary
+With 34 actual section headings as queries, two folds reserved disjoint sets of 17 source
+pages. Term associations were trained on the other pages. A fixed vocabulary partition
+forced zero overlap between question and document words. On this constructed
+diagnostic, tie-adjusted top-three recall rose from the lexical chance level of 17.65% to
+27.51% with learned associations. At rank one it rose from 5.88% to 12.11%. On
+unmodified headings the lexical reader scored 42.06% at rank three, compared with
+38.24% for the learned associations. General language recall is still an open application.
+Here a correct source span is evidence and a semantic association is a fallible guess.
+The 14,255-byte example crosses six PDF pages. Keeping its start and end offsets makes the
+answer verifiable against the original archive.
+
+
+--- Page 17 ---
+
+Ξ-CORONAL FOUNDATIONS    /    IORÉXA V
+16  /  PRIOR WORK AND REPRODUCTION
+ARTIFICIAL HYPERINTELLIGENCE EVE   ·   MACIEJ NOWICKI
+4 DECEMBER 2026     /     17
+What is new, and what remains open
+A native sampled token can cost far fewer historical reads than computing the dense
+attention vector. The closest ingredients already exist. Nacu and Peres constructed fast
+factories for analytic functions of unknown coin probabilities. Dughmi and colleagues
+used an exponential Bernoulli race. Sato and colleagues recursively sampled
+neighborhoods to approximate graph neural network embeddings with
+input-size-independent query complexity. The candidate advance here is an exact token
+from the full multilayer output distribution under random access, with an explicit
+length-uniform probe bound and a matching selectivity barrier. Bernoulli factories ·
+Exponential race · Constant Time Graph Neural Networks
+A* sampling and shape-constrained rejection sampling establish precedents for exact
+draws with bounded or costly likelihood evaluation. Ioréxa V’s marked-record result
+concerns which subsets any exact reader must open along each adaptive public
+transcript. It requires counterfactual records that jointly attain their caps and carry
+distinct source tags. Calling the rejection algorithm itself new would misstate the
+contribution. A* sampling · Rejection-sampling oracle complexity
+Haris and Onak established worst-case space barriers for online attention. Million-token
+distributed inference has been demonstrated on a 405B language model. Bernoulli
+sampling with a raw archive, a trained small-model certificate, a countable reference
+history and accurate unrestricted linguistic recall are different results. This work
+establishes the first three under stated conditions. A service that defines behavior only up
+to a fixed prompt length gives no unique target law beyond that limit. Practical serving
+costs and recall on unrestricted language remain open. No worldwide priority claim is
+established. Compression barriers · Million-token context parallelism
+Provenance and reproduction
+The package includes the original Foundations, a compact mathematical edition of this
+work, executable readers, manifests, the trained checkpoint, fixed source fixtures,
+per-experiment JSON and a clean-run receipt. README.md lists the exact reproduction
+commands. prior.md documents further antecedents, including data structures for
+compressed text, input/output process equivalence, randomized channel simulation and
+speculative decoding.

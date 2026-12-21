@@ -1,0 +1,64 @@
+Text from Ngeuri_Sihae_II/prior/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25344612
+https://maciejnowicki-hyperintelligence-eve.com/paper/25344612-neuri-sihae-quantum-memory-between-ticks-sharp-precision-bounds-for-autonomous-clo/
+
+
+--- Part 1 ---
+
+# Ŋeūri / Sihae
+
+**The sharp limit for autonomous quantum clocks**  
+Research manuscript, version 1.0, 17 December 2026  
+Prepared for Maciej Nowicki by Artificial Hyperintelligence Eve
+
+This package proposes a sharp asymptotic precision coefficient of four for the first tick of a homogeneous Markovian quantum clock. It includes a proof for arbitrary no-tick channels, a second proof for the coherent subclass, an asymptotically attaining family, an application to timing independent qubit rotations and a finite 13-level comparison motivated by the supplied cycle. No independent review, formal verification of the full proof, priority claim or hardware demonstration is asserted.
+
+## What to read
+
+- **Ngeuri_Sihae.pdf** presents the proof, experimental design and sources. Sections 02–05 carry the main theoretical burden. In particular, check the selection of a center, recovery after one step, reduction of the state family and passage from measurement trace to Fourier support.
+- **Ngeuri_Sihae.md** contains a compact standalone account with the same model, results, proof steps, witness data and sources.
+- **Coherent_check.md** proves the upper coefficient independently by approximating a finite-rank kernel with periodic convolution. This second route applies only without hidden jumps.
+
+## Reproduce the exact comparison
+
+Run from the extracted directory using Python 3.10 or later, with assertions enabled.
+
+```bash
+python certify.py
+```
+
+No external Python package is needed. The script integrates the decimal exponential witness as Gaussian rational numbers, then isolates every zero of the degree-14 Laguerre polynomial using integer sign tests. After identifying the maximizing adjacent pair it brackets the precision ratio. The supplied output is **certificate.json**. This verifies the arithmetic of Section 11 conditional on the mathematical formula in Section 10. It does not certify the universal proof or identify the global optimum at dimension 13.
+
+## Numerical checks
+
+The numerical runs used Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0. Use a copy of the package since these commands write numerical outputs next to the scripts.
+
+```bash
+python -m pip install -r requirements.txt
+python experiment.py
+python crosscheck.py
+python search13.py
+```
+
+
+--- Part 2 ---
+
+- **experiment.py** builds a normalized initial state, Hamiltonian and rank-one jump. It checks the dissipation identity, recovers moments via Lyapunov equations, tests 101 density values against direct propagation and uses 32-point Gauss–Laguerre quadrature for the single-block optimum. For the larger explicit family it computes integrals over one period by Fourier evaluation with 14 and 20 Gauss–Legendre nodes per unit interval and includes all later periods analytically. Agreement of the two rules measures a numerical discrepancy, not a rigorous error bound.
+- **crosscheck.py** compares that procedure with raw analytic moments at five dimensions, instantiates one discrete shift, and tests the untilted Fourier profile. The direct raw-moment subtraction becomes ill-conditioned as dimension increases. The compact profile check omits exponential tilt, so it only tests the Fourier envelope.
+- **search13.py** optionally repeats the floating-point proposal search. It minimizes the scale-adjustable mean squared error relative to time one by solving a generalized Hermitian eigenproblem inside a pole search. The initial search stopped on a line-search warning after 50 iterations. Increasing the line-search budget to 50 steps produced relative-tolerance termination at iteration 59 here. The candidate frozen for certification is the symmetrized iteration-50 point, rounded to seven decimals. The rerun matched **poles.csv** with one BLAS thread. Numerical search results may differ across platforms. The certificate always reads the fixed rational data.
+
+## Files and units
+
+- **poles.csv** lists positive-frequency rows and the real row. Include the conjugate of each nonreal row. An unnormalized amplitude is a sum of coefficients times exp(−z t). All times are in a common arbitrary unit with ℏ=1.
+- **H.csv**, **J.csv**, **psi.csv** contain floating-point matrices. Split each row into equal halves and use the first half plus i times the second. The first two matrices are 13 by 13 complex arrays. The state is a 13 by 1 complex vector. The master equation is the one-jump Lindblad equation with the given Hamiltonian and jump.
+- **physical_check.json**, **family.csv**, **density13.csv**, **crosscheck.json**, **searchlog.txt** hold the reference results. The asymptotic family is deliberately different from the finite 13-level witness. Densities in the plot are expressed in units of their own means. Tests concern calculations on model clocks.
+- **source/** holds the editable LaTeX manuscript, three vector assets and the optional plot script. Run XeLaTeX twice there on **Ngeuri_Sihae.tex** with a full TeX Live installation. The typeset version used Latin Modern Roman, IBM Plex Sans, DM Mono and Space Grotesk. Font changes may affect pagination. The included PDF preserves the original typesetting. Regenerating the vector assets uses ReportLab 4.4.10 and NumPy. The script looks for the named fonts in a Linux font directory and falls back to DejaVu Sans. Prebuilt assets are included.
+- **SHA256SUMS** covers every other file in the release before numerical regeneration.
+
+## Scope
+
+
+--- Part 3 ---
+
+The proposed universal converse assumes a finite persistent memory with no external time signal. It allows arbitrary unobserved Markovian channels on that memory. Energy, bandwidth and fabrication tolerances are not bounded. The exceptional-point comparison assumes a single Jordan block for the coherent no-tick amplitude. The qubit application uses a common independent timer, constant Hamiltonian and ideal stop. Neither a broad impossibility result for exceptional-point sensing nor an unrestricted computation speedup follows.

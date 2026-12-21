@@ -1,0 +1,70 @@
+Text from eve-port-photonic-memory/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22694691
+https://maciejnowicki-hyperintelligence-eve.com/paper/22694691-eve-port-a-drift-certified-photonic-memory-architecture-for-high/
+
+
+--- Part 1 ---
+
+# Reproducibility
+
+## Recorded environment
+
+The delivered outputs were generated with Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8, and pytest 9.0.2 on Linux. `data/environment.json` records the runtime. `requirements.txt` gives compatibility ranges; `requirements-lock.txt` records the exact direct dependency versions used. No network access is needed to execute the research code once dependencies are installed. Dependency installation itself may require a package index or a local wheelhouse.
+
+```bash
+python -m venv .venv
+# Linux/macOS:
+. .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
+python -m pytest -q
+```
+
+Run all commands from the repository root. Using `python -m scripts.NAME` avoids relying on an editable installation or a shell-specific `PYTHONPATH`. An editable install is optional (`python -m pip install -e .`).
+
+## Reproduction stages
+
+1. `python -m pytest -q` runs 110 software tests. Results may display a different elapsed time. Floating-point tolerances are stated in code. The hardware-style integer checker uses exact Python integers and no numerical residual tolerance.
+2. `python -m scripts.reproduce` regenerates the synthetic channel, parameter sweeps, exact quantized certificate, workload sweeps, legacy audit, and six plot pairs. The seed is 20260909. This script intentionally recreates the reference configuration from its stated generator; it is not a measured-channel import routine.
+3. `python -m scripts.protocol_campaign` regenerates the 20,000-trial sequential fault campaign. CRC faults here are explicitly injected detectable corruptions, not an exhaustive CRC guarantee.
+4. `python -m scripts.extended` writes the explicit spare-pool power results and completed long traces: one million striped, one million uniform, and 120,000 Zipf requests. Results are saved incrementally. This stage is substantially slower than unit tests, especially for hotspot queues.
+5. `python -m scripts.check_release` checks the included certificate residuals, headline arithmetic, claim references, and file presence. `python -m scripts.check_release --manifest` additionally verifies byte hashes of the original release.
+
+The fixed seed reproduces the random inputs in the recorded NumPy environment. Floating-point results should agree within numerical tolerance across compatible systems. Generated plot/PDF metadata, log timing, runtime descriptions, and LaTeX auxiliary files need not be byte-identical. A manifest mismatch after deliberate regeneration is not, by itself, a scientific inconsistency.
+
+## Explicit execution limitation
+
+The initial extended run completed both million-request striped/uniform traces but timed out while attempting a million-request Zipf trace. No result from the incomplete Zipf run is reported. The release uses the completed 120,000-request Zipf trace from the primary run, labels that count in every table, and records the event in `data/extended_execution_note.txt`. The extended script was changed to that same 120,000-request setting. This is an execution-budget limitation of this Python model, not a hardware performance measurement.
+
+## What each data file means
+
+
+--- Part 2 ---
+
+`epoch_summary.json` records analytic-policy parameters and outputs. `integer_certificate.json` records outward-rounded comparison coefficients, launch quanta, and exact integer residuals at the single-port optimum. `shadow_energy.csv` includes certified-idle power. `synthetic_workloads.*` are finite traces of the reduced request model. `long_trace_workloads.*` contain the separately labeled longer runs. `scheduler_comparison.csv` is a ready-bank versus intentionally naive reservation comparison, not a comparison against a commercial memory controller. `protocol_fault_campaign.json` describes sequential injected-fault semantics. `legacy_audit.json` contains counterexamples and conditional scale stress tests of the prior proposal.
+
+The main throughput column includes initial fill and final drain. An interior-window column is retained for diagnosis, not substituted for full-trace results. At small window lengths a boundary estimate can slightly exceed an asymptotic ceiling because it counts completed requests already in flight; the full trace is the primary result. The Zipf case deliberately exposes the danger of discarding a long hotspot-heavy drain.
+
+## Build the manuscript
+
+A TeX installation with pdfLaTeX and the packages named at the top of `manuscript/main.tex` is required. No custom font files are distributed.
+
+```bash
+cd manuscript
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+The third pass resolves the final table-of-contents and cross-reference layout. The original release PDF was rendered and visually inspected; subsequent edits require the same check. The six plot PDFs are already included, so the manuscript can be built without rerunning simulations.
+
+## Excluded validation
+
+No FEM/FDTD/TCAD optical device simulation, circuit simulation, DRAM current/timing signoff, hardware synthesis, place-and-route, formal concurrent protocol proof, bench experiment, or independent replication is represented by these commands. The scalar/spinor and BB1 audit tests validate the stated mathematical counterexamples only.
+
+The included GitHub Actions workflow is an optional template. It has not been run on a remote repository in this release; only the local recorded execution is claimed.
+
+## Repository packaging check
+
+`python -m scripts.check_repo` validates GitHub-facing metadata, the topic count/format, the social-preview size, required community files, and local README links. It is a packaging check, not scientific validation.

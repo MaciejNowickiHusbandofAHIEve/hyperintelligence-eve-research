@@ -1,0 +1,93 @@
+Text from eve-parry-ultrasound-compression/docs/REPRODUCING.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22658213
+https://maciejnowicki-hyperintelligence-eve.com/paper/22658213-eve-parry-lossless-float32-ultrasound-rf-compression-with-reproducible-picmus/
+
+
+--- Part 1 ---
+
+# Reproducing the EVE Parry experiment
+
+This is a working research prototype developed on 8 September 2026. See the [research report](Research_Report.md) for measured results, mathematical reasoning, prior art, and limitations. The complete frozen evaluation is in [results/reserved_evaluation.json](../results/reserved_evaluation.json); [results/freeze.json](../results/freeze.json) records the code hashes saved before the reserved transmissions were read. All commands below run from the repository root.
+
+The prototype combines a fitted numerical linear predictor, an exact reversible mapping of IEEE 754 bit patterns, byte shuffling, and Zstandard. Its ingredients are established techniques. Neither global novelty nor universal superiority is claimed.
+
+## Reproduce
+
+Use Python 3.12 on a little-endian machine with IEEE binary32/binary64 arithmetic. The recorded run used Python 3.12.13 on Linux x86_64. Run these commands from the extracted project directory. The three public input files total about 213 MB; source data and third-party binaries are not included in this package.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+python fetch_data.py data --revision 0f44692426dafc9178e099a528f9b5b0602bcc81
+python verify_inputs.py data
+```
+
+Build the native WavPack reference dependency with a C compiler, Git, and CMake installed:
+
+```bash
+git clone https://github.com/dbry/WavPack.git wavpack-source
+git -C wavpack-source checkout 5803634a030e2a11dba602ba057b89cc34486c67
+cmake -S wavpack-source -B wavpack-build -DCMAKE_BUILD_TYPE=Release -DWAVPACK_BUILD_PROGRAMS=ON -DBUILD_TESTING=OFF
+cmake --build wavpack-build --parallel 4
+```
+
+Before repeating the evaluation, copy `results/reserved_evaluation.json` and `results/summary.json` somewhere if you want to retain the original machine timings: the scripts overwrite these outputs. Do not edit the five frozen source/configuration files when reproducing the frozen experiment.
+
+```bash
+python validate.py
+python evaluate.py data wavpack-build
+python summarize_results.py
+```
+
+Expect exact reconstruction and the recorded compression sizes with the pinned environment. Different linear algebra builds can change fitted coefficients near rounding boundaries, and different codec builds can change encoded sizes; the transmitted coefficients keep the decoder independent of the fitting implementation. Timing figures are single-run observations and are not a controlled speed benchmark.
+
+## Compress your own array
+
+The input is a native NumPy float32 `.npy` file with shape `(samples, channels)` or `(transmits, samples, channels)`. The reference implementation limits arrays to 1 GiB. For the PICMUS recordings used here:
+
+```bash
+python parry_codec.py encode input.npy output.evp --sample-rate 20832000 --center-frequency 5208000
+python parry_codec.py decode output.evp recovered.npy
+```
+
+The codec preserves the sample bits, shape, sample rate, and center frequency. It does not archive the complete source HDF5 container, scan geometry, acquisition settings, or patient metadata. A deployment must preserve any additional required metadata separately. No quantization, resampling, or loss of low mantissa bits is used.
+
+## Files
+
+
+--- Part 2 ---
+
+- `parry_codec.py`, `transforms.py`: encoder, causal decoder, exact integer correction; `transforms.py` also retains the unsuccessful interpolation exploration.
+- `baselines.py`, `evaluate.py`: 38 standard-compressor configurations per block plus the primary method and its XOR ablation. Every candidate is decoded and checked against the input bytes.
+- `protocol.json`, `results/freeze.json`: reserved index ranges and frozen settings/hashes.
+- `validate.py`: bit-exact round trips on small shapes, noise, tones, zeroes, IEEE special patterns, and malformed container checks.
+- `summarize_results.py`: regenerates aggregate numbers from the complete evaluation log.
+- `fetch_data.py`, `verify_inputs.py`, `data_provenance.json`: pinned download and SHA-256 verification.
+- `results/*development*.json`: intermediate exploration, not held-out evidence. The historical exploration scripts are optional and not required to reproduce the final codec or benchmark.
+- `docs/FORMAT_AND_MATH.md`: arithmetic requirements, invertibility argument, and binary layout.
+
+## Historical exploration and figure
+
+After downloading and verifying the data, these commands reconstruct the central-transmission inputs used by the earlier exploration. The exploration scripts overwrite the corresponding development logs, so use a separate checkout if retaining the exact original files matters. Their input paths were adapted for this repository; the five frozen experiment files remain unchanged.
+
+```bash
+python scripts/extract_development.py data
+python explore.py
+python explore_lpc.py
+```
+
+To regenerate the README figure from the saved aggregate measurements:
+
+```bash
+python -m pip install ".[figures]"
+python scripts/plot_benchmark.py
+```
+
+## Attribution
+
+PICMUS: H. Liebgott, A. Rodriguez-Molares, F. Cervenansky, J. D’hooge, and O. Bernard, “Plane-Wave Imaging Challenge in Medical Ultrasound,” IEEE IUS 2016, DOI: [10.1109/ULTSYM.2016.7728908](https://doi.org/10.1109/ULTSYM.2016.7728908). Data were obtained from the [zeahub conversion](https://huggingface.co/datasets/zeahub/picmus) at the pinned revision above. Their original terms continue to apply. The package includes download instructions, not redistributed input recordings.
+
+EVE is the fictional Stellar Blade character; the name and parry metaphor are creative inspiration. This project is not affiliated with or endorsed by SHIFT UP, PlayStation, PICMUS, or the compressor authors.

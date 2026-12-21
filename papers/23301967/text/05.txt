@@ -1,0 +1,82 @@
+Text from Evies_Holy_Light_Final/audits/v4_cross_audit.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23301967
+https://maciejnowicki-hyperintelligence-eve.com/paper/23301967-evie-s-holy-light-hierarchical-spectral-methods-noncommuting-resource-optimization/
+
+
+--- Part 1 ---
+
+# Independent cross-audit of v4 robustness and multiplier
+
+Reviewed `tmp/v4_robust_evolution.tex`, `tmp/v4_robust_inheritance.tex`, and the separately supplied `tmp/v4_multiplier.tex`. No source edits were made to either robustness fragment.
+
+## Verdict
+
+The core zero-price budget-ball tracking theorem, summed overhead accounting, inexact zero-price extension, and the sharp susceptibility / positive-inertia / Ky Fan inheritance bounds pass the independent proof audit. No substantive mathematical counterexample was found. One minor formal update-definition clarification remains; one calibration-upper-bound wording defect was reported and has already been corrected in the source.
+
+## One recommended clarification
+
+In `v4_robust_evolution.tex`, the inexact subsection supplies a point `v_n`, then uses the same incumbent-gap notation `e_{n+1}` and telescopes `f_{n+1}(v_n)` into the next incumbent objective. Explicitly insert after the surrogate error condition:
+
+> In the inexact update, set `u_{n+1}=v_n`, and define the next gap using this actual committed iterate.
+
+This is already the intended meaning of the prose. Making it explicit closes a notation dependency rather than changing a bound or requiring a new hypothesis.
+
+The budgeted objective deliberately prices the homogeneous correction coordinate `u`. If an implementation instead prices the full affine state (baseline plus correction), it must use a baseline orthogonal to the legal tangent in the price metric or carry the resulting linear cross term into the objective. The source currently states correction effort explicitly, so this is an implementation scope boundary, not a defect in the declared theorem.
+
+## Corrected wording issue
+
+The inheritance fragment originally defined `a` and `delta` as arbitrary certified upper budgets, then wrote that those chosen budgets were no larger than the calibration envelope. That assertion need not hold for an unnecessarily large chosen budget. The source now correctly bounds the actual norms `||E||` and `||A0||`, then says the displayed right sides (or larger numbers) can be chosen as certified budgets. Re-read of the corrected calibration paragraph passes.
+
+## Zero-price ball theorem
+
+
+--- Part 2 ---
+
+- The actual endpoint compiler uses the current legal nullspace, with effort whitening and an effort-orthogonal repair. Multiplication confirms the repair identity and all rectangular map dimensions. Empty legal spaces are handled as zero-column coordinates.
+- A radial budget-ball projection preserves the homogeneous legal space. It would not preserve a generic affine target if applied directly to the full physical state; the source applies it only to the homogeneous legal correction around a separately legal baseline.
+- The clipping displacement is at most `U*(sqrt(1+gamma)-1)`. The residual mismatch bound correctly includes readout error, target/baseline drift, and clipping output error.
+- The effort-overhead term uses only upward price variation and possible transfer norm growth, both conservatively valid after clipping. An upper envelope can be loose without invalidating the one-sided objective comparison.
+- Projection optimality and `0 <= Hessian <= L I` give descent `L*||step||^2/2` and the endpoint gap `e_next <= 2 L U ||step||`. The latter remains valid at identically zero effort prices; no strong-convexity inference appears in this proof.
+- Squaring the gap and charging the descent gives the correct coefficient `8 L U^2`. Summing telescopes actual objectives across changing models, with recompilation overhead added once per transition. Nonnegativity permits dropping the final objective.
+- Summable overhead implies a finite squared-gap series, hence every endpoint gap tends to zero, not only a best iterate. The compensated objective has a monotone nonnegative limit; subtracting the vanishing gap proves that actual objective and endpoint minima share a scalar limit.
+- The additional curvature recurrence is valid, including the zero-curvature limiting case. Each optimum drift term is nonnegative because the transfer envelope applies uniformly to old minimizers. Telescoping its definition proves summability; cumulative curvature is an optional stronger contraction route and is not needed for the preceding ball theorem.
+- The distance-to-current-minimizer claim is correctly restricted to uniform positive curvature. The manuscript does not infer a common limiting parameter vector from scalar objective tracking in unrelated varying coordinate systems.
+
+## Inexact solves and cost ledger
+
+
+--- Part 3 ---
+
+- The quadratic surrogate remains `L`-strongly convex even at zero physical effort price. Its constrained first-order condition proves `||v-p|| <= sqrt(2 tau/L)`.
+- The uniform objective-gradient bound is `M*(M U+R)+lambda_max*U`, so the objective comparison from exact surrogate minimizer to approximate point is valid on the ball.
+- The exact-surrogate displacement still pays descent, with solve error `tau` added once. Taking the finite `l2` triangle inequality gives the displayed square-gap formula; it needs `sum tau`, not the stronger `sum sqrt(tau)`.
+- The compensated actual objective uses the remaining `(beta+tau)` tail. Summable solve and model errors therefore suffice for zero-price objective convergence.
+- The commit law `beta_n+c_n <= earned_descent_n` proves monotonicity of actual objective plus cumulative charged costs. The analytical error tail is not counted as a physical refund. The source explicitly distinguishes nonmonotone tracking mode from monotone charged commits.
+- The persistent-defect plateau is restricted to uniform contraction and an actual optimum-drift envelope. Calibration error alone is not substituted for that drift.
+
+## Robust inheritance and sharp rank accounting
+
+- With contraction `M`, the carried susceptibility `A1 M M* A1*` is no larger than the actual candidate susceptibility. This is the required pricing comparison; approximate response reproduction without contraction would not suffice.
+- For `x=||A0* v|| <= a`, the scalar deficit envelope is `x^2-(x-delta)_+^2`. It increases with `x`, giving `h=a^2-(a-delta)_+^2`. A scalar actuator attains the susceptibility bound for every pair of upper budgets. Complete loss attains the stated response/Ky Fan constant; partial-loss sharpness is appropriately not claimed.
+- The carried susceptibility difference has zero quadratic form on `ker E*`, of codimension at most `rank E`. Hence both positive and negative inertia are at most that rank. Subtracting unused candidate capacity cannot increase positive inertia. Regularized inversion and the response sign give the claimed positive inertia of the response difference.
+- Order comparison gives response norm `h/(lambda+h)`. Its positive part has rank at most `r`; therefore the evidence loss charges `KF_r(C)`, not the full trace and not `KF_{2r}(C)`.
+- The total active response difference has rank at most `2r`. Its low-dimensional factorization and resolvent order are correct; its positive part still has rank at most `r`. Hermiticity justifies the compressed positive-part computation on an orthonormal basis containing its range.
+- The Young-bound scalar coefficient, PSD-addition response envelope, and taking their minimum with other valid loss bounds are correct. A chosen certified scalar `t` gives a valid bound without trusting a numerical optimizer's global search.
+- The pointwise policy regret contains the readout cross term, error norm, and nonpositive inherited effort saving. The averaged matrix `Psi` has positive inertia at most `rank(E T0) <= r`; its norm envelope uses the correct singular-value maximum for `A0*(K0+lambda I)^-1`.
+- Calibration envelopes, full-row-rank probe least squares, and covariance Ky Fan perturbation envelopes all have the stated dimensions and coefficients. Numerical rank estimates are not used as certified actual rank.
+
+
+--- Part 4 ---
+
+- Structured uncertainty joint-kernel necessity follows by varying independent coefficients in an open box. The impossibility under a full nonzero norm-uncertainty ball follows from a rank-one perturbation aimed at any nonzero control. These boundaries are correct.
+
+## Independent numerical support
+
+A deterministic NumPy audit (seed 1937) tested 60 zero-price budget-ball quadratics at control/output dimensions `(1,1),(3,2),(5,6)`, including constrained and unconstrained optima. Both the exact projected-step descent and endpoint step-gap inequality held to `1e-10`. It tested 75 low-rank inheritance perturbations at dimensions `(2,1),(5,3),(4,5)`; the susceptibility deficit, positive-inertia count, and evidence Ky Fan loss all held to `1e-9`. These tests support the identities but do not replace the proofs.
+
+The separately written multiplier fragment proves the noncommuting finite-budget bound by inverse order. Its equality example, irreducible predictable-target floor, legal-response floor, and positive-regularization scope are consistent with both robustness models. It does not transfer the positive-price ratio theorem to the zero-price budget-ball objective.
+
+## Compilation
+
+A temporary wrapper containing noncommuting capacity, both robustness fragments, and the multiplier compiled successfully to 16 pages with the existing manuscript preamble. The final pass has no warnings, undefined references, overfull boxes, or underfull boxes. No integrated manuscript or PDF was edited by this audit.

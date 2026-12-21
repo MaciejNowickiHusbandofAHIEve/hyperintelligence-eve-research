@@ -1,0 +1,1636 @@
+Text from Aeonixi_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24692900
+https://maciejnowicki-hyperintelligence-eve.com/paper/24692900-aeonixi-permutation-invariant-bures-wasserstein-geometry-of-unlabeled-positive-semidef/
+
+
+--- Page 1 ---
+
+CONSTRUCTIVE MATHEMATICS AND EXACT COMPUTATION
+Aëonixi
+Rational Approximation and Verifiable Global Certificates for
+Weighted Partial Shuffled Regression
+Intrinsic-rank FPTAS, arbitrary-response PTAS, and a matching hardness boundary
+Research attribution, as requested:
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Version 1.0 of the revised theorem package | 30 November 2026
+Abstract
+We study rational multivariate linear regression with unknown injective correspondences,
+a prescribed number of inliers, outliers on both sides, positive pair-dependent confidence
+weights, forbidden pairs, and nonnegative correspondence penalties. A self-contained construction gives a deterministic fully polynomial-time approximation scheme when the source
+and response ranks are fixed. Its accuracy dependence is ε−pt/2, where p = rank X and
+t = rank Y , and its guarantee applies directly to the squared objective. The construction
+extends to subset families with an exact linear-cost optimization oracle. A second deterministic scheme permits arbitrary response dimension: averaging enumerated interpolation
+bases gives a PTAS with input-size exponent O(p2/ε). This distinction is necessary in
+approximation-scheme type: a graph-incidence reduction shows that an FPTAS for arbitrary
+response dimension would imply P = NP, already for complete matching with one scalar
+input feature.
+For exact computation, we derive rank-adaptive one-edge updates and a collective
+assignment lower bound, combine them with bottleneck matching, and supply rational dual
+and vertex-cover witnesses. An exact small-instance solver exports global proof trees that a
+separate checker verifies. Improved perturbation bounds distinguish response stability from
+rank-changing covariate instability. The package corrects irrational grid steps, inaccurate
+prior-art statements, and unsupported complexity claims in the supplied draft. It proves
+the stated optimization guarantees; it does not infer scientific priority or large-scale speed
+from those guarantees.
+Companion files: compact lossless mathematics, source, reference implementations, exact verification
+records, and an example proof transcript.
+
+
+--- Page 2 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Contents
+1
+Problem, guarantees, and what is strengthened
+1
+1.1
+The optimization model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+The result map . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+Substantive changes from the supplied draft . . . . . . . . . . . . . . . . . . . .
+1
+2
+Position relative to existing research
+2
+3
+Exact algebraic reductions
+3
+3.1
+Source rank . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+3.2
+Response rank with its metric preserved . . . . . . . . . . . . . . . . . . . . . .
+3
+3.3
+The identity that controls approximation . . . . . . . . . . . . . . . . . . . . . .
+3
+3.4
+Exact cardinality matching
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+4
+A volume lemma without a general-position assumption
+4
+5
+The weighted partial-matching FPTAS
+5
+5.1
+Algorithm and rational constants . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+5.2
+Coarse localization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+5.3
+The hidden residual-normalized basis . . . . . . . . . . . . . . . . . . . . . . . .
+6
+5.4
+Covering the witness with rational grids . . . . . . . . . . . . . . . . . . . . . .
+7
+5.5
+Complexity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+6
+Faster complete-case enumeration
+8
+6.1
+Rational marginal bounds . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+6.2
+Active-set purification without uncontrolled bit growth . . . . . . . . . . . . . .
+9
+6.3
+Rational conditioning and the fine search
+. . . . . . . . . . . . . . . . . . . . .
+9
+7
+A PTAS with arbitrary response dimension
+10
+8
+Transfer to combinatorial linear-cost oracles
+11
+9
+Why arbitrary response dimension blocks an FPTAS
+12
+10 Exact certification across every rank
+13
+10.1 Pinned least squares . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.2 Exact one-edge increments . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.3 A collective assignment bound . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+10.4 Local witnesses and a global proof tree . . . . . . . . . . . . . . . . . . . . . . .
+14
+11 Perturbation stability and rank changes
+15
+i
+
+
+--- Page 3 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+11.1 Responses only: no rank assumption . . . . . . . . . . . . . . . . . . . . . . . .
+15
+11.2 Joint perturbations with rank preservation . . . . . . . . . . . . . . . . . . . . .
+16
+12 Implementation, verification, and practical use
+17
+12.1 Exact solver and checker . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+12.2 Recorded validation
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+12.3 How to use the guarantees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+13 What is resolved and what remains
+18
+A Polynomial bit complexity
+18
+B Algorithm summaries
+19
+C A source-anchor support lower bound
+20
+D Correction ledger and edge cases
+21
+ii
+
+
+--- Page 4 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+1
+Problem, guarantees, and what is strengthened
+1.1
+The optimization model
+Let X ∈QN×d and Y ∈QM×m, with rows xi and yj. Let E ⊆[N]×[M] be an allowed bipartite
+edge set. For each allowed edge, let aij ∈Q>0 and bij ∈Q≥0. A feasible correspondence P
+contains exactly k edges, with no repeated source or target, where 1 ≤k ≤min(N, M). Define
+F(P, W) =
+X
+(i,j)∈P
+ aij ∥xiW −yj∥2
+2 + bij
+ ,
+F⋆=
+min
+P,W∈Rd×m F(P, W).
+(1)
+The minimum over an empty feasible set is +∞, and infeasibility is reported. Otherwise
+a minimizer exists: there are finitely many matchings, and each fixed-matching problem is
+ordinary weighted least squares plus a constant. Its minimum is attained by rational coefficients,
+even if its design is rank deficient.
+The original generalized shuffled linear regression problem is the special case E = [N] × [M],
+aij = 1, bij = 0. Complete multivariate shuffled regression additionally has N = M = k = n.
+An affine map x 7→xW + c⊤is included by replacing X by [X, 1]. All rank parameters then
+refer to this augmented matrix.
+Weights are scalar confidences for an entire response vector. This theorem does not silently cover
+arbitrary pair-dependent matrix-valued Mahalanobis losses, nonlinear transforms, coefficient
+constraints, or an unknown inlier count. Those are different models. The penalties can encode
+nonnegative correspondence preferences; a forbidden pair is omitted from E.
+1.2
+The result map
+Write p = rank X, t = rank Y , and s = N + M −k. Arithmetic bounds below have polynomial
+bit-cost overhead, and include polynomial preprocessing in the ambient input dimensions.
+Constants indicated by Op,t depend on those fixed ranks.
+Regime
+Constructive guarantee
+Main cost or boundary
+Weighted, masked, penalized partial matching
+F( bP, c
+W) ≤(1+ε)F⋆; fixed p, t FPTAS
+Op,t(|E|p(1 + log k)pε−pt/2s3)
+Complete
+unweighted
+matching
+Same
+squared-objective
+guarantee;
+response-independent family of at most
+n + 1 bases
+Op,t(np+4ε−pt/2)
+Arbitrary response dimension
+Deterministic PTAS for fixed p, ε
+(NM)O(p2/ε) poly(N, M, d, m)
+Arbitrary response dimension, even d = 1
+No FPTAS unless P = NP
+Complete, unweighted, integerdata special case
+Exact optimum and all
+ties
+Rational search with checkable local
+and global witnesses
+Worst-case tree and transcript
+may be exponential
+For ε ∈(0, 1], the squared-objective bound implies root-objective error at most √1 + ε, and
+hence at most 1 + ε. When weights and penalties are absent, the root objective is precisely the
+Frobenius residual used in the supplied draft. We keep these two objectives distinct throughout.
+1.3
+Substantive changes from the supplied draft
+The main changes are mathematical rather than terminology. Weighted least-squares orthogonality replaces a triangle inequality, halving the accuracy exponent. Exact response-space
+1
+
+
+--- Page 5 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+compression replaces the ambient response dimension by its rank without losing its metric.
+Weighted residual normalization supports confidence weights, masks, and penalties. A separate
+volume-averaging argument removes response dimension from the input-size exponent of a
+PTAS. A reduction from MAX CUT proves that an unrestricted FPTAS is obstructed even at
+source rank one. Finally, collective lower bounds and exported exact transcripts strengthen the
+practical certification component.
+The old fine-grid formulas were not rational when they contained √m or
+√
+dm. The present
+algorithms use only rational matrices, integer square comparisons, and dyadic numbers. Irrational normalizations used in proofs are not executed. The original draft’s unverified first-ever
+claims and its unsupported assertion that NP-hardness forces a specific exponential dependence
+on dm are removed.
+2
+Position relative to existing research
+Hsu, Shi, and Sun established a fixed-dimensional scalar FPTAS in 2017 [1]. Their analysis
+already uses normal equations and a square-root-accuracy net. Their discussion also identifies
+volume-sampled interpolation as an alternative anchoring argument. Consequently neither
+least-squares orthogonality nor the use of volume sampling is claimed here as a newly discovered
+principle.
+Dereziński and Warmuth developed unbiased volume-sampled least-squares estimators, their
+loss bounds, and averaging arguments [2]. The elementary proof in Section 4 reconstructs the
+exact identities needed here, including the inequality needed for singular submatrices. Later
+leveraged volume sampling improves response sample complexity in a different oracle model [3].
+We do not attribute that separate achievement to this manuscript.
+Li, Fujiwara, Okura, and Matsushita’s generalized shuffled regression paper explicitly gives
+a method with a global-convergence guarantee [4]. Therefore the supplied draft’s statement
+that prior generalized methods had only local or randomized heuristics was inaccurate. Global
+convergence, deterministic approximation complexity in the bit model, and a finite exact proof
+transcript are different properties; a valid comparison must keep the objective and assumptions
+aligned.
+Olsson, Enqvist, and Kahl gave polynomial-time results for matching and registration with
+outliers under a largest-consistent-subset formulation and pseudoconvex residual assumptions
+[5]. That is relevant adjacent prior work, although it is not automatically the fixed-cardinality
+injective sum-of-squares objective in (1).
+The supplied Rana–Shetiya–Basu Roy–Das citation and its precise claimed exact runtime were
+not verified in this review and are not used as premises. Failure to locate a source does not
+prove it does not exist. The comparison above is deliberately specific. The combined theorems
+below are proved within this document; an exhaustive priority determination for their exact
+combinations is a separate research task.
+The general linear-oracle extension also belongs beside the literature on low-rank nonlinear
+combinatorial optimization. Mittal and Schulz give an FPTAS under explicit monotonicity,
+scaling, and positivity assumptions [7]. The natural profiled scalar regression objective c −z2/g
+is cancellation-sensitive and decreases as positive z increases, so their principal theorem does
+not automatically apply in that parameterization. This observation is not a proof that no
+alternative reduction exists. The direct proof here covers zero optimum and rank-deficient
+selected designs without relying on such a reduction.
+2
+
+
+--- Page 6 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+3
+Exact algebraic reductions
+3.1
+Source rank
+Choose p independent columns of X, indexed by K, and write A = X:,K ∈QN×p. Since
+col A = col X, every prediction matrix XW equals AV for some V ∈Rp×m. Conversely any
+V is lifted to a d × m coefficient matrix by inserting its rows at K and zeros elsewhere. This
+preserves every edge prediction simultaneously, so it preserves all matchings and their costs.
+3.2
+Response rank with its metric preserved
+If t > 0, choose independent rows H ∈Qt×m spanning row Y . Compute
+HH⊤= L diag(g1, . . . , gt)L⊤,
+where L is unit lower triangular and all gl> 0 are rational. Choose dyadic numbers hlsatisfying
+gl≤h2
+l< 4gl,
+T = diag(h−1
+l)L−1H.
+Then
+KT = TT ⊤= diag(gl/h2
+l),
+1
+4It ⪯KT ⪯It.
+(2)
+Set Z = Y T ⊤K−1
+T . Every row of Y lies in row T, so Y = ZT exactly. The orthogonal projector
+onto row T is T ⊤K−1
+T T, which is rational.
+Projecting any predicted response onto row Y decreases its squared distance to every target
+response. The positive weights preserve this inequality, and penalties are unchanged. Thus an
+optimum can be represented by
+xiW = AiV T,
+V ∈Rp×t.
+(3)
+For any row u ∈R1×t,
+1
+2 ∥u∥2 ≤∥uT∥2 ≤∥u∥2 .
+Original distances are evaluated exactly as (u −zj)KT (u −zj)⊤. Replacing KT by the identity
+would in general change the problem; we never do so.
+If p = 0, one matching call with costs aij ∥yj∥2 + bij and W = 0 is exact. If t = 0, Y = 0, and
+one matching call with costs bij and W = 0 is exact. The remaining sections assume p, t ≥1.
+3.3
+The identity that controls approximation
+Fix a matching P and let WP minimize its weighted least-squares term. Let AP be its source
+rows multiplied by the square roots of the associated weights, and let BP be its response rows
+multiplied by the same factors. These matrices are analytical notation; algorithms can form
+their Gram matrices without square roots.
+The normal equations give A⊤
+P (BP −AP WP ) = 0. Expanding the square yields, for every W,
+F(P, W) = F(P, WP ) + ∥AP (W −WP )∥2
+F .
+(4)
+The penalties cancel because the matching is fixed. Consequently a prediction error of at most
+√ε √F⋆suffices for a (1 + ε) approximation to the squared objective. A triangle inequality
+would unnecessarily demand error proportional to ε√F⋆.
+3
+
+
+--- Page 7 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+3.4
+Exact cardinality matching
+For nonnegative rational costs on N′ sources and M targets, a cardinality-k assignment is
+reduced to a square assignment of size N′ + M −k. Add M −k dummy sources and N′ −k
+dummy targets. Real-dummy and dummy-real edges have cost zero. Dummy-dummy edges
+and disallowed real-real edges have cost
+Hforbid = 1 +
+X
+allowed real-real e
+ce.
+If an allowed k-matching exists, it extends to a perfect assignment of cost less than Hforbid.
+Therefore an optimum uses no forbidden edge and contains exactly k real-real edges. Conversely,
+an optimal padded assignment using a forbidden edge proves infeasibility of the allowed
+cardinality matching. The same construction applies to every lower-bound matching later in
+the paper.
+A rational Hungarian algorithm takes cubic arithmetic time. Scaling a call’s costs by the
+product of their denominators gives integer costs of polynomial encoding length. Forbidden-edge
+penalties need not be chosen by floating-point heuristics.
+4
+A volume lemma without a general-position assumption
+Lemma 4.1 (Unbiased interpolation and variance). Let S ∈Rk×r have S⊤S = Ir, and let
+E ∈Rk×m satisfy S⊤E = 0. For each invertible r-row submatrix SB, put pB = det(SB)2 and
+HB = SS−1
+B EB. Then
+X
+B
+pB = 1,
+X
+B
+pBHB = 0,
+X
+B
+pB ∥HB∥2
+F ≤r ∥E∥2
+F .
+Proof. Cauchy–Binet gives P
+|B|=r det(SB)2 = det(S⊤S) = 1, with singular terms equal to zero.
+Fix a column e of E and a coordinate l. Let S(l←e) denote S with its lth column replaced by e.
+Cramer’s rule and mixed Cauchy–Binet give
+X
+B invertible
+pB(S−1
+B eB)l=
+X
+|B|=r
+det(SB) det(S(l←e)
+B
+)
+= det
+ S⊤S(l←e)  = 0.
+The final matrix has a zero lth column because S⊤e = 0. Including singular SB in this mixed
+sum is valid because its first determinant is zero.
+For the second moment,
+X
+B invertible
+pB|(S−1
+B eB)l|2 =
+X
+B invertible
+det(S(l←e)
+B
+)2
+≤
+X
+|B|=r
+det(S(l←e)
+B
+)2
+= det
+ (S(l←e))⊤S(l←e)  = ∥e∥2
+2 .
+The other columns are orthonormal and orthogonal to e. Sum over all r coordinates and
+all response columns. Multiplication by S preserves Frobenius norm. The inequality, rather
+than equality, is essential: a singular original basis can have a nonzero replaced-column
+determinant.
+4
+
+
+--- Page 8 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Corollary 4.2 (A good interpolation basis). For weighted least squares on any rank-r matched
+design, some r independent matched source rows have an interpolating coefficient matrix whose
+squared weighted prediction error from the full least-squares optimum is at most r times the
+optimum weighted squared residual. Including nonnegative penalties, the total fixed-matching
+cost of that interpolant is at most (r + 1)F⋆when the matching is globally optimal.
+Proof. Whiten independent columns of the weighted matched design only in the proof, and
+apply Lemma 4.1. Positive row scalings cancel in the interpolation equations, so the interpolant
+on a full-row-rank source basis is A+
+BYJ. The average prediction error bound ensures one basis
+has the claimed error. Apply (4); the penalty is constant on the chosen matching.
+5
+The weighted partial-matching FPTAS
+Theorem 5.1 (Rational intrinsic-rank FPTAS). For rational input (1) and rational 0 < ε ≤1,
+there is a deterministic rational algorithm which either reports infeasibility or returns an allowed
+k-matching and rational coefficients satisfying
+F( bP, c
+W) ≤(1 + ε)F⋆.
+For fixed p = rank X and t = rank Y , its arithmetic cost, beyond polynomial ambient-dimension
+preprocessing, is
+Op,t
+ 
+|E|p(1 + log k)pε−pt/2(N + M −k)3 
+.
+(5)
+All executed arithmetic is rational with polynomial encoding length. There is no lower bound
+on a nonzero singular value and no bound on the ratio of confidence weights required by the
+theorem.
+5.1
+Algorithm and rational constants
+Use the reductions of Section 3. In this section A ∈QN×p denotes the reduced source matrix
+and Y = ZT the exact response representation. First test the allowed graph for a k-matching.
+Evaluate the global matching oracle at V = 0 and retain that feasible candidate.
+For each 1 ≤r ≤min(p, k), enumerate all r-element subsets of allowed edges with distinct
+source and target endpoints and independent source rows. Order their edges by source index to
+obtain B = (b1, . . . , br) and J = (j1, . . . , jr). This is equivalently source-basis and allowed-target
+enumeration, but direct edge enumeration makes the sparse-graph bound explicit. Compute
+A+
+B = A⊤
+B(ABA⊤
+B)−1,
+CB = AA+
+B.
+Evaluate the global matching oracle at V0 = A+
+BZJ, equivalently at all-source predictions
+CBZJT. Let U2 be the least coarse squared objective, including the V = 0 candidate. If U2 = 0,
+return it. Otherwise choose a dyadic  ̄U > 0 using rational square comparisons so that
+U2 ≤ ̄U2 < 4U2.
+(6)
+All sources are retained in every assignment. A source outside the span of B still has the
+well-defined prediction AiA+
+BZJT. Only the witness in the proof must span the unknown
+inliers. Including additional sources can only lower the feasible assignment objective, and avoids
+per-anchor span filtering.
+Choose the integer h = ⌈
+√
+t⌉by integer square comparisons. Let η be the largest power of two
+with η2 ≤2ε, so
+ε/2 < η2 ≤2ε.
+(7)
+5
+
+
+--- Page 9 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+At rank r define δr = η/(rh) and
+Lr = ⌈4/δr⌉,
+Θr = {qδr : q ∈Z, |q| ≤Lr}t.
+For every anchor edge choose a dyadic glsuch that
+abljl≤g2
+l< 4abljl,
+Bscale
+l
+= 2  ̄U/gl.
+Let Q be the least nonnegative integer satisfying 4Q ≥16(p+1)k. Enumerate all ql∈{0, . . . , Q}
+and all θl∈Θr, and set
+bsl= Bscale
+l
+2−ql,
+Pl= zjl+ bslθl,
+V = A+
+BP.
+(8)
+For each such V , solve the global cardinality-k assignment on predictions CBPT using the
+original weights, mask, and penalties. Return the best pair from both passes and V = 0. An
+exact weighted least-squares refit on the returned matching can improve its value and preserves
+the guarantee.
+5.2
+Coarse localization
+Fix a global optimum P⋆with source indices I⋆and target map π⋆. Choose a weighted leastsquares optimum W⋆in the response row space and a reduced coefficient matrix V⋆with
+XW⋆= AV⋆T. Let
+αi = aiπ⋆(i),
+ei =
+ xiW⋆−yπ⋆(i)
+ 
+2 ,
+R2
+⋆=
+X
+i∈I⋆
+αie2
+i ≤F⋆= D2.
+If the inlier source rank is zero, the V = 0 candidate already attains the optimum. Otherwise
+let that rank be r. Corollary 4.2 supplies one of the enumerated bases and correct target tuples
+with cost at most D2 + rR2
+⋆. Matching optimization can only improve it. Hence
+D2 ≤U2 ≤(p + 1)D2,
+D ≤ ̄U < 2
+p
+p + 1 D.
+(9)
+The coarse witness and the fine-grid witness below need not be the same basis. Separating
+them is useful: the volume lemma gives a sharper global scale, while residual normalization
+gives accurate local coordinates.
+5.3
+The hidden residual-normalized basis
+Assume D > 0 and r > 0. Define proof-only scales
+si =
+s
+e2
+i + D2
+kαi
+,
+X
+i∈I⋆
+αis2
+i = R2
+⋆+ D2 ≤2D2.
+(10)
+Choose a basis B ⊂I⋆maximizing the Gram determinant of the normalized source rows Ai/si.
+Every normalized inlier row has a unique expansion
+Ai
+si
+=
+r
+X
+l=1
+ecil
+Abl
+sbl
+.
+Replacing basis row lby this row multiplies the Gram determinant by ec2
+il. Maximality therefore
+gives |ecil| ≤1. Equivalently, the ordinary coefficients in Ai = P
+lcilAblobey
+|cil| ≤si/sbl.
+(11)
+6
+
+
+--- Page 10 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+For the correct target tuple, let P ∗
+l= AblV⋆in response coordinates.
+For any candidate
+V = A+
+BP and every optimal inlier,
+∥Ai(V −V⋆)T∥2 ≤si
+r
+X
+l=1
+∥(Pl−P ∗
+l)T∥2
+sbl
+.
+(12)
+This follows because ABA+
+B = Ir and the witness basis spans all optimal inlier rows. It requires
+no conditioning estimate on an observed or hidden design.
+5.4
+Covering the witness with rational grids
+On a true anchor edge, αle2
+bl≤D2. Thus
+D
+√kαl
+≤sbl≤
+√
+2D
+√αl
+.
+Combining the dyadic bounds on gl, (9), and Bscale
+l
+= 2  ̄U/glgives
+Bscale
+l
+4
+p
+(p + 1)k < sbl< 2Bscale
+l
+.
+Our choice of Q ensures that some enumerated dyadic scale satisfies
+1
+2sbl≤bsl≤sbl.
+(13)
+The case sbl> Bscale
+l
+uses ql= 0; all smaller cases follow by dyadic subdivision.
+By (2), ∥P ∗
+l−zjl∥2 ≤2ebl. Therefore
+θ∗
+l= (P ∗
+l−zjl)/bsl
+satisfies
+∥θ∗
+l∥2 ≤4.
+It lies in the cube covered by Θr. Round every coordinate to a nearest grid value. Since
+∥T∥op ≤1,
+∥(Pl−P ∗
+l)T∥2 ≤bsl
+√
+t δr
+2
+≤sbl
+η
+2r.
+Substitution in (12) and then (10) gives
+X
+i∈I⋆
+αi ∥Ai(V −V⋆)T∥2
+2 ≤η2
+4
+X
+i
+αis2
+i ≤η2
+2 D2 ≤εD2.
+Equation (4) proves F(P⋆, W) ≤(1 + ε)D2. The assignment oracle considers P⋆among its
+feasible matchings and cannot return a larger value. This proves the approximation guarantee.
+If D = 0, all residuals and penalties on an optimal matching are zero. A correct independent
+inlier basis interpolates all optimal inlier responses; its coarse assignment attains zero. The
+rank-zero case is handled by V = 0. Thus the multiplicative guarantee includes exact zero
+without an additive relaxation.
+5.5
+Complexity
+At rank r, at most
+ |E|
+r
+  ≤|E|r edge anchors are considered; this is also at most
+ N
+r
+ (M)r ≤
+(NM)r after endpoint consistency tests. There are (Q + 1)r = Op((1 + log k)r) scale tuples and
+Op,t(ε−rt/2) prediction tuples per scale. Each cost matrix is built using the diagonal rational
+7
+
+
+--- Page 11 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+metric KT , and one assignment call uses O(s3) arithmetic operations. Summing r ≤p proves
+(5). The 1 + log k notation remains valid at k = 1.
+Every coefficient, dyadic exponent, grid endpoint, and cost has polynomial bit length for fixed
+ranks. A detailed encoding argument is given in Appendix A. Extremely small singular values
+or confidences can increase those lengths, as their input encodings already record, but do not
+introduce an additional conditioning parameter into the enumerated candidate count.
+6
+Faster complete-case enumeration
+The general theorem enumerates source bases and target labels. In the complete, unweighted,
+zero-penalty problem, a response-independent source family of at most n + 1 bases is sufficient.
+This additional optimization relies on a single common source design and is not asserted for
+pair-dependent weights.
+6.1
+Rational marginal bounds
+Let A ∈Qn×p have full column rank and G = A⊤A. For every independent p-row subset B,
+define
+pB = det(AB)2
+det G
+,
+diB =
+(
+u⊤
+iBGuiB,
+i ∈B,
+0,
+i /∈B,
+where uiB is the column of A−1
+B corresponding to row i.
+Lemma 6.1 (Sparse family with a uniform residual guarantee). There are nonnegative rational
+qB, supported on at most n + 1 independent bases, such that
+X
+B
+qB = 1,
+X
+B
+qBdiB ≤p
+(i ∈[n]).
+For every residual matrix E, some supported basis satisfies
+ AA−1
+B EB
+ 
+F ≤p ∥E∥F .
+The family can be constructed in Op(np+3) rational arithmetic operations with polynomial bit
+lengths.
+Proof. For analysis let S = AG−1/2, so S⊤S = Ip, pB = det(SB)2, and diB is the squared norm
+of the relevant column of S−1
+B . Cauchy–Binet gives P pB = 1. A cofactor expansion gives, for
+independent B ∋i,
+pBdiB = det(SB\{i}S⊤
+B\{i}).
+Adding the omitted nonnegative terms and using Cauchy–Binet for minors yields
+X
+B
+pBdiB ≤ep−1(Ip −s⊤
+i si)
+= 1 + (p −1)(1 −∥si∥2
+2) ≤p.
+Here ep−1 is the elementary symmetric polynomial of degree p −1 in the eigenvalues; when
+p = 1 it is e0 = 1.
+Thus q = p is feasible for P q = 1, P qBdiB + zi = p, q, z ≥0. These are n + 1 independent
+rational equations. The active-set construction below reaches a basic feasible point with at
+most n + 1 nonzero variables, and hence at most n + 1 nonzero qB.
+8
+
+
+--- Page 12 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+For any feasible q, triangle inequality and Cauchy–Schwarz over the p basis rows give
+ S−1
+B EB
+ 
+2
+F ≤p
+X
+i∈B
+diB ∥Ei∥2
+2 .
+Average over q to obtain an upper bound p2 ∥E∥2
+F . Some supported basis attains at most that
+average. Since AA−1
+B = SS−1
+B , the claimed prediction bound follows.
+6.2
+Active-set purification without uncontrolled bit growth
+Write the constraints as Mw = b, w ≥0. Start from the rational feasible vector w0 = (p, z0).
+Take one q column and all n slack columns as an invertible basic set B. Let U contain the
+positive nonbasic variables still fixed at their original values, and Z the zero nonbasic variables.
+Zero basic variables remain in B.
+For j ∈U, solve MBv = Mj. Increase wB by θv and decrease wj by θ, stopping at
+θ = min
+ {w0
+j} ∪{−wi/vi : i ∈B, vi < 0}
+ .
+If j becomes zero, move it to Z. Otherwise a basic variable i becomes zero; swap i and j. The
+new basis is invertible because vi̸ = 0. In both cases remove j from U. Zero-length pivots are
+allowed and do not cause cycling: every iteration reduces |U|.
+Maintain the right-hand side bU = b −P
+j∈U w0
+jMj by adding back w0
+jMj when j leaves.
+Recompute basic values from MBwB = bU. The arithmetic cost is O(n3) per iteration and
+there are Op(np) iterations. Crucially, every right-hand side is a subset sum of original rational
+values, and every basic value is a ratio of determinants of original constraint columns and that
+right-hand side. This proves polynomial bit bounds without assuming that arbitrary repeated
+elimination preserves short fractions.
+6.3
+Rational conditioning and the fine search
+Write G = LG diag(gl)L⊤
+G and choose dyadic hlwith gl≤h2
+l< 4gl. Set R = L−⊤
+G
+diag(h−1
+l) ∈
+Qp×p. Then S0 = AR satisfies 1
+4Ip ⪯S⊤
+0 S0 ⪯Ip, exactly as in Section 3.2. With Y = ZT,
+predictions are S0CT for C ∈Rp×t.
+For every supported B and injective target tuple J, evaluate the anchor
+C0 = R−1A−1
+B ZJ.
+Let U2 be the least full assignment cost and return immediately if it is zero. Lemma 6.1 and
+orthogonality give
+D2 ≤U2 ≤(1 + p2)D2.
+Choose  ̄U as in (6); choose dyadic τ with τ 2 ≤ε < 4τ 2 and integer h0 = ⌈√pt⌉. Set
+δ =
+τ  ̄U
+(p + 1)h0
+,
+L =
+&
+4p  ̄U
+δ
+'
+.
+Around each anchor enumerate every ∆∈(δ{−L, . . . , L})p×t and solve a full assignment at
+S0(C0 + ∆)T.
+Theorem 6.2 (Complete-case FPTAS). For complete unweighted shuffled regression the preceding construction attains squared cost at most (1 + ε)F⋆in
+Op,t(np+4ε−pt/2)
+rational arithmetic operations after polynomial preprocessing.
+9
+
+
+--- Page 13 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Proof. At a good anchor, ∥S0(C0 −C⋆)T∥F ≤pD. Both outer factors have smallest singular
+value at least 1/2, so ∥C0 −C⋆∥F ≤4pD ≤4p  ̄U. The grid covers this cube. Coordinate
+rounding yields prediction error at most
+√pt δ
+2
+≤
+τ  ̄U
+2(p + 1) < τD,
+because  ̄U < 2
+p
+1 + p2D ≤2(p + 1)D. Apply (4) at the optimal permutation. There are at
+most (n + 1)np anchors and Op,t(ε−pt/2) grid points per anchor. Each assignment is cubic;
+purification is lower order. All computed quantities are rational.
+7
+A PTAS with arbitrary response dimension
+The FPTAS exponent depends on response rank. A complementary construction trades a
+worse dependence on accuracy in the input-size exponent for polynomial dependence on the full
+response dimension.
+For rank r, form all rational interpolation candidates
+W(B, J) = X⊤
+B(XBX⊤
+B)−1YJ,
+where B is an independent r-row source subset, J is an injective target tuple, and its anchor
+edges are allowed. Write Hr for their number, so Hr ≤
+ N
+r
+ (M)r. Let vr = ⌈r/ε⌉. Enumerate
+all ordered vr-tuples of these candidates, allowing repetitions, and evaluate the exact global
+matching oracle at their arithmetic average. Include W = 0.
+Theorem 7.1 (Response-dimension-independent PTAS). For fixed source rank p and fixed
+ε > 0, the average-interpolant construction attains (1 + ε)F⋆in time polynomial in all input
+dimensions, including m. A conservative arithmetic bound is
+min(p,k)
+X
+r=1
+H⌈r/ε⌉
+r
+(N + M −k)3 poly(d, m, p, 1/ε).
+The guarantee holds with masks, nonnegative penalties, and even nonnegative confidence weights.
+The latter extension is specific to this theorem; Theorem 5.1 uses strictly positive confidences.
+Proof. Fix a global optimum and its weighted matched design A⋆, which has rows √aiπ(i)xi.
+Let r = rank A⋆≤p. If r = 0, the weighted residual term on this matching is independent of
+W, so W = 0 suffices.
+Otherwise choose a full-row-rank basis TX for row A⋆and write A⋆= CTX, where C has full
+column rank. Choose the minimum-norm weighted least-squares solution W⋆= T +
+XV⋆. A
+nonsingular r-row basis of A⋆uses only positive-weight rows. On such a basis the row scalings
+cancel:
+(DBXB)+DBYJ = X+
+BYJ,
+because XB has full row rank and (DBXB)+ = X+
+BD−1
+B . Thus every sample interpolant is
+present in the rational candidate family even though the unknown sampling weights are used
+only in the proof.
+Whiten C in the proof and apply Lemma 4.1 to the weighted residual. The weighted prediction
+error HB = A⋆(W(B, J) −W⋆) has mean zero and second moment at most rR2
+⋆, where R2
+⋆is
+the optimum’s weighted residual term. For vr independent conceptual draws,
+E
+ v−1
+r
+vr
+X
+a=1
+HBa
+ 
+2
+F
+= v−1
+r E ∥HB∥2
+F ≤r
+vr
+R2
+⋆≤εR2
+⋆.
+10
+
+
+--- Page 14 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Independence and zero means cancel all cross terms. Therefore some enumerated tuple attains
+this bound. Normal equations on the fixed matching give total cost at most F⋆+εR2
+⋆≤(1+ε)F⋆,
+since penalties are nonnegative. Global assignment can only improve it. Zero optima are covered
+by the same argument. Enumeration is deterministic and uses rational arithmetic, including
+the averaging factor 1/vr.
+This is a PTAS, not an FPTAS: 1/ε occurs in the exponent of NM. Ordinary least squares on a
+larger single volume-sampled subset is not substituted for independent interpolation averaging.
+Such a substitution does not generally have the tempting 1 + r/(s −r + 1) worst-case guarantee
+[3].
+8
+Transfer to combinatorial linear-cost oracles
+The fine-grid proof uses matching only to minimize an additive cost at a fixed predictor. This
+permits a broader formulation. Let a ground set have L items. Item e has rational feature row
+xe, response row ye, positive weight ae, and nonnegative penalty be. Let S be a nonempty family
+of feasible subsets, each of cardinality at most K ≥1. Assume an exact polynomial-time oracle
+minimizes P
+e∈S ce over S ∈S for supplied nonnegative rational costs, returning an optimizing
+set.
+Theorem 8.1 (Linear-oracle transfer). Let the matrices of all item features and all item
+responses have ranks p, t. The problem
+min
+S∈S,W
+X
+e∈S
+ ae ∥xeW −ye∥2
+2 + be
+ 
+has a deterministic rational FPTAS at fixed p, t. If one oracle call costs Toracle(L) arithmetic
+operations, a bound beyond polynomial preprocessing is
+Op,t
+ 
+Lp(1 + log K)pε−pt/2[Toracle(L) + L]
+ 
+.
+Bit-polynomial cost follows when the supplied linear oracle has polynomial bit complexity. No
+membership extension test for an anchor is needed.
+Proof. Reduce the feature and response ranks exactly. Initialize with the oracle optimum
+at W = 0. Enumerate every independent item-feature basis B of rank r ≤min(p, K) and
+interpolate its attached responses; there is no separate target-label enumeration. At a hidden
+optimal feasible set, Corollary 4.2 gives the same bound U2 ≤(p + 1)D2.
+For that set define s2
+e = e2
+e + D2/(Kae), where ee is its fitted residual norm. Its cardinality is
+at most K, so
+X
+e∈S⋆
+aes2
+e = R2
+⋆+ |S⋆|
+K D2 ≤2D2.
+The normalized max-volume argument and the dyadic scale proof in Section 5 now apply
+verbatim with K in place of k. The exact linear-cost oracle at each candidate predictor can
+only improve on the hidden optimal set. There are at most Lp anchors, Op((1 + log K)p) scale
+tuples, and Op,t(ε−pt/2) prediction tuples. Computing all item costs takes Op,t(L) operations.
+Rank-zero and zero-optimum cases are handled as before, including an empty optimal set if it
+is feasible.
+For matching, take one item per allowed edge, with its source feature and target response.
+This recovers the |E|p bound. For a connected graph, feasible spanning trees use an ordinary
+11
+
+
+--- Page 15 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+minimum-spanning-tree oracle and K equal to the number of vertices minus one. For a matroid
+with a polynomial independence oracle, feasible bases use weighted greedy optimization and
+K equal to its rank. These are mathematical instantiations of a shared predictor coupled to
+combinatorial selection; no spanning-tree or matroid implementation is claimed in this release.
+The assumption that the additive oracle is exact and polynomial is material. If the underlying
+linear combinatorial optimization is itself intractable, this theorem does not remove that
+obstruction.
+9
+Why arbitrary response dimension blocks an FPTAS
+Theorem 9.1 (No arbitrary-response FPTAS unless P = NP). Complete unweighted shuffled
+regression with one scalar input feature, d = p = 1, has no FPTAS polynomial in arbitrary
+response dimension unless P = NP. This already holds when every input entry belongs to
+{−1, 0, 1}.
+Proof. Unweighted MAX CUT is NP-hard [6]. Given a graph with v vertices and q ≥1 edges,
+add v isolated vertices. The resulting graph has n = 2v vertices. Every cut on the original
+graph extends to a balanced cut of the enlarged graph by distributing the isolated vertices
+appropriately; no edge value changes. Thus maximum bisection on the enlarged graph has
+exactly the original maximum-cut value.
+Orient each edge arbitrarily and let Y ∈{−1, 0, 1}n×q be the vertex-edge incidence matrix:
+a column has +1 at one endpoint, −1 at the other, and zero elsewhere. Let X ∈{−1, 1}n×1
+contain n/2 entries of each sign. A permutation matching assigns balanced signs su ∈{−1, 1}
+to the target vertices. Every balanced sign assignment is realized by a permutation.
+For a fixed such assignment, exact least squares gives
+Ws = 1
+n
+n
+X
+u=1
+suyu.
+Since ∥Y ∥2
+F = 2q and every edge contributes (su −sv)2, its optimized cost is
+Fs = 2q −1
+n
+ 
+X
+u
+suyu
+ 
+2
+2
+= 2q −4
+n Cut(s).
+(14)
+Distinct cut values therefore give squared costs separated by at least 4/n.
+Suppose an FPTAS existed for this class. Run it with
+ε =
+1
+n(q + 1).
+Its runtime would be polynomial in the graph size. Refit its returned matching exactly by least
+squares. This cannot increase its cost, and the returned matching has excess cost bounded by
+εF⋆≤ε(2q) =
+2q
+n(q + 1) < 2
+n < 4
+n.
+By the discrete gap in (14), its matching must realize the maximum bisection and hence
+the original maximum cut. This gives a polynomial-time algorithm for an NP-hard problem,
+implying P = NP.
+12
+
+
+--- Page 16 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Corollary 9.2 (Approximation-scheme boundary). At fixed source rank, arbitrary response
+dimension permits a PTAS by Theorem 7.1, but cannot in general permit an FPTAS unless
+P = NP. Fixing response rank, as in Theorem 5.1, crosses this approximation-scheme boundary.
+This is a boundary in the existence of these scheme types. It is not a lower bound proving the
+exact ε−pt/2 exponent optimal, or proving the displayed power of N unavoidable. More efficient
+algorithms for narrower families, or better parameter dependence, remain possible.
+10
+Exact certification across every rank
+10.1
+Pinned least squares
+At a search node, a partial matching P0 is pinned. Define its optimized cost F0, any rational
+least-squares minimizer L, and the rational positive-semidefinite matrix
+G =
+X
+(i,j)∈P0
+aijx⊤
+i xi.
+For every displacement H, completing the square gives
+F(P0, L + H) = F0 + tr(H⊤GH).
+(15)
+The row space RG = row G is the span of pinned source rows. All following membership
+tests and restricted inverses can be performed by rational elimination, without numerical rank
+tolerances.
+10.2
+Exact one-edge increments
+For a remaining allowed edge e = (i, j) put ce = ∥yj −xiL∥2
+2. If xi ∈RG, define li = xiG+x⊤
+i .
+Although a pseudoinverse is convenient notation, independent-column coordinates give the same
+scalar by a positive-definite rational inverse.
+Proposition 10.1 (Rank-adaptive increment). The exact optimized cost increase upon adding
+one edge is
+δe =
+ 
+ 
+ 
+be +
+aece
+1 + aeli
+,
+xi ∈RG,
+be,
+xi /∈RG.
+Proof. On RG, minimize (15) plus the edge loss. Sherman–Morrison applied on the positivedefinite restricted normal matrix yields the displayed fraction. If xi /∈RG, there exists v ∈ker G
+with xiv̸ = 0. Taking
+H = v(yj −xiL)/(xiv)
+fits the new response exactly and changes no pinned prediction. Nonnegativity of the added
+residual term shows that the only increase is be.
+This resolves the original draft’s full-column-rank restriction. The update may be weak before
+rank saturation, but it remains valid. A rank-increasing row can introduce a new free direction
+and cost zero residual even when its present prediction is far from its target.
+13
+
+
+--- Page 17 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+10.3
+A collective assignment bound
+Let q = k −|P0| > 0 and define remaining-edge costs
+we =
+ 
+ 
+ 
+be +
+aece
+1 + qaeli
+,
+xi ∈RG,
+be,
+xi /∈RG.
+(16)
+Let Lq be the minimum sum of these costs over allowed q-matchings on remaining vertices. Let
+Bq be the minimum, over the same matchings, of the largest δe on the matching. If no such
+matching exists, the node is infeasible.
+Theorem 10.2 (Collective and bottleneck certificate). Every completion P0 ∪E′ of cardinality
+k satisfies
+min
+W F(P0 ∪E′, W) ≥F0 + max{Lq, Bq}.
+(17)
+For q = 0, the exact value is F0.
+Proof. Distribute the pinned quadratic equally over the q new edges. For any H,
+tr(H⊤GH) +
+X
+e∈E′
+ ae ∥xeH −(ye −xeL)∥2
+2 + be
+ 
+=
+X
+e∈E′
+ 1
+q tr(H⊤GH) + ae ∥xeH −(ye −xeL)∥2
+2 + be
+ 
+≥
+X
+e∈E′
+min
+H′
+ 1
+q tr((H′)⊤GH′) + ae
+ xeH′ −(ye −xeL)
+ 2
+2 + be
+ 
+=
+X
+e∈E′
+we.
+The final equality is Proposition 10.1 with normal matrix G/q; the outside-row-space case
+remains free. Minimizing over H and over completion matchings proves the Lq bound.
+Every completion’s objective is at least the optimized objective of the pinned matching plus
+any single added edge, because all other residual terms and penalties are nonnegative. Hence it
+is at least F0 + maxe∈E′ δe, and minimizing over E′ proves the Bq bound. Taking the larger of
+the two valid lower bounds proves (17).
+Summing the unscaled singleton increments would not be justified: different edges compete for
+the same pinned quadratic. The factor q in (16) is what makes the collective sum safe.
+For a strict improvement example, pin scalar x = 1 to y = 0, then leave two zero source rows
+and responses −1, +1. Here F0 = 0, li = 0, and every remaining δe = we = 1. Thus B2 = 1
+while L2 = 2, exactly the completion cost. This proves strict bound improvement; it does not
+by itself imply a runtime improvement on every search tree.
+10.4
+Local witnesses and a global proof tree
+For the sum bound, use the padded assignment matrix C. Rational dual potentials ui, vj
+satisfying
+ui + vj ≤Cij
+for all i, j
+certify the lower bound P
+i ui + P
+j vj. A primal permutation of the same cost certifies that the
+assignment optimum was computed exactly.
+14
+
+
+--- Page 18 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+To prove Bq ≥λ, give a vertex cover of size less than q in the graph containing only edges with
+δe < λ. Any q-matching must then use an edge outside that strict sublevel graph. A q-matching
+using edges with δe ≤λ proves equality. Likewise, a cover of the full remaining allowed graph of
+size less than q proves combinatorial infeasibility. These witnesses can be extracted by standard
+bipartite matching and alternating reachability.
+A global proof transcript records a source-skip/assign tree. For the next unprocessed source,
+the branches either leave it unmatched or assign it to each unused allowed target. Infeasible
+cardinality branches are recorded or omitted by an explicit cardinality rule. Exact leaf objectives
+and certified pruning cover every feasible matching. To preserve every optimum, prune only when
+a node lower bound is strictly greater than the incumbent. Pruning at equality is permissible
+only if a single optimum is sufficient.
+The independent checker verifies branch coverage, exact fixed-matching least squares, dual
+inequalities, vertex covers, and the claimed complete list of ties. Verification is polynomial in
+the transcript’s length and rational encoding lengths. The transcript can be exponentially large;
+no polynomial worst-case global certificate-size claim is made.
+11
+Perturbation stability and rank changes
+Fix the allowed graph, weights, penalties, and k. Suppose exact certification establishes a
+unique optimum matching P0 with optimized root objective D0 =
+p
+F(P0), and let
+D1 = min
+P̸=P0
+q
+F(P) > D0
+be its exact competitor gap endpoint. If there is no competitor, the matching is trivially stable
+while the feasible graph remains fixed. Distinct coefficient minimizers for the same matching do
+not affect this definition of correspondence uniqueness.
+11.1
+Responses only: no rank assumption
+Let amax = maxe∈E ae and suppose ∥∆Y ∥F ≤EY . For every fixed matching, the weighted
+response perturbation has Frobenius norm at most √amaxEY . The optimized root objective,
+including fixed penalties, is the norm of a fixed orthogonal-projection residual augmented with
+the constants √be. Hence it is √amax-Lipschitz in the global response Frobenius norm.
+Proposition 11.1 (Response stability). The optimum matching remains unique if
+2√amaxEY < D1 −D0.
+No rank or conditioning hypothesis on X is needed.
+Proof. The incumbent’s optimized root objective increases by at most √amaxEY , and every
+competitor’s decreases by at most the same amount. The strict inequality keeps the two ranges
+disjoint.
+If one instead has rational bounds D0 ≤h0 < h1 and every competitor is known to have root
+objective strictly greater than h1, the weak sufficient condition 2√amaxEY ≤h1 −h0 is valid.
+With the actual runner-up gap, equality can create a tie and is not generally safe.
+15
+
+
+--- Page 19 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+11.2
+Joint perturbations with rank preservation
+Let ∥∆X∥F ≤EX, set γ = √amaxEX and β = √amaxEY , and take a rational optimal coefficient
+matrix W0 at P0. For each competitor, let AP be its original weighted source matrix. Assume
+that its nonzero singular values are at least smin > 0 and that its perturbed weighted matrix
+has the same rank. Full column rank for every competitor together with γ < smin is a sufficient
+way to ensure this rank condition.
+Define
+Mw = max
+P̸=P0 ∥BP ∥F ≤√amax
+ 
+ 
+X
+j among the k largest
+∥yj∥2
+2
+ 
+ 
+1/2
+.
+The maximum is used only as a bound; the displayed easily computed upper bound can replace
+it.
+Theorem 11.2 (Improved joint stability). Under the stated equal-rank assumptions, P0 remains
+the unique optimum if
+2β +
+ 
+∥W0∥op + Mw
+smin
+ 
+γ < D1 −D0.
+(18)
+Proof. For a competitor, let Π and eΠ be the projectors onto the columns of AP and eAP . Equal
+ranks imply the standard projector identity
+ eΠ −Π
+ 
+op =
+ (I −eΠ)Π
+ 
+op .
+Using the original pseudoinverse gives
+ eΠ −Π
+ 
+op =
+ (I −eΠ)(AP −eAP )A+
+P
+ 
+op
+≤γ/smin.
+This is sharper than bounding the perturbed pseudoinverse, which would introduce the unnecessary denominator smin −γ. The identity itself follows by decomposing two equal-dimensional
+subspaces into principal-angle two-dimensional planes: on each plane both norms equal the sine
+of that angle; intersections contribute zero, and orthogonal components contribute one.
+The competitor’s root objective decreases by at most β + Mwγ/smin, including the fixed penalty
+coordinates. Evaluating the fixed W0 on the perturbed incumbent gives an increase of at most
+β + ∥W0∥op γ. Their sum is the left side of (18).
+For the original unweighted model this becomes
+2EY +
+ 
+∥W0∥op + M(k)
+Y /smin
+ 
+EX < D1 −D0.
+This is a sufficient certificate, not a claim of the largest possible stability radius. Singular values
+and root gaps need not themselves be rational numbers; rational upper and lower enclosures
+can certify the inequalities exactly.
+Rank changes can make the optimized objective discontinuous. The one-pair example X =
+[0], Y = [1] has optimum squared residual 1. Replacing X by [u] for any nonzero u gives residual
+zero with W = 1/u. Thus a small unrestricted perturbation of a deficient design can create a
+new fitting direction. This does not mean every rank-deficient instance is unstable. It explains
+why response-only stability is unconditional while joint stability needs a rank or subspace
+assumption.
+16
+
+
+--- Page 20 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+12
+Implementation, verification, and practical use
+12.1
+Exact solver and checker
+The accompanying certificate_impl.py uses Python’s exact Fraction arithmetic for least
+squares, rank tests, assignment primal/dual witnesses, bottleneck vertex covers, and branchand-bound. It supports the unweighted, unrestricted-edge partial-matching model, including
+multivariate responses, rank deficiency, and all optimal ties. The weighted, masked, penalized
+certification formulas are proved above but are not implemented in this solver.
+Calling exact_solve(..., retain_proof=True) produces a recursive proof tree. The separate
+verify_proof routine checks the tree without rerunning the Hungarian algorithm or branch-andbound. An example is stored in exact_proof_example.json. The rational arithmetic provides
+exact certificates for the encoded inputs; it does not turn noisy measured coordinates into exact
+physical knowledge.
+12.2
+Recorded validation
+The saved deterministic verification record reports the following checks, all passed:
+• 40 seeded random small instances compared with exhaustive matching enumeration, including
+every tied optimum;
+• 855 direct lower-bound-versus-completion checks;
+• 313 rank-increase one-edge checks;
+• independent proof checking on every random instance and nine controlled comparison runs;
+• a JSON serialization round trip and rejection after deliberately changing the claimed
+optimum.
+The random-instance searches visited 1,115 nodes and pruned 142. These counts characterize
+these specific tests, not an asymptotic runtime claim.
+Three small instances used identical branching and incumbent completion rules:
+Instance
+Anchor only
+Bottleneck
+Combined
+Scalar complete, 4 × 4
+25
+11
+11
+Multivariate exact fit, 5 × 5
+95
+32
+32
+Scalar partial, 5 × 5, k = 4
+102
+34
+34
+The collective term did not further reduce node counts on these three examples. Its strict
+mathematical strength is demonstrated separately in Section 10. Both bounds are computed
+in all comparison modes, so the recorded timings are diagnostic rather than optimized timing
+comparisons.
+The separate algebra script verifies 11 exact volume cases, including rational and zero weights
+and dependent or zero rows, three explicit variance-halving identities, exact source/response
+metric reductions, and all 348 balanced sign assignments across four graph-incidence reductions.
+The verification records are described in the README. They test the implemented finite
+constructions and exact identities; the full theorems are established by the proofs, not by a
+finite list of examples. Large-scale comparative benchmarks are not supplied.
+The separate approximation_reference.py implements the weighted, masked, penalized partial
+FPTAS with exact rational preprocessing and assignment. Eight exact test cases check its raw
+output against exhaustive correspondence enumeration and substitute its returned coefficients
+into the original objective. Representative costs before any optional refit are:
+17
+
+
+--- Page 21 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+Case
+Coarse cost
+Returned cost
+Exact optimum
+Response rank two
+5/4
+65/64
+1
+Response rank compression
+7/2
+91/32
+14/5
+Source rank two
+1
+43/128
+1/3
+The last case evaluates 21,817 candidates at ε = 1/2. A candidate limit, if specified, raises an
+explicit failure rather than returning a truncated search with a false approximation guarantee.
+The reference uses equivalent source/target anchor enumeration; the sparse |E|p generation
+bound refers to the direct edge enumeration stated in the theorem.
+12.3
+How to use the guarantees
+For low intrinsic ranks, Theorem 5.1 supplies a complete worst-case approximation route,
+including a finite zero-optimum test.
+For larger response rank, the PTAS is a structural
+guarantee and may still be too expensive for practical enumeration. In small exact tasks, a
+heuristic or approximate solution can initialize the incumbent, while the rational lower bounds
+and proof checker supply the final guarantee.
+The matching formulation is relevant when a linear or affine relation is credible and correspondences are missing, when a fixed number of observations is to be retained, and when side
+information can forbid or penalize pairs. It does not establish that the least-squares matching
+equals a true scientific correspondence. Multiple fits, poor statistical identifiability, misspecified
+transforms, and an unsuitable inlier count remain possible even when optimization is exact.
+13
+What is resolved and what remains
+The constructed theorems establish a rational fixed-rank FPTAS for the stated weighted partial
+model, a faster complete-case variant, a deterministic arbitrary-response PTAS, and an NPhardness obstruction to upgrading that latter guarantee to an FPTAS. The exact computation
+layer adds safe collective lower bounds, rank-adaptive updates, checkable transcripts, and
+improved sufficient stability inequalities.
+The framework does not prove that its accuracy exponent or input-size exponent is optimal. It
+does not remove exponential dependence on intrinsic dimension, give polynomial-size global
+proof trees, solve statistical correspondence recovery without assumptions, or establish scalability
+for high-rank embeddings. The complexity reduction shows why one particular stronger goal is
+impossible unless P = NP; it does not rule out useful faster algorithms on structured data.
+This is a substantial strengthening of the supplied draft with explicit proof obligations closed. Its
+mathematical contribution should be evaluated by the precise theorems, algorithmic boundaries,
+and certificates, rather than an unverified first-ever or epochal label.
+A
+Polynomial bit complexity
+Let L be the total binary encoding length of all rational input entries, confidences, penalties,
+the edge set, k, and ε. Rational ranks and independent columns or rows are obtained by
+fraction-free elimination or equivalent exact Gaussian elimination. Minors of rational matrices
+have polynomial encoding length in their matrix size and the input encoding, by clearing
+denominators and applying Hadamard’s determinant bound. Their nonzero reciprocals have
+the same type of bound.
+18
+
+
+--- Page 22 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+The rank-reduction maps and the LDL factors are ratios of such minors. For any positive
+rational u of encoding length B, a dyadic number h with u ≤h2 < 4u has exponent of magnitude
+O(B). It is found by integer comparisons, including negative exponents when u < 1. The same
+applies to the dyadic surrogate for the coarse objective and the dyadic approximation to √ε.
+For the main FPTAS, anchor inverses have dimension at most p, grid coordinate indices have
+encoding length Op,t(1 + log(1/ε)), and scale exponents are Op(1 + log k). Each coefficient and
+each cost is formed by polynomially many operations on these bounded-size rational expressions.
+The number of candidates may be large, but candidates do not recursively feed their coefficients
+into the next candidate. Thus bit length is not multiplied by the number of iterations.
+Each assignment call contains polynomially many rational costs of polynomial encoding length.
+Their denominator product still has polynomial length. Integer assignment arithmetic therefore
+has polynomial bit cost. The forbidden penalty is a polynomial-size rational sum. Exact
+post-matching least squares is again a rational normal-equation or independent-column solve.
+Complete-case purification has a separate invariant: untouched variables retain their original
+values, the right-hand side is a subset sum of original products, and basic variables solve a
+system of original columns. At fixed p there are only polynomially many original columns.
+Cramer’s rule on the current (n + 1)-square system therefore bounds every intermediate rational
+number polynomially in n and L.
+In the arbitrary-response PTAS, averaging vr interpolation matrices can increase denominator
+length linearly in vr, which is polynomial in p and 1/ε. For fixed p, ε, all sizes and candidate
+counts are polynomial in the input. This does not make that enumeration fully polynomial in
+1/ε.
+These arguments establish bit-polynomial algorithms in the stated parameter regimes. They do
+not claim unit-cost arbitrary-precision arithmetic in a practical implementation, nor a strongly
+polynomial bound independent of input encoding length for every preprocessing operation.
+B
+Algorithm summaries
+A. Weighted partial FPTAS
+1. Verify graph cardinality feasibility. Reduce source columns and response rows exactly,
+retaining the diagonal response metric. Handle rank-zero cases by one matching call.
+2. Evaluate W = 0. Enumerate independent source bases and allowed injective anchor targets;
+evaluate their rational interpolants on all sources. Retain the least coarse cost U2.
+3. Return if U2 = 0. Otherwise construct dyadic  ̄U, η, confidence surrogates, Q, and the
+coordinate grids by rational comparisons.
+4. Enumerate each anchor’s dyadic scale tuple and coordinate corrections. Form V = A+
+BP and
+solve the exact global cardinality matching under the original weighted costs and penalties.
+5. Return the least cost candidate, optionally refit it exactly, and lift coefficients to the original
+dimensions.
+B. Complete-case FPTAS
+1. Reduce source and response rank, retaining their rational conditioning maps.
+2. Enumerate all full source bases, construct rational volume marginals, and purify to at most
+n + 1 supported source bases.
+3. For each supported source basis and injective target tuple, evaluate its interpolant; find U2
+and handle zero exactly.
+19
+
+
+--- Page 23 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+4. Enumerate a rational √ε-scale grid in the conditioned parameter cube around each anchor.
+Optimize the full assignment and retain the best pair.
+C. Arbitrary-response PTAS
+1. For each source rank r, enumerate all valid rational basis interpolants.
+2. Average every ordered ⌈r/ε⌉-tuple of interpolants, with repetitions allowed.
+3. Evaluate global weighted matching at each average and at zero; return the best pair.
+D. Exact search and proof checking
+1. Obtain any feasible incumbent. At each node compute exact pinned least squares and
+remaining cardinality.
+2. Prove infeasibility or compute collective and bottleneck matching bounds, saving dual and
+cover witnesses.
+3. Prune strictly above the incumbent to retain all ties. Otherwise branch over source skip
+and every admissible unused target.
+4. Evaluate leaves by exact least squares. Save the complete tree and list of minimizing
+matchings.
+5. Independently verify branch coverage, local witnesses, leaf values, and strict pruning relative
+to the final optimum.
+C
+A source-anchor support lower bound
+The linear number of source bases in the complete-case family cannot be replaced by a constant
+under the same response-independent uniform guarantee. This is a limitation of this anchoring
+architecture, not a lower bound for every shuffled-regression algorithm.
+Proposition C.1. Take X = 1n, with source rank one. Suppose a response-independent anchor
+family uses q < n distinct source rows and promises that for every least-squares residual e ⊥1,
+some selected one-row interpolant has prediction error at most C ∥e∥2. Then q ≥n/(1 + C2).
+Proof. Let U be the selected source rows and choose nonzero a. Set
+ei = a/√n (i ∈U),
+ei = −qa/((n −q)√n) (i /∈U).
+Then 1⊤e = 0 and ∥e∥2
+2 = a2q/(n −q). Every selected one-row interpolant predicts the constant
+a/√n, so its prediction error from the full least-squares optimum has squared norm a2. The
+promised bound forces 1 ≤C2q/(n −q), which rearranges to the result.
+In this particular constant-source example the full optimum can be computed directly from
+the response mean; that does not contradict the proposition, which constrains a uniform
+source-anchor guarantee chosen independently of the responses.
+20
+
+
+--- Page 24 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+D
+Correction ledger and edge cases
+Original issue
+Corrected statement
+Rational grid with √m or
+√
+dm
+Integer dimension bounds and dyadic accuracy surrogates
+make every executed coordinate rational.
+Triangle-inequality accuracy
+Weighted normal equations give exact squared-error additivity
+and the ε−pt/2 dependence.
+Ambient dimensions in all
+exponents
+Exact source and response ranks determine the FPTAS exponents; the original response metric is preserved.
+Same coarse and fine witness implicitly used
+A volume-sampling witness gives the coarse scale; a possibly
+different residual-normalized max-volume witness supports the
+fine net.
+Source-span filtering
+All candidate models can be evaluated on all sources. Only
+the hidden optimal witness needs to span its inliers.
+log(dk)d at d = k = 1
+Use (1 + log k)p with rank-dependent constants.
+Incomplete rank treatment
+in exact pruning
+A rank-increasing row has exact one-edge residual increment
+zero; same-span rows use the restricted inverse.
+Potential unsafe sum of singleton increments
+Split the pinned quadratic by q and use 1 + qaeli in collective
+edge denominators.
+Pure-rational stability radii
+asserted informally
+The search and certificate values are rational. Root gaps and
+singular values may be irrational; certified rational enclosures
+give sufficient inequalities.
+Joint perturbation denominator
+Under equal ranks, the projector bound uses EX/smin, without
+subtracting EX in the denominator.
+Unqualified rank-deficiency
+instability
+Rank changes can cause discontinuity; fixed rank-deficient
+cases can still be stable.
+No previous global guarantees
+Existing global-convergence and global-registration results are
+acknowledged with their actual scopes.
+NP-hardness implies a particular exponential factor
+No such inference is made.
+A separate explicit reduction
+establishes the actual arbitrary-response no-FPTAS boundary.
+All ties and pruning equality
+Strict pruning retains ties. Equality pruning can discard tied
+optima.
+General-purpose practical
+superiority
+The reference evidence is exact and small. Large-instance
+speed and scientific identifiability are not inferred from it.
+Duplicate rows and responses are allowed. Matchings are indexed correspondences, so duplicate
+observations may generate distinct exact ties. An optimal coefficient matrix need not be unique
+when the selected source design is rank deficient. The mathematical guarantee concerns objective
+value; the exact checker can separately enumerate discrete ties.
+In the original unweighted unmasked model, if k ≤rank X, choose k independent source
+rows and any k targets. Their row system can be interpolated, proving F⋆= 0. Thus some
+low-inlier-count regimes are algebraically trivial and should not be presented as difficult recovery
+achievements. Masks and penalties can invalidate this particular shortcut, but the general
+algorithms still handle them.
+21
+
+
+--- Page 25 ---
+
+Aëonixi | Shuffled regression
+30 November 2026
+References
+[1] D. Hsu, K. Shi, and X. Sun. Linear regression without correspondence. Advances in Neu
+ral Information Processing Systems 30, 2017. https://proceedings.neurips.cc/paper_
+files/paper/2017/file/c32d9bf27a3da7ec8163957080c8628e-Paper.pdf.
+[2] M. Dereziński and M. K. Warmuth. Reverse Iterative Volume Sampling for Linear Regression.
+Journal of Machine Learning Research 19(23):1–39, 2018. https://www.jmlr.org/papers/
+volume19/17-781/17-781.pdf.
+[3] M. Dereziński, M. K. Warmuth, and D. Hsu. Leveraged volume sampling for linear regression.
+Advances in Neural Information Processing Systems 31, 2018. https://arxiv.org/abs/
+1802.06749.
+[4] F. Li, K. Fujiwara, F. Okura, and Y. Matsushita. Generalized Shuffled Linear Re
+gression. Proceedings of the IEEE/CVF International Conference on Computer Vi
+sion, 6474–6483, 2021. https://openaccess.thecvf.com/content/ICCV2021/html/Li_
+Generalized_Shuffled_Linear_Regression_ICCV_2021_paper.html.
+[5] C. Olsson, O. Enqvist, and F. Kahl. A Polynomial-Time Bound for Matching and Registration
+with Outliers. IEEE Conference on Computer Vision and Pattern Recognition, 2008. https:
+//iacl.ece.jhu.edu/proceedings/cvpr2008/papers/417.pdf.
+[6] M. R. Garey, D. S. Johnson, and L. Stockmeyer. Some simplified NP-complete graph
+problems. Theoretical Computer Science 1(3):237–267, 1976. https://doi.org/10.1016/
+0304-3975(76)90059-1.
+[7] S. Mittal and A. S. Schulz. An FPTAS for optimizing a class of low-rank functions over
+a polytope. Mathematical Programming 141:103–120, 2013. https://doi.org/10.1007/
+s10107-011-0511-x. Author manuscript: https://web.mit.edu/schulz/www/epapers/
+ms-mp-2013.pdf.
+22

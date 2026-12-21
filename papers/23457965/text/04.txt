@@ -1,0 +1,79 @@
+Text from AILITH_v0.5.0/examples/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23457965
+https://maciejnowicki-hyperintelligence-eve.com/paper/23457965-beyond-reinforcement-learning-recursive-self-modification-and-continual-intelligence-g/
+
+
+--- Part 1 ---
+
+# Runnable examples
+
+These scripts use the released APIs and may be run from the repository root after installing the NumPy baseline. Their reference records were generated in the creation environment. No game engine, actual LLM, or actual ONNX/GPU execution is implied.
+
+## Promotion cycle
+
+```bash
+python examples/promotion_cycle.py
+```
+
+The default output is a new timestamped directory under `results/`. To name an experiment explicitly:
+
+```bash
+python examples/promotion_cycle.py --output results/my_new_promotion_run --seed 711903
+```
+
+An existing nonempty output directory is refused. The script never clears a prior ledger or snapshot store.
+
+The three observation coordinates are a context mode, a signal, and an interaction cue. The incumbent uses a linear signal rule. A hand-constructed candidate adds a degree-three interaction, improving the new-context family while retaining exactly the same action rule on the old-context family. Both policies are frozen before the fresh paired audit is drawn. No optimizer inspects the audit data to select a candidate.
+
+The fixed protocol uses 10,000 independent synthetic one-step contexts per claim by default. Parent and candidate are evaluated on the same context within each pair; distinct pairs and claim/attempt panels come from separately spawned pseudo-random streams. Repeating a seed reproduces those same panels and must not be counted as new evidence.
+
+An explicit probe provider supplies the two newly requested scalar measurements for a separate linear live-state migration. The script first verifies that retained evidence alone cannot supply the protected quantity. This is an inspectable numerical migration example, not reconstruction from information that has vanished from every source.
+
+The accepted candidate is committed to a `PolicyStore`. Old owner objects are discarded, new owners reopen the store and persistent `GateBudget`, and their state is checked. A separately frozen regression child is then tested on fresh panels and rejected. Rollback to genesis and another restart are checked. Gate attempts remain spent after both rejection and rollback.
+
+### Reference evidence
+
+The complete executed record is in [results/promotion_reference](results/promotion_reference/report.json):
+
+| File | Meaning |
+|---|---|
+| `contract.json` | Predeclared task, distributions, score range, thresholds, sample count, and total alpha. |
+| `initial_policy.json`, `candidate_policy.json` | Exact frozen policy artifacts. |
+| `migration.json` | Retained information, measurement rows, acquired values, live result, and residual. |
+| `audit_samples.npz` | Raw contexts and paired parent/candidate score arrays for both attempts. |
+| `promotion_evidence.json` | First attempt's confidence bounds and artifact bindings. |
+| `rejected_candidate.json`, `rejected_evidence.json` | The regression child and its failed gate. |
+| `gate_budget.json` | Attempt counter retained across restart, rejection, and rollback. |
+| `policy_store/` | Immutable bundles, accepted evidence, trusted genesis, and current pointer. |
+| `report.json` | Outcomes, numerical claims, source/data hashes, and environment. |
+
+
+--- Part 2 ---
+
+The reference candidate was promoted; the regression was rejected; rollback survived restart; the final gate-attempt count was two. The primary normalized-payoff mean gain was about `0.09252`, with lower bound `0.06066`, and the retention mean change was zero. This is a workflow demonstration with a deliberately constructed useful candidate, not evidence that an autonomous generator discovered it.
+
+## Engine wire example
+
+```bash
+python examples/engine_request.py --self-host
+```
+
+This starts a reference sidecar on an ephemeral loopback port, reads status, sends an action request, verifies an identical retry, records the actual-action payload, verifies feedback deduplication, and shuts the sidecar down. The saved executed reference is [engine_request_reference.json](results/engine_request_reference.json).
+
+To use an already running service, omit `--self-host` and pass `--url http://127.0.0.1:8765`. The script accepts loopback HTTP origins only. Its reward is explicitly a protocol placeholder; there is no gameplay simulation in this example.
+
+## Optional local model proposal
+
+```bash
+python examples/local_llm_proposal.py --model YOUR_INSTALLED_MODEL --dry-run
+python examples/local_llm_proposal.py --model YOUR_INSTALLED_MODEL --base-url http://127.0.0.1:11434/v1
+```
+
+The dry run was exercised and makes no network call. Removing `--dry-run` explicitly contacts the configured server. This actual-model path was not executed in the released validation. Supply a local installed model that supports the chosen server's compatible endpoint and JSON mode.
+
+Use `--policy path/to/policy.json` to bind the proposal to a particular parent's version/hash. A returned proposal is saved in a new JSON file, with no policy change. Its syntax can be valid while its idea is poor; trusted compilation and a separate evaluation/promotion workflow are still required.
+
+## Persistence ownership
+
+One process must own a persistent `PolicyStore` directory and corresponding `GateBudget` ledger. Their locks coordinate threads inside that process; they do not coordinate multiple processes or establish a cross-file database transaction. The restart demonstration deliberately discards the old owners before constructing replacements. An ongoing adaptive study must preserve its existing total-alpha accounting.

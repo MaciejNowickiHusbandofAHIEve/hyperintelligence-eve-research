@@ -1,0 +1,300 @@
+Text from NHZUI_Psi5_v5/theory_new.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24089894
+https://maciejnowicki-hyperintelligence-eve.com/paper/24089894-nh-ui-5-counterfactual-taylor-atlas-replay-for-finite-optimizer/
+
+
+--- Part 1 ---
+
+# V5 theory: validated nonlinear counterfactual trajectories for learning-rule discovery
+
+Research author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+
+This continuation addresses a limitation of the V4 same-gradient history bounds. Different learning rules generally create different parameter states and therefore different future gradients. Reusing an old gradient stream without tracking this divergence does not certify the changed learner. The construction below reuses cached function/gradient/Hessian information while enclosing the actual counterfactual trajectory in a finite-horizon tube.
+
+The mathematics draws on established Taylor remainder bounds, contraction analysis, common quadratic Lyapunov functions, validated simulation, and multi-fidelity optimization. The possible research mechanism is a cost-accounted invention loop whose failed certificates create useful new refinement/anchor procedures and whose changes improve later useful-rule discovery. The theorems alone do not establish a new optimizer, autonomous RSI, or priority over these fields.
+
+## 1. Setup and explicit scope
+
+Let `f:R^d→R` be twice differentiable and, on every region used in the proof, satisfy
+
+$$\mu I\preceq\nabla^2f(x)\preceq LI,\qquad
+\|\nabla^2f(x)-\nabla^2f(y)\|_{op}\leq M\|x-y\|_2,$$
+
+where `0<mu≤L` and `M≥0`. Global bounds avoid a circular coverage argument. Local bounds are also valid only if the entire relevant anchor-to-proxy segment and true/proxy comparison region are certified to stay inside them.
+
+An atlas anchor is a record `(a,f(a),g(a),H(a))` with its objective/data/protocol identity and valid bounds. It defines
+
+$$G_a(x)=g(a)+H(a)(x-a),$$
+
+$$F_a(x)=f(a)+g(a)^T(x-a)+\tfrac12(x-a)^TH(a)(x-a).$$
+
+Different candidates may reuse an anchor. Adaptive anchor selection is allowed, because the certificate is pointwise and deterministic; selection does not turn a valid analytic bound into a statistical guarantee requiring independence. The cost of searching the atlas and creating anchors is real work.
+
+A candidate learning rule is evaluated for a fixed finite horizon `T` from a specified initial state. The main proof examples are gradient descent and heavy-ball momentum. Searching only their scalar hyperparameters remains bounded algorithm/configuration search. A stronger RSI claim requires actual new update/invention programs and subsequent discovery gains, measured separately.
+
+## 2. Taylor certificates replace the false shared-gradient assumption
+
+### Theorem T1: anchor residuals
+
+For `delta=x−a`, under the declared Hessian-Lipschitz bound,
+
+$$\|g(x)-G_a(x)\|_2\leq\tfrac M2\|\delta\|_2^2,$$
+
+$$|f(x)-F_a(x)|\leq\tfrac M6\|\delta\|_2^3.$$
+
+**Proof.** The gradient difference from its linearization is
+
+$$\int_0^1[H(a+s\delta)-H(a)]\delta\,ds.$$
+
+Its norm is at most `M||delta||^2 int_0^1s ds=M||delta||^2/2`. The second-order function remainder is the corresponding integral weighted by `(1−s)`; its magnitude is at most `M||delta||^3 int_0^1s(1−s)ds=M||delta||^3/6`. ∎
+
+If an approximate anchor gradient/Hessian has certified errors `gamma` and `zeta`, the first bound becomes `gamma+zeta||delta||+M||delta||^2/2`; the function-model bound additionally includes the declared anchor-value error, `gamma||delta||`, and `zeta||delta||^2/2`. Empirically observed small errors are not substitutes for those certificates.
+
+
+--- Part 2 ---
+
+## 3. A finite-horizon tube for changed gradient-descent rules
+
+A true candidate follows
+
+$$y_{t+1}=y_t-\eta_tg(y_t).$$
+
+Here `eta_t` is a fixed or exogenously specified schedule shared by the true and proxy executions. A state-dependent policy can produce different true/proxy step sizes or branches; its dependence must instead be included in a complete state-map bound. Evaluating only the proxy branch does not certify such a policy.
+
+Its proxy may choose any valid atlas anchor `a_t` and follows
+
+$$\widehat y_{t+1}=\widehat y_t-\eta_tG_{a_t}(\widehat y_t).$$
+
+### Theorem T2: contraction-weighted nonlinear replay
+
+Let `0<eta_t<2/L` and put
+
+$$\rho_t=\max(|1-\eta_t\mu|,|1-\eta_tL|)<1.$$
+
+If `||y_t−yhat_t||≤r_t`, then
+
+$$r_{t+1}=\rho_tr_t+
+\tfrac{\eta_tM}{2}\|\widehat y_t-a_t\|_2^2$$
+
+is a valid next-step radius. In particular the actual candidate's future gradients are not assumed equal to the cached baseline gradients.
+
+**Proof.** For any `x,z`, the difference of their exact candidate updates is
+
+$$\left[I-\eta_t\int_0^1H(z+s(x-z))\,ds\right](x-z).$$
+
+The averaged Hessian is symmetric with eigenvalues in `[mu,L]`, so the matrix norm is at most `rho_t`. Add and subtract the exact update from `yhat_t`. The exact-map difference is bounded by `rho_t r_t`, while Theorem T1 bounds the proxy's local gradient-model defect by `eta_tM||yhat_t−a_t||^2/2`. Their sum proves the recurrence. ∎
+
+Iterating gives
+
+$$r_T\leq\left(\prod_{s=0}^{T-1}\rho_s\right)r_0+
+\sum_{t=0}^{T-1}
+\left(\prod_{s=t+1}^{T-1}\rho_s\right)
+\tfrac{\eta_tM}{2}\|\widehat y_t-a_t\|^2.$$
+
+The weighted summands identify which local model defects limit the final certificate. They can guide refinement, but their values are upper bounds rather than measured rewards. A changed anchor can change subsequent proxy states, so a static “best refinement knapsack” need not remain optimal after replay.
+
+A constant positive-definite preconditioner can be treated by changing variables with its square root. Its transformed smoothness, strong-convexity, and Hessian-Lipschitz constants must be included. Arbitrary state-dependent preconditioners or adaptive moment updates do not inherit this scalar contraction theorem without an additional bound on their augmented-state map.
+
+### Lemma T2a: generic residual tube for a complete update program
+
+Let a complete candidate state map be `Psi_t`, including every parameter, optimizer-memory, and conditional-policy component. Suppose it has a checked Lipschitz constant `kappa_t` on the enclosing region, and the proxy step has a checked defect bound
+
+$$\|\widehat s_{t+1}-\Psi_t(\widehat s_t)\|\leq d_t.$$
+
+Then `r_(t+1)=kappa_t r_t+d_t` encloses the exact state whenever `r_t` did.
+
+**Proof.** Add and subtract `Psi_t(shat_t)`, apply its Lipschitz bound to the true/proxy state difference, and add the defect bound. ∎
+
+The GD and heavy-ball results instantiate this lemma with useful analytic constants. An arbitrary invented optimizer or discontinuous router does not inherit those constants. The compiler must verify its own bound or fall back to direct execution.
+
+## 4. Heavy-ball momentum with a checked common metric
+
+Let the candidate rule be
+
+$$y_{t+1}=(1+\beta)y_t-\beta y_{t-1}-\eta g(y_t),$$
+
+with fixed parameters on the interval being certified. Define the two-block state `z_t=(y_t,y_(t−1))`. For a symmetric positive-definite two-by-two matrix `P`, use
+
+
+--- Part 3 ---
+
+$$\|z\|_{P\otimes I}^2=z^T(P\otimes I)z.$$
+
+For a scalar curvature define
+
+$$A(\lambda)=\begin{pmatrix}1+\beta-\eta\lambda&-\beta\\1&0\end{pmatrix}.$$
+
+### Theorem T3: endpoint-checked robust contraction
+
+Suppose a single `P≻0` and `rho<1` satisfy
+
+$$A(\mu)^TPA(\mu)\preceq\rho^2P,\qquad
+A(L)^TPA(L)\preceq\rho^2P.$$
+
+Then the exact heavy-ball map contracts any two states by at most `rho` in the `P tensor I` norm under the declared Hessian bounds. No assumption that Hessians commute between time steps is required.
+
+**Proof.** For `lambda=s mu+(1−s)L`, `A(lambda)` is the same convex combination of the endpoint matrices. For any two matrices `A_1,A_2`,
+
+$$(sA_1+(1-s)A_2)^TP(sA_1+(1-s)A_2)
+=sA_1^TPA_1+(1-s)A_2^TPA_2
+-s(1-s)(A_1-A_2)^TP(A_1-A_2).$$
+
+The last term is positive semidefinite before subtraction, so the endpoint inequalities imply the same bound for every `lambda∈[mu,L]`.
+
+For two parameter states, write their gradient difference as the averaged symmetric Hessian times their parameter difference. Orthogonally diagonalize that Hessian. The simultaneous coordinate transformation on both state blocks commutes with `P tensor I`, so the augmented-state inequality splits into the scalar inequalities just proved. Applying it to each eigencoordinate proves contraction. The coordinate eigenbasis may change at the next step because the metric is the same isotropic block metric at every step. ∎
+
+Stability of each scalar endpoint matrix by itself is weaker than this checked common-metric condition. A numerical optimizer finding `P` is a proposal, not the certificate. For a two-by-two real symmetric matrix, PSD can be checked by nonnegative diagonal entries and determinant; positive definiteness of `P` needs positive diagonal and determinant. Exact rational bounds or outward-rounded interval checks are appropriate when claiming a machine-verified certificate. Ordinary floating-point eigenvalue tests should be labelled as numerical checks accompanying a real-arithmetic theorem.
+
+### Corollary T3a: proxy heavy-ball tube
+
+Let the proxy replace the current gradient by `G_a(yhat_t)`. If its state-radius is `r_t`, a valid update is
+
+$$r_{t+1}=\rho r_t+
+\eta\sqrt{P_{11}}\,\tfrac M2\|\widehat y_t-a_t\|^2.$$
+
+The parameter component is enclosed in the Euclidean ball of radius
+
+$$r_{x,t}=\sqrt{(P^{-1})_{11}}\,r_t.$$
+
+**Proof.** The gradient-model defect is injected only into the first state block. A vector `(v,0)` has `P tensor I` norm `sqrt(P11)||v||`. Combine this with Theorems T1 and T3. The parameter-projection bound is the Cauchy–Schwarz inequality in the metric and its dual: the squared operator norm of first-block projection is `(P^−1)11`. ∎
+
+This formulation admits only candidate momentum parameters for which the required metric certificate has actually been established. Failure to find one does not prove that a candidate is unstable; it means this particular proof cannot screen it and the procedure should refine or evaluate exactly.
+
+## 5. Sound nonlinear loss intervals without a full candidate run
+
+Let a final proxy parameter be `yhat`, its Euclidean tube radius be `r`, and choose a valid anchor `a`. Write `d=||yhat−a||`.
+
+### Theorem T4: a computable loss enclosure
+
+The true candidate endpoint `y` satisfies
+
+$$|f(y)-F_a(\widehat y)|\leq
+\tfrac M6d^3+
+\left(\|G_a(\widehat y)\|+\tfrac M2d^2\right)r+
+\tfrac L2r^2.$$
+
+
+--- Part 4 ---
+
+**Proof.** Theorem T1 bounds the function-model error at `yhat` by `Md^3/6` and gives `||g(yhat)||≤||G_a(yhat)||+Md^2/2`. The smoothness inequality bounds the additional absolute function difference between `y` and `yhat` by `||g(yhat)||r+Lr^2/2`. Add the two inequalities. ∎
+
+Useful additional bounds require only an anchor's function and gradient. Strong convexity gives the lower bound
+
+$$f(y)\geq f(a)-\frac{\|g(a)\|^2}{2\mu}
++\frac\mu2\left[\max\left(0,
+\left\|\widehat y-\left(a-\frac{g(a)}\mu\right)\right\|-r\right)\right]^2.$$
+
+Smoothness gives the upper bound
+
+$$f(y)\leq f(a)-\frac{\|g(a)\|^2}{2L}
++\frac L2\left(\left\|\widehat y-\left(a-\frac{g(a)}L\right)\right\|+r\right)^2.$$
+
+**Proof.** Complete the square in the global lower quadratic model with curvature `mu` and in the global upper quadratic model with curvature `L`. Their minimum/maximum squared distances over the enclosing ball are respectively `max(0,distance−r)^2` and `(distance+r)^2`. ∎
+
+Several valid lower bounds may be maximized and several valid upper bounds minimized. A certificate portfolio can therefore tighten an interval without trusting a fitted loss predictor. The cost of evaluating all certificate forms remains part of discovery overhead.
+
+## 6. Exact refresh and proxy refresh are different operations
+
+**Proxy gradient refresh.** Evaluating `g(yhat_t)` exactly makes the current proxy step an exact update from the proxy state. It removes that step's local model-defect term, but preserves the existing state uncertainty: `r_(t+1)≤rho r_t`. It does not establish `r_t=0`.
+
+**Exact state refresh.** To reset the radius to zero, start from a last exactly known candidate checkpoint and execute that candidate's actual dynamics, including every needed gradient and hidden-state update, up to the desired time. A gradient evaluated at a merely approximate state is not generally reusable as a gradient at the true state. Every exact replay call is charged. A different validated enclosure-contraction technique could also justify a smaller radius, but only if its theorem is actually implemented.
+
+**A new algorithm instead of replay.** Restarting the candidate at the proxy parameter without proving it equals the intended state changes the learning rule. Such a rule may be evaluated, but it cannot be described as exact counterfactual execution of the old candidate.
+
+A final selected learner can be executed from its actual initial state as an independent check. The theorem permits certified rejection of bad candidates before that expense. It does not permit declaring all proxy simulations to be observed exact learner runs.
+
+## 7. Safe rejection and winner selection
+
+Consider a finite set of candidate update programs, each with true deterministic horizon loss `F(a)`. Let the system maintain sound intervals `[ell_a,u_a]` and an incumbent upper bound `b` obtained from an actual evaluated candidate or a valid certificate.
+
+### Theorem T5: improvement screening and delta-optimal return
+
+For target improvement tolerance `delta≥0`, rejecting a candidate only when
+
+$$\ell_a\geq b-\delta$$
+
+
+--- Part 5 ---
+
+cannot discard a candidate certified to improve that incumbent by more than `delta`. Assume `b` is updated to the minimum valid upper bound whenever a candidate is evaluated or certified. If the process returns a candidate with true loss at most its final `b`, and every other candidate is evaluated or rejected by that rule, the returned loss is at most `delta` above the minimum loss in the candidate set.
+
+**Proof.** At rejection time the candidate's true loss is at least `ell_a≥b_time−delta`. Incumbent upper bounds can only decrease, so this is at least `b_final−delta`. Every retained/evaluated alternative is handled by the final incumbent choice or the same inequality. Thus the candidate-set optimum is at least `b_final−delta`, while the returned candidate's true loss is at most `b_final`. ∎
+
+At `delta=0`, this preserves the best loss value among the enumerated candidates; it need not preserve every tie or every old semantic output. This is objective-specific screening, unlike V3's stronger utility-agnostic first-arrival claim. For a sampled program pool, the result concerns that pool, not all computable learning algorithms.
+
+A best-first scheduler may refine the smallest current lower bound. It may stop when `b−min_a ell_a≤delta`. A heuristic can choose where to spend work, but every rejection and final certificate must remain sound independently of that heuristic.
+
+## 8. A certified nonlinear family feasible on CPU
+
+For regularized binary logistic loss
+
+$$f(w)=\frac1N\sum_i\left[\log(1+e^{x_i^Tw})-y_ix_i^Tw\right]
++\frac\lambda2\|w\|^2,\qquad\lambda>0,$$
+
+global valid constants include
+
+$$\mu=\lambda,\qquad
+L=\lambda+\frac{\|X\|_{op}^2}{4N},$$
+
+$$M\leq\frac{\|X\|_{op}^2}{6\sqrt3\,N}\max_i\|x_i\|.$$
+
+**Proof.** The second derivative of the scalar softplus lies in `[0,1/4]`, and the magnitude of its third derivative is at most `1/(6sqrt3)`. The Hessian is `lambda I+X^T D(w)X/N`. The stated smoothness bound follows directly. For a Hessian difference, each diagonal coefficient changes by at most `||x_i|| ||w−z||/(6sqrt3)`, and the operator norm of `X^T(D(w)−D(z))X` is at most `||X||_op^2||D(w)−D(z)||_op`. ∎
+
+One may replace the spectral-norm bound by a safe analytic upper bound. A sampled/rounded eigenvalue estimate is not automatically a rigorous upper bound; exact or interval arithmetic, conservative deterministic bounds, or an explicitly qualified real-arithmetic implementation are needed for a numerical certificate claim.
+
+For `N` much larger than `d`, a full gradient costs `O(Nd)` and a Hessian build costs `O(Nd^2)`, whereas a cached Hessian-vector product costs `O(d^2)`. Atlas acquisition can therefore be expensive initially and useful only after sufficient reuse. Independent validation must include that acquisition cost and the final real learner check.
+
+## 9. Cost accounting and bounded fallback
+
+For candidate `a`, let `q_a` be exact gradient calls used for refresh or exact fallback, and let `T−q_a` be proxy steps. A conceptual total cost is
+
+$$C_{atlas}+\sum_a\left(q_aC_g+(T-q_a)C_{proxy}
++C_{bounds,a}+C_{lookup,a}+C_{failed,a}\right)+C_{final\ verification}.$$
+
+
+--- Part 6 ---
+
+This expression must be adapted when a candidate exact-replays an already approximated segment, since the proxy work is then still spent in addition to replay. Hessian calls, function-only calls, training of an acquisition policy, all rejected certificate attempts, and objective-version cache checks are not free.
+
+There is no unconditional speedup. A simple bounded-overhead rule caps each candidate's proof/refinement work at `gamma` times a declared exact-run budget; if it cannot decide, it performs the exact run. Then work is bounded by `(1+gamma)` times those exact-run budgets plus the charged atlas cost, under that declared cost model. This is a fallback bound, not a claim of improved average speed.
+
+Strong controls should include direct exact search, inexpensive low-fidelity/early-stop search, a fixed linearized replay policy, the same rigorous Taylor tubes with a fixed acquisition policy, and the strongest practical structured optimizer available under the same oracle assumptions. If the adaptive inventor merely reproduces a conventional replay policy, the algorithmic novelty remains limited even when its query saving is real.
+
+## 10. Counterexamples and a possible invention mechanism
+
+A failed tube does not by itself indicate a bad learning rule. It can indicate an uninformative atlas region, a noncontractive candidate, a weak metric, a poor refresh schedule, or an invalid hypothesis about task smoothness. The system should distinguish these causes before revising the learner language.
+
+A meaningful proposed loop is: synthesize a candidate update and a validation procedure; propagate its typed counterfactual state; use certificate failures to select new exact anchors or refine its proof/refresh program; actually test whether those changes reduce the cost of discovering future useful candidates on fresh tasks. A learned atlas alone is additional data, not automatically RSI. A fixed Taylor compiler plus a parameter sweep is likewise not an improving inventor.
+
+Without a certified remainder/coverage assumption, finite anchor jets cannot exclude a smooth bump elsewhere that changes candidate rankings. With finite arbitrary smoothness but no stated quantitative bound, any predictor can be wrong away from its observed points. Even small average prediction error does not guarantee correctness at the optimizer-selected candidate. These are reasons to retain the tube, exact fallback, and independent final learner evaluation.
+
+No theorem here establishes a 10/10 breakthrough. The honest target is a new cost-adjusted invention procedure whose benefit survives strong fixed replay/certificate controls and transfers beyond the supplied update family. That empirical burden remains separate from the correctness of these established analytic tools.
+
+## 11. Executed finite proof checks
+
+The adjacent executable `theory_checks_v5.py` writes `theory_checks_v5.json`. Its recorded source SHA256 is `387f1597c24da58972474c8d858ed63e21bd31eb9b0a94bb6d903b1bf7aa1d09`. One executed run passed the following checks:
+
+
+--- Part 7 ---
+
+| Check | Count or result |
+|---|---:|
+| Exact rational endpoint metric certificates | 2 endpoints |
+| Nonlinear GD/HB state-tube checkpoints | 1,600 |
+| Nonlinear loss-interval containment checks | 4,800 |
+| Rotated-Hessian common-metric checks | 40 |
+| Abstract delta-safe winner selection checks | 400 |
+| Exact query at proxy preserves nonzero true-state error | 0.08 example |
+| Recorded wall time for these checks | 0.182019429 seconds |
+
+The metric is `P=diag(1,1/5)`, `rho^2=9/10`, `eta=9/5`, `beta=1/10`, over Hessian eigenvalues `[1/5,1]`. The two exact positive endpoint determinants are `1277/62500` and `77/2500`. Nonlinear checks use 40 generated regularized logistic objectives; they are finite numeric consistency checks, in addition to the symbolic proofs and exact rational metric certificate. The maximum measured state error divided by its certified radius was about `0.0511`, indicating conservative bounds on these checks. This ratio is not an optimizer speedup or a general tightness guarantee.
+
+These checks do not measure future invention efficiency, cross-family transfer, independent external verification, or competitive optimizer discovery. The wall time covers this theory-check script only. Performance claims require the separate full-cost benchmark and its fixed replay controls.
+
+## 12. Primary-source overlap and novelty boundary
+
+- Laurent Lessard, Benjamin Recht, and Andrew Packard, *Analysis and Design of Optimization Algorithms via Integral Quadratic Constraints*, [arXiv:1408.3595](https://arxiv.org/abs/1408.3595), related journal DOI [10.1137/15M1009597](https://doi.org/10.1137/15M1009597). The authors explicitly study semidefinite stability/rate certificates for gradient, heavy-ball, and related methods and use the framework to search for optimization algorithms. Accordingly, changing a quadratic proof metric to enable an optimizer is established control-based algorithm design, not by itself a novel RSI principle.
+- Benjamin Peherstorfer, Karen Willcox, and Max Gunzburger, *Survey of Multifidelity Methods in Uncertainty Propagation, Inference, and Optimization*, [arXiv:1806.10761](https://arxiv.org/abs/1806.10761), SIAM Review 2018, DOI [10.1137/16M1082469](https://doi.org/10.1137/16M1082469). The surveyed framework combines inexpensive models with high-fidelity evaluation in outer-loop optimization. Therefore, replacing some exact candidate runs with proxy replay and sound fallback belongs to an established broad methodology.
+
+These primary papers were directly checked during this research. The possible contribution of the present prototype must reside in an effective, reproducible, full-cost procedure for learning how to invent and certify useful successor learning rules, or in a new mathematical result about that procedure. The bounds above alone do not establish that contribution or absolute priority. This is a targeted overlap check, not an exhaustive literature-priority audit.

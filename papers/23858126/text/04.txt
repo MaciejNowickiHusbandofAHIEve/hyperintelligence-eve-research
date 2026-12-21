@@ -1,0 +1,373 @@
+Text from Qeirun_Boundary_Pair_Research/certificate_audit.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23858126
+https://maciejnowicki-hyperintelligence-eve.com/paper/23858126-qeirun-nale-boundary-pair-cell-probe-lower-bounds-for-random/
+
+
+--- Part 1 ---
+
+INDEPENDENT AUDIT: EXACT CERTIFICATE LOWER BOUND FOR THE BOUNDARY FAMILY
+Date: 31 October 2026
+Auditor: parallel mathematical review agent, /root/blink_theorem
+
+AUDIT CONCLUSION
+
+The certificate extension is sound under the exact definitions below. It yields
+an Omega(B) worst-case exact certificate lower bound for an O(B)-word encoding
+of the proposed run-length grammar family, with word size Theta(B).
+
+For the original binary string family, the argument directly applies to
+two-sided output certificates (certificates forcing either answer 0 or answer
+1). To obtain the same statement for the conventional one-sided notion of
+nondeterministic Boolean queries, replace every string T by T concatenated
+with its bitwise complement. This changes both length and run-length grammar
+size by only constant factors. Both boundary facts then have 1-certificates.
+
+The argument does NOT establish a bounded-error randomized lower bound and
+does NOT establish the corresponding Omega(log n) bound for ordinary SLGs.
+No claim of literature priority is made by this audit.
+
+
+1. INPUT FAMILY AND FIXED PARAMETERS
+
+Let B >= 1, U=2^B, and let the data vector be
+
+    a=(a_1,...,a_B) in {1,...,U}^B.
+
+There are exactly 2^(B^2) possible vectors. Set
+
+    K=2^(2B+3),
+    A_0=0^(K/2) 1^(K/2),
+    A_i=A_(i-1) 0^(a_i) A_(i-1),  1 <= i <= B.
+
+Let L(a)=|A_B| and N=2^(B+1) K=2^(3B+4). Append zeros to A_B to
+obtain the fixed-length string T_a of length N.
+
+The padding is positive: L(a)=2^B K + sum_i 2^(B-i) a_i, and the
+second term is strictly smaller than 2^(2B), whereas 2^B K is much larger.
+
+Under the standard RLSLG size convention, a rule X->Y^k has size one.
+One can use an A_0 rule of run-length size 2, B zero-run rules of size 1,
+B concatenation rules of size 3, one padding rule of size 1, and one
+root concatenation of size 2. Thus a supplied RLSLG has size at most 4B+5.
+All exponents fit a word of Theta(B) bits.
+
+The standard convention was checked in the primary ICALP 2026 paper:
+https://drops.dagstuhl.de/storage/00lipics/lipics-vol374-icalp2026/html/LIPIcs.ICALP.2026.86/LIPIcs.ICALP.2026.86.html
+Section 1.1, 'Beyond SLGs', explicitly says A->B^k has size one; Section 2
+defines RLSLG size as total run-length-encoded right-hand-side size.
+
+For a conventional one-sided nondeterministic lower bound, use instead
+
+    X_a=T_a || complement(T_a),  |X_a|=2N.
+
+Duplicating the grammar while exchanging terminal 0 and terminal 1 and
+adding one concatenation rule gives another O(B)-size RLSLG.
+
+
+2. COPY POSITIONS AND THRESHOLD WINDOWS
+
+For j in {0,...,2^B-1}, write b_i(j) for bit i-1 of j, and put
+
+    d_i = a_i + sum_(r<i) 2^(i-1-r) a_r,
+    F_a(j) = sum_i b_i(j) d_i.
+
+The j-th A_0 copy, numbered from zero, begins at
+
+    jK + F_a(j).
+
+This follows inductively from |A_i|=2|A_(i-1)|+a_i. The vector d is
+a known unit lower-triangular integer transform P of a: d=P a.
+
+Each d_i <= U 2^(i-1), and therefore
+
+    0 <= F_a(j) <= U(2^B-1) < 2^(2B)=K/8.
+
+For every z in {0,...,2^(2B)}, define the fixed, data-independent address
+
+    p(j,z)=jK+K/2+z.
+
+This address remains strictly inside the j-th A_0 copy for every data vector:
+its relative position is K/2+z-F_a(j), between 3K/8 and 5K/8, up to the
+irrelevant endpoint strictness. Consequently,
+
+    T_a[p(j,z)] = 1  iff  z >= F_a(j).
+
+
+--- Part 2 ---
+
+For j != 0, F_a(j)>=1. Its true boundary v=F_a(j) has both adjacent
+addresses p(j,v-1) and p(j,v) inside the stated query domain.
+
+The data family is injective as strings. Reading the threshold for
+j=2^(i-1) recovers d_i, and the invertible matrix P then recovers a.
+
+
+3. MEMORY ENCODING AND EXACT CERTIFICATES
+
+Fix B, S, and w. An encoding E maps every data vector a into S memory
+cells of w bits each. All input-dependent persistent metadata is included.
+Smaller representations may be padded to this common S. Advice depending
+only on fixed B, N, S, w, or on the common encoding scheme is harmless and
+can be known to both encoder and decoder. Input-dependent advice must be
+charged to memory.
+
+For an answer predicate Q(a,q) and data a, a certificate is a set C of
+cell addresses such that every data a' whose encoding agrees with E(a)
+on C has the same answer at q. Its size is |C|.
+
+A two-sided t-certificate scheme has such a certificate of size at most t
+for every a and q, for the correct answer whether it is 0 or 1.
+
+A one-sided 1-certificate scheme only requires certificates for queries
+whose correct answer is 1. The complement-augmented family X_a handles
+this standard one-sided notion.
+
+This semantic definition is at least as permissive as any sound exact
+nondeterministic cell-probe verifier reading t cells. It does not require
+the certificate or a verifier to be efficiently computable. A deterministic
+t-probe query trace is automatically a forcing certificate: all other
+encodings agreeing on its probed values cause the same adaptive trace and
+the same answer. Thus a certificate lower bound implies the deterministic
+probe lower bound.
+
+
+4. TWO BOUNDARY CERTIFICATES FORCE ONE FULL INTEGER VALUE
+
+Fix a nonzero j and let v=F_a(j).
+
+For T_a with two-sided certificates, take a certificate forcing
+
+    T[p(j,v-1)]=0
+
+and one forcing
+
+    T[p(j,v)]=1.
+
+Their union C_(a,j), of at most 2t cells, forces
+
+    F_(a')(j)>v-1 and F_(a')(j)<=v
+
+for every consistent a'. Because F_(a')(j) is an integer, it forces
+
+    F_(a')(j)=v.
+
+For X_a with one-sided certificates, both witnesses can be 1-certificates:
+
+    X_a[N+p(j,v-1)]=1  (the complementary half),
+    X_a[p(j,v)]=1      (the original half).
+
+Their union gives exactly the same two inequalities and therefore the
+same integer-value certificate of at most 2t cells.
+
+The boundary locations depend on a, but that causes no sampling or decoding
+problem. Sampling is analyzed for fixed a. The decoder below does not need
+the certificate locations or the true boundaries as advice.
+
+
+5. SAMPLING MANY VALUE CERTIFICATES
+
+Assume 4t<=k<=S and sample a uniformly random k-element set R of cells.
+For a fixed set C of c<=2t cells,
+
+    Pr[C subset R]
+      = product_(i=0)^(c-1) (k-i)/(S-i)
+      >= (k/(2S))^(2t).
+
+The inequality uses c<=2t<=k/2. It also holds for c=0.
+
+There are 2^B-1 nonzero j. Linearity of expectation implies that some sample
+R covers certificates for at least
+
+    M=(2^B-1) (k/(2S))^(2t)
+
+distinct nonzero j (with the integer count at least ceil(M)).
+
+The same R can be selected to have at least this many *forced* values in
+the semantic sense: a covered certificate makes that value constant across
+all encodings consistent with the sampled addresses and contents.
+
+
+6. RECOGNIZING FORCED VALUES WITHOUT QUERY SIMULATION OR ADVICE
+
+Given R and its sampled contents, define
+
+
+--- Part 3 ---
+
+A_R={a' in {1,...,2^B}^B : E(a') agrees with the sample}.
+
+This class is nonempty, since it contains the actual a. An information-
+theoretic decoder can enumerate all data vectors and their encodings,
+construct A_R, and identify every nonzero j for which F_(a')(j) is constant
+over A_R. Its common value is also determined by the sample.
+
+This can take enormous finite time. Compression/counting arguments place no
+efficiency requirement on this decoder. For a fixed finite B, even an
+arbitrary encoding map can be treated as a fixed finite object shared by
+the encoder and decoder.
+
+Every j whose value certificate was covered is included among these forced
+values. There are no false forced values: by definition all are correct
+for the actual a. This avoids the possible recognition ambiguity of a
+nondeterministic verifier altogether.
+
+
+7. FORCED SUBSET VECTORS HAVE LARGE LINEAR RANK
+
+Let V be the set of recovered binary vectors b(j) in {0,1}^B. If its rank
+over Q is r, there is a projection onto r coordinate positions that is
+injective on its linear span. Such a projection maps V into {0,1}^r.
+Therefore |V|<=2^r and
+
+    r >= log_2 |V| >= log_2 M
+      >= B-1-2t log_2(2S/k).
+
+The coefficient vectors b(j)^T P have exactly the same rank because P is
+invertible. The relevant equations are linear over the rationals/integers,
+not over GF(2); reducing integer subset sums modulo 2 would lose the
+information used by the proof.
+
+
+8. CANONICAL DECODING AND THE RESIDUAL ORIGINAL COORDINATES
+
+Define the fixed integer
+
+    r0=max(0, B-1-ceil(2t log_2(2S/k))).
+
+For a sample guaranteed by Section 5, there are at least r0 independent
+forced binary rows. From the sample alone, both encoder and decoder choose
+the same rows, for example by scanning j in increasing order and greedily
+keeping an independent row until r0 rows have been selected.
+
+Let U0 be their r0-by-B binary row matrix and put A=U0 P. Choose pivot
+columns J canonically so that the r0-by-r0 matrix A_J is invertible.
+The values of U0 P a are already known from the forced values.
+
+Transmit the ORIGINAL coordinates a_i for i outside J, in increasing order,
+using B bits for each a_i-1. Subtract their contributions from the known
+right-hand sides and solve the invertible system for the coordinates in J.
+Exact rational arithmetic is sufficient; valid encodings recover the
+actual integer data vector.
+
+No independent-row indices, pivot-column indices, certificate indices,
+or subset-sum values need to be transmitted: they are deterministic
+functions of the sampled addresses and contents.
+
+
+9. CODE LENGTH AND CONTRADICTION
+
+Transmit the k sampled addresses in sorted order and their cell contents,
+followed by the B-r0 residual original coordinates. With the common
+parameters known, the total fixed length is at most
+
+    L = k ceil(log_2 S) + k w + (B-r0) B.
+
+When r0>0,
+
+    B-r0 = 1+ceil(2t log_2(2S/k)).
+
+Suppose S<=C B and w<=c_w B, for fixed constants C,c_w, and pad to a fixed
+S if necessary. Choose k=floor(epsilon B), with epsilon>0 sufficiently
+small that epsilon*c_w<1/8 and k<=S. If t=o(B), then k>=4t eventually,
+S/k is bounded, r0=B-o(B), and
+
+    L <= epsilon*c_w B^2 + o(B^2) < B^2.
+
+
+--- Part 4 ---
+
+The encoding is injective: equal sampled addresses/contents determine the
+same consistency class, forced equations, independent rows, and pivots;
+equal residual coordinates then determine the same complete data vector.
+But there are 2^(B^2) data vectors and fewer than 2^(B^2) binary codewords
+of the stated smaller fixed length. Contradiction.
+
+This proves a quantitative Omega(B), not merely failure of one chosen
+o(B) sequence. Fix epsilon first, bound log_2(2S/k) by a constant L_C,
+and then choose a fixed delta>0 small enough that 4 delta B<=k and
+epsilon*c_w+2 delta L_C<1. For all sufficiently large B, t<delta B
+would give the same contradiction.
+
+Since log_2 N=3B+4 and the augmented length is 2N, the lower bound is
+Omega(log n) in both versions.
+
+
+10. WHAT EXACTLY FOLLOWS
+
+(a) Original family T_a:
+    O(B) words, w=Theta(B), require Omega(B) worst-case two-sided exact
+    output-certificate complexity; consequently Omega(B) deterministic
+    worst-case query probes.
+
+(b) Complement-augmented family X_a:
+    The same bound holds even for one-sided 1-certificates. This supports
+    an unambiguous exact nondeterministic Boolean-access statement.
+
+(c) Randomized preprocessing alone does not defeat the argument. For any
+    chosen exact representation per data vector, the same encoding lower
+    bound applies. The certificate condition is semantic.
+
+(d) No bounded-error randomized-query lower bound follows. Incorrect answers
+    invalidate forcing, and exhaustive boundary recognition can create
+    spurious values. Such an extension needs an additional argument.
+
+(e) The family has RLSLG size O(B). Ordinary SLG expansion of all arbitrary
+    exponents costs O(B^2) in the straightforward construction. The argument
+    therefore does not resolve the ordinary O(g)-word/o(log n) problem.
+
+(f) The lower bound concerns exact random access in a specified compressed
+    memory model. It does not imply that practical RAM can be made cheaper,
+    that compression never helps, or that every particular string in the
+    family needs B probes.
+
+
+11. SCOPE AND PROOF RISKS CHECKED
+
+Checked and found sound:
+  * all strings have the same supplied length and alphabet;
+  * true boundary queries stay inside their A_0 copies;
+  * j=0 is excluded, so v-1 is a valid threshold coordinate;
+  * all B^2 data bits are recoverable from the function family;
+  * adaptive deterministic traces are valid forcing certificates;
+  * data-dependent witness locations do not invalidate fixed-data sampling;
+  * forcing can be recognized without sending witnesses;
+  * rank is taken over Q and preserved by the triangular transform;
+  * original data coordinates, rather than potentially longer transformed
+    subset sums, are sent as residual information;
+  * all sample metadata is charged;
+  * the complement construction supplies two 1-certificates;
+  * a smaller fixed-length injective code gives the counting contradiction.
+
+Remaining external issue: a full priority search is needed before making a
+novelty claim. The lower-bound method uses classical cell sampling and
+linear-algebraic encoding; the claimed contribution would be this particular
+boundary/RLSLG construction and its exact consequence, if not already known.
+
+
+12. EQUIVALENT DIRECT COVERING PROOF
+
+
+--- Part 5 ---
+
+The same contradiction can be stated without an explicit decoder. Call a
+sampled address/content pattern good if it forces at least r0 independent
+linear forms. By the sampling argument, every data vector is consistent
+with at least one good pattern.
+
+There are at most binom(S,k) * 2^(kw) sampled patterns. The consistency
+class of a good pattern lies in an affine system of rank at least r0.
+Projection onto B-r0 nonpivot ORIGINAL coordinates is injective on that
+class, so its intersection with {1,...,U}^B has at most U^(B-r0) members.
+Counting the union of all good classes gives
+
+    2^(B^2) <= binom(S,k) * 2^(kw) * 2^((B-r0)B),
+
+or equivalently
+
+    r0 B <= kw + log_2 binom(S,k).
+
+With k=epsilon B, S=CB, w=Theta(B), and t=o(B), the left side is
+(1-o(1))B^2 while the right side is epsilon*c_w B^2+O(B), a contradiction
+for sufficiently small fixed epsilon. This is a sharper and shorter
+counting presentation of exactly the same certificate argument.

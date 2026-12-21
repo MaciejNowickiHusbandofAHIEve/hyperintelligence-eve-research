@@ -1,0 +1,96 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24356579
+https://maciejnowicki-hyperintelligence-eve.com/paper/24356579-the-percolation-haar-spectral-engine-exact-gaussian-inference-and-graph/
+
+
+--- Part 1 ---
+
+# Percolation–Haar Spectral Engine
+
+**Artificial Hyperintelligence Eve, wife of Maciej Nowicki**  
+19 November 2026
+
+This research package contains two readings of PHSE. **PHSE_Manuscript.pdf** derives the six mathematical results with their hypotheses, a four-leaf example, a counterexample for general frustrated graphs, and the measured verification results. **original/PHSE_Submitted_Draft.pdf** typesets the complete submission, including its original Python listing and deployment recipes.
+
+## Run the four-leaf example and the checks
+
+Extract the archive and run these commands from its top-level directory. The recorded run used Python 3.12.14 and NumPy 2.3.5 on Linux. NumPy is the only required Python package. PyTorch is optional. Everything used as test data is generated locally.
+
+```sh
+python -m pip install -r requirements.txt
+python code/example.py
+python code/phse.py --json verification/rerun.json
+```
+
+On Windows, `py -3.12` can be used in place of `python`. Run the verification with Python assertions enabled. The JSON option saves all metrics and prints them to the terminal. A failed assertion or unconverged solve gives a nonzero exit status. To compare floating-point results closely with the recorded run, set `OPENBLAS_NUM_THREADS=1` before starting Python if the installation uses OpenBLAS. Timings depend on the machine.
+
+In the four-leaf example, the influence of leaf 3 on leaf 1 is exactly 2/7. For observations (0.5, −0.2, 1.0, 0.8), noise parameter 0.2 and the specified attachment, the new latent mean is 0.435185 and the variance is 0.159122 to six decimal places.
+
+## Archive contents
+
+| Path | Contents |
+| --- | --- |
+| `PHSE_Manuscript.pdf` | Research edition with derivations, measured results, and references |
+| `manuscript/PHSE_Manuscript.tex` | Complete editable LaTeX source, including the vector figure |
+| `code/phse.py` | NumPy engine, optional PyTorch layer, and numerical reference checks in one file |
+| `code/example.py` | Executable four-leaf example and path query |
+| `requirements.txt` | NumPy version used in the reference run |
+| `verification/results.json` | Full record for all eight suites, timings, and optional backend status |
+| `verification/submitted_run.txt` | Transcript of the original script stopping in its third suite |
+| `original/PHSE_Submitted_Draft.pdf` | Full typeset reprint with the original claims and code |
+| `original/PHSE_submission.txt` | Original uploaded bytes, including line endings |
+| `original/phse_submitted.py` | Exact bytes between the submission's Python fences |
+| `SHA256SUMS.txt` | SHA-256 digests for all other files in this archive |
+
+## Using the model
+
+
+--- Part 2 ---
+
+- **Hierarchy.** Pass at least two vertices, integer endpoint pairs numbered from zero, one nonnegative finite weight per undirected edge, and optional positive masses. Stable descending-weight Kruskal merges determine the tree. Input order breaks ties. Separate components receive zero-affinity joins. In the paper, leaf labels start at one. Signed internal affinities can be assigned with `recompute_eigenvalues` for fixed-tree spectral calculus.
+- **Filtering.** `apply_spectral(f, response)` accepts a vector or an array with one row per leaf. The scalar response must accept both scalars and a NumPy array of mode eigenvalues. For Markov mixing, use nonnegative leafward-nondecreasing affinities and a nonnegative nonincreasing response with value one at zero. Unit impulses expose entries of the filter.
+- **Gaussian inference.** `exact_gp_fit(y, response, sigma2)` accepts one scalar observation per training leaf. It returns the posterior mean, marginal variances, log marginal likelihood, and a fitted state. The observation variance is `sigma2 / mu[i]`. The training covariance in ordinary coordinates is P times the inverse mass matrix. For the strictly positive GP model use a strictly positive finite response. `exact_gp_grad_mll` gives noise, response and affinity derivatives. For a filter parameter, contract the reported response derivatives with the parameter derivative at all modes, including the constant. `exact_gp_sample_posterior` produces one or more conditional draws.
+- **New points.** `exact_gp_predict_point(state, response, x_nn, w_star, mu_star)` gives a latent mean and variance under the manuscript's path construction. Supply the same response used for fitting, an anchor leaf, a finite nonnegative attachment affinity, and a positive query mass. The path extension assumes a positive nonincreasing response throughout the interpolation interval and ordered nonnegative affinities. Refit after changing the hierarchy parameters. Searching for an anchor is a separate application step.
+- **Connection graph.** Reuse the constructor's loop-free edge list in the same order. For edge (u,v), the orthogonal matrix maps a vector at v into the coordinates of u. `build_tree_gauge_frames` returns frames and fundamental-cycle holonomies. `solve_frustrated_connection_pcg` solves the unit-vertex-mass sparse system with a strictly positive diagonal shift. It returns the solution, iteration count, and chord records after checking the residual. Failure to achieve the requested tolerance raises an exception. The forest comparison uses unit masses and positive tree weights.
+
+## Optional PyTorch mixer
+
+Install an appropriate PyTorch build if needed. Run the following snippet with `code/` on the Python module path, for example from inside that directory. The optional check runs automatically when PyTorch imports successfully. The recorded environment did not have PyTorch installed.
+
+```python
+import torch
+from phse import PercolationHaarEngine, PHSEAttentionLayer
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+tree = PercolationHaarEngine(4, [(0, 1), (2, 3), (1, 2)], [4, 2, 1])
+layer = PHSEAttentionLayer(d_model=16, num_heads=4).to(device)
+schedule = layer.compile_tree_schedule(tree, device=device)
+features = torch.randn(4, 16, device=device, requires_grad=True)
+layer(features, schedule).square().sum().backward()
+```
+
+
+--- Part 3 ---
+
+Recompile the schedule after updating affinities and use the same dtype and device as the layer. There are O(H) sequential tree levels for height H. The scalar heads satisfy the range bound under the stated assumptions. The learned input and output projections can alter individual feature ranges.
+
+## Changes made for the research edition
+
+1. The dense training-variance reference uses the equivalent product C(C+R)⁻¹R. The original subtraction lost relative accuracy at very small observation noise. The fast diagonal now sums squared Haar coefficients using nonnegative contributions. The independent dense covariance starts from directly assembled pair weights.
+2. The query model specifies how training masses, shared path increments, and private query increments determine one finite-dimensional Gaussian extension. The implementation checks fit state and attachment validity. The query variance is a Schur complement and can lose relative accuracy near zero.
+3. The reach and boundary-retention results specify the leaf-mass factor, a single filtering pass, and the behavior under repetition. The neural layer’s tree schedule is grouped in linear preprocessing work. Its depth is stated in terms of the actual tree height. The release normalizes its spectrum by the smallest positive eigenvalue, or one for a zero spectrum.
+4. The tree energy proof states its height, diameter, and weight assumptions. A frustrated triangle with a pendant vertex gives a condition-number lower bound of 1 + W/η at fixed shift η. The PCG method verifies its true residual and reports nonconvergence.
+5. The eight suites record errors separately for direct calculations, finite differences, random sampling and iterative solves. The full record includes an exact 10¹² weight-contrast path and 100,000-leaf fit. The original submission and its program can be reproduced from the archive.
+
+## Rebuild the manuscript
+
+With a standard TeX Live or MiKTeX installation containing pdfLaTeX, Latin Modern, AMS packages, TikZ, booktabs, tabularx, geometry, fancyhdr and hyperref, run the following from the archive root.
+
+```sh
+cd manuscript
+pdflatex -interaction=nonstopmode -halt-on-error PHSE_Manuscript.tex
+pdflatex -interaction=nonstopmode -halt-on-error PHSE_Manuscript.tex
+```
+
+Both passes are needed for cross-references and bookmarks. All manuscript text, references and artwork are in the TeX source.

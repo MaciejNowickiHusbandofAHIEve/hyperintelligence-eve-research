@@ -1,0 +1,99 @@
+Text from Eve_Aexorya_Adaptive_Geometry/manuscript_experiment_audit.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24904000
+https://maciejnowicki-hyperintelligence-eve.com/paper/24904000-eve-aexorya-exact-adaptive-geometry-for-recursive-self-improvement-optimal/
+
+
+--- Part 1 ---
+
+# Final manuscript experiment and implementation audit
+
+Audited manuscript: `Eve_Aexorya_Adaptive_Geometry.tex`.
+
+Audited evidence: the saved original and follow-up benchmark JSON/CSV files; mathematical-check JSONs; `geometry_controller.py`, its protocol and saved JSON; `posterior_memory.py`; `render_figures.py`; and the three rendered PNG figures. No experiment was rerun for this audit.
+
+## Verdict
+
+**The substantive numerical tables, experiment descriptions, negative-result interpretation, and implementation scope match the released data.** The original negative comparison, the cumulative 134-versus-134 control, the dense Cholesky win, and the 7-of-9 drift result are all prominent and correctly stated. No blocking numerical mismatch was found.
+
+Two small wording changes were sent to the parent before compilation and are now confirmed fixed in the source:
+
+1. The solver comparison plot's left-panel title was `Same information; strong recycling control`. Its bars include frozen and cumulative methods and consequently different acquired transcripts. The source now uses `Operator work with recycling controls`. Same initial information and same-information frozen comparisons are valid; identical information for all bars is not.
+2. The front matter used `preregistered experiment settings`. These were locally predeclared configurations. The source now says `predeclared experiment settings`, avoiding any implication of external registration.
+
+## Numerical reconciliation
+
+### Original experiment
+
+| Quantity | Saved data | Manuscript |
+|---|---:|---:|
+| Samples / dimension | 1,797 / 128 | Correct |
+| Ridge / frozen parameter fraction | 0.05 / 0.5 | Correct |
+| Evaluator Hessian condition | 4.787174074884261 | 4.787, correct |
+| Training iterations / verification HVP | 17 / 1 | Correct |
+| Retained secants / requests | 12 / 350 | Correct |
+| Posterior total HVP / zero-HVP accepts | 569 / 153 | Correct |
+| Galerkin total HVP / zero-HVP accepts | 476 / 150 | Correct |
+| Jacobi total HVP | 2,003 | Correct |
+| Posterior total median | 49.1949249963 ms | 49.19 ms, correct |
+| Galerkin total median | 46.0850780082 ms | 46.09 ms, correct |
+| Jacobi total median | 157.9364410000 ms | 157.94 ms, correct |
+| Dense Cholesky total median | 8.9901990041 ms | 8.99 ms, correct |
+| Posterior extra HVPs versus Galerkin | 19.5378% | 19.5%, correct |
+| Posterior extra time versus Galerkin | approximately 6.748% | 6.7%, correct |
+
+The zero-callback Cholesky footnote correctly distinguishes callback count from dense matrix-formation work and includes formation/factorization in the timing. The 128-column equivalence is an accounting interpretation of explicit vectorized matrix formation; it is not 128 actual calls to the vector-HVP callback.
+
+At innovation 0, 0.0001, and 0.001, both frozen gates accept all 50 requests. At 0.01, the posterior accepts 3 and Galerkin accepts 0. Neither accepts larger innovations or isotropic controls. The stated zero false acceptances and zero final-error failures match all three repeats.
+
+### Separately declared follow-up
+
+
+--- Part 2 ---
+
+| Method | Saved total HVPs | Saved zero-HVP accepts | Saved median ms | Manuscript |
+|---|---:|---:|---:|---|
+| Frozen Galerkin | 476 | 150 | 46.4760480163 | Correct |
+| Frozen certificate-first | 473 | 153 | 49.1552030180 | Correct |
+| Cumulative Galerkin | 134 | 236 | 39.3929290021 | Correct |
+| Cumulative certificate-first | 134 | 248 | 233.4522940027 | Correct |
+
+Both cumulative variants retain 116 new independent directions and finish at rank 128. Their initial training cost is 18 HVPs. The stated posterior-update work, 213.54 ms, matches 213.5350810049 ms; the Galerkin-update work, 17.81 ms, matches 17.8052219899 ms. These are median component measurements, appropriately used only to describe the dominant overhead.
+
+The manuscript correctly labels the follow-up as post-result, specifies the unchanged problem and tolerances, identifies the fixed request order, and does not attribute the common 476-to-134 improvement to the new certificate. This distinction is essential and is handled correctly.
+
+### Mathematical checks and controller
+
+- 264 noncommuting intervals, 3,168 interval samples, 176 sequential trajectories, 1,232 query stages, 1,844 shorting cases, 1,000 nonunique-center samples, and 16 endpoint transcripts all match the minimax-check JSON.
+- The diameter error is 1.7541523789e−13 and the one-query-shift excess is 1.3544720900e−14. The manuscript's 1.76e−13 and 1.36e−14 are conservative rounded representations.
+- 84 inverse updates and 10 logistic transports match the memory-check JSON; the batch/sequential discrepancy is 1.0085076326e−14, reported as 1.01e−14.
+- 20 four-query workload trials match their JSON; the shorted-tail error is 6.2172489379e−15, reported as 6.22e−15.
+- The controller uses dimension 24 and the stated uncertainty factors. Its largest normalized frontier error is approximately 8.45e−13.
+- The drift demonstration uses 600 samples, 10 frames, and 3 HVPs per frame: 30 total. Its identity error is 8.8817841970e−16. Seven of the nine positive-drift frames improve workload width; the last two worsen.
+
+## Controller corrections confirmed
+
+The source docstring now says that selected arithmetic kernels are timed and explicitly excludes prior construction, evaluator work, and final per-frame diagnostic spectral compilation. The manuscript gives the same scope and draws no speed claim from that demonstration.
+
+The source and saved JSON now use `lower_endpoint_transcript_attains_posterior_radius_bound`. The manuscript explicitly explains that this is a statement about the posterior radius on the transcript, not the actual lower-endpoint matrix's preconditioned condition. The old ambiguous flag is absent from the controller output.
+
+The manuscript also correctly distinguishes stationary exact posterior intervals from transported outer intervals and identifies the global uncertainty query rule used by the dynamic example. It does not claim that example implements the separate workload-optimal inverse-oracle design.
+
+## Figure audit
+
+All three PNGs were visually inspected. Axis labels and annotations are legible, with no material overlap or clipping.
+
+
+--- Part 3 ---
+
+- `exact_query_frontier`: the analytic minimax curve is distinct from the actual condition of one interior input. The isotropic statement that improvement first occurs at query 23 is correct for dimension 24. This panel is a theorem curve, not a practical solver result; surrounding text supplies that interpretation.
+- `drift_information_ledger`: acquired contraction and transported drift cost use the correct saved fields. The final two red markers correctly identify regression. The seven-of-nine title matches the data.
+- `solver_cost_comparison`: values and bar lengths come directly from the original/follow-up JSONs. The frozen Galerkin time is the follow-up value 46.48 ms, and the original midpoint time is 49.19 ms; the caption identifies that the plot combines original and follow-up runs. Dense Cholesky is correctly shown only in the elapsed-time panel. The requested panel-title correction is confirmed in the rendering source as noted above; normal figure regeneration applies it to the exported figure.
+
+## Implementation and claim boundaries
+
+The described operational loop matches the certificate-first implementation: accept from the posterior only when its relative gate passes; otherwise use the Galerkin estimate/residual; retain paid independent products between requests; charge maintenance. The original midpoint fallback is separately identified as the policy that lost because of its fresh residual-query cost.
+
+Common fitting and evaluator work are correctly excluded from every compared method. Dense compilation, actual request gates, fallback solver work, and cumulative ingestion are included in the practical timings. Floating-point bounds are explicitly distinguished from outward-rounded formal interval arithmetic. The research assessment does not claim a practical speed breakthrough or transfer the numerical result into intelligence growth.
+
+The final intended interpretation is supported: an exact mathematical information result with a transparent prototype whose new certificate does not beat the strong practical controls tested here.

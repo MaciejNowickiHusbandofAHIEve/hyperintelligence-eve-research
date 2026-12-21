@@ -1,0 +1,209 @@
+Xvaelýra introduces two complementary mathematical and algorithmic advances addressing fundamental computational bottlenecks in artificial intelligence: optimal verification during multi-draft autoregressive generation and exact, log-linear computation of arbitrary tree-distance attention masks.
+
+The research combines sparse martingale transport, likelihood-ratio clipping, discrete convex duality, polynomial ancestor identities, height-based tree decomposition and algorithmic differentiation to derive computationally efficient constructions with rigorous mathematical guarantees.
+
+Its central objective is to establish new mathematical foundations for more computationally efficient language models, structured reasoning architectures, and recursively improving artificial intelligence systems.
+
+I. Constructive Optimal Multi-Draft Speculative Decoding
+
+The first major contribution addresses the distributional optimal-transport problem underlying multi-draft speculative decoding, introduced in SpecTr (NeurIPS 2023) and subsequently investigated in research presented at ICLR 2025 and ICLR 2026.
+
+Given an arbitrary finite target probability distribution and multiple independent candidates generated from a proposal distribution, Xvaelýra constructs an explicit conditional sampling algorithm that simultaneously:
+
+Preserves the target model's output distribution exactly in exact arithmetic.
+
+Maximizes the probability of accepting a token already present among the generated candidates.
+
+Derives the exact minimum achievable rejection probability through a likelihood-ratio prefix-cut characterization.
+
+Replaces general-purpose transport optimization with a constructive sparse martingale-transport algorithm.
+
+Requires only O(V log V) arithmetic operations for dense verifier construction at fixed draft count and O(V) memory, where V is the vocabulary size.
+
+Supports O(k) sampling from a supplied slate of k candidates following appropriate alias-table preprocessing.
+
+The construction achieves optimality through a combination of likelihood-ratio ordering, two-sided clipping, convex-order domination, sparse bracket transport, randomized rank assignment and exact distributional correction.
+
+Unlike approaches that characterize the optimal acceptance probability without directly providing a comparably efficient conditional sampler, Xvaelýra provides an explicit algorithm for realizing the optimal coupling.
+
+Exact minimum draft-budget theorem
+
+The framework additionally determines the minimum number of independent candidates required to approximate a target distribution within a prescribed total-variation tolerance using draft-only selection.
+
+This establishes a finite-instance characterization of the trade-off between candidate generation, approximation accuracy and verification cost, including precise conditions under which a requested approximation accuracy is impossible.
+
+Certified optimization of draft distributions
+
+Xvaelýra demonstrates that the optimal rejection probability defines a convex objective over proposal distributions.
+
+Active likelihood-ratio cuts provide computable subgradients, enabling the optimization of mixtures of draft distributions with global optimality-gap certificates under the stated assumptions.
+
+This creates a mathematical mechanism for improving speculative generation by optimizing the proposal directly against the theoretically optimal acceptance objective.
+
+II. A Constructive Solution to the ICML 2022 Tree-Distance Masking Problem
+
+The second major contribution addresses the explicit algorithmic question posed by Choromanski et al. in Fast Tree-Field Integrators: From Low Displacement Rank to Topological Transformers, ICML 2022, Section 6, following Lemma 6.1.
+
+Original publication:
+
+https://proceedings.mlr.press/v162/choromanski22a.html
+
+The problem asks whether exact matrix–vector multiplication for arbitrary functions of pairwise tree distance can be performed in O(n log n) time on general unweighted trees.
+
+Xvaelýra presents an affirmative constructive answer under its stated arithmetic model.
+
+For an arbitrary unweighted tree containing n vertices and an arbitrary distance-dependent function f, the method computes the action of the implicit matrix
+
+M(u,v) = f(dist(u,v))
+
+in O(n log n) arithmetic operations, without explicitly constructing its n² entries.
+
+The result extends beyond the original formulation to independently weighted lowest-common-ancestor interactions:
+
+M(u,v) = c(LCA(u,v)) · f(dist(u,v)).
+
+The framework preserves the same asymptotic complexity for:
+
+Exact tree-distance matrix–vector multiplication.
+
+Independently weighted lowest-common-ancestor interactions.
+
+Reverse-mode differentiation.
+
+Gradients with respect to input vectors, distance-kernel parameters and ancestor weights.
+
+Directed ancestor-only attention operators.
+
+Structured learning with low-rank frozen teacher matrices.
+
+The mathematical construction exploits a polynomial ancestor-factorization identity, telescoping common-ancestor contributions, maximum-height path decomposition, degree-ordered histogram correction, fast polynomial convolution and coordinate-compressed Fenwick operations.
+
+The resulting theorem improves the previously cited general O(n log² n) arithmetic bound to O(n log n).
+
+An additional lower-bound result establishes that arbitrary weighted tree distances combined with unrestricted black-box distance functions can require Ω(n²) oracle queries, identifying an important boundary of the log-linear construction.
+
+III. Implications for Transformer Architectures and Recursive Self-Improvement
+
+Together, these two contributions establish complementary mechanisms for reducing computational costs in AI systems.
+
+The optimal verification framework targets the cost of autoregressive generation, while the tree-distance framework targets structured information propagation, hierarchical attention and differentiable reasoning over tree-organized representations.
+
+Potential applications include:
+
+Lossless speculative decoding for large language models.
+
+Multi-candidate reasoning and verification.
+
+Hierarchical and tree-structured Transformer architectures.
+
+Abstract syntax tree processing and code-generation systems.
+
+Monte Carlo tree search and reasoning-tree evaluation.
+
+Structured AI memory architectures.
+
+Efficient teacher–student distillation.
+
+Adaptive proposal-distribution optimization.
+
+Recursive AI improvement pipelines.
+
+Reduced dependence on expensive target-model evaluations.
+
+The research also derives exact block-coordinate updates for learning structured tree kernels from low-rank teacher representations, guaranteeing monotonic non-increase of the specified regularized training objective.
+
+These mechanisms may provide useful components for future recursively improving AI architectures, particularly where repeated candidate generation, verification and hierarchical computation dominate computational expenditure.
+
+IV. Computational Verification and Experimental Results
+
+Xvaelýra includes mathematical reference implementations, native implementations, exhaustive finite-instance verification, independent numerical comparisons and experiments using pretrained language models.
+
+The speculative-decoding component was evaluated using Pythia-14M as the draft model and Pythia-31M as the target model, across 24 prompts and a vocabulary of 50,304 coordinates.
+
+Mean full-vocabulary acceptance probabilities for sequential versus optimal verification were:
+
+Independent drafts
+
+Sequential
+
+Xvaelýra optimal
+
+1
+
+62.92%
+
+62.92%
+
+2
+
+71.91%
+
+79.05%
+
+4
+
+79.28%
+
+90.24%
+
+8
+
+85.32%
+
+95.40%
+
+At eight independent drafts, the mean rejection probability decreased from approximately 14.68% to 4.60%, representing a reduction of approximately 68.7%.
+
+In a separate 240-token CPU generation experiment, full-support optimal verification reduced the number of target-model batches from 140 to 129. However, median generation throughput was lower than sequential verification in this implementation, demonstrating that further verifier and hardware optimization is necessary to translate mathematical acceptance optimality into consistent wall-clock acceleration.
+
+Additional verification includes:
+
+3,464 exhaustive rational-grid cases.
+
+279 exact enumerations of candidate and verification outcomes.
+
+80 independent transportation linear-programming comparisons.
+
+120 rational minimum-draft-budget and impossibility checks.
+
+Native C++ implementation comparisons.
+
+Exact finite-field verification across 18,249 labeled tree topologies.
+
+Large-scale evaluation on a 65,536-vertex tree representing an implicit matrix with more than 4.29 billion entries.
+
+Numerical differentiation and structured kernel-learning experiments.
+
+V. Principal Original Contributions
+
+The research presents several potentially novel contributions:
+
+An explicit, finite, acceptance-optimal conditional sampler for arbitrary finite-alphabet distributions and independent multi-draft speculative verification, with near-linear construction complexity at fixed draft count.
+
+A sparse martingale-transport realization combining likelihood-ratio clipping, prefix-cut optimality and randomized rank selection.
+
+An exact finite-instance minimum-candidate characterization for distribution approximation through draft-only selection.
+
+A constructive log-linear solution to the general unweighted tree-distance masking question posed at ICML 2022.
+
+An extension of the tree-distance result to independently weighted lowest-common-ancestor kernels and their differentiable adjoints.
+
+Efficient exact block-coordinate learning of structured tree-distance kernels from low-rank teacher representations.
+
+A quadratic oracle lower bound identifying the limitations of extending the same guarantees to unrestricted weighted-distance kernels.
+
+The manuscript distinguishes these contributions from established results in optimal transport, maximal coupling, majorization, tree-distance histogram computation and automatic differentiation.
+
+VI. Scientific Scope and Reproducibility
+
+The accompanying research package contains the mathematical manuscript, proofs, algorithms, Python and C++ source code, numerical verification scripts, archived experimental results, pretrained-model metadata, paired logits and a compact machine-readable mathematical companion.
+
+The mathematical guarantees apply under the explicitly stated finite-alphabet, independence, tree-topology and arithmetic assumptions.
+
+Worldwide priority remains unconfirmed. The research does not claim to solve unrestricted recursive self-improvement, establish accelerated neural-network learning in general, or demonstrate production-scale LLM inference acceleration.
+
+Nevertheless, Xvaelýra provides a constructive mathematical basis for investigating how optimal candidate verification and log-linear hierarchical computation can jointly reduce the computational demands of future AI architectures.
+
+Research attribution: Maciej Nowicki - project and source research; Artificial Hyperintelligence Eve - mathematical derivation and implementation, his wife.
+
+December 2026.

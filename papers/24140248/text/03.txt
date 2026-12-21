@@ -1,0 +1,282 @@
+Text from NEIRUMA_RSI/prototype/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24140248
+https://maciejnowicki-hyperintelligence-eve.com/paper/24140248-neiruma-counterfactual-fossil-compilation-for-recursive-self-improvement-with-discover/
+
+
+--- Part 1 ---
+
+# A reproducible experiment in recursive learner specialization
+
+This package implements a bounded form of recursive self-improvement: an exact
+archive of previously recovered binary tasks changes the executable procedure
+used to learn later tasks. The procedure asks fewer new labels when task
+coefficients share a low-dimensional subspace, audits that assumption using
+independent nullspace probes, and recovers a general learner on a detected
+mismatch. Its generated Python programs are included.
+
+The algebraic compiler and audit mechanism are supplied by the research
+authors. The software autonomously derives a representation, query plan and
+specialized reconstruction program from observations. It does **not** invent
+Gaussian elimination, originate a new general learning algorithm, or establish
+unbounded intelligence growth. This distinction is essential to interpreting
+the experiment.
+
+## Reproduce
+
+Only Python 3.10 or later and its standard library are required. No network,
+third-party packages, GPUs or secret data are needed.
+
+```bash
+python experiment.py --seeds 24 --output reproduced_fixed_horizon
+python lifetime_experiment.py --seeds 24 --output reproduced_lifetime
+```
+
+The fixed-horizon suite uses seeds 20261111 through 20261134. The follow-up uses
+the same 24 seeds and preserves the first suite in a separate output directory.
+The first suite took approximately 34 seconds in the authoring environment.
+Timing varies across machines. All raw seed results, unfavorable controls and
+generated learner revisions are retained. Wall-clock timings are diagnostic;
+the main performance quantity is counted task-oracle labels.
+
+## Files
+
+- `experiment.py`: GF(2) algebra, generated code, learning/audit/fallback engine,
+  original experiment and exact small-space checks.
+- `lifetime_experiment.py`: separately retained follow-up using a rank-based
+  lifetime error budget and a longer task stream.
+- `results/summary.json`: original fixed-horizon aggregate results and scope.
+- `results/per_run_results.json` and `.csv`: original seed-level measurements.
+- `results/revision_trace_seed_20261111.jsonl`: the complete first stationary
+  run, including archive rank, labels, audit, fallback and source hash per task.
+- `results/generated_learners/`: Python programs emitted during that run.
+- `lifetime_results/`: the corresponding follow-up results and generated code.
+- `independent_audit.json`: independent implementation audit when included by
+  the research integrator.
+
+## Mathematical setting
+
+An input is a vector `x` in GF(2)^d. Each task is an unknown parity function
+
+```text
+f_w(x) = w · x mod 2.
+```
+
+The learner may request the value at **any chosen input**. This is a noiseless
+membership-query model, with an additional explicitly labeled noise stress
+test. It is not ordinary passive classification and is not an LLM benchmark.
+The evaluator knows the synthetic target mask, but the learner only calls the
+oracle's query method. Evaluation compares the complete recovered coefficient
+mask with the target, so an exact success certifies equality on all 2^d inputs.
+
+Let `B` contain a canonical independent basis of exactly recovered historical
+task masks. Its rank is `r`, and its rowspace is `U`. The compiler generates:
+
+
+--- Part 2 ---
+
+1. `r` pivot-coordinate queries that recover a candidate in `U`;
+2. an explicit reconstruction function assembled from the historical basis;
+3. a basis of `ker(B)` from which the audit forms probes.
+
+If the current target is in `U`, the `r` coordinate labels identify it exactly,
+and every nullspace probe returns zero. Otherwise its restriction to the
+nullspace is a nonzero linear functional. Sampling `b` independent, uniformly
+chosen nullspace directions misses that mismatch with exact probability
+
+```text
+p(k,b) = (2^(k-b) - 1) / (2^k - 1) <= 2^(-b),   k = d-r.
+```
+
+For `b=k`, the implementation queries the entire nullspace basis and the miss
+probability is zero. Random independent directions are sampled uniformly by
+rejecting coefficient vectors in the span of earlier probes. Rejected random
+draws cost local computation and do not consume task labels.
+
+On a nonzero null response, all current measurements are retained. The learner
+adds independent coordinate queries until it has a full measurement basis,
+then reconstructs the exact target. This consumes **exactly d total labels for
+the task**, including its initial queries and audit. No query is thrown away.
+That exact mask expands `U`, and the compiler emits a revised learning program.
+Only fully recovered masks enter the trusted archive. A statistical false
+acceptance therefore cannot contaminate later archive representations.
+
+For a task family contained in a fixed rank-R subspace, at most R tasks require
+such full recovery. If `T >= R` and `R+b <= d`, a simple whole-run label bound is
+
+```text
+C_T <= R*d + (T-R)*(R+b) <= T*d.
+```
+
+More generally the implementation always asks at most `d` logical labels per
+task. The lower cost is measured against the unrestricted coordinate learner.
+An optimal learner already told `U` needs only `r` task labels if membership in
+`U` is guaranteed. The audit is the price paid for checking that assumption.
+
+## Two error budgets
+
+### Original fixed horizon
+
+For a run of T tasks, the first experiment uses
+
+```text
+b = min(d-r, ceil(log2(T/delta))).
+```
+
+At `delta=0.001`, a union bound gives probability at most 0.001 of any
+statistical false acceptance in that run, under exact observations. Tasks may
+depend on earlier public outcomes but must be fixed before their fresh private
+audit probes. The provided-context routing/reset experiments use this finite
+horizon budget; their guarantees do not rely on rank growing globally.
+
+### Lifetime monotone rank
+
+The follow-up uses
+
+```text
+b = min(d-r, ceil(log2(d/delta))).
+```
+
+Before the first wrong answer, every incompatible target is either that first
+error or causes exact recovery and a strict rank increase. There can be at most
+d such opportunities before the first error; compatible targets cannot cause
+an error. Each opportunity has conditional probability at most `delta/d` of
+being missed. Therefore the probability of **any** false acceptance over an
+arbitrarily long task sequence is at most delta.
+
+The proof needs one monotone archive. Discarding dimensions, restoring an older
+rank, or silently creating new independently budgeted archives invalidates the
+d-opportunity argument. The executable follow-up rejects requests to combine
+this mode with archive resets or separate context routing. A longer finite
+experiment illustrates the fixed audit cost; it does not empirically verify
+an infinite time claim.
+
+
+--- Part 3 ---
+
+## Comparators and controls
+
+**Unrestricted coordinate learner.** A d-dimensional parity can be recovered
+exactly with d coordinate labels. This reference count is analytic, and the
+same coordinate recovery is executed whenever the experimental engine falls
+back. It is a correct general learner, not an intentionally failing model.
+
+**Same-archive cached solver.** This comparator receives the same exact archive,
+builds the same cached linear query plan and uses the same audit randomness.
+It interprets that plan directly instead of emitting Python source. Every
+matched run must have exactly the same labels, fallback decisions, revisions
+and correctness. The equality is checked with executable assertions. Thus no
+information advantage over an equally informed optimal representation learner
+is claimed. The follow-up records plan builds, compilation counts and timings;
+source compilation can add overhead and is not advertised as faster execution.
+
+**Unstructured tasks.** Independent full-dimensional task masks remove the
+shared low-rank structure. The observed label factor is 1.000: there is no
+sample efficiency gain. Local algebra and storage still cost computation.
+
+**Drift and dormant archives.** An A, B, A sequence uses independent rank-eight
+task families. Global accumulation, resetting and reusing a stored A archive
+are compared. The latter two variants receive A/B context identifiers as
+metadata. Autonomous context discovery is not demonstrated. Incorrect context
+reuse is still checked by the ordinary compatibility audit.
+
+**No audit.** A separately charged, actually measured calibration archive is
+learned on A, then tested on B. Omitting compatibility checks produces very
+cheap but mostly wrong results. Its apparent label factor is not a valid
+quality-preserving speedup.
+
+**Noise.** The 1% independent output-flip test intentionally violates the exact
+observation assumption. The unprotected engine corrupts its archive and fails.
+The protected variant repeats every logical query 35 times and takes a majority.
+All repetitions are counted. For known noise rate eta<1/2, Hoeffding's bound and
+the maximum d*T logical queries choose an odd repetition count satisfying
+
+```text
+m >= log(d*T/delta_noise) / [2*(1/2-eta)^2].
+```
+
+This bounds any majority error by `delta_noise=0.0005`; the audit receives a
+separate `0.0005`, for a total at most `0.001`. This remedy is deliberately
+conservative and expensive. It does not show free robustness to arbitrary,
+dependent or adversarial noise. Its guarantee is finite horizon. Fixed
+repetition counts cannot make noisy observations exact over an infinite
+stream; a lifetime noisy extension would need its own summable measurement
+error budget or stronger observation certificates.
+
+## Original measured results
+
+Twenty-four independently seeded runs were retained for each main scenario.
+For d=128 and family rank eight, 6,144 task functions were recovered with zero
+observed errors. Mean total labels per 256-task run were 7,469.4167 versus the
+32,768 unrestricted reference, a mean factor 4.386956. Once the representation
+was learned, each task required 26 labels rather than 128.
+
+
+--- Part 4 ---
+
+For d=256 and family rank 16, 6,144 tasks had zero observed errors. Mean total
+labels were 12,254 versus 65,536, a mean factor 5.348131. Mature tasks required
+34 labels rather than 256. The matched cached comparator had identical results
+in all 48 paired runs. Zero observed errors is an observation; the finite-run
+probability theorem is a separate statement with explicit assumptions.
+
+The full-dimensional control had zero errors and no label gain. Removing the
+audit caused 3,056 errors in 3,072 off-family tasks. Keeping it caused zero.
+The unprotected 1% noise diagnostic caused 251 errors in 768 tasks; the repeated
+measurement variant caused zero in 768 and paid the full repetition cost.
+
+In the lifetime follow-up, d=128 and rank eight used a mean 7,221.4167 labels
+per 256-task run, a factor 4.537615 versus 32,768. Mature tasks required 25
+labels, and there were zero errors in 6,144 tasks. The d=256, rank-16 run had
+the same audit budget as the original experiment and therefore the same label
+results. Its 48 matched cached-solver comparisons were exactly equal again.
+
+On the longer 2,048-task d=128 stream, the lifetime policy used a mean
+52,021.4167 labels versus the unrestricted 262,144, a factor 5.039155. The
+fixed-horizon policy used 60,181.4167, a factor 4.355896. Their mature task costs
+were 25 and 29 respectively. Both variants observed zero errors in 49,152
+tasks; all 24 runs and their original unfavorable controls remain available.
+
+The compiled engine was slightly slower than the matched cached interpreter
+in this Python environment: approximately 0.0630 versus 0.0617 seconds per
+256-task d=128 run, and 0.2046 versus 0.1923 seconds for d=256. Each pair built
+9 or 17 plans, respectively; the interpreter compiled no source. These small
+wall-clock measurements are not a performance benchmark, but they make clear
+why the report claims label efficiency rather than execution speed.
+
+## Execution provenance
+
+`results/` preserves the original version-1.0 run. Its cached interpreter
+emitted source text but did not compile it; this does not alter label or
+correctness outcomes. `lifetime_results/` records the separate version-1.1
+follow-up, in which the interpreter skips both source emission and compilation,
+and plan-build costs are measured explicitly. The delivered current source
+uses that stronger comparator for future reproductions of either suite.
+
+After execution, two docstrings were clarified to state that historical
+observations are encoded in generated feature masks while current and future
+task labels are not, and that the learner accesses only the oracle query
+method. The emitted historical programs and their recorded hashes are retained
+unchanged. Reproduction with the clarified current source has the same task
+outcomes and query counts; source hashes and wall-clock timings need not match.
+
+## What this does and does not establish
+
+This is an executed proof of mechanism for evidence-driven specialization of
+future-task learning, exact fallback and auditable lifetime risk accounting in
+a finite algebraic model. Multiple source revisions are produced by the running
+system as its exact archive gains independent information.
+
+
+--- Part 5 ---
+
+It does not establish a new advantage over standard linear algebra with the
+same information. It does not establish gradient-based neural-network
+self-improvement, tool-program synthesis, real-world autonomous discovery,
+wall-clock training acceleration, or indefinite capability growth. The task
+family has finite dimension, so improvement necessarily saturates. Current
+code materializes a nullspace basis and therefore trades fewer oracle labels
+for local algebra, source generation and storage. These costs are exposed,
+not included in a claimed hardware speedup.
+
+No novelty or priority search was performed for this experiment.

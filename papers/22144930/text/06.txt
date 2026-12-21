@@ -1,0 +1,88 @@
+Text from binary_sgp_np_complete_v0.9.0/docs/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22144930
+https://maciejnowicki-hyperintelligence-eve.com/paper/22144930-binary-smallest-grammar-is-np-complete-an-affine-amplification-and/
+
+
+--- Part 1 ---
+
+# Reproducibility guide
+
+## Scope
+
+The software verifies finite, implementation-sensitive claims and searches for small counterexamples. It does not replace the infinite mathematical proofs in the manuscript.
+
+## Supported environment
+
+Tested in the release environment with:
+
+```text
+CPython 3.13.5
+GCC/G++ with C++17 support
+TeX Live / pdfTeX
+Linux x86_64
+```
+
+The Python verification programs use only the standard library. No random seeds, floating-point arithmetic, network access, or external solver is used.
+
+## Run all checks
+
+From the repository root:
+
+```bash
+./code/run_all.sh
+```
+
+The script:
+
+1. compiles Python files;
+2. runs the core Python checker;
+3. compiles the independent C++17 checker with warnings enabled;
+4. runs the C++ checker;
+5. runs the exact small-instance optimizer;
+6. runs the recent-preprint audit;
+7. compares outputs with the checked-in expected logs.
+
+Generated logs are written to `qa/logs/`.
+
+## Individual checks
+
+```bash
+python3 code/verify_core.py
+python3 code/verify_exact_small.py
+python3 code/audit_recent_preprint.py
+
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+    code/verify_core_independent.cpp -o /tmp/verify_core_independent
+/tmp/verify_core_independent
+```
+
+## Exact optimizer methodology
+
+For total-RHS size, any useful secondary nonterminal in a minimum grammar expands to a repeated proper substring. The checker enumerates subsets of those candidate expansions and computes minimum tokenizations of the target and selected nonterminals.
+
+For free-terminal joins, every useful gate expansion is a substring of the target. The checker performs an exact breadth-first search over sets of constructible substrings, using bit-mask split requirements.
+
+The exhaustive test covers every cut pattern of every ternary word of length at most seven and retains exactly the factorizations satisfying the manuscript's two-separation definition.
+
+## Build the manuscript
+
+```bash
+./code/build_paper.sh
+```
+
+This performs clean multi-pass compilation and writes:
+
+```text
+paper/binary_sgp_np_complete.pdf
+```
+
+## Integrity
+
+After a release archive is created, verify:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+The checksum manifest excludes itself and generated build directories.

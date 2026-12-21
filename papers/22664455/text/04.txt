@@ -1,0 +1,119 @@
+Text from simple-maze-subset-gathering-hardness/legacy/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22664455
+https://maciejnowicki-hyperintelligence-eve.com/paper/22664455-subset-gathering-in-simple-mazes-is-polynomial-time-solvable-if/
+
+
+--- Part 1 ---
+
+# Reproduction and implementation guide
+
+## Environment and preservation
+
+The core solvers and certificate checkers use Python 3.10+ and its standard library. Packaging-time checks ran with Python 3.12.13. Matplotlib is optional and needed only to regenerate the five mathematical illustrations. The original uploaded image is source material, not a generated scientific figure.
+
+Extract the full archive before running it. From the extracted `eve_complete_research` directory:
+
+```bash
+python3 verify_package.py
+python3 verify_certificates.py
+```
+
+These two commands read the preserved corpus and print JSON; they do not rewrite original research files. The certificate runner disables bytecode writes. Do **not** use Python's `-O` option or `PYTHONOPTIMIZE`, because the original checks use assertions. The packaging-time report is [verification/certificate_checks.json](verification/certificate_checks.json).
+
+Some original scripts write results to fixed filenames. To reproduce full experiments without modifying the preserved evidence, copy `research/` to a separate working directory and run the commands below there. Typical shell workflow:
+
+```bash
+cp -R research research_working_copy
+cd research_working_copy
+```
+
+## Finite certificate checks
+
+The package runner calls the original checker functions directly, avoiding their command-line output-file writes. It checks the original 28-cell certificate separately in coordinate space, the 47-cell certificate, the explicit paired-family certificate, the ROBDD proof object, the canonical 76-cell certificate, the 37-cell greedy certificate, the 77-cell certificate, and both saved full-gathering shape words. Shape replay uses the saved exact geometry and words; it does not recompile a BDD or regenerate a figure.
+
+Several original command-line checks are also directly usable in the working copy:
+
+```bash
+python3 eve_hsin_barrier_check.py
+python3 eve_orbifils_certificate_check.py
+python3 eve_stellar_counterexample_check.py
+python3 eve_greedy_obstruction.py
+python3 eve_four_obstruction_check.py
+```
+
+The last two write validation reports. Adding `--build` to the stellar, greedy, or four-obstruction checker reconstructs its certificate using its documented saved inputs. Inspect the source before changing parameters or output names.
+
+## Full recorded experimental workflows
+
+These commands can take substantially longer than the finite checks. They run new experiments and may rewrite recorded filenames in the working copy. Exact wall times vary with the machine and Python version.
+
+
+--- Part 2 ---
+
+| Stage | Commands | What they reproduce |
+|---|---|---|
+| Initial geometry/BFS | `python3 tilt_research.py --trials 2500 --output tilt_results.json` | Fixed-seed random geometry, subset searches, arbitrary positions, 28-cell certificate. |
+| Direct antichain | `python3 eve_hsin_solver.py --mazes 300 --queries 100` | Direct physical winning-set compilation and BFS comparisons. |
+| Four-phase solver | `python3 eve_hsin_phase.py --mazes 300 --queries 100` | Phase compilation, representative checks, physical queries. |
+| Matched timing | `python3 eve_hsin_checks.py` | 47-cell certificate and repeated matched benchmark. |
+| Exponential family | `python3 eve_hsin_barrier.py --max-m 10 --compile-through 5` | Geometric family, designated subsets/transversals, limited antichain compilation. |
+| ROBDD random tests | `python3 eve_orbifils.py --mazes 80 --queries 60` | Random exact predicate and physical-query comparisons. |
+| ROBDD certificates/order | `python3 eve_orbifils_verify.py` | Certificate export/check, variable-order counts, saturated family checks. |
+| ROBDD comparison | `python3 eve_orbifils_compare.py` | Preserved compiler-variant family comparison. |
+| Stellar correctness | `python3 eve_stellar_drifts_verify.py` | Physical BFS, phase equivalence, acceleration, hearts, word bounds. |
+| Stellar family probes | `python3 eve_stellar_drifts.py` and `python3 eve_stellar_benchmarks.py` | Stepwise/accelerated/separate-heart caps and designated-family validation. |
+| Latest exact solver | `python3 eve_command_languages_verify.py` | Physical, target, pair, path-language, and dominance checks. |
+| Latest larger queries | `python3 eve_command_languages_benchmark.py` | Six designated queries each at m = 8, 12, 16, 24. |
+
+Searches used to discover examples are preserved in `eve_stellar_pair_probe.py`, `eve_forced_cascade_probe.py`, and `eve_triple_helly_probe.py`. These searches are unnecessary for verifying the supplied explicit certificates. Older exploratory JSON files without a standalone search program remain preserved as observations; this guide does not invent missing generators.
+
+## Using the latest solver
+
+Run from the working copy so local imports resolve:
+
+```python
+from eve_command_languages import QuerySolver
+from eve_greedy_obstruction import geometry
+
+solver = QuerySolver(geometry())
+print(solver.solve([(0, -3), (5, 2)]))  # positive; includes a command word
+print(solver.solve([(0, -3), (8, 3)]))  # negative
+```
+
+The public query must be nonempty and use cells of the supplied maze. The solver is exact when it finishes. It is not promised to return a shortest word.
+
+| Reported status | Meaning |
+|---|---|
+| `positive` | A gathering word was obtained; replay it on the original physical cells. |
+| `negative` | All relevant searches completed negatively, or an exact necessary condition rejected every candidate. |
+| `unknown` / `UNKNOWN` | A configured search or diagram cap prevented a conclusion. This must never be counted as a negative. |
+
+The latest query solver has a visited-state cap, while its per-target inclusion preprocessing has no separate resource cap and uses quadratic product-graph space. The old BDD and antichain APIs have their own return conventions and caps; consult their original notes and code. The standard-library core does not require accounts, a network connection, or an external theorem prover.
+
+
+--- Part 3 ---
+
+## Figure regeneration
+
+With Matplotlib installed, run in the working copy:
+
+```bash
+python3 eve_hsin_barrier_figure.py
+python3 eve_orbifils_manifold_figure.py
+python3 eve_stellar_shapes.py
+```
+
+The two earlier counterexample PNGs are preserved even though a separate original plotting script is not present. The newest shape script also solves the examples and rewrites its result JSON. Saved images are already embedded in the reader where referenced by the original notes.
+
+## Dependency map
+
+The primary computational dependency chain is `tilt_research` → `eve_hsin_solver` / `eve_hsin_phase` → `eve_orbifils` → `eve_stellar_drifts` → `eve_command_languages`. The barrier constructor supplies a shared benchmark family. Several coordinate checkers intentionally avoid the solver chain. The complete AST-derived list of imports and public definitions for every program is in `catalogs/code_dependencies.json`.
+
+The HTML reader was generated with Pandoc 3.1.3 using native MathML and embedded resources. Pandoc is not needed to read the archive or run its solvers. All Markdown sources and the stylesheet are included so the reader can be regenerated with a compatible converter.
+
+## How to interpret reproduced numbers
+
+Fixed seeds aim to preserve the random input sequence in the recorded environment; they do not make wall-clock timings portable. Counts describe the specific sampled workload and can include duplicate configurations or maze geometries. Repeated timing trials are not additional unique instances. Do not add counters for assignments, targets, pairs, paths, dominance operations, and physical queries into one claimed sample size.
+
+BDD compilation of all configurations and search for selected individual queries solve different computational workloads. The designated family already has a specialized linear-time procedure. The finite verified examples establish their exact positive or negative statements, while random agreement tests provide implementation evidence. The universal reduction and bound arguments remain in the notes for mathematical review.

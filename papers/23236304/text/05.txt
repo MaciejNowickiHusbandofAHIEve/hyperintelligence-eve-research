@@ -1,0 +1,32 @@
+Text from veyra_spawn_v1.0.0/docs/interval_verification.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23236304
+https://maciejnowicki-hyperintelligence-eve.com/paper/23236304-veyra-spawn-toward-universal-nanofabrication-through-persistent-state-geometry-and/
+
+
+--- Part 1 ---
+
+# Rigorous interval verification of the kinetic schedules
+
+The independent checker `scripts/verify_dynamic_interval.py` recomputes each schedule without importing the optimizer, the simulation package, NumPy, or SciPy. Every JSON decimal literal becomes an exact rational number. Arithmetic decisions use Python's standard-library `Fraction` type, including the comparisons with the declared dose limits. The complete sequence begins from one fresh state; activity then persists through all later pulses and gaps.
+
+For a nonnegative rational x, write
+
+\[
+S_N=\sum_{k=0}^N\frac{x^k}{k!},\qquad
+t_{N+1}=\frac{x^{N+1}}{(N+1)!}.
+\]
+
+Once x/(N+2)<1, every ratio between consecutive terms in the remaining tail is at most r=x/(N+2). All terms are positive. The geometric-series bound therefore proves
+
+\[
+S_N\leq e^x\leq S_N+\frac{t_{N+1}}{1-r}.
+\]
+
+Taking reciprocals gives a rigorous interval for exp(-x). The checker increases N until the resulting relative enclosure width is at most 10^-40. An explicit maximum degree prevents an unlimited computation; failure to reach the requested enclosure returns an unresolved result.
+
+Each constant pulse has an exact affine solution for its final activation and integrated activation. The checker evaluates those formulas using rational interval arithmetic, allowing for both positive and negative coefficients. This preserves enclosure even when uncertain intermediate quantities are dependent. Intersecting an activation interval with [0,1], or an integrated-activation interval with [0,tau], is justified by the proved invariant interval of the nonnegative-rate ODE. It is not a numerical approximation. The zero-rate case is evaluated directly without division.
+
+Scalar ODE comparison places every allowed parameter realization between the low-response corner (alpha_min, beta_max, gamma_min) and the high-response corner (alpha_max, beta_min, gamma_max). Both endpoint trajectories are recomputed for the identical schedule. A feasible result requires the lower enclosure of every required target dose to exceed its floor and the upper enclosure of every dose to remain below its permitted ceiling. No numerical tolerance is added to those limits. A definite violation produces a rational-interval witness. A threshold intersected by an enclosure produces an unresolved result.
+
+The executed release check evaluated the shipped diagonal spawn plan and twenty benchmark schedules. It certified fifteen dose-feasible schedules and six rejected schedules, with no unresolved decisions; all agreed with their earlier numerical classifications. The largest Taylor degree used was 57. Five internal checks also passed, including the amplified short-pulse case that exposed cancellation in the original floating-point formula. These results verify the stated model and exact decimal schedule inputs. They do not validate chemical parameters, material properties, inventory, optical power, or laboratory operation. The report records input-file hashes, while its displayed decimal intervals are rounded outwards.

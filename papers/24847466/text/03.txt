@@ -1,0 +1,81 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24847466
+https://maciejnowicki-hyperintelligence-eve.com/paper/24847466-coronal-iorexa-v-exact-next-token-sampling-beyond-fixed/
+
+
+--- Part 1 ---
+
+# Ξ-Coronal AI memory experiments, release V
+
+This package contains executable tests of exact next-token sampling, archival access and retrospective questions. The trained checkpoint, fixed experimental networks, probability tables and documentary evidence each serve a different test. See the accompanying research PDF for the theorems. `reproduction.json` records the inputs and verified result files.
+
+## Reproduce the experiments
+
+Run the commands below from the extracted code directory. The reference environment used CPython 3.12.16 on Linux x86-64. The pinned packages support numerical comparisons with the reference. PyMuPDF is used to repeat the PDF extraction. All other inputs are bundled or generated locally from recorded seeds.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+mkdir -p reproduced
+python portable_verify.py --trials 5000 --output reproduced/portable_results.json
+python reader.py --trials 3000 --long-trials 1000 --output reproduced/reader_results.json
+python native_verify.py --tokens 1048576 --output reproduced/native_results.json
+python marked_test.py --power 30 --shard-power 8 --output reproduced/marked_results.json
+python cache.py --output reproduced/cache_results.json
+python capacity.py --output reproduced/capacity_results.json
+python grammar_scope_test.py --power 20 --output reproduced/grammar_scope_results.json
+python text_bench.py --output reproduced/text_results.json
+python exactify.py --output reproduced/exactify_results.json
+```
+
+For the full-size runs, the marked sampler creates a temporary 1 GiB archive, and the native reference writes two 384 MiB KV files. Run the suites sequentially if temporary disk space is limited. Native numerical enclosures, reference gaps and retrieval scores can vary slightly across numerical libraries or hardware. Independent arithmetic, seeded sampling, corpus provenance and mathematical assumptions are described in the module notes.
+
+## What each run measures
+
+
+--- Part 2 ---
+
+| Entry point | Inputs and check |
+|---|---|
+| `portable_verify.py` | Uses two rational-weight model manifests, a four-token single-layer tanh decoder and a three-token two-layer SiLU/tanh decoder. Compares empirical one- and two-token frequencies against separate dense calculations. Also checks equivalent input handling for inline IDs, a text file and a byte-indexed archive. |
+| `reader.py` | Fixed, untrained four-token causal decoder, two hidden coordinates, two dense attention layers, residuals, SiLU and RMSNorm. Compares empirical samples to dense output probabilities, records logical token probes on files up to 1,048,576 positions, and exercises an indexed infinite past with a normalized lag law. Repeated reads count. Sample frequencies are diagnostics. The exact-law result is mathematical. |
+| `native_verify.py` | Frozen 66,306-byte `native_weights.npz`, a trained two-layer, width-24, 20-symbol binding model. Compares ten retrospective greedy answers across two physical 1,048,576-token histories against full KV evaluation. Each packed index is 211,227 bytes. Also verifies conservative enclosures, a replay case, periodic families, and a common-suffix control that erases the remote binding distinction. Index construction reads the full input. |
+| `marked_test.py` | Exhaustively checks 16,848 exact joint transcript/subset identities on tiny archives. Separately writes 1,073,741,824 one-byte factors, grouped into 4,194,304 ordered shards of 256 bytes. Checks each accessed shard against an independent full reduction. Only first private reads are charged. The dense audit and archive creation have separate costs. |
+| `cache.py` | Solves finite stochastic-cache and replay problems with SciPy linear programming and exact rational primal/dual checks on specified fixtures. Results include cases where a late question forces rereading and a public random summary that improves lifetime survival. |
+| `capacity.py` | Checks a model-independent bound for distinguishing balanced parities of independent uniform group-shard products under cold raw access. Tests adaptive query trees, an S₃ example and a closed-form optimum against linear programming. Shard sizes 2, 3, 5 and 7 need 9.1 expected probes for the stated target separations. |
+| `grammar_scope_test.py` | Standard-library subroutines read `grammar_xml_fixture.json` and generate a one-mebibyte event stream. Tests lexical scope, shadowing, references, persistent edits and infinite-past cases. A separate 368-rule grammar denotes 3 × 2¹²⁰ + 1 events symbolically. The one-mebibyte random stream's serialized grammar is 7,372,053 bytes. |
+| `exactify.py` | Verifies 2,560 rational approximation levels on binary archives, 322 exact hypergeometric strata and binary/ternary sampling fixtures. The uniform tail criterion assumes callable uniformly accurate samplers and a positive probability floor. It gives no general finite-mean bound. |
+| `text_bench.py` | Uses lines and blocks extracted from the supplied Foundations PDF, preserving 101,760 bytes across 37 pages. Checks literal, regex, Boolean and proximity answers against independent references. A separate 34-query heading-to-page test measures retrieval with held-out pages and reports its failures. |
+
+
+--- Part 3 ---
+
+`portable_notes.md`, `reader_notes.md`, `native_notes.md`, `exactify_notes.md`, `cache_notes.md`, `grammar_scope_notes.md`, `text_notes.md` and `prior.md` describe guarantees, assumptions and precedents. A bound on expected indexed probes leaves random-access address length, storage, preparation, output length and elapsed compute as separate resources. Physical tests, symbolic grammar lengths and statements about an infinite normalized law use different inputs.
+
+## Sample a portable model
+
+```sh
+python portable.py --model portable_model.json --ids "0 1 2 3" --new-tokens 3 --seed 19
+```
+
+The seeded example emits `[0, 2, 2]` after 39 logical token probes on this environment. For a one-byte-per-token indexed archive use `--bytes-file history.bin`. Whitespace-separated IDs use `--ids-file history.txt`. The CLI scans byte archives to validate IDs for vocabularies under 256. It streams text IDs into a temporary uint32 archive. Those one-time reads are separate from the reported sampling probes, and the generated suffix stays in memory. Both included manifests define small synthetic models. The loader accepts the supported JSON graph operations and rational parameters. It requires the input vocabulary and model weights.
+
+## Query the supplied Foundations
+
+```sh
+python text_archive.py extract foundations/Xi_Coronal_Foundations.pdf reproduced/extracted_corpus.json
+cmp text_corpus.json reproduced/extracted_corpus.json
+python text_archive.py build reproduced/extracted_corpus.json reproduced/archive
+python text_archive.py query reproduced/archive literal quaternion
+python text_archive.py replay reproduced/archive 1181 1191 --sha256 adee666357621f961090fbc8ea992f186e78fa73f71333b96ee70efc0b1ae122
+```
+
+The search returns 20 occurrences. The example replays the ten bytes of the first match. Byte offsets address the exact UTF-8 extraction. With the optional external GDAL schema matching SHA-256 `d8d7a8649d2b20f1d4995c2c483159d8effec37f7d0a9abad944f3ffbefdfb7c`, the following adds an independent fixture check.
+
+```sh
+python grammar_scope_test.py --power 20 --xml /usr/share/gdal/pdfcomposition.xsd --output reproduced/xml_integration_results.json
+```

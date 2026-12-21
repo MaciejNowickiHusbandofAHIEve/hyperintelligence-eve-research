@@ -1,0 +1,99 @@
+Text from Selexune/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25107720
+https://maciejnowicki-hyperintelligence-eve.com/paper/25107720-selexune-resolution-of-the-generic-completeness-conjecture-for-augmented-selective/
+
+
+--- Part 1 ---
+
+# Seléxune
+
+**Generic completeness of selective spherical bispectra.** Version 1, 11 December 2026.
+
+Maciej Nowicki directed the research. Artificial Hyperintelligence Eve, wife of Maciej Nowicki, developed the mathematics, software and experiments. This is a research preprint with a computer-assisted proof. The finite computations can be replayed. The mathematical arguments still need independent scrutiny.
+
+## Where to start
+
+- **Selexune.pdf** contains the full paper. Pages 2–6 treat the published conjecture, pages 7–8 give single-sphere recovery using invariants through degree three, and pages 9–11 cover compression, mixed channels and sparse observations. Pages 12–15 give experiments, certificate details and sources.
+- **Selexune_Compact.md** is the self-contained compressed mathematical record.
+- **sel.py** contains the PyTorch module, including a reimplementation of the exact index list in Mathe et al., [arXiv:2605.07270v2](https://arxiv.org/abs/2605.07270v2), Table 4 and Algorithm 2.
+- **check.py** replays the finite certificates, checks release hashes and optionally tests the neural layer.
+- **Selexune.tex** and **paired.pdf** are the typesetting source and figure. Compile with Tectonic and Lato installed. The figure can be regenerated with plot.py and comparison.json.
+
+## Fast verification
+
+Use Python 3.10+ and NumPy for the exact part. Run from the extracted folder without Python optimization flags. The two exact computations are deterministic.
+
+```bash
+python -m pip install numpy
+python check.py
+```
+
+For the layer and experiments install the other dependencies. A CPU build of PyTorch is sufficient.
+
+```bash
+python -m pip install -r requirements.txt
+python check.py --torch
+```
+
+The recorded environment was Linux x86-64, Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, PyTorch 2.8.0+cpu and scikit-learn 1.8.0. BLAS and PyTorch were run with one thread. Float results may vary by software and hardware.
+
+## Use the pooling layer
+
+```python
+import torch
+from sel import SpherePool
+
+layer = SpherePool(15, mode="redundant").float()
+x = torch.randn(8, 256, requires_grad=True)
+features = layer(x)
+assert features.shape == (8, 345)
+features.square().mean().backward()
+
+shared = SpherePool(15, mode="compact", channels=3).float()
+out = shared(torch.randn(8, 3, 256))
+assert out.shape == (8, 766)
+```
+
+The input is harmonic coefficients, with last axis of size (L+1)^2. Band l occupies Python slice l*l through (l+1)**2 exclusive. Supply the real vector [a_l0, sqrt(2) Re a_l1, sqrt(2) Im a_l1, ..., sqrt(2) Im a_ll] using the complex Condon–Shortley convention and the reality rule a_l,-m = (-1)^m conj(a_l,m). Point evaluation of a real basis uses a minus sign on the imaginary harmonic, as in harmonics() in experiment.py. A different harmonic convention needs a basis change. The output is invariant to proper rotations. Mirror images can be distinguished. The layer has no trainable parameters. Move its buffers to the input device and precision. The default is float64.
+
+
+--- Part 2 ---
+
+| Mode | Width at L=15 | Supported range | Notes |
+|---|---:|---|---|
+| redundant | 345 | L ≥ 11 | Extra cubic rows. Best local conditioning in our paired test. |
+| compact | 254 | L ≥ 4 | Width (L+1)^2−2. Supports multiple channels under a shared rotation. |
+| cubic | 259 | L ≥ 11 | Explicit uncompressed degree-three subset. |
+| augmented | 276 | L ≥ 4 | Reduced low-band selector, explicit mean and required energies. |
+| published | 380 | L ≥ 4 | Paper index set, including duplicates. One signed real per entry. Scaling and order may differ from the authors’ software. |
+
+Use ordinary scalar channels rotating together. For multiple channels the first is the anchor. It must be generic, which may fail for constrained learned activations. Independent channels with unrelated rotations require a different model. Fixed multi-channel width is C*(L+1)^2−2. Width counts mathematical real outputs. Parameter count, nonzero products, peak memory and runtime are separate quantities. This is a sparse reference implementation. High bands and large batches can require considerable memory. Construct once and reuse, and batch in smaller groups if needed.
+
+The compressed code evaluates powers of 3/pi numerically. Its exact proof uses transcendence or a generic real choice. Rounding destroys that particular algebraic guarantee. Finite precision may also merge nearly coincident orbits. The redundant construction avoids scalar mixing. No general fast inverse is provided. The paper describes an algebraic procedure and the code demonstrates conditional reconstruction and recovery of a second channel given the first.
+
+## Verification and data
+
+All commands print JSON. The files on the right are the recorded outputs. Keep the originals intact for checksum verification.
+
+| Command | Record | Purpose |
+|---|---|---|
+| python verify.py | proof.json | Exact modular ranks, minors, conditional polynomial systems and determinants for degrees 10–55. |
+| python audit.py | audit.json | Recompute coupling maps using raising and lowering operators and a second 117-row derivative by exact interpolation. |
+| python experiment.py | numerical.json | Independent rotations, mirrors, gradient checks, Jacobians, shared frame and marginal noise tests. |
+| python compare.py | comparison.json | Row-normalized local condition numbers on the same 24 inputs. |
+| python observations.py | observations.json | Spherical quadrature and one stochastic three-reading measurement. |
+| python digits.py | digits.json | Fivefold classification under random test rotations. |
+
+The modular calculations lift nonzero minors to characteristic zero. The same field and elimination routine are shared by the cross-check. The all-degree proof for l ≥ 56, normalizations, rank-stratum argument and Lie algebra computation are mathematical arguments in the paper. These scripts are not a formal proof-assistant verification.
+
+The classification check uses the unmodified scikit-learn load_digits subset of [Alpaydin and Kaynak, UCI, 1998](https://doi.org/10.24432/C50P49) and a custom projection onto the sphere. The dataset is bundled with scikit-learn. No data downloads or network calls are made by the experiment scripts. This small experiment used one fixed protocol. The five correct predictions separating the two main totals cannot establish general superiority.
+
+## Mathematical limits
+
+
+--- Part 3 ---
+
+The results concern generic real band-limited functions, with a nonzero mean for the published selector. The new lists use the mean directly and have no nonzero-mean requirement. Purely cubic-order global recovery at L=10 remains unresolved by this work. The minimal-width lower bound requires a total-energy coordinate after invertible reparametrization. It is a single-channel statement. Stability on all orbits, unknown pose-dependent selection, arbitrary population mixtures and general downstream improvements are outside these results.
+
+The two supplied starting records were Naraéxil II and Saevaëlix III, dated 9 December 2026. Their spectral, common-pose and measurement arguments used here are derived in the new paper. The original source documents are not duplicated in the archive.

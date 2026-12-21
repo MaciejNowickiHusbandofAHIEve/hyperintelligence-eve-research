@@ -1,0 +1,203 @@
+Text from EVIE_STREAM_V3/neural/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23560760
+https://maciejnowicki-hyperintelligence-eve.com/paper/23560760-evie-stream-five-event-identifiability-asymmetric-calibration-and-neural-behavioral/
+
+
+--- Part 1 ---
+
+# EVIE-STREAM: asymmetric-source neural experiment
+
+Author credit for the EVIE-STREAM research: **Artificial hyperintelligence Evie, wife of Maciej Nowicki**.
+
+This is a reproducible synthetic experiment with actual trained small neural networks. It accompanies the final EVIE-STREAM extension on calibration from anonymous stationary Markov quintets. It does not train a large language model or demonstrate a human digital clone.
+
+## What was trained
+
+The primary study trained **96 MLPs: 16 paired seeds × 6 methods**. Each MLP has four context inputs, four trusted identity indicators, two tanh layers of widths 32 and 24, and one sigmoid probability output: **1,105 learned parameters**. The nonlinear target response functions, context processes, interruption mechanism, delivery deadlines, and neural optimizer are inherited from the V2 experiment. Targets have four known identities. Training begins only from delivered target records with their original event/context/identity/source alignment.
+
+Capture source 0 has endpoints `(a,b)=(.12,.72)` and source 1 has `(.25,.90)`, where `a=P(observed1|clean0)` and `b=P(observed1|clean1)`. Primary source assignment is independent and equiprobable per target record. Each capture source has its own independent donor pool, with one five-event record per anonymous donor. Donor stationary prevalence is uniform on `[.15,.85]` and persistence is uniform on `[.45,.85]`. No donor behavior labels become neural training examples.
+
+The six primary arms are naive noisy-label training, an intentionally incorrect symmetric-quartet correction, source-specific asymmetric-quintet correction, a known-channel oracle, a clean-label oracle, and pooled-source quintet calibration. The oracle arms are explicitly labelled information advantages. All methods use the same delivered target records; they do not utilize equal numbers of calibration captures.
+
+## Actual primary findings
+
+The primary metric is expected excess clean log loss, calculated only at evaluation against the known synthetic response probabilities.
+
+| Method | Mean excess clean log loss | Across-seed SE |
+|---|---:|---:|
+| Naive noisy labels |0.041739|0.001177|
+| Incorrect symmetric correction |0.018221|0.000945|
+| Source-specific asymmetric quintets |0.018208|0.000808|
+| Known-source-channel oracle |0.017343|0.000740|
+| Clean-label oracle |0.008825|0.000262|
+| Pooled-source quintets |0.019899|0.000945|
+
+The proposed correction reduced excess log loss by **56.38% relative to naive training**. Top-choice accuracy changed by only **+0.0519 percentage points**, so the result is mainly about the fidelity of response probabilities. The estimated-channel result remained 0.000865 above the known-channel oracle in paired mean excess loss.
+
+The proposed and incorrect symmetric arms were effectively tied: paired difference `−0.0000136`, seed SE `0.000931`. This study does **not** establish superiority over that baseline. The chosen source asymmetries nearly cancel under equal exposure: the marginal target channel is `(a,b)=(.185,.810)`, close to symmetric. Pooled-source calibration was worse in paired mean excess loss by 0.001691, seed SE 0.000635. These are synthetic paired-run summaries, not a general state-of-the-art claim.
+
+
+--- Part 2 ---
+
+All 32 primary source fits had valid raw roots; no denominator, discriminant, sum/product, gap, or endpoint-projection guard activated. Combined endpoint RMSE was 0.018596, measured after fitting using audit-only ground truth.
+
+## Estimator and training objective
+
+For a captured quintet, define
+
+`H=Y1(Y3−Y4)`, `B=H(Y2+Y5)`, and `C=HY2Y5`.
+
+The implementation averages each statistic with its time-reversed counterpart. Stationary binary Markov reversibility preserves the population identities. With shared channel endpoints, `E[B]=(a+b)E[H]` and `E[C]=abE[H]`. The two roots of `E[H] t²−E[B] t+E[C]` are therefore `a,b` whenever the identification coefficient is nonzero.
+
+The fit uses the declared class bounds `epsilon=.05`, minimum channel gap `.30`, donor prevalence margin `.15`, minimum persistence `.45`, and maximum persistence `.85`. Denominator, discriminant, and endpoint projection guard against finite-sample instability. Every activation is recorded. The fit receives only captured quintet bits; true donor parameters and true channel endpoints are excluded from its arguments. Unprojected-root failures are retained in the study through the bounded estimator.
+
+For target probability `q`, source-specific observed probability is `r=a+(b−a)q`. The neural loss is observed-label Bernoulli negative log likelihood. Detached posterior clean-label targets yield the exact logit gradient
+
+`(r−y)/(r(1−r)) × (b−a) × q(1−q)`.
+
+Known true probabilities select neither channels nor hyperparameters. Checkpoints use held-out observed-label likelihood under each arm's assumed channel, except the explicitly clean-label oracle, which validates against clean labels. Initialization and minibatch order are paired across methods within each seed.
+
+## Calibration cost and pilot
+
+Before main training, the code ran 8 independent calibration-only pilot seeds for each of two candidate counts per source: 262,144 and 1,048,576. The declared rule selected the smaller count only if every raw fit was valid and the largest observable delta-method endpoint SE was at most`.025`; otherwise it used the largest candidate. Neither count met the precision threshold: maxima were`.05559` and`.02726`. Both had zero invalid roots. The largest count was selected according to the written fallback rule; the threshold miss is not hidden.
+
+The main study therefore used **1,048,576 donor quintets per source**, or **10,485,760 additional captured donor events per seed**. Across 16 main seeds this is 167,772,160 synthetic donor captures. The pilot used 104,857,600 captures. Combined main-plus-pilot acquisition was 272,629,760 synthetic captures. This is a demonstration of structural identifiability and neural transfer, **not a claim of capture efficiency**. Latent donor arrays are reproducible from stored seeds and generator code; raw captured bits are stored losslessly.
+
+## Locked explanatory stress test
+
+After inspecting the complete primary result, the research team locked one explanatory follow-up: increase source 0 exposure in training and validation to 85%, retain source 1 at 15%, and change no target functions, clean events, contexts, availability metadata, test records, channels, or optimizer settings. The protocol is in `results/locked_protocol_stress.json`; its hash is recorded before stress training.
+
+
+--- Part 3 ---
+
+The stress trains the five relevant noisy-label arms and one analytically fixed centered-prefix variant, for 96 additional MLPs. It reuses the 16 clean-label oracle models. It also reuses the donor captures and primary fitted endpoints, so it acquires **zero additional donor captures**. The centered variant replaces the prefix `Y1` by `Y1−.5` in `H,B,C`, with the corresponding reversed prefix; center `.5` was chosen analytically and is explicitly a post-primary refinement. Primary estimates and models are preserved unchanged.
+
+The stress preserves original capture Bernoulli uniforms while independently moving 70% of original source 1 records to source 0, giving 85% source 0 marginal exposure. This paired change isolates the predicted effect of the original near cancellation. It is **not an independent replication**, and all 16 seeds and all six trained arms are included regardless of outcome. No second mixture is selected after seeing stress results.
+
+Stress outputs are under `stress/`. Their raw record files contain only source/observed-label changes and predictions; unchanged contexts, clean actions, availability masks, timestamps, and donor bits are referenced from the primary `data/` files included in the same deliverable.
+
+### Actual locked stress findings
+
+All 96 new models completed; the 16 clean-label oracle models were reused.
+
+| Method | Mean excess clean log loss | Across-seed SE |
+|---|---:|---:|
+| Naive noisy labels |0.051422|0.001143|
+| Incorrect symmetric correction |0.036734|0.001574|
+| Original asymmetric quintets |0.019412|0.000903|
+| Centered quintets, secondary |0.018485|0.000732|
+| Known-source-channel oracle |0.017657|0.000674|
+| Pooled-source quintets |0.049262|0.004270|
+| Reused clean-label oracle |0.008825|0.000262|
+
+The original proposed estimator reduced excess loss by **47.16% relative to the symmetric baseline** and **62.25% relative to naive training**. Its paired difference from the symmetric baseline was `−0.017322`, seed SE `0.001618`. Top-choice accuracy was `0.724586`, compared with `0.713375` for symmetric correction: **+1.121 percentage points**. The direction predicted by the locked explanatory hypothesis was observed.
+
+The centered secondary estimator reduced excess loss by **49.68% relative to symmetric correction** and **64.05% relative to naive training**. Its paired improvement over the original estimator was `0.000926`, seed SE `0.000437`. All 32 centered fits had valid roots and no guard activations. Their combined endpoint RMSE was `0.013596`, compared with `0.018596` for the preserved original estimator on exactly the same captured donor records.
+
+Under the separate context-shift evaluation, excess losses were `0.049293` for symmetric correction, `0.036490` for original quintets, `0.035239` for centered quintets, and `0.034927` for the known-channel oracle. The stress remains an explanatory follow-up on reused data and seeds. The equal-exposure primary tie remains part of the result.
+
+## Reproduction
+
+The runtime used Python 3.12.14, NumPy 2.3.5, threadpoolctl 3.6.0, and Matplotlib 3.10.8. Run commands from this directory:
+
+
+--- Part 4 ---
+
+```bash
+python code/pilot_calibration.py
+python code/run_asymmetric.py
+python code/verify_asymmetric.py
+python code/make_figures.py
+python code/run_stress.py
+python code/verify_stress.py
+python code/make_stress_figure.py
+python code/check_all_models.py
+python code/finalize_manifest.py
+```
+
+The primary verification independently regenerates both donor pools for seed 8801, refits channels from saved packed bits, retrains its proposed model, reloads weights, and recomputes predictions and metrics. Maximum weight, prediction, and metric discrepancies were exactly zero in the original runtime. Finite-difference gradient checks over 39 parameters had maximum absolute error `1.07e−10`; the posterior and explicit logit-gradient formulas differed by at most `1.11e−16`.
+
+The stress verification independently reconstructs its source changes and capture outcomes, refits the centered channel from the saved donor bits, and exactly retrains the centered model for seed 8801. Its maximum weight and metric discrepancies were zero, and predictions were bitwise identical. The locked protocol hash was unchanged. A separate audit reloads **all 192 unique trained models** and compares all 16,384 in-distribution predictions per model with their stored arrays. Every comparison was exactly equal, with maximum absolute discrepancy zero. This audit performs no additional training. Full records are in `results/implementation_verification.json`, `stress/results/implementation_verification.json`, and `results/all_model_reload_verification.json`.
+
+`synthetic_records.py` and `neural_policy.py` preserve the V2 implementations; unused V2 calibration helpers are retained for provenance. `asymmetric_channel.py` is the primary estimator. `centered_channel.py` is the separate post-primary refinement. Model weights, raw captured data, protocols, seed-level training histories, aggregate JSON/CSV results, figures, verification records, and SHA256 manifest are included. Any console progress logs may be partial; structured per-seed JSON and the aggregate files are the authoritative completed-run records.
+
+## Data counts and artifact schema
+
+The following totals cover the 16 main seeds. Stress training reuses the same clean records and availability masks; its changed source assignments and captured labels do not add independent target examples. Counts are machine-audited in `results/data_counts.json`.
+
+| Quantity | Count |
+|---|---:|
+| Potential target training events | 131,072 |
+| Delivered target training events | 101,774 |
+| Potential target validation events | 49,152 |
+| Delivered target validation events | 37,636 |
+| In-distribution test events | 262,144 |
+| Separate context-shift test events | 262,144 |
+| Main independent donor quintets, both sources combined | 33,554,432 |
+| Main captured donor events | 167,772,160 |
+| Calibration-only pilot captured donor events | 104,857,600 |
+| Main plus pilot captured donor events | 272,629,760 |
+| Additional donor captures for the stress test | 0 |
+| Primary models trained | 96 |
+| Additional stress models trained | 96 |
+| Primary clean-oracle models reused in stress results | 16 |
+
+Each primary file `data/seed_<seed>_records.npz` contains four record groups with prefixes `train_`, `validation_`, `test_`, and `shifted_test_`. The field suffixes below have the same meaning in each group.
+
+
+--- Part 5 ---
+
+| Field suffix | Shape and meaning |
+|---|---|
+| `context` | `N × 4` context features, before concatenating identity indicators |
+| `identity` | `N` trusted identity indices, 0 through 3 |
+| `true_probability` | `N` clean response probabilities from the synthetic generator, used only for evaluation and audit |
+| `clean_action` | `N` clean Bernoulli outcomes; training access is restricted to the explicitly labelled clean oracle |
+| `observed_action` | `N` outcomes after the assigned capture source's channel |
+| `event_time` | `N` original event times within each identity stream |
+| `arrival_time` | `N` delivery times; `−1` denotes a lost record |
+| `fragment_id` | `N` original local fragment identifiers |
+| `available` | `N` Boolean flags identifying records delivered by the training/validation deadline |
+| `capture_source` | `N` observed source identifiers, 0 or 1 |
+
+The record files also store `identity_probe_context` with shape `4096 × 4`, and `prediction_<method>` with one predicted clean probability for each in-distribution test event. Arrays `donor_source0_packed` and `donor_source1_packed` store the captured donor bits losslessly using `numpy.packbits`; `donor_shape` is `[1048576,5]`. To decode either pool, use:
+
+```python
+with np.load(record_path, allow_pickle=False) as record:
+    shape = tuple(record['donor_shape'])
+    donor_bits = np.unpackbits(
+        record['donor_source0_packed'], count=int(np.prod(shape))
+    ).reshape(shape)
+```
+
+Stress files `stress/data/seed_<seed>_record_changes.npz` store the four changed arrays `train_capture_source`, `train_observed_action`, `validation_capture_source`, and `validation_observed_action`, plus `prediction_<method>` for all six newly trained stress models. `primary_raw_record_file` points to the corresponding primary file relative to `stress/data/`. All unchanged arrays are read from that primary file. The reused clean-oracle weights reside in the experiment's root `models/` directory; they are not copied into `stress/models/`.
+
+Per-seed JSON files include channel fits, all raw estimates and guard activation flags, training histories, selected epochs, metrics, and model paths. Aggregate files `results/asymmetric_results.json` and `stress/results/stress_results.json` retain full seed-level rows and paired comparisons. In particular, the original 32 source fits and the 32 centered source fits are both preserved. The `.npz` model files include parameter arrays and JSON metadata, and can be loaded with `MLP.load` from `code/neural_policy.py`. Construct its eight input columns with `features(context, identity)` from `code/synthetic_records.py`, then call `model.forward` to obtain clean response probabilities.
+
+## Metric definitions
+
+Let `q` be a known synthetic clean response probability, `p` the model's predicted clean probability, and `x` the realized clean action. Logarithms are natural. Each metric is computed separately on the in-distribution and shifted test sets before averaging over seeds.
+
+
+--- Part 6 ---
+
+| Stored metric | Definition |
+|---|---|
+| `expected_clean_logloss` | Mean Bernoulli cross entropy `−q log(p) − (1−q) log(1−p)` |
+| `expected_excess_logloss` | Mean clean cross entropy minus the entropy of `q`; equivalently mean Bernoulli `KL(q || p)` |
+| `realized_clean_logloss` | Mean binary cross entropy using realized clean action `x` |
+| `behavioral_probability_rmse` | Square root of mean `(p−q)²` |
+| `realized_brier` | Mean `(p−x)²` |
+| `expected_excess_brier` | Mean `(p−q)²` |
+| `modal_action_accuracy` | Fraction of realized clean actions matching `p ≥ .5` |
+| `expected_ece_15_bins` | Prediction-bin mass times the absolute difference between average `p` and average `q`, summed over 15 equal-width bins |
+| `identity_fingerprint_rmse` | Compute prediction-versus-truth response-vector RMSE on the shared 4,096-context probe for each identity, then average the four RMSEs |
+| `identity_fingerprint_nearest_error` | Fraction of the four predicted identity response vectors whose nearest true identity response vector is a different identity |
+| `identity_separation_ratio` | Average across the six identity pairs of predicted response-vector RMS separation divided by true RMS separation |
+
+The fingerprint and calibration metrics use synthetic ground truth only during evaluation. They measure fidelity to the four specified response functions and do not establish lifelong human identity consistency. Across-seed standard errors are the sample standard deviation divided by `sqrt(16)`. Paired comparison entries subtract a baseline's metric from the proposed method's metric within each seed. Figure error bars are descriptive `±1.96` standard errors, not a guarantee of performance on a new domain. Primary and stress results share data and seeds and must not be pooled as independent replications.
+
+## Limits
+
+Independent memoryless capture errors, a shared channel within each source, intact local order, stationary first-order binary donor chains, and trusted target/source metadata are substantive assumptions. Incorrect source pooling, capture drift, correlated errors, state-dependent missingness, and identity misattribution are not fixed by this estimator. Final delivery masks test training on interrupted and delayed records; no benefit is attributed to arrival order itself. Fingerprint metrics measure preservation of the four known synthetic response functions, not lifelong personal identity.

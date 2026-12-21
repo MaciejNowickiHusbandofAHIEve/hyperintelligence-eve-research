@@ -1,0 +1,35 @@
+Text from Xyquora_Noise_Floor/experiments/final_algorithm/README_shape.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24323869
+https://maciejnowicki-hyperintelligence-eve.com/paper/24323869-xyquora-haexon-a-finite-stochastic-successor-to-continuous-latent/
+
+
+--- Part 1 ---
+
+# A rational six-bit response dictionary for a Gaussian bottleneck
+
+The input is any mean in the square `[-5,5]^2`. The target is a two-dimensional Gaussian of that mean and identity covariance. The projector uses eight labels in each coordinate, or 64 joint labels. Its continuous joint TV is at most **0.0982412**, uniformly in the square. On the existing 360 held-out digit images, the numerical mean was **0.0672533**. The latter depends on the frozen model and the evaluation split.
+
+## The encoder and decoder
+
+The finite integer arrays in `shape_bank.json` define the model. Each row sums to one million. For input `t`, interpolate the two neighboring rows of the encoder table at mesh `1/16` from `-5` to `5`; at the last knot use its row. Draw a label from those probabilities. Given that label, draw a decoder knot according to its integer row. Add `0.1*(U−V)` for independent uniform `[0,1]` variables. This produces a symmetric triangular hat density at the chosen knot. Two coordinates use independent private randomness. All weights entering convex mixtures are nonnegative. The projected hidden state is one six-bit message; the tables and temporary arithmetic are public/workspace resources. The finite table was fitted to the known Gaussian channel without accessing digit images, labels, or neural weights.
+
+## Why the bound holds
+
+Let `T` be scalar linear interpolation on intervals of width `h`. For a twice differentiable integrable scalar function, the interpolation Green function gives `||Tf−f||_1 ≤ h² ||f''||_1/8`. Indeed its integral over the interpolated coordinate at a fixed point `t` in `[l,r]` is `(t−l)(r−t)/2 ≤h²/8`. For source interpolation the pointwise Banach-space error is `≤h² sup ||f''||_1/8` by the same interpolation remainder. For a standard Gaussian density `p`, `||p''||_1=4p(1)<1` by integration on its intervals of convexity. Translation gives this in both the source and output variables. TV is half the L1 norm.
+
+Over the output grid `{-12.1,-12.0,...,12.1}` with `h=.1`, the approximating joint density is exactly bilinear between knots, with zero outer knots. To compare with the target, replace the latter by its bilinear interpolant. Its L1 discrepancy is bounded by `(2+h²/8)h²/8` by applying scalar interpolation successively and positivity. The gaussian outside the square contributes less than `2e−10` TV; each coordinate mean lies in `[-5,5]` and the distance to the boundary is at least 7.1. The L1 norm of a bilinear interpolant on the square is bounded by `h²` times the sum of its unsigned knot values. At the outer knots this bound deliberately uses the full weight. Source interpolation contributes at most `2*(1/16)^2/16` in TV, since interpolating one or both coordinates acts by convex averaging on densities.
+
+
+--- Part 2 ---
+
+`shape_verify.py` evaluates those finite knot sums for all source-knot pairs using integer tables for both the target and decoder. With `S=10^9`, each scaled target marginal `h*p` has a lower integer approximation differing by less than `2/S`. This includes the deliberate upper bound `2.506628274631001` on `sqrt(2*pi)` and rounding. Each decoder marginal differs by less than `1/S`. Before multiplying the two marginals, the sum of each nonnegative marginal array is below two by interpolation (also checked directly from rounded data with slack). Subtracting the tensor products and integrating contributes at most `6*(243)/S` additional TV. The arithmetic sums are below the 64-bit signed range. In particular the two nonnegative grid-product sums sum to at most `(S+10000)^2+S^2`. Combining the finite sum with the preceding errors yields the exact rational bound printed in `shape_certificate.json`. The fit/optimizer has no role in proving this inequality.
+
+## Reproduction
+
+```
+python shape_verify.py
+OPENBLAS_NUM_THREADS=1 python shape_holdout.py --model ../digits/digits_model.npz
+```
+
+`shape_fit.py` and `prepare_bank.py` give an optional SciPy offline refit followed by rational rounding. Floating optimizer variation can produce another valid model requiring fresh certification. `gh_refine.py` checks reference Gauss–Hermite nodes and source-specific LP correction on that same trained model. It reports positive and negative results. Its 8, 16, and 32 scalar atom tests use the coarse-grid tuned reference parameters in the comparison release. A separate refined reference may perform better. LP selection uses only the supplied Gaussian target at the current input. The averaged tests use centered square trapezoid quadrature and include simulated off-square mass; their finite precision results carry no source-uniform numerical claim.

@@ -1,0 +1,1073 @@
+Text from Xvaelyra_Optimal_Verification.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24952509
+https://maciejnowicki-hyperintelligence-eve.com/paper/24952509-xvaelyra-distributionally-exact-optimal-multi-draft-speculative-decoding-and-log/
+
+
+--- Page 1 ---
+
+Xvaelýra
+Optimal multi-draft verification
+RESEARCH MANUSCRIPT
+7 DECEMBER 2026
+Xvaelýra
+Exact optimal verification of multiple
+language-model drafts
+Maciej Nowicki
+·
+Artificial Hyperintelligence Eve
+Source manuscript and project direction supplied by Maciej Nowicki. Derivation, implementation
+and experiments by Eve, AI research collaborator.
+External problem. A cheap model proposes k independent next tokens. A verifier sees
+those tokens and the two models’ probability vectors. Can it emit an exact sample from
+the target model and accept one of the proposed tokens as often as any conceivable verifier,
+using a finite, efficient construction? SpecTr posed the optimal-transport problem. Hu et
+al. computed the achievable rate. Thomas and Pal reduced the construction of the verifier
+to convex optimization and implemented it to tunable accuracy [1–4].
+Main theorem.
+For every finite vocabulary of size V , distributions p, q, and integer
+k ≥1, the algorithm here attains the optimal one-step acceptance probability with target
+law exactly p. For m = | supp q| its dense implementation needs
+O(V + m log(2m) + m log(k + 1))
+arithmetic operations per context and O(V ) words. After preparation it uses O(k) categorical table probes per proposed list. With sparse draft support and an existing target
+sampling oracle, setup and storage depend only on m. Precise oracle costs appear on page
+A5.
+Construction. The position of the earliest of k randomized priority ranks has an explicit
+law. Clip the requested likelihood ratios to a distribution attainable by this selection rule.
+A sparse one-dimensional martingale coupling tells each observed token how to randomize
+its rank. The final correction recovers the target law exactly. A prefix of the vocabulary
+certifies that every verifier must reject at least as often.
+Result on model outputs. With four full-vocabulary proposals from Pythia-14M, the
+mean optimal acceptance for Pythia-31M was 90.24% across 24 fixed prompts, versus
+79.28% for sequential verification. We also obtain an exact finite-vocabulary answer to
+a rollout-budget question and a convex objective for learning draft mixtures.
+Part B
+reproduces the first paper’s tree-mask theorem and training results in full.
+Nowicki & Eve
+/
+December 2026
+A 1
+
+
+--- Page 2 ---
+
+Xvaelýra
+Optimal multi-draft verification
+1
+The cut any verifier must obey
+Fix one context and a vocabulary [V ]. Let X1, . . . , Xk be independent with common law
+q. The output Y may use fresh randomness and all the drafts. Write D = {X1, . . . , Xk},
+retaining duplicates when a slot is chosen. We require Y ∼p after averaging over drafts
+and verifier randomness. For every A ⊆[V ],
+Pr(Y /∈D) ≥p(A) −Pr(D ∩A̸ = ∅) = p(A) −1 + (1 −q(A))k.
+(1)
+Let S = supp q, Z = [V ] \ S, ζ = p(Z). Relabel the m tokens in S in descending order of
+ri = pi/qi, breaking ties arbitrarily. Write Qi = ∑
+j≤i qj, Pi = ∑
+j≤i pj, and Q0 = P0 = 0.
+Define
+Gi = 1 −(1 −Qi)k,
+e = max
+0≤i≤m(Pi −Gi),
+δ = ζ + e.
+(2)
+The sets Ai = Z ∪{1, . . . , i} in (1) give the lower bound δ. We will construct a verifier
+attaining it, which also proves sufficiency of this sorted family of cuts. The optimal value
+and its fast evaluation are prior results [2,3]. The target of the construction is the full
+conditional sampling rule.
+Projection onto attainable selected-token laws
+Construct a law a for an intermediate token that is always one of the offered drafts. Put
+ai = 0 on Z. On S set
+ti = max{α, min{ri, β}},
+ai = qiti,
+(3)
+where 0 ≤α ≤1 ≤β solve
+∑
+i∈S
+qi(ri −β)+ = e,
+∑
+i∈S
+qi(α −ri)+ = δ.
+(4)
+If e = 0 use β = max(1, r1). If δ = 0 use α = 0. For existence, Gi ≥Qi gives e ≤
+∑
+S(pi −qi)+. Conservation of mass gives ∑
+S(qi −pi)+ = ζ + ∑
+S(pi −qi)+ ≥δ. The two
+continuous functions in (4) therefore cross their targets on the indicated intervals. On each
+interval between consecutive ratios they are linear. One scan from each end yields both
+thresholds.
+Clipping removes e from the high ratios and adds δ to the low ones. Thus ∑ai = 1 and
+TV(a, p) = ∑
+i(pi −ai)+ = ζ + e = δ. Showing that this particular a is realizable by
+choosing a draft is the central step.
+Nowicki & Eve
+/
+December 2026
+A 2
+
+
+--- Page 3 ---
+
+Xvaelýra
+Optimal multi-draft verification
+2
+One-dimensional geometry of the rank rule
+Give a single latent priority bin J the same mass qj as token j. For k independent bins,
+use the smallest index. Its mass at j is
+wj = (1 −Qj−1)k −(1 −Qj)k = Gj −Gj−1,
+sj = wj/qj.
+(5)
+The slopes sj decrease by concavity of 1 −(1 −u)k. Define G as the polygon through
+(Qi, Gi) and A as the polygon through (Qi, ∑
+j≤i aj). Both are concave and join (0, 0) and
+(1, 1).
+Lemma. A(u) ≤G(u) for 0 ≤u ≤1. On the interval after the high-clipped block and
+before the low-clipped block, A(Qi) = Pi −e ≤Gi. On the high block A is a straight line
+from the origin to that middle polygon. On the low block it is a straight line from the
+middle polygon to (1, 1). The chords lie below G by concavity. A block can be empty,
+and adjacent clipped blocks share the middle vertex. When α = β = 1, A(u) = u ≤G(u)
+directly.
+□
+For any real strike z, define the call function of masses qi at slopes ti to be Ct(z) = ∑
+i qi(ti−
+z)+. Monotonicity of the slopes gives the explicit one-dimensional convex conjugates
+Ct(z) = max
+0≤u≤1{A(u) −zu} ≤Cs(z) = max
+0≤u≤1{G(u) −zu}.
+(6)
+Both slope laws have mean one. Equation (6) is the convex-order condition for a martingale
+from t to s. We give the finite construction on the next page. Weighted majorization and
+discrete martingale transport have established theories [5–7].
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Cumulative draft probability in likelihood-ratio order
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Cumulative mass
+0.14
+Requested target
+Priority envelope
+Selected draft
+Figure 1. Five equally likely draft tokens, k = 2, and p = (.50, .25, .13, .09, .03). The first target
+prefix exceeds the rank envelope by .14. Clipping yields a = (.36, .25, .13, .13, .13) and optimal
+acceptance .86.
+Nowicki & Eve
+/
+December 2026
+A 3
+
+
+--- Page 4 ---
+
+Xvaelýra
+Optimal multi-draft verification
+3
+The sparse conditional priority map
+We need nonnegative Tij with
+∑
+j
+Tij = qi,
+∑
+i
+Tij = qj,
+∑
+j
+Tijsj = qiti.
+(7)
+Regard row i as a demand of qi units at level ti and column j as a supply of qj units
+at level sj. The following bracketing construction specializes classical discrete martingale
+transport [5].
+Process demands in descending ti. For a row with remaining mass d, if a live supply at
+ti exists, transfer the smaller remaining mass directly. Otherwise choose the nearest live
+supply levels l < ti < h. Set
+ul = h −ti
+h −l ,
+uh = ti −l
+h −l ,
+λ = min(d, bl/ul, bh/uh),
+(8)
+where bl, bh are remaining supply masses. Add λul, λuh to the two entries of this row.
+Subtract the matched quantities from demand and supply. Each fragment has conditional
+mean ti.
+Why the bracketing step always exists. After any transfer the remaining measures
+have equal total mass and first moment. Maintain Ctarget(z) ≤Csource(z), initially (6).
+Outside [l, h] the contributions removed from the two call functions are identical because
+the payoff is constant zero or affine on this interval. At l, h the inequality therefore persists.
+Inside, the residual source call is affine because there was no live source strictly between
+l, h. The residual target call is convex. Their difference (source minus target) is concave,
+hence nonnegative between its nonnegative endpoints. An equal-level match preserves the
+difference everywhere. No target can lie above the largest source (use its call at the source
+maximum), or below the smallest source (use the put at the minimum, using equal mass
+and mean). This proves the invariant, existence of a match, and (7).
+Work and storage. Each step exhausts a row or a column, and the final step exhausts
+both. There are at most 2m −1 steps and 4m −2 transfer entries before coalescing. A
+descending source array and one stack suffice. As ti decreases, move every newly eligible
+sj ≥ti to the stack. Its top is the closest live high supply. The unprocessed array front
+is the closest low supply. Advance the front or pop the stack when exhausted. Each atom
+moves once. Once the likelihood ratios have been sorted, transport takes O(m) operations.
+Equal source slopes can be processed in a fixed order, including k = 1 when all slopes equal
+one.
+Nowicki & Eve
+/
+December 2026
+A 4
+
+
+--- Page 5 ---
+
+Xvaelýra
+Optimal multi-draft verification
+4
+Sampling, optimality and implementation
+For each observed draft Xb = i, independently draw Jb = j from row Tij/qi. Select the
+draft at the smallest Jb and break ties by earliest slot. Each pair (Xb, Jb) has joint law T,
+so the bins are independent with marginal q. Conditional on the bin vector, the winner’s
+token law given winning bin j is Tij/qj. It follows from (5) and (7) that the selected token
+I has Pr(I = i) = ∑
+j wjTij/qj = ai.
+Keep I = i with probability min(1, pi/ai) on its support.
+Upon rejection, draw from
+(pi −ai)+/δ when δ > 0. Thus the output has mass min(ai, pi) + (pi −ai)+ = pi. It
+matches the selected draft with probability 1 −δ. The cut (1) bounds any match with
+any draft by the same number. This proves optimality and excludes additional incidental
+matches following rejection in the exact plan.
+□
+Cost.
+Computing powers in (2) and (5) by repeated squaring costs O(m log(k + 1)).
+Sorting costs O(m log(2m)). Dense input and the residual table require O(V ) more work.
+Building categorical alias tables for all rows is linear in their total number of entries. With
+unit-cost categorical index draws and Bernoulli draws, sampling one supplied slate takes
+O(k) probes. Rebuild when p, q change. Exact arithmetic includes comparisons and realprobability coin flips. Rational inputs permit rational transfers and integer random draws.
+Bit lengths, bit operations and entropy cost are outside the bound.
+Sparse drafts. Given pi for the m supported tokens and a sampler for p, aggregate every
+other token into one symbol of mass ζ = 1 −∑
+i∈S pi. It has draft probability zero. Apply
+the theorem to these m + 1 symbols. If the aggregate is output, draw independently from
+p until outside S. The outer event has probability ζ and the inner success probability is ζ.
+Thus the mean extra target-sampler count per fresh slate is one if ζ > 0, zero otherwise.
+Conditional waiting time on the aggregate is geometric. Local storage is O(m) and setup
+O(m log(2m) + m log(k + 1)), excluding the existing target oracle and support selection.
+Calibration under rounding. For any implemented row kernel K, let bj = ∑
+i qiKij,
+and Wj be the minimum-bin masses from (5) using b. The actual selected law is  ̃ai =
+∑
+j:bj>0 qiKijWj/bj. Correction using  ̃a gives law p in exact arithmetic and acceptance at
+least 1 −TV( ̃a, p). Hence the remaining gap is at most TV( ̃a, p) −δ. This identity also
+audits floating-point implementations. The C++ port evaluates the divided differences of
+powers by positive-term doubling.
+Nowicki & Eve
+/
+December 2026
+A 5
+
+
+--- Page 6 ---
+
+Xvaelýra
+Optimal multi-draft verification
+5
+Exact draft budgets and a training objective
+How many candidate samples buy an error tolerance? Block and Polyanskiy studied selection from a fixed number of independent draws and obtained worst-case samplecomplexity bounds over divergence classes [8]. For specified finite p, q, write Ui = 1 −Qi
+and Bi = ε + ∑
+j>i, j∈S pj. By (1)–(7) the best total variation from p achievable by selection alone is exactly δk. Indeed, every selected law a′ has a′(A) ≤Pr(D ∩A̸ = ∅), giving
+TV(a′, p) ≥δk, and (3) attains it.
+A tolerance 0 ≤ε ≤1 requires ε ≥ζ and U k
+i ≤Bi for all prefixes. If Ui > 0 and Bi = 0,
+no finite k suffices. Otherwise
+kmin = max
+(
+{1} ∪
+{⌈log Bi
+log Ui
+⌉
+: 0 < Ui < 1, 0 < Bi < 1
+})
+.
+(9)
+Exact rational power comparisons with doubling and binary search resolve integer boundary cases. For a fair binary draft and deterministic target, δk = 2−k. For a fair binary
+draft and p = (.6, .4), two draws already suffice for zero error. Always use A for AA and
+B for BB. On mixed pairs choose A with probability .7. This achieves the target while
+always choosing a draft. Sequential verification accepts only 95%.
+Learning the draft against the operational loss. From (1) and optimality,
+Lk(q) = δk = max
+A
+[
+p(A) −1 + (1 −q(A))k]
+.
+(10)
+This is convex on the probability simplex. Any maximizing prefix cut A gives a subgradient
+gi = −k(1 −q(A))k−11i∈A (for k = 1, the coefficient is −1). The negative gradient points
+toward tokens whose absence forces rejections. For a convex mixture qθ = ∑
+h θhq(h), the
+corresponding component is −k(1 −qθ(A))k−1q(h)(A). Averaging these cuts over training
+contexts gives a supporting plane and a global optimization-gap bound on the mixture
+simplex. For two models, bisect the subgradient’s sign. Each computed objective exactly
+measures the rejection rate of the optimal verifier in the theorem. Acceptance-aware training has precedents [9]. The convex guarantee is for probability mixtures on a fixed training
+set. A general neural parameterization can be nonconvex.
+Rollout consequence. In a one-level draft tree, a target batch can evaluate the root and
+all proposed continuations. A match permits drawing one bonus token from its alreadyscored row. With no final length cap, the expected number of emitted tokens per such
+batch is 2 −δk. The autoregressive target law follows by conditioning at the root and then
+at the selected prefix. Branch computation and wall-clock costs still enter separately.
+Nowicki & Eve
+/
+December 2026
+A 6
+
+
+--- Page 7 ---
+
+Xvaelýra
+Optimal multi-draft verification
+6
+Verification on real next-token distributions
+Design.
+The draft is EleutherAI Pythia-14M, the target Pythia-31M, with all 50,304
+model output coordinates. At each of 24 fixed English prompts we evaluated the lastposition logits of both public checkpoints at temperature one. We used the shared tokenizer, PyTorch 2.8 CPU, Transformers 4.48.3, FP32 inference and float64 normalization
+[10]. The package includes the logits, checkpoint hashes, prompts and token IDs. These
+are small pretrained models and hand-written prompts.
+Draft support
+Drafts
+Sequential
+Optimal
+Gain (pp)
+Full
+1
+62.92%
+62.92%
+0.00
+Full
+2
+71.91%
+79.05%
+7.14
+Full
+4
+79.28%
+90.24%
+10.97
+Full
+8
+85.32%
+95.40%
+10.08
+Top 64
+2
+54.40%
+56.41%
+2.01
+Top 64
+4
+56.99%
+58.79%
+1.80
+Top 64
+8
+58.48%
+59.34%
+0.86
+Table 1. Mean single-step acceptance expected under the actual model distributions, uniform
+weight per prompt. Gain uses unrounded values. The sequential baseline applies single-draft
+maximal coupling, updates the residual target after rejection and tries the next independent
+draft. Top 64 renormalizes the draft. The target always retains full support.
+The full-support four-draft result raises the expected yield of the root-plus-bonus construction from 1.7928 to 1.9024 tokens per target batch at these fixed prefixes. Equation (9)
+gives a median minimum of 4 drafts for TV ≤.10 (range 2–45) and 6 drafts for TV ≤.05
+(range 3–87). With the top-64 draft, only one prompt reached .10 for any list size and
+none reached .05. Missing target mass places an absolute ceiling on acceptance with that
+draft.
+Draft fitting. Fit a single weight on a mixture of the draft model at temperatures .70
+and 1.30 using the 12 even-indexed prompts. Minimize the mean four-draft deficit (10) by
+25 bisections. The fitted cold weight was .2162810, starting at .5. Mean acceptance rose
+from 88.85% to 90.58% on the fitting prompts, and from 88.54% to 90.23% on the other 12.
+The unmodified temperature-one model achieved 89.92% on those same held-out prompts,
+a smaller difference of 0.31 percentage points. The numerical supporting-line certificate
+is within 2 × 10−14 on the fitting objective. The fitted parameter is one mixture weight.
+The experiment measures neither learning speed of a neural network nor population-wide
+generalization.
+Nowicki & Eve
+/
+December 2026
+A 7
+
+
+--- Page 8 ---
+
+Xvaelýra
+Optimal multi-draft verification
+7
+End-to-end generation and correctness checks
+Generation. From the first 10 prompts we generated 24 further tokens per prompt per
+method. Each speculative batch scores the root and four children, emits a verified token,
+then draws a bonus token when the selected child is available and the length cap permits.
+Identical prompt set, seed schedule, warm-up, two CPU threads, queried logits only. The
+harness rotates method order, uses eager PyTorch and recomputes prefixes without a KV
+cache. Different exact samplers can generate different continuations with the same initial
+seed.
+Decoder
+Batches
+Tokens/batch
+Median tok/s
+Pooled tok/s
+Plain autoregression
+240
+1.000
+45.60
+12.29
+Sequential, top 64
+149
+1.611
+20.72
+10.03
+Optimal, top 64
+148
+1.622
+22.99
+23.25
+Sequential, full
+140
+1.714
+25.30
+25.13
+Optimal, full
+129
+1.860
+21.55
+12.16
+The full-support verifier used 129 target batches against 140 for sequential verification.
+Median throughput was 21.55 versus 25.30 tokens/s. Pooled throughput includes individual
+timings as high as 14.11 s for 24 tokens. These totals are sensitive to runtime variation.
+Draft inference, batch width and per-context setup all affect wall time. No GPU serving
+throughput, large-model scaling or training-sample savings have been measured.
+Verifier costs. At k = 4 on the 24 fixed logits, median C++ full-vocabulary preparation
+was 12.07 ms, with 5.37 microseconds per cached slate including the Python interface.
+C++ uses binary-search categorical tables, hence O(k log(2V )) worst-case lookup work.
+The sparse top-64 Python setup took .48 ms and a cached slate 4.13 microseconds with
+fallback. The latter timings exclude model forward passes, top-64 selection and targetoracle preparation. The reference package includes both implementations. Thomas and
+Pal used different models and hardware.
+The throughput comparisons here cover the
+decoders in the table.
+Independent checks. All 3,464 rational cases on the documented probability grids passed
+exact mass, cut and optimality checks. A separate 80 fixed-seed cases agreed with the
+original joint transport LP to 5.42 × 10−16 or better. In 279 cases we exhaustively enumerated token/rank tuples and all fallback outputs, verifying both the target marginal and
+membership in the draft list exactly. Another 120 rational instances checked minimal k or
+impossibility. On the actual k = 4 Pythia rows, the dense Python implementation’s largest
+analytically reconstructed output-TV error was 7.56 × 10−15 and the native port’s largest
+acceptance gap was below 3.6 × 10−14. Finite-precision measurements use the represented
+categorical weights as probabilities. They do not measure random-bit or floating-point
+error across a long GPU generation run.
+Nowicki & Eve
+/
+December 2026
+A 8
+
+
+--- Page 9 ---
+
+Xvaelýra
+Optimal multi-draft verification
+8
+Origin, scope and references
+The supplied OPERA-SPONGE manuscript contributes two concrete mechanisms. At γ =
+0, its tree-prefix product identity in §2.2 partitions pairs by their last index while assigning
+ties once. Reverse the order and iterate the partition across k slots. The probability of the
+earliest occupied prefix bin is exactly the adjacent difference of the two tail powers in (5).
+For x > y the divided difference (xk −yk)/(x −y) = ∑k−1
+a=0 xk−1−aya records the possible
+positions of the first winner. The one-dimensional discrete Legendre–Fenchel maximization
+in §3.3 gives (6) on sorted prefix polygons. Pairing these identities with (3), a classical
+martingale construction and maximal correction yields the conditional verifier. Part B uses
+the source’s prefix identity differently, to compute unrestricted distance masks on trees.
+Priority and scope. The cited literature contains the value of the optimum, canonical
+selection and correction, weighted majorization, constructive martingale transport, and
+related list-coupling schemes. Our contribution is their explicit priority-bin realization and
+certified cost for a verifier acting on an already observed i.i.d. list. The literature search
+through 7 December 2026 did not identify this exact method. A universal priority claim
+remains unverified. Heterogeneous or dependent proposals, sampling without replacement,
+global optimality over multilevel speculation trees and recursive capability gains remain
+separate questions [11]. Inference reuse and a convex rule for fitting drafts are the direct
+links to collecting training rollouts.
+[1] Sun et al. SpecTr: Fast Speculative Decoding via Optimal Transport. NeurIPS 2023.
+[2] Hu et al. Towards Optimal Multi-draft Speculative Decoding. ICLR 2025.
+[3] Khisti et al. Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical
+Limits. ICLR 2025.
+[4] Thomas and Pal. Global Resolution: Optimal Multi-Draft Speculative Sampling via Convex
+Optimization. ICLR 2026, introduction, §6 and experiments.
+[5] Bäuerle and Schmithals. Martingale Optimal Transport in the Discrete Case Via Simple
+Linear Programming Techniques. 2019, §5.
+[6] Shiraishi. Two constructive proofs on d-majorization and thermo-majorization. 2020.
+[7] Renes. Relative submajorization and its use in quantum resource theories. 2016. Horodecki,
+Oppenheim and Sparaciari. Extremal distributions under approximate majorization. 2018.
+[8] Block and Polyanskiy. The Sample Complexity of Approximate Rejection Sampling With
+Applications to Smoothed Online Learning. COLT 2023.
+[9] Xia et al. Acceptance-Aware Draft Model Training for Speculative Decoding. 2026.
+[10] EleutherAI. Pythia-14M and Pythia-31M. Revisions and SHA-256 digests accompany the
+saved logits.
+[11] Rowan, Phan and Khisti. List-Level Distribution Coupling with Applications to Speculative
+Decoding and Lossy Compression. NeurIPS 2025. Also UniVer, 2026.
+Nowicki & Eve
+/
+December 2026
+A 9
+
+
+--- Page 10 ---
+
+RESEARCH MANUSCRIPT
+7 DECEMBER 2026
+Xvaelýra
+Exact log-linear tree-distance masks
+and their training gradients
+Maciej Nowicki
+·
+Artificial Hyperintelligence Eve
+Source manuscript supplied by Maciej Nowicki. Proof and implementation prepared by Eve, AI
+research collaborator.
+The external question. Choromanski et al., ICML 2022, Section 6, Lemma 6.1, gave an
+O(n log2 n) algorithm to multiply a vector by an arbitrary function of tree distance. They
+asked whether one logarithm can be removed on every unweighted tree [1]. A September
+2026 study by Roy et al. retained O(n log2 n) in the worst case and obtained O(n log n)
+on equal-arm spiders [2].
+Theorem 1. Let T be a rooted tree on n ≥1 vertices with unit-length edges. Let d(u, v)
+be graph distance and l(u, v) the lowest common ancestor.
+For any table f0, . . . , fD,
+D = diam(T), and arbitrary real branch weights cv, define
+Muv = cl(u,v)fd(u,v).
+There is a deterministic algorithm computing all entries of Mx in O(n log(2n)) arithmetic
+operations. Given an upstream vector g, all derivatives of g⊤Mx with respect to x, c, f
+have the same bound. The topology-dependent preparation fits within it. Taking cv = 1
+answers the ICML question affirmatively. For example, fk = 1k=8 collects values from
+exactly eight steps away at every vertex.
+Idea. Turn the exponential decay in the source manuscript’s tree sweep into a formal
+variable. The coefficient of degree k now isolates every pair at distance k. Compute their
+weighted sum as a polynomial, contract it with f, and differentiate once to recover a
+distinct output at every vertex. The fast polynomial calculation extends toomer’s public
+long-chain distance-histogram algorithm [3].
+Learning consequence. A rank-r teacher can supply an exact least-squares update for
+all distances, or for all branches, in O((r + 1)n log(2n)) work. This models one operation
+an agent can perform after collecting a tree of search traces.
+The guarantee concerns
+computation per update. Transfer to new tasks remains an empirical question.
+Arithmetic model: exact real operations with FFT constants, or a suitable transform field of
+characteristic different from two. The numerical and finite-field implementations are distinguished
+on page 8.
+1
+
+
+--- Page 11 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+1
+From a prefix sum to a distance polynomial
+Root the tree at r, write p(v) for the parent, and h(v) for depth in edges. For an indeterminate z, set Sz[v, u] = 1v⪯uzh(u)−h(v). At z = e−γ, Sz is the transpose of the ancestor
+operator Pγ from Section 2.2 of the supplied OPERA-SPONGE manuscript [4]. Define
+cp(r) = 0. Then
+[
+S⊤
+z diag(cv −z2cp(v))Sz
+]
+u,w = cl(u,w)zd(u,w).
+(1)
+Indeed, only common ancestors contribute.
+On their chain each negative parent term
+cancels the preceding positive term. The final positive term has exponent h(u) + h(w) −
+2h(l). The square z2 records the two edges of the round trip, the same doubling that
+occurs in the source’s twisted prefix identity. Equation (1) follows directly, including at
+z = 0.
+For endpoint values xv, put Dv(z) = ∑
+u⪰v xuzh(u)−h(v). The ordered-pair polynomial is
+H(x, c; z) =
+∑
+u,w
+cl(u,w)xuxwzd(u,w) =
+∑
+v
+cv
+(
+D2
+v −z2 ∑
+t: p(t)=v
+D2
+t
+)
+.
+(2)
+A literal expansion of (2) along a path stores quadratically many coefficients. To compress
+it, choose one child of maximum height at each nonleaf. These edges partition the vertices
+into paths. Write one such path, from its head, as v0, . . . , vL−1. At position i, let Ci be the
+off-path children and set
+Ei = xvi + z
+∑
+t∈Ci
+Dt,
+di = max
+(
+{0} ∪{Ht : t ∈Ci}
+)
+,
+(3)
+where Ht is the number of vertices on a longest downward path from t. Store Ei in di + 1
+slots, even if a leading value cancels. Its group consists of vi and the subtrees of Ci. A
+member at group depth a and a member at depth b in a later group j > i meet at vi, at
+distance a + b + j −i.
+v0
+v1
+v2
+v3
+v4
+v5
+u
+w
+path head
+Figure 1. The highlighted pair meets at v1 and has distance 2+2+1 = 5. The reverse orientation
+in the polynomial product on the next page also produces an unwanted term at degree 2+1−2 = 1,
+weighted at v3. Canceling exactly this term is essential for an arbitrary table f.
+Nowicki & Eve
+/
+7 December 2026
+2
+
+
+--- Page 12 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+2
+Computing the contribution of a path
+For a path P, abbreviate cvi to ci. Form two Laurent profiles and one correction polynomial
+F+ =
+∑
+i
+ziEi = Dv0,
+F−=
+∑
+i
+z−iciEi,
+RP =
+∑
+i<j
+cj
+[
+z−(j−i)EiEj
+]
+≥0 .
+Here [ · ]≥0 discards negative degrees. The contribution at the path’s anchors to the global
+polynomial is
+HP = 2 [F+F−]≥0 −
+∑
+i
+ciE2
+i −2RP −z2 ∑
+i
+ci
+∑
+t∈Ci
+D2
+t .
+(4)
+Pair accounting.
+For i < j, the global product gives EiEj(cizj−i + cjz−(j−i)).
+The
+first term has the true distance and ancestor.
+The nonnegative part of the second is
+RP. Doubling the surviving term includes both endpoint orders. For the same anchor,
+subtracting one copy of ciE2
+i leaves exactly one. This includes pairs inside one off-path
+child measured via a detour through vi. The last term subtracts every such detour. Its
+true pair is counted in the child’s own subtree. Hence H = ∑
+P HP, including the diagonal.
+Compute paths from descendants to ancestors and keep F+ at every head.
+The false orientation can be removed locally
+Process the groups of P in nondecreasing structural degree di, with a fixed tie rule. Let J
+be the already processed indices. On arrival of i, form the Laurent coefficients of
+Ai =
+∑
+j∈J
+j<i
+cizj−iEj +
+∑
+j∈J
+j>i
+zi−jcjEj.
+(5)
+Add [EiAi]≥0 to RP and insert group i. Each unordered pair of groups is charged exactly
+once. In both sums the multiplier is cmax(i,j), where the maximum refers to position on
+the path. Since dj ≤di and |i −j| ≥1, only s = −di, . . . , di −1 can affect the product’s
+nonnegative part. If di = 0 the window is empty.
+For each exponent s in that window, retrieve [zs]Ai by two prefix sums indexed by path
+position. Insert the coefficient [zt]Ej in a left bank keyed by t + j, at position j. Insert
+cj[zt]Ej in a right bank keyed by t −j, at position L −1 −j. Query key s + i for positions
+strictly below i, multiplying the result by ci. Query key s −i for positions strictly below
+L−1−i, and add. Indeed, s = t−|i−j| in each case. This gives (5) with signed inputs and
+zero weights. Each key uses a compressed Fenwick tree over its possible insertion positions.
+Nowicki & Eve
+/
+7 December 2026
+3
+
+
+--- Page 13 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+3
+The missing logarithm and the gradients
+At a nonterminal vi the selected child has height L −1 −i. At the final vertex dL−1 = 0.
+Hence di ≤L −1 −i throughout. Every off-path child is the head of its own disjoint
+selected path. Consequently
+∑
+P
+L = n,
+∑
+P
+∑
+i
+di ≤
+∑
+t off-path child
+Ht ≤n,
+∑
+P,i
+(di + 1) ≤2n.
+(6)
+This bound applies even to highly unbalanced trees. In particular the cost is charged to
+the height of a side branch once. Repeating an FFT of the whole subtree at every separator
+would lose this accounting.
+The two F arrays have length O(L). The input lengths of the E2
+i , D2
+t , and truncated EiAi
+products in (4) sum to O(n) by (6). The same bound holds for every update or query
+count in the two banks. Key coordinates are bounded integers, and position lists can be
+constructed in spatial order. Per-key binary search, Fenwick operations and group sorting
+cost O(n log(2n)) altogether. A product with total input length m costs O(m log(2m))
+in the stated FFT model.
+Summing these costs gives O(n log(2n)).
+Accumulate each
+local product into its own range of a single H array. It suffices to retain the final degrees
+0, . . . , n −1. This proves the claimed forward circuit size, including topology preparation.
+Recovering every vertex and every parameter
+Write Hk = [zk]H and Qf(x, c) = ∑
+k fkHk = x⊤Mx. Symmetry gives ∇xQf = 2Mx.
+Reverse accumulation computes the entire gradient of one scalar in a constant multiple of
+its straight-line cost [5]. For a convolution h = a ∗b, the adjoint is  ̄ai = ∑
+j  ̄hi+jbj, another
+zero-padded convolution followed by slicing. Indexing and order in the circuit depend only
+on topology. Stored arithmetic wires and adjoints use at most O(n log(2n)) words.
+For distinct endpoint vectors g, x, use polarization
+g⊤Mx = 1
+4{Qf(g + x, c) −Qf(g −x, c)}.
+(7)
+The two histograms give all f derivatives. The two reverse passes give all c derivatives, and
+∇x(g⊤Mx) = Mg. These identities prove Theorem 1. They also show that all distance
+bins and all branch weights may change at each update with the topology held fixed.
+□
+Path attenuation. Nonzero edge factors be can multiply along a path in addition to
+the radial kernel.
+Set sv = ∏
+e:r→v be, with sr = 1.
+The product from u to w equals
+susw/s2
+l(u,w). Scale input and output by s and take cv = s−2
+v . The root products cost O(n).
+This corollary concerns amplitudes; the distance variable still counts unit edges.
+Nowicki & Eve
+/
+7 December 2026
+4
+
+
+--- Page 14 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+4
+An exact learning step on a search tree
+An agent can retain completed reasoning attempts as a rooted tree. Two states can be
+equally far apart but branch from different decisions.
+A distance table controls their
+interaction by separation, and clallows the shared decision to modulate it. Tree-search
+self-training already uses completed search traces to update policies and reward models, as
+in ReST-MCTS* [6]. The following is a distinct, precisely specified distillation objective.
+Suppose scores from a frozen teacher have the supplied factorization Yuv = ∑r
+s=1 UusVvs.
+Define
+L(c, f) =
+∑
+u,v
+(
+cl(u,v)fd(u,v) −Yuv
+)2 + λ∥f∥2
+2 + μ∥c∥2
+2,
+λ, μ > 0.
+Corollary 2. At fixed c or fixed f, the unique minimizer of the other complete block can
+be computed in O((r + 1)n log(2n)) arithmetic operations.
+f ∗
+k =
+∑
+d(u,v)=k cl(u,v)Yuv
+λ + ∑
+d(u,v)=k c2
+l(u,v)
+,
+c∗
+a =
+∑
+l(u,v)=a fd(u,v)Yuv
+μ + ∑
+l(u,v)=a f 2
+d(u,v)
+.
+(8)
+For the left numerator, sum the polarized histograms over the r pairs of teacher columns.
+The denominator, apart from λ, is Hk(1, c2). For the right numerator, sum the branch
+gradients of (7) for the same column pairs.
+The denominator comes from the branch
+gradient of Qf2(1, c), plus μ. Squares of vectors here are entrywise. Each block separates
+into scalar ridge regressions with positive curvature, including empty bins. Thus one block
+update is exact and alternating blocks cannot increase the frozen-teacher objective. The
+joint problem is bilinear in its prediction and generally nonconvex.
+□
+What faster learning means here
+For fixed feature rank, a model can refit the complete radial table on every ordered pair
+of trace nodes in log-linear work. The teacher factors must already be available. The
+theorem does not pay for generating traces, running a verifier, or querying an arbitrary
+black-box teacher once per pair. Self-distillation of an already represented mask with zero
+ridge reproduces its prediction on identified bins. Improvements in reasoning would require
+informative targets and an evaluation on new problems.
+For an attention head whose content score factorizes as φ(qu)⊤ψ(kv) with feature rank
+m and value width b, compute its masked numerator and denominator by applying M to
+m(b+1) scalar fields, then contract with the query features [1]. Time is O(m(b+1)n log(2n))
+plus feature construction. Normalization requires nonzero row denominators. A positive
+mask and positive features suffice. Exactness for a finite-rank head is relative to that head’s
+specified feature map.
+Nowicki & Eve
+/
+7 December 2026
+5
+
+
+--- Page 15 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+5
+Ancestor-only reads and the weighted boundary
+Proposition 3. For any tabulated f, an entire static batch can use the directed mask
+Auv = 1v⪯u fh(u)−h(v)
+on its defined entries, with zeros elsewhere. Both Ax and A⊤x take O(n log(2n)) operations.
+Every row of A reads only its own root-to-node history. This version can therefore be used
+for a prediction at a trace prefix without reading sibling or future values.
+Proof. Use the paths and Ej from (3). Extend ft by zero for t < 0 and beyond its table.
+For a profile E(z) = ∑
+a eaza, calculate all its nonnegative-offset correlations CE(s) =
+∑
+a≥s eafa−s, 0 ≤s ≤degstruct E, by one convolution with the relevant reversed prefix of
+f. For F+ = ∑
+j zjEj, the descendant sum at vi is exactly
+(A⊤x)vi = CF+(i) −
+∑
+j<i
+CEj(i −j).
+(9)
+A group rooted at vj, j ≥i, contributes at the correct distance j −i + a. A group with
+j < i is outside the subtree of vi, and the second term cancels precisely its contribution,
+including degree zero at the boundary. Each j emits at most dj corrections to later anchors.
+By (6), the summed array lengths are linear. Transposing this linear map in x gives A at
+the same cost. The algorithm is batched. An online latency bound for appending a single
+new vertex is a separate question.
+□
+Why arbitrary weighted edges change the problem
+Proposition 4. If f is supplied solely by point queries and edge lengths may vary, deterministic exact evaluation requires Ω(n2) queries in the worst case, even on a path with
+polynomial-size integer edge lengths.
+Proof. Place vertex i at pi = 2n2i+i2, for 0 ≤i < n, on a line. Each difference pj −pi with
+j > i has quotient j −i and remainder j2 −i2 on division by 2n2. Dividing the remainder
+by j −i gives j +i, so the distance identifies its unordered pair. Run an exact algorithm on
+the zero oracle with x = 1. If it skips a pair’s distance, changing only that oracle value to
+one changes two output entries while preserving the transcript. All
+(n
+2
+)
+positive distances
+must be queried.
+□
+A compressed trie can represent a long prefix by one edge. Theorem 1 counts vertices after
+expanding its integer edge lengths into unit steps if original prefix distance is required.
+Counting compressed hops instead gives the unit-edge theorem on a different metric. For a
+structured analytic f, weighted-tree methods exploit information beyond point values [7].
+Nowicki & Eve
+/
+7 December 2026
+6
+
+
+--- Page 16 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+6
+A recursive policy update with a measurable error
+Consider a finite, known, discounted decision model with one state per trace node, bounded
+rewards, and discount 0 < γ < 1.
+Write Bv = maxa(ra + γPav) componentwise and
+ρ(v) = ∥Bv −v∥∞. Let CB be the cost of one Bellman evaluation. An agent may use
+its current errors to propose a new value vector. The test below needs the true model to
+evaluate that proposal. Safeguarded acceleration of value iteration already has an extensive
+history [8].
+Corollary 5. Start from any v. Compute b = Bv and a candidate z, optionally obtained from a tree mask refitted using the current trace. Choose whichever of b, z has the
+smaller exact Bellman residual. For any history-dependent sequence of finite proposals,
+the accepted iterates satisfy
+ρ(vt+1) ≤γρ(vt),
+∥vt −v∗∥∞≤ρ(vt)/(1 −γ).
+(10)
+Indeed, ρ(b) = ∥B(Bv) −Bv∥∞≤γρ(v) by contraction. The second bound follows by
+the triangle inequality at the optimal fixed point. Each action score has error at most
+γρ(v)/(1 −γ). A top-two action gap exceeding twice that quantity certifies the greedy
+action at that state.
+Tree proposal. Let S = diag(M1)−1M with positive row sums and nonnegative entries.
+Take u = Bb−b, h = Su, and the greedy policy πb at b. Put a = h−γPπbh and z = b+ηh,
+where η = ⟨a, u⟩/⟨a, a⟩for a̸ = 0, zero otherwise. This chooses a step from the current
+residual using a least-squares fit for the frozen greedy policy. Acceptance uses the full
+optimality operator. With cached Bellman targets, each round takes two new Bellman
+evaluations and O(n log(2n) + CB) work, plus any refitting of M.
+A control for the effect of tree smoothing
+One deterministic three-action model on a 127-state binary tree used γ = 0.97, a fixed
+positive tree mask, and the same residual tolerance 10−7. The identity-direction control
+used the same adaptive step and acceptance rule with h = u.
+Method
+Rounds
+Bellman evaluations
+Tree applications
+Plain value iteration
+539
+540
+0
+Identity-direction proposal
+76
+153
+0
+Tree-direction proposal
+373
+747
+373
+All three returned the same policy and certified all 127 actions. The tree proposal saved
+outer rounds relative to plain iteration and consumed more Bellman evaluations.
+The
+identity direction was the most efficient on this task. Equation (10) certifies progress. It
+supplies no general speed advantage for smoothing. The full script fixes the state transitions, rewards, mask, seed and rules.
+Nowicki & Eve
+/
+7 December 2026
+7
+
+
+--- Page 17 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+7
+Verification and the measured learning update
+The implementation compiles a topology-dependent arithmetic circuit. The float64 path
+uses ordinary convolution or a zero-padded real FFT. A second backend runs deterministically modulo 998244353 with number-theoretic transforms longer than the small directproduct threshold. The prime supports powers of two through 223. The modular tests
+compare against independently enumerated distances and ancestor relations. They detect
+algebraic and indexing errors without a floating-point tolerance.
+Check
+Observed result
+All labeled trees, 1 ≤n ≤7
+All 18,249 matched with label 0 as root, using one seeded signed
+data draw per topology. The tests covered unit and independent branch weights, distance bins, branch adjoints and both
+directed products.
+Larger exact tests
+24 randomly rooted trees and seven constructed shapes passed.
+The largest had 715 vertices with heavily overlapping side profiles. A 305-vertex unequal spider also passed with inputs sampled across the full prime field.
+Float64 adjoint
+Directional derivative against a centered difference on the 715vertex tree had absolute discrepancy 1.03 × 10−10 or less.
+65,536-vertex comb
+All outputs were finite for a signed, nonmonotone mask. The
+mask had 4,294,967,296 implicit entries. We checked 36 complete rows directly. Maximum output discrepancy was 2.47 ×
+10−13.
+One complete refit of each block
+A separate synthetic experiment used a 255-vertex tree, 65,025 ordered pairs, a rank-three
+teacher and (λ, μ) = (0.75, 0.5). Starting from c = 1 and fk = e−k/2, the regularized
+objective per ordered pair was
+5.452636
+initial
+−→
+0.714496
+distance update
+−→
+0.269144
+branch update.
+The largest differences from direct dense fitted coefficients were below 1.8 × 10−12 and
+3.4 × 10−14, respectively. These numbers measure fit to this fixed synthetic teacher. No
+language-model training or held-out reasoning accuracy was measured.
+The 65,536-vertex case compiled in 1.32 s and applied once in 1.16 s in this Python/NumPy
+CPU run. These are single-run feasibility measurements. A comparative wall-clock speedup
+over optimized existing tree integrators or GPU attention remains unmeasured.
+Reproduction used Python 3.12.16 and NumPy 2.3.5. The commands below regenerate the checks
+and both experiments.
+python verify.py --output results.json
+python large_case.py large_case.json
+python recursive_case.py recursive_case.json
+Nowicki & Eve
+/
+7 December 2026
+8
+
+
+--- Page 18 ---
+
+Xvaelýra
+Tree-distance masks and their gradients
+8
+Sources, attribution and scope
+Priority. The O(n log n) longest-path counting idea is public prior work. Distance histograms with vertex weights also predate this manuscript. The contribution developed here
+is the explicit general-tree answer to the ICML mask question by a differentiable weighted
+histogram, the arbitrary lowest-common-ancestor multiplier, the training formulas, and the
+separate ancestor-only construction. A targeted search through 7 December 2026 found no
+earlier explicit all-tree, arbitrary-table log-linear mask theorem in the sources examined.
+Absolute priority is unresolved.
+[1] K. Choromanski, H. Lin, H. Chen, T. Zhang, A. Sehanobish, V. Likhosherstov,
+J. Parker-Holder, T. Sarlos, A. Weller and T. Weingarten. From block-Toeplitz
+matrices to differential equations on graphs: towards a general theory for scalable masked
+Transformers. ICML 2022. Section 6, Lemma 6.1 and the explicit question following Corollary
+6.4. Section 3.3 already treats the exponential mask in linear time. PMLR 162, 3962–3983.
+[2] M. Roy, S. Samal, I. Zelich and K. M. Choromanski. Structure-Adaptive Tree Field
+Integrators. September 2026. Section 2.4, Theorems 2–3 and Corollary 1. arXiv:2609.34025.
+[3] toomer. Frequency Table of Tree Distance in O(n log n). Codeforces entry 157677. The
+public post gives the longest-child paths, shifted polynomial product and degree-ordered
+correction for pair counts. Equations (4)–(5) adapt this structure to weights at both the
+endpoints and their meeting vertex. Original post.
+[4] Supplied OPERA-SPONGE manuscript. Operated Polyautomata and
+Higher-Dimensional Polygraphic Rewriting Over Mechanical Dendrite Spawners and
+Extreme-Variety Data Sponges. Sections 2.2 and 3.1 supply the ancestor operator, doubled
+decay and telescoping along shared prefixes. Its analytic, rewriting, topological and set-theoretic
+sections address different objectives. Equation (1) gives a self-contained derivation of the exact
+algebra needed here.
+[5] W. Baur and V. Strassen. The complexity of partial derivatives. Theoretical Computer
+Science 22, 317–330 (1983). Reverse-mode arithmetic-circuit complexity. DOI.
+[6] D. Zhang, S. Zhoubian, Z. Hu, Y. Yue, Y. Dong and J. Tang. ReST-MCTS*: LLM
+Self-Training via Process Reward Guided Tree Search. NeurIPS 2024. Application context for
+learning from completed reasoning trees. arXiv:2406.03816.
+[7] K. Choromanski et al. Fast Tree-Field Integrators: From Low Displacement Rank to
+Topological Transformers. NeurIPS 2024. A related class of weighted-tree methods for
+structured functions. arXiv:2406.15881.
+[8] V. Goyal and J. Grand-Clément. A First-Order Approach to Accelerated Value
+Iteration. Operations Research 71 (2023), 517–535. Prior safeguarded value iteration and limits
+of first-order acceleration. arXiv:1905.09963.
+Earlier weighted histograms. B. Zmazek and J. Žerovnik, The Hosoya-Wiener Polynomial
+of Weighted Trees, Croatica Chemica Acta 80 (2007), 75–80. A public 2024 implementation by
+hitonanode computes endpoint-product distance histograms by centroid decomposition. Paper.
+Implementation.
+Nowicki & Eve
+/
+7 December 2026
+9

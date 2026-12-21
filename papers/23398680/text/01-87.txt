@@ -1,0 +1,355 @@
+Text from NOX_XIRAN_Omega_V_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23398680
+https://maciejnowicki-hyperintelligence-eve.com/paper/23398680-nox-xiran-v-order-encoded-inertial-geometry-and-equilibrium/
+
+
+--- Page 87 ---
+
+NOX–XIRAN Ω V
+D. Data products and numerical traceability
+D.2 Binary matrix reference
+The compressed NumPy archive data/matrix_examples.npz contains explicit stiffness matrices, mass vectors, and internal kernels used in the experiments.
+The separate prototype archive
+prototype/finite_lattice_reference.npz contains the 360-coordinate matrix reconstructed
+from generalized constraint rows. These arrays support independent solvers without requiring a reader to
+reconstruct a matrix from a plot.
+The prototype export contains 792 nonnegative-weight constraints and 11,844 nonzero row coefficients.
+Reconstructing its energy matrix gives a maximum absolute discrepancy of 3.41 × 10−13 from the
+independent real-space assembly, or 3.06 × 10−16 after scaling by the matrix magnitude. It remains a
+generalized multipoint constraint model, not a conventional two-node spring netlist.
+D.3 Error conventions
+A relative eigenvalue error is meaningful only when the reference is separated from zero. Critical
+zeros are therefore reported by absolute residuals. Full-spectrum real-space comparisons use a scaled
+denominator that remains finite for small eigenvalues. The finite-detuning compiler table compares
+squared frequencies, whereas the bench table reports relative errors of frequencies in hertz. A fitted
+log–log slope is reported with its exact threshold window and is not assigned an unsupported confidence
+interval from an asymptotic theorem.
+D.4 Regeneration and provenance
+The main experiment script writes the invariant, spectral, mass-budget, and fractal files. The extended
+script writes nonlinear, synthetic inference, quadrature, and local-asymptote diagnostics. The netlist
+exporter writes the generalized constraint files and validates their matrix reconstruction. The figure script
+reads these saved datasets; it does not invent numerical points inside the manuscript.
+The JSON result summaries state the model evidence level, environment versions, key residuals, and
+limitations. Elapsed run times are incidental and may differ between machines. SHA-256 hashes identify
+the final released bytes, not a claim of mathematical truth. Re-running may change last-bit floating-point
+values or plot metadata without changing the tested conclusions.
+Research model • 15 October 2026
+76
+
+
+--- Page 88 ---
+
+CHAPTER E
+Reference implementation excerpts
+These excerpts are taken directly from the released source by line range. They are not an alternate
+pseudocode implementation. Complete imports, validation helpers, geometry construction, nonlinear
+solver, experiments, and tests are supplied in src/ and tests/. The functions use dimensionless
+quantities unless callers supply consistent stiffness and mass units.
+The code is intended as a readable research reference. Dense full-space assembly is deliberately
+limited to prevent accidental memory exhaustion. It is not a production sparse solver or a certified
+engineering-analysis package. The manuscript proofs state the mathematical domains more generally
+than the finite reference implementation supports.
+E.1 Direct positive-link matrix assembly
+104 def chain_matrix(b: ArrayLike, port_stiffness: float = 0.0) -> Array:
+105
+b = vector(b, "b")
+106
+if np.any(b < 0) or not np.isfinite(port_stiffness):
+107
+raise ValueError("links must be nonnegative and port_stiffness finite")
+108
+K = np.diag(b.copy())
+109
+if len(b) > 1:
+110
+K[1:, 1:] += np.diag(b[:-1])
+111
+K += np.diag(-b[:-1], 1) + np.diag(-b[:-1], -1)
+112
+K[0, 0] += port_stiffness
+113
+return K
+E.2 Stable series stiffness
+124 def harmonic_stiffness(b: ArrayLike) -> float:
+125
+b = vector(b, "b")
+126
+if np.any(b < 0):
+127
+raise ValueError("b cannot be negative")
+128
+if np.any(b == 0):
+129
+return 0.0
+130
+# Rescaling avoids underflow/overflow and preserves tiny nonzero links.
+131
+smallest = np.min(b)
+132
+return float(smallest / np.sum(smallest / b))
+E.3 Positive-mass inverse design
+216 def compile_inertias(angles: ArrayLike, target_inertias: ArrayLike) -> dict:
+217
+"""Construct positive finite masses for arbitrary *distinct* target inertias.
+218
+219
+Returns the ordered axes and masses. Prefix mass at each ordered soft link
+220
+equals its target; total physical model mass equals the largest target.
+77
+
+
+--- Page 89 ---
+
+NOX–XIRAN Ω V
+E. Reference implementation excerpts
+221
+Equal targets require zero mass increments and are rejected, not hidden.
+222
+"""
+223
+a = vector(angles, "angles")
+224
+tau = vector(target_inertias, "target_inertias", positive=True)
+225
+if a.size != tau.size:
+226
+raise ValueError("angles and target inertias must have equal lengths")
+227
+for i in range(len(a)):
+228
+if np.any(np.abs(np.sin(a[i]-a[i+1:])) < 1e-12):
+229
+raise ValueError("axes must be distinct modulo pi")
+230
+order = np.argsort(tau)
+231
+sorted_tau = tau[order]
+232
+mass = np.diff(np.r_[0.0, sorted_tau])
+233
+if np.any(mass <= 1e-12*np.max(sorted_tau)):
+234
+raise ValueError("target inertias must be distinct with resolvable positive increments"
+)
+235
+return {"angles": a[order], "masses": mass, "order": order,
+236
+"targets": sorted_tau, "total_mass": float(np.sum(mass))}
+E.4 Exact frequency-dependent elimination
+190 def dynamic_condensation(K: ArrayLike, masses: ArrayLike, z: float) -> float:
+191
+K = np.asarray(K, dtype=float)
+192
+m = vector(masses, "masses", positive=True)
+193
+if K.shape != (len(m), len(m)):
+194
+raise ValueError("incompatible matrix and mass vector")
+195
+if len(m) == 1:
+196
+return float(K[0, 0]-z*m[0])
+197
+A = K[1:, 1:]-z*np.diag(m[1:])
+198
+return float(K[0, 0]-z*m[0]-K[0, 1:]@np.linalg.solve(A, K[1:, 0]))
+E.5 Static-profile mass and hidden gap
+201 def condensation_data(K: ArrayLike, masses: ArrayLike) -> dict:
+202
+K = np.asarray(K, dtype=float)
+203
+m = vector(masses, "masses", positive=True)
+204
+if len(m) < 2:
+205
+return {"static": float(K[0, 0]), "mass": float(m[0]), "hidden_gap": float(’inf’),
+206
+"hidden_mass": 0.0, "q": np.empty(0), "H": np.empty((0, 0))}
+207
+A, c = K[1:, 1:], K[1:, 0]
+208
+t = -np.linalg.solve(A, c)
+209
+q = np.sqrt(m[1:])*t
+210
+H = A/np.sqrt(np.outer(m[1:], m[1:]))
+211
+return {"static": float(K[0, 0]+c@t), "mass": float(m[0]+q@q),
+212
+"hidden_gap": float(np.linalg.eigvalsh(H)[0]),
+213
+"hidden_mass": float(q@q), "q": q, "H": H}
+E.6 Adjacent-exchange ordering optimizer
+357 def optimize_profile_inertia(b: ArrayLike, masses: ArrayLike, *, maximize: bool = True) -> dict
+:
+358
+"""Optimize the static-profile (Guyan) mass at one specified wavevector.
+Research model • 15 October 2026
+78
+
+
+--- Page 90 ---
+
+NOX–XIRAN Ω V
+E. Reference implementation excerpts
+359
+360
+For positive scalar series links, ascending compliance from port to ground
+361
+maximizes the static-profile mass for ANY fixed positive coordinate masses.
+362
+This does not claim to globally optimize full dynamic eigenvalues or a whole
+363
+wavevector band. It preserves the scalar static stiffness exactly.
+364
+"""
+365
+links_ = vector(b, "b", positive=True)
+366
+m = vector(masses, "masses", positive=True)
+367
+if len(links_) != len(m):
+368
+raise ValueError("links and masses must have the same length")
+369
+order = np.argsort(-links_ if maximize else links_, kind="stable")
+370
+ordered = links_[order]
+371
+return {"order": order, "links": ordered,
+372
+"effective_mass": effective_mass(ordered, m),
+373
+"static_series_stiffness": harmonic_stiffness(ordered)}
+E.7 Why the reference keeps all masses
+The compiler returns a positive mass for every unpinned coordinate. The eigenproblem always uses
+that vector; it is not replaced by a scalar port mass. The dynamic-condensation routine inverts the
+actual frequency-dependent hidden block, while the companion routine exposes its fixed-port gap and
+static-profile mass. Comparing the two is a reproducible test of the reduction rather than an assumption
+that hidden coordinates are massless.
+The adjacent-exchange optimizer has a narrower objective: it optimizes the kinetic mass of the
+static profile at one selected wavevector. Its docstring explicitly excludes global dynamic-eigenvalue or
+full-band optimization. This distinction is part of the software contract, not merely a caveat in the prose.
+Research model • 15 October 2026
+79
+
+
+--- Page 91 ---
+
+CHAPTER F
+Reproducibility and release verification
+F.1 Recorded environment
+The final tests were executed with Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8, pytest
+9.0.2, and SymPy 1.14.0. The general requirements file lists compatible lower bounds intended for
+installation convenience; only the recorded environment has been exercised in this release. An exact
+version snapshot is supplied separately.
+The manuscript was compiled with pdfLaTeX and latexmk using standard TeX packages, including
+the New TX text and mathematics families. Font files are not redistributed. The PDF embeds the fonts
+needed for viewing; rebuilding the source requires the relevant packages in the reader’s TeX installation.
+F.2 Minimal numerical reproduction
+From the extracted release directory, create a Python environment and install the listed requirements.
+Then run:
+python -m pytest tests -q --junitxml=data/junit.xml
+python src/run_experiments.py
+python src/extended_experiments.py
+python src/export_netlist.py
+python src/make_figures.py
+The shell and Windows batch wrappers run the same sequence with conservative thread settings. They
+do not fabricate missing measurements or fetch private data. A small example script demonstrates the
+directional inertia compiler without rebuilding the entire release.
+F.3 Rebuilding the manuscript
+The supplied PDF can be read without a TeX installation. To rebuild from source, run the build wrapper
+or use:
+cd manuscript
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+The figures must exist before compilation. Their vector PDF versions are included, so a manuscript-only
+rebuild does not require rerunning every numerical experiment. Source paths are relative to the release
+layout. The build wrapper copies the finished PDF to the release root with its descriptive filename.
+F.4 Integrity versus reproducibility
+The SHA-256 manifest identifies the bytes of the final package files. The manifest is not recursively
+included in its own digest list. The ZIP is tested for readable members and consistent checksums.
+80
+
+
+--- Page 92 ---
+
+NOX–XIRAN Ω V
+F. Reproducibility and release verification
+Numerical reproducibility is established separately by the test suite and experiment scripts; identical
+archive hashes are not required after a local rebuild because PDF and plot metadata may differ.
+A local rerun can change insignificant final digits due to numerical libraries, platform arithmetic, or
+threaded linear algebra. The tests use declared tolerances rather than requiring bit-for-bit identity. If a
+discrepancy exceeds those tolerances, record the environment and failing assertion instead of replacing
+the result with the expected value.
+F.5 Release completeness
+The requested long-form manuscript, editable source, written proofs, executable tests, model data,
+figures, audit records, and proposed experimental protocols are supplied. The operational test-suite
+status is 94/94 = 100% of the enumerated cases. The figure set contains sixteen separate generated plots.
+Experimental validation remains zero because no physical samples were produced. These completion
+statements describe delivered artifacts and executed checks, not the probability that every claim is correct.
+The release is a research draft. An external reviewer should first inspect the theorem hypotheses,
+reproduce the compiler and dynamic-condensation tests, and then evaluate whether the proposed
+generalized constraints can be realized within useful mass, tolerance, and bandwidth limits. Those are
+the remaining decisions that determine physical significance.
+Research model • 15 October 2026
+81
+
+
+--- Page 93 ---
+
+Bibliography
+[1] R. J. Guyan, “Reduction of stiffness and mass matrices,” AIAA Journal 3(2), 380 (1965).
+doi:10.2514/3.2874. Primary publisher record and author archival copy checked. Used for the
+established context of mass-aware static reduction.
+[2] W. N. Anderson, Jr. and R. J. Duffin, “Series and parallel addition of matrices,” Journal of
+Mathematical Analysis and Applications 26, 576–594 (1969). doi:10.1016/0022-247X(69)90200-5.
+Used for matrix-valued series/parallel operations, not as a source of the project-specific inertia
+assignment.
+[3] M.-L. Mazure, “L’addition parallèle d’opérateurs interprétée comme inf-convolution de formes
+quadratiques convexes,” ESAIM: Modélisation mathématique et analyse numérique 20(3), 497–515
+(1986). https://www.numdam.org/item/M2AN_1986__20_3_497_0/. Direct prior connection
+between operator addition and infimal convolution.
+[4] F. Guevara Vasquez, G. W. Milton, and D. Onofrei, “Complete characterization and synthesis
+of the response function of elastodynamic networks,” Journal of Elasticity 102, 31–54 (2011).
+doi:10.1007/s10659-010-9260-y; https://arxiv.org/abs/0911.1501. Broad undamped network response synthesis and stability precedent.
+[5] M. C. Smith, “Synthesis of mechanical networks: The inerter,” IEEE Transactions on Auto
+matic Control 47(10), 1648–1662 (2002). doi:10.1109/TAC.2002.803532. Established mechanical
+impedance-synthesis context.
+[6] A. Bossart and R. Fleury, “Extreme spatial dispersion in nonlocally resonant elastic metamaterials,”
+Physical Review Letters 130, 207201 (2023). doi:10.1103/PhysRevLett.130.207201; https:
+//arxiv.org/abs/2209.02618. Designed zero-energy wavevector modes with simulation and
+experimental validation.
+[7] M. Stålhammar and C. Morais Smith, “Fractal nodal band structures,” Physical Review Research
+5, 043043 (2023). doi:10.1103/PhysRevResearch.5.043043; https://arxiv.org/abs/2304.
+09188. Prior fractal band degeneracies; not a realization of the present passive chain.
+[8] M. Engelstein, C. Jeznach, and S. Mayboroda, “Non-local distance functions and geometric
+regularity,” Advances in Mathematics 445, 109649 (2024). doi:10.1016/j.aim.2024.109649; https:
+//arxiv.org/abs/2208.07342. Established potential-theoretic/non-local-distance context.
+[9] B. Davies, G. J. Chaplain, T. A. Starkey, and R. V. Craster, “Graded quasiperiodic meta
+materials perform fractal rainbow trapping,” Physical Review Letters 131, 177001 (2023).
+doi:10.1103/PhysRevLett.131.177001; https://arxiv.org/abs/2305.10520. Theory, simulation, and acoustic experiment with fractal spectral structure.
+[10] H. B. Callen and T. A. Welton, “Irreversibility and generalized noise,” Physical Review 83, 34–40
+(1951). doi:10.1103/PhysRev.83.34. Foundational fluctuation–dissipation relation.
+[11] P. Dorin, A. Brei, and K. W. Wang, “Enabling higher-order topological states in nested fractal elastic
+metamaterials,” Journal of Sound and Vibration 630, 119702 (2026). doi:10.1016/j.jsv.2026.119702.
+Publisher search record and author-laboratory publication list checked; full publisher page access
+was restricted. Used only for its documented nested-fractal elastic-state precedent.
+82
+
+
+--- Page 94 ---
+
+NOX–XIRAN Ω V
+Bibliography
+[12] Eve, NOX–XIRAN Ω III and IV research packages, user-supplied project artifacts (2026), audited in
+this release. These are internal drafts, not independent scientific confirmation. Archive identities
+and rerun logs are supplied under audit/.
+Search scope. Primary publisher pages, author manuscripts, arXiv records, and a primary mathematical
+archive were checked on 15 October 2026. This is a targeted literature comparison, not an exhaustive
+systematic review, patentability opinion, or historical-priority certificate. Original derivations and
+numerical claims in this release are supported by their proofs and accompanying code, not by attributing
+them to unrelated citations.
+Research model • 15 October 2026
+83

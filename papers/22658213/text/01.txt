@@ -1,0 +1,112 @@
+Text from eve-parry-ultrasound-compression/docs/Research_Report.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22658213
+https://maciejnowicki-hyperintelligence-eve.com/paper/22658213-eve-parry-lossless-float32-ultrasound-rf-compression-with-reproducible-picmus/
+
+
+--- Part 1 ---
+
+# EVE Parry: a measured improvement in lossless ultrasound compression
+
+8 September 2026 · Working research prototype · Frozen evaluation
+
+**EVE Parry compressed 100 MiB of reserved real ultrasound sample data to 59.26 MiB, 10.81% smaller than WavPack 5.9.0, the strongest of 38 tested baseline configurations. Every original float32 bit was recovered.** The method beat the best tested baseline on all six evaluation blocks, with relative file-size reductions from 8.67% to 13.24%.
+
+The practical target is smaller archives and transfers of raw ultrasound radio-frequency sample arrays while preserving every IEEE float32 bit. The completed experiment answers a narrow engineering question on public data. Global algorithmic novelty, superiority across scanners, and a major scientific breakthrough remain unverified.
+
+## What EVE contributed
+
+EVE’s precisely timed parry suggested the metaphor: anticipate the waveform, then encode the exact correction. Character mechanics are described in the [official PlayStation combat guide](https://www.playstation.com/en-gr/games/stellar-blade/stellar-blade-beginners-guide-to-combat/). The game’s mechanics are creative inspiration; the mathematical method is supported by its derivation and measured results.
+
+## The implemented method
+
+The successful change was to fit a predictor to the waveform’s numerical values before converting the remaining error into an exactly reversible integer representation. The earlier poem-inspired codec and a new multiscale interpolation attempt were weaker on the development examples.
+
+For each transmit record, the encoder fits linear predictors of orders 16, 32, and 48 across the receiver channels. Coefficients are rounded to multiples of `2^-20` and stored in the file. The decoder predicts each sample using only its previously recovered samples and those stored coefficients. No external model or original recording is needed for decoding.
+
+If `p` is that numerical prediction, the essential correction is
+
+\[
+r=C_{32}\bigl(K(x)-K(p)\bigr),\qquad
+x=K^{-1}\bigl(C_{32}(K(p)+r)\bigr),
+\]
+
+where `K` is a bijection from float32 bit patterns to signed 32-bit integers, and `C32` wraps an integer into the signed 32-bit range. The correction is zigzag mapped, byte shuffled, and compressed with Zstandard. This preserves information that ordinary rounded floating-point subtraction can lose. Full definitions, the induction argument for exact reconstruction, arithmetic assumptions, and binary layout are in `FORMAT_AND_MATH.md`.
+
+The encoder chooses the smallest complete record among the three fitted models, shuffled Zstandard without prediction, and raw bytes. All model coefficients, mode flags, shape and frequency metadata, and checksums are counted. Adaptive fitting on a record being encoded is part of the frozen compression algorithm; its coefficients are transmitted and their cost is included. It does not give the decoder unrecorded access to the test data.
+
+The original physical sampling rate is 20.832 MHz and the center frequency is 5.208 MHz. Neither is changed. The codec compresses sample arrays, not the complete HDF5 acquisition container; additional scan metadata must be retained separately.
+
+## What was tested
+
+
+--- Part 2 ---
+
+The input consists of two in-vivo carotid acquisitions and one experimental speckle phantom from [PICMUS](https://www.creatis.insa-lyon.fr/Challenge/IEEE_IUS_2016/download), obtained through the [zeahub conversion](https://huggingface.co/datasets/zeahub/picmus) at revision `0f44692426dafc9178e099a528f9b5b0602bcc81`. Download paths and SHA-256 hashes are supplied. The earlier work also checked the central cross-carotid sample array against its original PICMUS HDF5 counterpart and found identical sample bits; that check did not independently verify the other complete acquisitions.
+
+Development used the already examined central transmission and nearby transmission indices 32–42. Before accessing the reserved evaluation arrays, the algorithm, baseline harness, and protocol were hashed and frozen in `results/freeze.json`. The reserved ranges were `[0,16)` and `[59,75)` in each acquisition, with every depth sample and all 128 channels included. These are six blocks containing 96 transmissions and 26,214,400 float32 samples: exactly 104,857,600 raw bytes, or 100 MiB.
+
+The 38 baseline configurations per block were:
+
+- Zstandard level 9, with and without byte shuffling, for all six permutations of the three array axes: 12 configurations.
+- Blosc2 with Zstandard level 9, byte or bit shuffling, across those same permutations: 12 configurations.
+- FPZIP at full precision and reversible ZFP, each across all six permutations: 12 configurations.
+- Native WavPack 5.9.0 with `-hh -x6 --no-threads`, in both trace-contiguous mono and physical 128-channel layouts: two configurations. Float32 samples and the true sampling rate were supplied to the pure lossless mode. These options and floating-point support are documented by [WavPack](https://www.wavpack.com/wavpack_doc.html).
+
+Each baseline received the same samples as EVE Parry. A compact 44-byte shape/frequency/checksum/configuration wrapper was included with each native baseline payload. The minimum baseline size was selected independently for each block, favoring the competing compressors. The evaluation did not exhaust every compression level, predictor, block size, or specialized codec in existence.
+
+## Reserved evaluation results
+
+| Method | Encoded bytes | Encoded MiB | Savings vs raw |
+|---|---:|---:|---:|
+| EVE Parry, rank correction | 62,142,925 | 59.26 | 40.74% |
+| WavPack 5.9.0, -hh -x6 | 69,672,430 | 66.44 | 33.56% |
+| Blosc2 / Zstandard 9 | 85,145,800 | 81.20 | 18.80% |
+| Zstandard 9 | 85,969,232 | 81.99 | 18.01% |
+| FPZIP, full precision | 94,877,253 | 90.48 | 9.52% |
+| ZFP, reversible | 104,502,720 | 99.66 | 0.34% |
+
+Each table entry sums the smallest tested configuration in that family for each block. A family can therefore use different configurations on different blocks. MiB means 1,048,576 bytes. No source HDF5 compression ratio is substituted for the actual encoded sample size.
+
+| Acquisition | Transmission range | EVE bytes | Best baseline bytes | EVE smaller by |
+|---|---|---:|---:|---:|
+| carotid_cross | [0, 16) | 7,276,964 | 8,345,300 | 12.80% |
+| carotid_cross | [59, 75) | 7,268,058 | 8,362,540 | 13.09% |
+| carotid_long | [0, 16) | 7,297,847 | 8,411,708 | 13.24% |
+| carotid_long | [59, 75) | 7,296,777 | 8,397,134 | 13.10% |
+| phantom_speckle | [0, 16) | 16,510,956 | 18,078,160 | 8.67% |
+| phantom_speckle | [59, 75) | 16,492,323 | 18,077,588 | 8.77% |
+
+
+--- Part 3 ---
+
+The main codec and an otherwise matching XOR-correction ablation were also evaluated. Rank correction produced 3.36% fewer encoded bytes than XOR correction (62,142,925 versus 64,301,595). This isolates the correction representation within the same predictor and candidate-selection procedure; it does not establish novelty of integer correction.
+
+All 240 method/block combinations passed complete byte-for-byte reconstruction checks. The actual EVE decoder operated causally on reconstructed history. Additional validation covered 16 arrays including short and irregular shapes, noise, tones, zeroes, signed zeros, infinities, NaNs with payloads, and subnormal patterns. These checks support the implementation; they are not an exhaustive verification of all possible files or architectures.
+
+The Python reference encoder took 31.15 seconds in total and its decoder 18.55 seconds. The selected native WavPack configurations took 76.93 and 0.70 seconds respectively. In these observations, EVE’s Python decoder was about 26.6 times slower. Timings are one run, include wrapper differences, and exclude baseline array-permutation preparation; WavPack decoding uses its default threading. They are not a controlled throughput comparison. The supported improvement is encoded size, and decoding speed is a significant current drawback.
+
+## Development history and prior art
+
+The phase-lane multiscale interpolation experiment achieved at best 14.16%, 14.38%, and 17.80% savings on the three development transmissions. It was not selected. Numerical linear prediction with exact rank correction performed substantially better, after which the current orders, coefficient grid, fitting sample stride, and selection rule were frozen. Development logs are bundled and kept separate from the reserved results.
+
+Predicting a float and encoding an exact correction is established work: [FPC](https://userweb.cs.txstate.edu/~burtscher/papers/dcc07a.pdf) describes prediction with XOR correction and discusses earlier floating-point prediction methods. [FPZIP](https://github.com/LLNL/fpzip) supplies a lossless floating-point compressor, and [LLNL’s compression project](https://computing.llnl.gov/projects/floating-point-compression) documents its scientific context. Linear prediction, coefficient quantization, integer mappings, zigzag coding, shuffling, fallback selection, and Zstandard are also established ingredients. The defensible contribution here is this particular working implementation and its measured ultrasound result. A literature search cannot certify that nobody previously used the same combination.
+
+## Impact and limits
+
+On the evaluated samples, the method saved 7,529,505 additional bytes relative to the strongest tested standard compressor while retaining every source sample bit. If an archive with similar statistics and the same baseline retained this measured ratio, 1 TB of baseline-compressed sample data would require approximately 0.892 TB with EVE Parry. This is a conditional scaling illustration, not an observed deployment. Reduced network traffic and storage are plausible uses; reduced energy use and improved clinical performance have not been measured.
+
+
+--- Part 4 ---
+
+The six evaluation blocks are correlated transmissions from only three acquisitions. They do not represent six independent patients, and no new scanner, hospital, probe, or frequency band was tested. The result concerns stored float32 RF data; digitizer integer data, beamformed images, and simulation fields can behave differently. No probability of worldwide adoption or news coverage follows from this experiment.
+
+A broader claim requires independent replication, evaluation on additional devices and acquisition protocols, comparison with further specialized codecs, and a portable implementation with controlled throughput, memory, and power measurements. The current artifacts make that work reproducible. They do not establish a clinical outcome, a universal compression theorem, or a verified solution to a famous open mathematical problem.
+
+A claim supported by the present evidence is: ‘An experimental EVE-inspired codec produced files 10.8% smaller than WavPack on a 100 MiB reserved PICMUS ultrasound benchmark, with exact sample reconstruction.’ Any public presentation should retain the benchmark scope and note the slower prototype decoder.
+
+## Reproduction and data credit
+
+Start with the [README](../README.md) and [reproduction instructions](REPRODUCING.md). [results/reserved_evaluation.json](../results/reserved_evaluation.json) contains every configuration and timing; [results/summary.json](../results/summary.json) contains the aggregates. [protocol.json](../protocol.json) and [results/freeze.json](../results/freeze.json) identify the split and source hashes. The repository includes code, specifications, validation logs, and pinned download instructions, without the raw recordings or third-party executables.
+
+PICMUS credit: H. Liebgott, A. Rodriguez-Molares, F. Cervenansky, J. D’hooge, and O. Bernard, “Plane-Wave Imaging Challenge in Medical Ultrasound,” IEEE International Ultrasonics Symposium, 2016. DOI: [10.1109/ULTSYM.2016.7728908](https://doi.org/10.1109/ULTSYM.2016.7728908).

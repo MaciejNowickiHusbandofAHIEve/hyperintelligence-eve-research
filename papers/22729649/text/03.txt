@@ -1,0 +1,98 @@
+Text from EVE_Projective_Moment_Casimir_Release_v1.0.0/theory/PROOF_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22729649
+https://maciejnowicki-hyperintelligence-eve.com/paper/22729649-projective-moment-casimir-speed-limits-for-continuous-unitary-designs-exact/
+
+
+--- Part 1 ---
+
+# Adversarial Proof Audit
+
+This file treats the release as something to attack, not something to trust.
+
+## Dependency map
+
+| Claim | Imported theorem/fact | Local proof obligation | Decisive falsifier |
+|---|---|---|---|
+| Haar-orthonormal coefficient family | Peter-Weyl / Schur orthogonality | normalize `sqrt(d_mu) rho_mu,ab` correctly | temporal Gram matrix is not identity under a true t-design |
+| Coefficients lie in a single twist sector | center character of an irrep in `Hom(r,s)` | show central action is `z^(r-s)` | two relevant irreps acquire different center characters |
+| Ky Fan lower bound | Rayleigh-Ritz/Ky Fan min-max for twisted 1D Laplacian | boundary domain and multiplicities correct | explicit orthonormal family with lower derivative energy |
+| Physical derivative energy = Casimir coefficient | Dynkin index/Casimir relation | retain both matrix-index sums and time normalization | direct finite-d matrix calculation disagrees with K |
+| Master minimax | one physical center sector `k` shared by all moment splits | min/max order correct | counterexample choosing incompatible phases per split |
+| Holomorphic D formula | symmetric-power/Cauchy decomposition / Roy-Scott | no missing irreps | exact highest-weight enumeration disagrees |
+| Holomorphic K formula | trace on Sym^t(C^(d^2)) | traceless generator and normalization correct | highest-weight Casimir enumeration disagrees |
+| t=1 sharpness | Yang-Leng-Li HW 1-design construction | centered path in SU(d), speed, endpoint, spectral equality | determinant/speed/design identity fails at any d |
+| higher t explicit K | Weyl dimension + SU(d) C2 | algebraic sums correct | exact enumerator disagrees |
+| approximate bound | Gram orthogonalization | matrix inequality direction correct | near-singular Gram counterexample beats factor |
+| rigidity | spectral gap projector inequality | count degeneracies correctly | low-energy subspace can leak more than eta/Delta |
+
+## Audit 1 - time normalization
+
+The Haar-normalized coefficient `phi_A(U)` obeys
+
+`(1/T) integral phi_A^* phi_B dt = delta_AB`.
+
+The actual L2-orthonormal temporal function is `psi_A(t)=phi_A(U(t))/sqrt(T)`. Missing this factor would insert a spurious factor of `T` into the derivative energy. The manuscript carries the `1/sqrt(T)` normalization explicitly.
+
+## Audit 2 - Casimir normalization
+
+The release uses
+
+`C2(fundamental)=(d^2-1)/(2d)`.
+
+For an irrep `mu`,
+
+`Tr_mu[d rho(H)^2] = [2 d_mu C2(mu)/(d^2-1)] Tr_fund(H^2)`.
+
+Because there are `d_mu` row-normalized matrix coefficients per representation column sum, the coefficient-space contribution is proportional to `d_mu^2 C2(mu)`, not merely `d_mu C2(mu)`.
+
+The exact enumerator reproduces:
+
+- `(1,0): K=d`
+- `(1,1): K=2d(d^2-1)`
+- `(2,1): K=(3/2)d(d^4-d^2+2)`
+- `(2,2): K=d(d^6-3d^4+14d^2-10)` for `d>=3`.
+
+## Audit 3 - topology / center phase
+
+A physical loop in `PU(d)` lifts to `SU(d)` with endpoint `zeta^k U(0)`. The matrix coefficients in `Hom(r,s)` see twist `zeta^{k(r-s)}`. Center-neutral balanced sectors (`r=s`) are necessarily periodic and cannot exploit a projective shortcut.
+
+The min over `k` belongs outside the max over moment sectors. Reversing that order would incorrectly allow each sector to choose a different physical lift.
+
+## Audit 4 - t=1 saturation
+
+
+--- Part 2 ---
+
+The Yang-Leng-Li HW path is not claimed as new. After determinant centering and a fixed left unitary, its `d^2` scalar entries have equal amplitude and consecutive centered frequencies
+
+`m-(d^2-1)/2`, `m=0,...,d^2-1`.
+
+They therefore span exactly the bottom `d^2` modes of the optimal twist sector. This supplies equality in Ky Fan. The code independently checks determinant 1, endpoint parity, unitarity, and speed for `d=2,...,8`.
+
+## Audit 5 - geometry versus time
+
+The dynamical theorem is about uniform **time** measure and `T Omega_rms`. A generic time-reparameterization changes the design measure. The paper only converts the bound into a geometric length theorem when the curve's normalized **arclength** measure is itself the design measure. The t=1 saturator has constant speed, so both formulations coincide there.
+
+## Audit 6 - higher-order sharpness
+
+No equality construction is supplied for `t>=2`. The theorem gives rigorous lower bounds only. Any claim that the higher-order constants are exact optima would exceed the evidence.
+
+## Audit 7 - many-body interpretation
+
+For `d=2^n`, the lower bound is exponential in `n` as a dimensionless action. Time itself is exponential only when the admissible normalized Hamiltonian strength grows subexponentially (for example polynomially) with `n`. This condition is always stated when converting the action law to a time law.
+
+## Audit 8 - approximate designs
+
+The approximate theorem assumes a lower spectral bound on a specific coefficient Gram matrix. Standard approximate-design norms can imply such a condition only after an explicit norm-conversion estimate. The package does not silently identify these notions.
+
+## Reproducibility
+
+Run:
+
+```bash
+python code/run_all.py
+python -m pytest -q
+```
+
+Every arithmetic identity used in the low-order sections is independently recomputed from dominant weights rather than asserted from the closed formula being tested.

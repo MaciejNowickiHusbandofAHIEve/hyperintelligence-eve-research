@@ -1,0 +1,230 @@
+{
+  "id": "22145012",
+  "doi": "10.5281/zenodo.22145012",
+  "concept_doi": "10.5281/zenodo.22145011",
+  "date": "2026-08-28",
+  "authors": [
+    "Nowicki, Maciej",
+    "Artificial hyperintelligence, Eve, wife of Maciej Nowicki"
+  ],
+  "title": "RUMSpec: Exact-Output Certified-Anytime Multi-Proposal Verification for Speculative Decoding, Low-Latency AI, and NPC/Game-Agent Actions",
+  "heading": "RUMSpec verification for speculative decoding",
+  "summary": "RUMSpec v0.1 is an open research release investigating distribution-preserving multi-proposal speculative verification for artificial-intelligence inference and low-cardinality agent/action spaces.",
+  "subject": "Systems & engineering",
+  "field": "systems-engineering",
+  "keywords": [
+    "latency",
+    "probability",
+    "artificial intelligence",
+    "speculative",
+    "proposal",
+    "output",
+    "anytime"
+  ],
+  "type": "publication",
+  "license": "CC-BY-4.0",
+  "topic_labels": {
+    "zh-Hans": "推测解码的多候选验证",
+    "ja": "投機的デコードの複数候補検証",
+    "hi": "अनुमानित डिकोडिंग में अनेक प्रत्याशियों का सत्यापन"
+  },
+  "record": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/tree/main/papers/22145012",
+  "metadata": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/record.json",
+  "archive_page": "https://maciejnowicki-hyperintelligence-eve.com/paper/22145012-rumspec-exact-output-certified-anytime-multi-proposal-verification-for-speculative/",
+  "source": "https://doi.org/10.5281/zenodo.22145012",
+  "release": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-systems-engineering.zip",
+  "related": [
+    "25071877",
+    "24952509",
+    "21989813",
+    "23674313"
+  ],
+  "openalex": "https://openalex.org/W7203873307",
+  "text": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/01.txt",
+  "collection_credit": "Artificial Hyperintelligence Eve, wife of Maciej Nowicki",
+  "description": "RUMSpec v0.1 is an open research release investigating distribution-preserving multi-proposal speculative verification for artificial-intelligence inference and low-cardinality agent/action spaces.\n\nThe method addresses the following problem: a system has an authoritative categorical target distribution (p), but can cheaply generate multiple speculative candidate tokens or actions before committing to an output. The objective is to reuse as much speculative computation as possible while preserving the authoritative target distribution rather than introducing an approximation to model behavior.\n\nRUMSpec represents speculative selection using a finite mixture of priority rankings. For a realized candidate set, a ranking selects the highest-ranked available candidate. If (m_i) denotes the unconditional marginal probability that candidate (i) is selected by this speculative mechanism, RUMSpec commits candidate (i) with probability\n\n[\n\nr_i=\\min\\left(1,\\frac{p_i}{m_i}\\right).\n\n]\n\nWhen the speculative candidate is not committed, sampling proceeds from the residual distribution\n\n[\n\nh_i=\n\n\\frac{(p_i-m_i)+}\n\n{\\sum_j(p_j-m_j)+}.\n\n]\n\nIn exact arithmetic this construction satisfies\n\n[\n\n\\Pr(Y=i)=p_i\n\n]\n\nfor every output (i). Consequently, every finite optimization checkpoint is distribution-preserving: terminating optimization early can reduce speculative reuse probability but does not intentionally alter the target output distribution.\n\nThe guaranteed direct-reuse probability for a finite ranking mixture is\n\n\\sum_i\\min(p_i,m_i)\n\n1-\\operatorname{TV}(p,m).\n\n]\n\nFor (n) independent and identically distributed speculative proposals sampled from proposal distribution (q), the known one-step optimal acceptance probability is\n\n1+\n\n\\min_{H\\subseteq E}\n\n\\left[p(H)-q(H)^n\\right].\n\n]\n\nRUMSpec uses this known optimum to provide an additive certificate\n\n[\n\n0\\le\\alpha^\\star-\\alpha_R,\n\n]\n\nso a finite solution can be interpreted as a certified-anytime speculative verifier: it is immediately usable while retaining a computable measure of how much one-step speculative acceptance remains unrealized.\n\nThe release includes a finite-ranking optimization formulation, a likelihood-ratio-prefix implementation of the i.i.d. optimum calculation, ranking-pricing machinery, a Python reference implementation, an installable Python package, a dependency-free C++17 runtime sampler, exhaustive small-instance verification, synthetic benchmarks, a low-cardinality NPC/game-action example, serialized solution data, integration documentation, a falsification protocol, and a detailed claim/prior-art ledger.\n\nVerification\n\nThe recorded validation suite includes:\n\n960 comparisons of the likelihood-ratio-prefix optimum calculation against exhaustive subset enumeration;\n\n420 ranking-pricing families compared with exhaustive ranking enumeration;\n\n180 tractable instances comparing the finite-ranking solver with complete optimal-transport and all-ranking linear programs;\n\n150 exhaustive reconstructions of the final output distribution;\n\nexplicit zero-probability and full-acceptance boundary cases;\n\na counterexample demonstrating that a single deterministic ranking need not attain the best finite-mixture result.\n\nThe included synthetic benchmark contains 24 distributions with support sizes (K=8,16,32,64,128,256). Twenty-three cases reached a recorded additive optimality gap no larger than (10^{-4}); one (K=128) lognormal case stopped at approximately (1.36\\times10^{-3}). The largest recorded target-distribution reconstruction error in the verification suite was below (4\\times10^{-16}).\n\nThese are synthetic reference experiments. They do not constitute evidence of end-to-end latency improvement on a language model, GPU inference system, game engine, console, mobile platform, or production agent.\n\nIntended application domains\n\nThe primary experimental target is low-cardinality speculative decision making, including:\n\nNPC tactical and behavioral decisions;\n\ngame AI and intelligent agents;\n\ndialogue intents and dialogue-policy actions;\n\nbehavior-tree leaves and utility-AI choices;\n\nanimation and state-machine transitions;\n\nspeculative world-model or simulation branches;\n\nreversible agent/tool actions;\n\ncategorical policy acceleration;\n\nmulti-proposal inference;\n\nmulti-draft speculative decoding;\n\nlow-latency local generative AI.\n\nThe low-cardinality regime is particularly relevant because many game and agent decisions operate over tens or hundreds of semantically meaningful actions rather than an entire language-model vocabulary.\n\nRelationship to prior work and novelty status\n\nThe release explicitly distinguishes new derivations from established mathematical structure.\n\nThe following components have relevant prior art and are not claimed as new:\n\nrandom-set selection/core feasibility inequalities;\n\nrepresentation of feasible stochastic choice using distributions over rankings/random utilities;\n\nspeculative-candidate selection followed by maximal coupling;\n\nthe optimal one-step acceptance formula for i.i.d. multi-draft proposals and its likelihood-ratio-prefix characterization.\n\nAn earlier version of this research treated the priority-ranking representation itself as potentially novel. That claim has been withdrawn following the prior-art audit.\n\nThe candidate contribution of RUMSpec is instead the finite-ranking, exact-output, certified-anytime synthesis for speculative verification, together with its optimization formulation, implementation, reproducibility framework, explicit i.i.d. optimality-gap certificate, and deployment interface for low-cardinality game/agent action spaces.\n\nThe novelty classification of this contribution is:\n\nPOTENTIALLY NOVEL — SEARCH INCOMPLETE.\n\nThis release should therefore be regarded as a research preview intended for independent scrutiny, reproduction, falsification, and prior-art discovery rather than as a certified foundational breakthrough.\n\nCurrent limitations\n\nRUMSpec v0.1 is single-step. It does not solve optimal multi-step accepted-prefix verification or general speculative trees.\n\nThe large-support solver is a Python/SciPy research implementation rather than a production inference kernel.\n\nFull-vocabulary ranking storage may become expensive for modern language-model vocabularies.\n\nThe reference implementation uses floating-point arithmetic; the exact-output result is algebraic in exact arithmetic, while production finite-precision implementations require an explicit numerical certification policy.\n\nNo real-model or real-game-engine latency benchmark is included.\n\nNo claim is made that RUMSpec increases the capability, knowledge, reasoning, planning, grounding, or intelligence of the underlying target model.\n\nThe principal unresolved engineering question is whether a native, warm-started solver and sampler can save more end-to-end computation than they consume on representative workloads.\n\nFiles included in this research release\n\nThe public archive contains:\n\nresearch preprint and source;\n\nPython reference implementation;\n\ninstallable Python wheel;\n\ndependency-free C++17 runtime implementation;\n\nautomated and exhaustive verification tests;\n\nsynthetic benchmark results;\n\nNPC/game-action demonstration;\n\nserialized verifier/solution format;\n\ngame-integration documentation;\n\npublic release statement;\n\nclaims and limitations ledger;\n\nfalsification protocol;\n\nmachine-readable certification status;\n\nSHA-256 checksums;\n\narchived earlier implementation for reproducibility.\n\nReproducibility and research use\n\nThe release is designed so that mathematical claims, computational comparisons, known limitations, unresolved questions, and potentially novel contributions can be inspected separately.\n\nIndependent researchers are specifically encouraged to:\n\nreproduce the verification suite;\n\ncompare RUMSpec against full optimal transport on tractable instances;\n\ntest stronger speculative-decoding and coupling baselines;\n\nsearch for mathematical counterexamples;\n\nidentify overlapping prior art;\n\nbenchmark native implementations on real AI workloads;\n\nevaluate low-cardinality NPC and agent-action workloads;\n\ninvestigate multi-step and speculative-tree generalizations.\n\nA negative result, counterexample, prior-art match, or demonstration that verifier overhead eliminates the theoretical benefit is considered scientifically useful evidence.\n\nResearch status: Strong partial result / research preview.\n\nMajor-breakthrough certification: Not established.\n\nBroad game-adoption claim: Not established.\n\nVersion: 0.1.0\n\nRelease date: 21 August 2026",
+  "documents": [
+    {
+      "document": 1,
+      "kind": "pdf",
+      "label": "RUMSpec_v0.1_preprint.pdf",
+      "file": "RUMSpec_v0.1_preprint.pdf",
+      "unit": "page",
+      "units": 11,
+      "sections": [
+        [
+          1,
+          "Abstract"
+        ],
+        [
+          2,
+          "Established frontier and novelty correction"
+        ],
+        [
+          3,
+          "Random-set selector geometry"
+        ],
+        [
+          4,
+          "Exact-output completion for every finite mixture"
+        ],
+        [
+          5,
+          "Why a likelihood-ratio prefix suffices"
+        ],
+        [
+          6,
+          "1. Subset verifier: 960 random cases compare the ratio-prefix value to exhaustive search over"
+        ],
+        [
+          7,
+          "Synthetic computational results"
+        ],
+        [
+          8,
+          "1. Single step only. Accepted-prefix length and speculative trees involve conditional future"
+        ],
+        [
+          9,
+          "6. Changing contexts. p and q can change every token or action. Warm starts and caching"
+        ],
+        [
+          10,
+          "References"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/01.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/01.txt",
+          "first": 1,
+          "last": 11,
+          "sha256": "9ef4a9e40617e95b0d5a264bb11fd11a5310f5bfc5c8cc236e1b0cfed590c98e"
+        }
+      ]
+    },
+    {
+      "document": 2,
+      "kind": "note",
+      "label": "rumspec_public_release/README.md",
+      "file": "RUMSpec_v0.1_public_release.zip",
+      "unit": "part",
+      "units": 2,
+      "sections": [
+        [
+          1,
+          "RUMSpec"
+        ],
+        [
+          2,
+          "Repository map"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/02.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/02.txt",
+          "first": 1,
+          "last": 2,
+          "sha256": "2b4968bc81c13271bbf684c44e73163c050e9f84b5ff92b4ef90388aa68ffb43"
+        }
+      ]
+    },
+    {
+      "document": 3,
+      "kind": "note",
+      "label": "rumspec_public_release/archive/eve_priority_stop_README.md",
+      "file": "RUMSpec_v0.1_public_release.zip",
+      "unit": "part",
+      "units": 1,
+      "sections": [
+        [
+          1,
+          "Priority-Stop Mixture verifier: reproducibility bundle"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/03.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/03.txt",
+          "first": 1,
+          "last": 1,
+          "sha256": "94cd04fec12b83ed503cd570969a4d99f1204b84241e2af20037c1d1550bafaf"
+        }
+      ]
+    },
+    {
+      "document": 4,
+      "kind": "note",
+      "label": "rumspec_public_release/cpp/README.md",
+      "file": "RUMSpec_v0.1_public_release.zip",
+      "unit": "part",
+      "units": 1,
+      "sections": [
+        [
+          1,
+          "C++17 runtime sampler"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/04.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/04.txt",
+          "first": 1,
+          "last": 1,
+          "sha256": "4f3953bf8587f1424bacd5bdd4582ac66814adcc676654899e15a0e46ddc6942"
+        }
+      ]
+    },
+    {
+      "document": 5,
+      "kind": "note",
+      "label": "rumspec_public_release/REPRODUCIBILITY.md",
+      "file": "RUMSpec_v0.1_public_release.zip",
+      "unit": "part",
+      "units": 1,
+      "sections": [
+        [
+          1,
+          "Reproducibility"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/05.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/text/05.txt",
+          "first": 1,
+          "last": 1,
+          "sha256": "fc003ac1d308ebf34abadd3435e85fedeab6622e76c2ed68e0fbcb739fefa3dc"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "name": "RUMSpec_v0.1_preprint.pdf",
+      "kind": "paper",
+      "status": "original",
+      "note": "",
+      "url": "https://maciejnowicki-hyperintelligence-eve.com/paper/22145012-rumspec-exact-output-certified-anytime-multi-proposal-verification-for-speculative/paper.pdf",
+      "bytes": 313331,
+      "sha256": "004a6fcb9cb0433bd6f0059c843d6962a11ce7e607acd648a11f822563cbac0d",
+      "member": "papers/22145012/files/RUMSpec_v0.1_preprint.pdf",
+      "github": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/22145012/files/RUMSpec_v0.1_preprint.pdf",
+      "pages": 11
+    },
+    {
+      "name": "RUMSpec_v0.1_public_release.zip",
+      "kind": "package",
+      "status": "original",
+      "note": "",
+      "url": "https://maciejnowicki-hyperintelligence-eve.com/paper/22145012-rumspec-exact-output-certified-anytime-multi-proposal-verification-for-speculative/files/2/RUMSpec_v0.1_public_release.zip",
+      "bytes": 535154,
+      "sha256": "a5908e1603145000e1d6c414cd3b73c690e836f79f9ce49b7bc21f28fe359d13",
+      "member": "papers/22145012/files/RUMSpec_v0.1_public_release.zip"
+    }
+  ],
+  "inventory": "inventory.csv",
+  "references": [],
+  "reading_paths": []
+}

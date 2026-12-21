@@ -1,0 +1,213 @@
+Text from EIQ_Lambda_Research/README_scattering.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23623820
+https://maciejnowicki-hyperintelligence-eve.com/paper/23623820-eiq-the-fractal-holography-of-physical-objects-gpu-accelerated/
+
+
+--- Part 1 ---
+
+# EIQ-Lambda: exact support-reduced scattering and bounded feedback
+
+This module is a reproducible finite-dimensional experiment. It contains no
+hardware driver and sends no command to a physical device. The physical model
+is scalar 2-D Helmholtz collocation with complex field measurements, rather than
+a validated vector Maxwell or material/process simulator.
+
+## Run
+
+Python 3.12, NumPy, SciPy, Matplotlib, and threadpoolctl are sufficient:
+
+```bash
+python run_scattering_benchmarks.py --out results
+```
+
+The script limits BLAS to one thread, records versions and numerical threadpool
+details, saves all timing samples and accuracy measurements, and generates two
+PNG/PDF figures. Timings vary by machine and load. The supplied data were
+computed with Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, complex128 arithmetic,
+and one linear-algebra thread on x86-64. No GPU execution was available.
+
+`scattering_core.py` implements a batched CuPy option:
+
+```python
+gpu_predictions = reduced.predict_batch(candidate_contrasts, backend="cupy")
+```
+
+That option requires a separately installed CUDA-compatible CuPy package and
+GPU. It raises when unavailable; it does not silently pretend to run on a GPU.
+The supplied results and speedups are CPU measurements only. The CuPy code paths
+have been checked against current official API documentation but not executed.
+
+### GPU inverse and certificate
+
+`gpu_inverse.py` also implements the inverse itself on the GPU, rather than only
+forward candidate evaluations. Its `CuPyContrastSourceEstimator` transfers the
+reduced cache once, computes the complex SVD/pseudoinverse and endpoint
+coefficients on device, then evaluates contrast sources, exciting fields, clipped
+real contrast estimates, uncertainty radii, and necessary consistency checks on
+device. Returned arrays stay on the GPU until explicitly copied by the caller.
+
+Select a CuPy package matching the machine's CUDA installation using the current
+[official installation instructions](https://docs.cupy.dev/en/stable/install.html).
+For example, CUDA 12 uses `cupy-cuda12x`, and CUDA 13 uses `cupy-cuda13x`.
+Install only one compatible CuPy package. A compatible NVIDIA driver is required.
+The optional `[ctk]` wheel extra supplies CUDA components when no system toolkit
+is installed; consult the same official instructions for the current platform.
+
+After setting up the GPU environment, run the short standalone check:
+
+```bash
+python gpu_inverse.py --out results/gpu_check.json
+```
+
+Or run the complete CPU experiments followed by the optional GPU check:
+
+```bash
+python run_scattering_benchmarks.py --out results --gpu-check
+```
+
+On Windows, `py` may be substituted for `python`. The check compares GPU estimates
+and radii against the verified CPU implementation before reporting timing. Cache
+transfer, data transfer, device estimator setup, synchronized wall time, and CUDA
+event times are recorded separately. Small inverse problems may be faster on the
+CPU; ratios below one are preserved as such. If CuPy or a CUDA device is missing,
+the result explicitly says that no GPU execution occurred. The distributed
+`results/gpu_check.json` records that unavailable state, not an emulated result.
+
+The GPU implementation has **not** been executed or validated on an RTX 5090 in
+this work. Actual GPU performance and parity must be established by that check.
+
+## Interfaces
+
+
+--- Part 2 ---
+
+- `ScalarScattering.square`: a scalar Lippmann-Schwinger benchmark geometry.
+- `model.solve(chi)`: independent dense pivoted-LU reference solution.
+- `model.reduced(chi0, support)`: background factorization and exact small cache.
+- `reduced.predict(delta)`: exact all-orders finite-matrix output at the support.
+- `reduced.predict_batch(deltas)`: batched exact candidate evaluations.
+- `reduced.predict_jacobian(delta)`: exact reduced prediction and analytic Jacobian.
+- `ContrastSourceEstimator(reduced, lower, upper)`: explicit contrast-source
+  inversion and deterministic per-site radii for real contrasts in a known box.
+- `estimator.estimate(Yobs, noise_radius)`: estimate, uncertainty radii, and
+  necessary (one-way) data/source consistency checks.
+- `reduced.output_perturbation_bound(delta, component_radii)`: a nonlinear
+  output radius for bounded parameter/actuator uncertainty.
+- `reduced.solve_residual_bound(delta, approximate_active_field)`: conditional
+  residual-to-output error bound with an explicit stability denominator.
+
+The core repeated-output cache consists of Q, V, E0, and Y0. The additional
+ambient field cache is retained for independent checks and can be discarded
+when only outputs are needed. Common geometry kernels and the first background
+factorization are not free; their cost is explicitly recorded.
+
+## Exact model and assumptions
+
+The ambient model is M(chi)E=F, M(chi)=I-G diag(chi), Y=H diag(chi)E.
+All contrast changes must lie in a fixed, known support S. With reference chi0,
+the exact reduced model is:
+
+```
+Q = [M0^-1 G[:,S]][S,:]
+E0 = [M0^-1 F][S,:]
+V = H[:,S] + H diag(chi0) M0^-1 G[:,S]
+E(delta) = (I-Q diag(delta))^-1 E0
+Y(delta) = Y0 + V diag(delta) E(delta)
+```
+
+The identity includes all repeated scattering within the discretized model. It
+does not certify discretization error or make the scalar model a full Maxwell
+solution. Spatial collocation uses midpoint interactions and an equal-area disk
+self term. Wavelength is 650 nm; the main domain is 1.2 wavelengths wide, with
+48 detectors, 8 incident plane waves, and 8 far-separated adjustable cells.
+The nominal contrast is a finite nested square-hole pattern with fixed passive
+loss. Those susceptibility numbers are synthetic, not a calibrated process.
+
+The direct estimator additionally requires full column rank of V and nonzero
+total excitation at every uncertain site. It uses complex field measurements.
+Intensity-only data, unknown support, arbitrary material classes, changing
+backgrounds, and fabrication of arbitrary physical objects are not covered.
+
+The certificate accepts a total effective data-error radius, which may include
+a separately established model reserve. Such a radius is an assumption. It
+does not automatically certify an arbitrary operator perturbation for subsequent
+actions; a separate output/process reserve is required for that purpose.
+
+The mathematical bounds hold in exact arithmetic. Their floating-point
+implementation is not an interval-arithmetic proof. The reported largest
+adversarial noise-bound ratio is 1.0000000000035, consistent with numerical
+roundoff. Full solves, reduced solves, and analytical Jacobians agree to about
+machine precision in the supplied validation cases.
+
+## What the benchmark establishes
+
+
+--- Part 3 ---
+
+- 36 independent full/reduced field, output, Jacobian, finite-difference, and
+  perturbation/residual checks; 416 additional noise cases, including 16
+  adversarial material-endpoint cases.
+- For 64 eight-cell candidates, CPU speedups including cache construction are
+  58.2x, 65.4x, and 64.8x at 256, 576, and 1024 ambient cells, compared with
+  repeating dense LU, when the common geometry/Green kernels already exist.
+  Including kernel generation, illumination setup, and nominal/support-array
+  setup in both workflows reduces these ratios to 3.99x, 6.58x, and 9.21x.
+  These cold-workflow ratios sum separately measured stage medians. They exclude
+  physical calibration and discovery of an unknown defect support, which are
+  not simulated. This is an implementation of credited Green-function
+  acceleration, not superiority over existing optimized Green-function solvers.
+- In one 1024-cell inverse problem, explicit inversion takes 39.8 microseconds
+  after a 66.5-microsecond estimator setup. Bound-constrained reduced nonlinear
+  least squares takes 2.72 milliseconds (8 evaluations), giving 25.6x speedup
+  including estimator setup. The Green-function cache is common to both. Adding
+  its cost to this single inverse call reduces the ratio to 1.0275x; also adding
+  kernel/geometry setup reduces it to 1.0035x. Repeated measurements with a
+  calibrated cache are therefore essential for the larger estimator-stage gain.
+  Nonlinear least squares has slightly smaller noisy contrast error in this
+  case; the direct method does not dominate it statistically.
+- Three bounded commands and four measurements reduce error in an independently
+  solved virtual plant from 0.08324 to 0.00009455, crossing a 0.0003 terminal
+  tolerance. All accepted commands remain inside a robust material interval.
+  Actual process errors contain systematic under-delivery and bounded random
+  perturbations; each step's measured and predicted bounds are recorded.
+
+The loop assumes |u_j| <= 0.15, process error <= 0.06|u_j|+0.0001, effective
+measurement error Frobenius norm <= 0.00001, and contrast range [-0.35,0.35].
+The virtual plant is always solved using the full ambient model. No physical
+fabrication time or physical material correction accuracy was measured.
+
+## Counterexamples and limits included
+
+- One candidate with 32 adjustable cells at 256 ambient cells is slower after
+  cache construction: 0.673x the full-LU speed. The cache requires amortization.
+- Eight neighboring 24.375-nm cells yield condition number about 26,602 and a
+  maximum contrast radius 0.676, nearly the full material interval width 0.7.
+  Algebraic rank does not imply practically useful subwavelength inference.
+- Too few detector channels and zero illumination are rejected explicitly.
+- A tested off-support defect violates the consistency checks. Passing those
+  checks does not establish that the assumed support or physical model is true.
+
+## Attribution
+
+The low-rank/Green-function reduction, contrast sources, and explicit exciting-
+field recovery have prior art. In particular:
+
+
+--- Part 4 ---
+
+1. Chai, Moscoso, and Papanicolaou (2014), *Imaging Strong Localized Scatterers
+   with Sparsity Promoting Optimization*, SIAM Journal on Imaging Sciences 7,
+   1358-1387, https://doi.org/10.1137/130943200.
+2. *Near real-time full-wave inverse design of electromagnetic devices* (2026),
+   Nature Communications, https://doi.org/10.1038/s41467-026-69477-y.
+3. Nguyen, Wang, and Sideris (2026), *Fast Nanophotonic Inverse Design using
+   Precomputed Numerical Green Functions*, https://arxiv.org/abs/2610.02821.
+4. Sol et al. (2024), *Experimentally realized physical-model-based frugal wave
+   control in metasurface-programmable complex media*, Nature Communications,
+   https://doi.org/10.1038/s41467-024-46916-2.
+
+The EIQ-Lambda work uses this infrastructure to investigate explicit uncertainty
+certificates, bounded corrective actions, terminal verification, and access-aware
+recursive scheduling. Priority for that complete synthesis is not established by
+the implementation or by this reference list.

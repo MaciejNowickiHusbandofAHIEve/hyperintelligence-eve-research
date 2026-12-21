@@ -1,0 +1,101 @@
+Text from ilyrun_qhora_research/research/manuscript/verification_and_release.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23896842
+https://maciejnowicki-hyperintelligence-eve.com/paper/23896842-the-2-1-gapped-consecutive-ones-property-np-completeness-in/
+
+
+--- Part 1 ---
+
+# 9 Exact recognizers and executed verification
+
+The final release contains three complementary exact approaches. The general recognizer includes a CP-SAT span baseline and a pair-bound model. Its default adaptive method first checks a packing obstruction, then uses profile elimination when a small scaffold is verified or an ordered-block partition is explicitly prescribed, and otherwise uses the span baseline. The structural solver supports decision, exact labeled-order counting, and minimum total additions by generic factor elimination. The separate open-row dynamic program of Theorem 17 needs no scaffold. A standard-library exhaustive fallback is also supplied.
+
+The span baseline assigns all-different column positions and uses each row's exact minimum and maximum. The pair model uses Lemma 1 and, on suitably small components, shortest-path closure. Connected-component compression is safe for decision: restricting a feasible order to a component only removes zeros from its row hulls, and concatenating feasible component orders adds no internal foreign columns. This concatenation argument is not used for counting, because it would discard possible interleavings. Interchangeable-column symmetry fixes relative label order, not adjacency. The implementation avoids combining arbitrary reversal and twin-order constraints without a joint justification.
+
+A supplied scaffold is trusted only after its actual forcing rows and its complete column partition have been checked. The profile implementation uses min-fill elimination and reports the resulting induced width; it does not claim optimal treewidth or implement a separate 2SAT backend. Theorem 13's 2SAT construction is a mathematical tractability corollary. Counting retains profile multiplicities; minimum additions retains a minimizing representative and the correct unary objective. Decision dominance is not used in either mode.
+
+The independent checker reads each row as a binary word in the returned order and counts zero entries between its first and last one. It also checks the permutation and any explicit ordered blocks, and lists each row's defect and exact zero-to-one additions. A feasible result is accepted only after checking. General CP-SAT infeasibility has no exported portable proof in this release. Packing certificates and small complete search trees can be checked independently. A timeout or table/state cap is UNKNOWN, including when a source formula is independently known to be unsatisfiable.
+
+Portable packing certificates verify from actual input rows that a set C must be pairwise within distance d while |C|>d+1. Small complete prefix trees enumerate every next-column branch and justify leaves by direct internal-zero violations. Tampered certificates are rejected. The user-facing time limit covers the main computation, but Python model construction and preprocessing are not forcibly interrupted; wall time can exceed the nominal limit. Every recorded experiment states its actual runtime.
+
+## 9.1 Fresh foundation and construction audit
+
+The original supplied verifier was rerun unchanged and passed in 1.786837531 seconds. It recovered four q=2 slot orders, 10,080 q=7 orders, the clause table 0,8,4,28,2,12,14,50, and 30,240 literal-interface tests. The attached PDF and the release PDF have identical SHA-256 digest `2b612d996af83fee23b1727d09380e356604e801705145be46dc2c81b3a2303a`.
+
+
+--- Part 2 ---
+
+The strengthened verifier independently implements direct zero-entry counts. Its fresh run recorded:
+
+| Check | Cases |
+|---|---:|
+| Binary words through length 12 | 8,191 |
+| Ambient slot permutations, including foreign columns | 92,400 |
+| Ambient shared-chain permutations | 403,200 |
+| Nonadjacent literal interfaces | 181,440 |
+| Reversed nonadjacent interfaces | 181,440 |
+| Crossing rows with partial middle supports | 2,736 |
+| Complete reduction matrices | 20 |
+
+The 20 complete matrices represent ten formulas in original and compact encodings. They include repeated and opposite literals, unused variables, nonadjacent interfaces, interacting clauses, and formulas excluding all assignments. A separately implemented exact support-word automaton returned 12 SAT, five UNSAT, and three UNKNOWN. Every completed result agrees with a separately enumerated source truth table. The unknown cases were the original interacting-unsatisfiable formula and both encodings of the formula containing all eight signed clauses on three distinct variables. The automaton knows neither the span criterion nor the source formula or scaffold. Its state tracks zero entries after a first one; once the allowed count is exceeded, only trailing zeros can follow.
+
+This audit used seed 621470, one worker and a 12-second per-instance limit, taking 96.787209726 seconds overall. Independent complete global enumeration found exactly 100 labeled orders for (x∨x∨x), 32 for (x∨¬x∨x), and zero for contradictory repeated positive and negative clauses. These are complete enumeration results, not an inference from the source truth table. Separate interpolation tests recover source counts 1,2,0,6 from directly computed weighted moments; those arithmetic tests do not pretend to implement an efficient counting oracle.
+
+The new quantified construction was challenged on 200 seeded random formulas at n=3,r=2 and n=4,r=3, with one hidden input. All 32,000 zero-restriction subfamilies were examined; their obstructions matched the bad universal assignments exactly. Ninety-six complete constructive witnesses for four actual compiled row systems were independently checked, including every exposed prefix defect. These matrices have 491–529 columns, 644–694 rows and 42,622–49,017 nonzeros. This validates finite instances and constructed orders, not an exhaustive solution of those large matrices. The proof of Theorem 9B supplies the universal claim.
+
+Twenty-four full-matrix universality probes for AND, OR, majority, XOR's upward closure and equality's upward closure all completed: fifteen SAT and nine UNSAT, with no discrepancy, in 54.490015537 seconds. For eight actual-row OR₃ extensions, the independent automaton completed six SAT and one UNSAT and returned one UNKNOWN at twelve seconds; the full three-row extension was the completed UNSAT case. Every proper extension, including the timed-out case, has a separately checked constructive witness. Twenty-eight orientation checks verified the exact lifted defect 1+δ, and independently constructed row multisets agreed with the compiler. These solver statuses are preserved separately from constructive feasibility evidence.
+
+
+--- Part 3 ---
+
+The general release regression passed 640 comparisons against direct permutation enumeration, 225 profile decision/count/optimization comparisons, and 34 independent certificate checks. It also rejected altered certificates and scaffolds and confirmed zero-time UNKNOWN behavior. The open-row implementation separately passed 384 mode comparisons on 128 heterogeneous-budget instances, with ordered-block and invalid-input cases. Its recorded counting examples include 16!=20,922,789,888,000 unconstrained labeled orders in 0.595 seconds using 65,536 merged states, and 2,262 one-hole orders for a 16-vertex pair-support path in 0.011 seconds using 986 states. These small examples illustrate state merging, not a general scalability guarantee.
+
+All final-run sources, inputs and raw results are included. Earlier measurements made before a workspace interruption are preserved only as historical notes where identified; the tables below use the final source revision and retained raw files.
+
+## 9.2 Reproducible general and structural benchmark
+
+The fresh benchmark contains 24 inputs and 79 solver runs. Hardware was an Intel Xeon Platinum 8573C with nine visible logical CPUs, Linux 6.18.57 x86_64/glibc 2.39, Python 3.12.14, and OR-Tools 9.15.6755. Seed 20261030, one search worker, and a nominal three-second limit were used. Each run used a fresh process; wall totals include startup, import, setup and checking. Peak memory is Linux process peak RSS. The host was shared and not pinned, with possible concurrent research work; these are exploratory single runs.
+
+Inputs comprise three exact-C1P, three planted-one-hole, three random, three sparse, five structured, and seven SAT-derived instances. They range over 4–74 columns, 6–95 rows, and 12–1,214 nonzeros.
+
+| Method | Runs | SAT | UNSAT | UNKNOWN | Wall seconds | Peak RSS MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Span baseline | 24 | 13 | 11 | 0 | 17.392 | 111.426 |
+| Pair-bound model | 24 | 12 | 10 | 2 | 23.058 | 122.578 |
+| Adaptive structural solver | 24 | 13 | 11 | 0 | 13.449 | 103.195 |
+| Direct profiles, SAT-derived subset | 7 | 3 | 4 | 0 | 1.040 | 12.250 |
+
+| Family | Inputs | Baseline decided | Pair model decided | Adaptive decided | Baseline seconds | Adaptive seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Exact C1P | 3 | 3 | 3 | 3 | 2.028 | 2.885 |
+| Planted one-hole | 3 | 3 | 3 | 3 | 1.559 | 1.863 |
+| Random | 3 | 3 | 3 | 3 | 1.562 | 0.203 |
+| Sparse | 3 | 3 | 3 | 3 | 2.308 | 1.967 |
+| Structured | 5 | 5 | 5 | 5 | 3.867 | 3.416 |
+| SAT-derived | 7 | 7 | 5 | 7 | 6.068 | 3.116 |
+
+All 41 feasible results passed independent checking; all eight exported benchmark packing certificates passed. Direct profiles solved the seven scaffolded SAT-derived inputs in 1.040 seconds, versus 6.068 seconds for the baseline on the same subset. The pair-bound model alone was slower overall and timed out twice. The default therefore selects a proven structural method when its prerequisites can be verified and retains the span model otherwise. These measurements establish executed behavior on the supplied sample, not statistical significance, uniform performance dominance, or an asymptotic speedup.
+
+# RELEASE_SECTION_PLACEHOLDER
+
+# 11 Reproducibility and release contents
+
+
+--- Part 4 ---
+
+The archive is a complete, runnable research release. Start with README.md. The manuscript directory contains the readable PDF, editable Markdown, generated LaTeX, plotting source and exact figures. The software directory contains the general recognizer, direct checker, compact reduction and verifier-circuit compiler, profile solver, open-row dynamic program, fallback enumerator and tests. The audit directory contains the original-verifier log, independent global verifier, quantified-construction tests, complete matrices, and raw results. The benchmark directory contains seeded generation code, all inputs, all 79 raw runs, CSV/JSON summaries, and regressions. Four scientific input/output pairs are included in examples. Original attachments are preserved separately from new work.
+
+Install Python 3.10 or later and the pinned optional OR-Tools dependency for CP-SAT experiments. Standard-library DFS, profile elimination, frontier dynamic programming, and the direct checker do not require OR-Tools. The exact commands and dependency details are in the software README. The PDF can be rebuilt with the included Pandoc/XeLaTeX build script and fonts identified there. SHA-256 checksums identify release files.
+
+No central mathematical lemma is left as an experimental conjecture. The proof checks and computations were performed within this research run; they are not independent external peer review. External review and a broader priority audit remain necessary before describing the results as established by the research community. The scientific examples demonstrate the stated discrete models; no genomic dataset or fabricated device was experimentally validated.
+
+# 12 Assessment and principal open problem
+
+The strongest new advance is the combination of actual-row verifier universality and the Π₂ᴾ-complete recognition barrier for nested-row compatibility. It gives a reusable construction, identifies all possible finite intersection patterns, and proves why general bounded-order consistency certification is harder than finding one feasible order. Four-row forcing, weighted profile composition, corrected counting hardness, and an executed exact software release make the result more transparent and constructive.
+
+On an explicit informal T1–T9 scale, T5 denotes a substantial specialized contribution, T6 a strong reusable structural advance, T7 broad importance across a research area, T8 a field-defining result, and T9 an epochal advance across science. The demonstrated work supports **T6**, with a stronger case for future T7 significance than the earlier decision-only extension. The second-level barrier and verifier representation supply mathematical depth; they do not by themselves establish field-wide adoption or scientific impact. T8 or T9 would be unsupported. The assessment of mathematical content is separate from executed validation, priority confidence and external-review status.
+
+
+--- Part 5 ---
+
+The principal open question is now more precise: **Which natural, efficiently recognizable classes of row systems admit compact exact profile representations or tractability certificates, despite the general Π₂ᴾ barrier, and do those classes capture real scientific instances?** A polynomially recognizable structural class with strong empirical coverage would turn the universal representation into a broadly useful method. The theorem rules out a completely general low-cost certification strategy; it does not rule out such a meaningful restricted theory.

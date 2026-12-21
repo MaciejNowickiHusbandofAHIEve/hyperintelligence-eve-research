@@ -1,0 +1,129 @@
+Text from SAELQR_II/REPRODUCE.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23541617
+https://maciejnowicki-hyperintelligence-eve.com/paper/23541617-saelqr-ii-general-capacity-theorems-and-exact-critical-laws-for/
+
+
+--- Part 1 ---
+
+# Reproduction instructions — SÆLQR II, release 2.0
+
+## Environment
+
+Python 3.10 or later is required. Most verification uses integers and the standard-library fractions module. The general-channel and critical-law programs use NumPy for explicitly marked numerical diagnostics. The figure builders use Matplotlib. Exact installed versions and process return codes are recorded in results/reproduction.json.
+
+The PDF requires a standard TeX distribution with latexmk, pdflatex, BibTeX, Latin Modern, AMS packages, microtype, geometry, booktabs, enumitem, fancyhdr, and hyperref. Poppler is used for independent PDF rendering. No network, account, data download, GPU, or paid service is required to run the included research code.
+
+## Full reproduction
+
+Run from the release directory:
+
+~~~bash
+python -m pip install -r requirements.txt
+python code/run_all.py
+python code/build_figures.py
+python code/build_v2_figures.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error SAELQR.tex
+~~~
+
+The runner launches each verifier in a separate Python process, stops at a nonzero exit status, and records return codes, durations, and environment versions. All twelve programs passed in the preparation run.
+
+| Program | Output under results/ | Scope |
+|---|---|---|
+| verify_entropy.py | entropy.json | Six exact-probability shuffled examples, preserved cancellation counterexample, 60 empirical-mixture cases, and critical shell diagnostics |
+| verify_permanent.py | permanent.json | 16 posterior cases and 64 exact permanent/determinant identities |
+| verify_coding.py | coding.json | 1,933 overlap forests, 28,751 placement-defect scenarios, full-rank maps, 675 Hamming-ball bounds, and 30 rate-integral checks |
+| geometric_codec.py --smoke | codec_smoke.json | Finite fields, 270 RS errors-and-erasures trials, unordered localization, substitution correction, and loss plus substitution |
+| verify_general.py | general.json | 11,584 exact orbit likelihood ratios, 3,168 degradation inequalities, 1,468 eigenvector-coordinate checks, and small DMC diagnostics |
+| check_multidraw.py | multidraw.json | Four exact certificates for the asymmetric common-input-prior obstruction |
+| verify_foundation_legacy.py | foundation/results.json | Unchanged supplied Aelyra verifier, with 4,655 supporting assertions |
+| verify_critical_v2.py | critical_v2.json | 12 rational histogram cases, 1,820 normal-approximation checks, and 60 critical-crossover rows |
+| verify_coding_v2.py | coding_v2.json | 72,168 bit-reversal cases; 4,674 coverage cases; 282,112 bounded-difference checks; 87,380 Markov transform cases; missing-edge and fallback checks; new decoder demonstrations |
+| verify_spectrum_words.py | spectrum_words.json | 150 word-channel rows, 1,110 conditional-bin bounds, 8,880 pointwise reward comparisons, 510 negative-information cases, 40 disjoint placement moments, and the shared-noise obstruction |
+| verify_maximal_v2.py | maximal_v2.json | 239 finite moment and reversible-gate checks; no claim to implement or verify the full KNR generator |
+| verify_multidraw_v2.py | multidraw_v2.json | 21 exact certificates and supplementary numerical checks for the symmetric counterexample, sampling law, and version-scoped counting correction |
+
+
+--- Part 2 ---
+
+The named outputs contain individual checks and their scope. Programs with configurable destinations accept --output; the legacy verifier accepts --output-dir. The permanent and original multi-draw verifiers use their default results paths.
+
+The older figure builder generates figures/order_and_coding in PDF, SVG, and PNG. The second builder generates figures/spectrum_and_thresholds in those formats and results/v2_figure_data.json. The manuscript uses the second figure. The shaded multi-read interval depicts an unresolved interval between proved bounds; it is not a measured capacity.
+
+## Arithmetic and proof limits
+
+Channel probabilities, permutations, binary ranks, polynomial signs, bin laws, integer certificates, and finite likelihood identities use integers or rational arithmetic where indicated. Shannon entropies require logarithms and are evaluated numerically after exact probabilities are calculated. Blahut–Arimoto diagnostics, normal approximations, large-length binomial sums, and plots are floating-point calculations, not certified numerical intervals.
+
+Finite checks support particular identities and implementations. They do not prove the universal theorems, whose proofs are in the manuscript. Internal model-based cross-review is not external review or formal certification.
+
+Smoke tests use fixed pseudorandom seeds for repeatability. The mathematical ensemble assumes independent uniform public design choices. In ordinary codec use, seed=None selects SystemRandom; an explicit seed selects a reproducible demonstration. A chosen seed is not a certificate that a particular code meets the asymptotic error bound.
+
+The legacy verifier's statement that it does not implement a codec describes that original program only. The separate geometric_codec.py implements the new reference decoder.
+
+## Use the reference codec
+
+The demonstration illustrates the API and exact decoding of a controlled fragment observation. It is not a finite-length capacity experiment.
+
+~~~python
+import sys
+sys.path.insert(0, "code")
+from geometric_codec import GeometricCodec
+
+codec = GeometricCodec(
+    n=128, tracks=2, rates=[0, 0.8], outer_redundancy=0.25,
+    localization_threshold=0.025, localization_slack=0.1,
+    inner_threshold=0.02, seed=13371337,
+)
+message = codec.random_message(seed=7)
+word = codec.encode(message)
+recovered, diagnostics = codec.decode([word[64:], word[:64]])
+assert recovered == message
+~~~
+
+The payload is a list of finite-field-symbol lists, one per track. An empty list denotes an inactive track. The field contains $2^k$ elements, where $k=\lceil2\log_2(n+1)\rceil$ is computed using integer arithmetic. Symbols lie between zero and $2^k-1$. The message_bits property gives the exact binary payload length. The encoder returns the word including the public dither. The decoder receives fragment contents only, without positions or labels.
+
+Set track_order="bit_reversal" to use the improved reference order; the track count must be a power of two of at least two. This reduces the proved prefix-reference discrepancy to popcount(j). The default remains "natural" to preserve the original interface and demonstration.
+
+For the fair-initial-state Markov noise model, wrap any base codec:
+
+~~~python
+from geometric_codec import MarkovFragmentCodec
+
+
+--- Part 3 ---
+
+markov_codec = MarkovFragmentCodec(codec)
+message = markov_codec.random_message(seed=7)
+word = markov_codec.encode(message)
+recovered, diagnostics = markov_codec.decode([word])
+assert recovered == message
+~~~
+
+The wrapper transmits codec.n+1 symbols. It applies cumulative xor on encoding and adjacent xor separately inside each received fragment. Singleton fragments have empty derivatives and are ignored. It supplies no hidden boundary positions to the base decoder. The functions geometric_channel and markov_geometric_channel generate finite random examples under their stated models; a finite random realization may fail legitimately.
+
+The implementation precomputes a track's $2^k=O(n^2)$ inner codewords for clarity. They can instead be enumerated during decoding. Dither, interleavers, inner matrices, finite-field construction, outer correction, storage, and preprocessing are charged in the proof. The code is polynomial but is not optimized for practical throughput.
+
+## What is and is not implemented
+
+The bundle implements the geometric codec, bit reversal, Markov transform, and finite checks. The privately randomized maximal-error theorem imports the polynomial almost-independent permutation construction of Kaplan–Naor–Reingold. Its complete generator is not implemented in this reference software. The manuscript supplies the reduction, parameter choices, complexity accounting, and inversion argument; the finite moment and gate tests do not certify almost-independence.
+
+The deterministic algorithm for selecting and certifying a good public design remains open. The six-condition finite certificate and exponential sufficient blocklength are analytic guarantees. No polynomial sufficient blocklength in inverse gap is claimed.
+
+## PDF and integrity checks
+
+To inspect the rebuilt manuscript independently:
+
+~~~bash
+pdfinfo SAELQR.pdf
+pdftoppm -r 90 -png SAELQR.pdf /tmp/saelqr-v2-page
+~~~
+
+The preparation run renders the full PDF, inspects page contact sheets and selected dense pages, checks references and citations, and records the actual result in audits/ARTIFACT_AUDIT.md. These are presentation checks, not mathematical validation.
+
+MANIFEST.json records relative paths, byte counts, and SHA-256 values. It excludes itself, temporary TeX build files, bytecode, and the outer ZIP. Before rebuilding outputs, run:
+
+~~~bash
+python code/check_manifest.py
+~~~
+
+Recompilation may change PDF metadata, numerical output paths, and timing fields without changing the mathematics. The original source archive is identified by hash in audits/source_provenance.json but is not needed to reproduce the release.

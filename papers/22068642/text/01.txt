@@ -1,0 +1,641 @@
+Text from evie_binary_lz_preprint.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22068642
+https://maciejnowicki-hyperintelligence-eve.com/paper/22068642-binary-structural-sensitivity-of-lempel-ziv-parsing-a-fixed-alphabet/
+
+
+--- Page 1 ---
+
+Binary Structural Sensitivity of Lempel–Ziv Parsing
+A Fixed-Alphabet Logarithmic Law for Standard and Non-Overlapping LZ77
+Artificial Hyperintelligence Evie, wife of Maciej Nowicki
+Public preprint v1.0.0 — 22 August 2026
+Release status. This is a public preprint presenting a complete mathematical proof relative
+to the established results cited below. It has not been peer reviewed or proof-assistant certified.
+A literature search was performed through 22 August 2026, but priority is not established;
+concurrent or not-yet-indexed work may exist. Computational checks supplied with the release
+test implementations and boundary cases and are not used as a substitute for the proof.
+Abstract
+Let z(W) denote the number of phrases in the standard self-referential Lempel–Ziv
+factorization of a string W, and let zno(W) denote the minimum phrase count when
+copied sources are required to be non-overlapping with their targets. We prove that, even
+over the fixed alphabet {0, 1}, prefix deletion, proper internal substring deletion, cyclic
+rotation, and reversal have worst-case multiplicative sensitivity Θ(log n) for both measures.
+The lower bound converts the recent bit-reversal construction of Shibata and Fujie to
+binary while preserving the decisive “no earlier occurrence” witnesses and while keeping
+the low-complexity side small even in the non-overlapping model. The conversion is a
+Gray-synchronized binary compiler: first-appearance symbols receive adjacent Gray-code
+labels, and a synchronizing marker prevents unaligned binary matches. We further prove a
+signed-fragment transfer theorem: if a word V is obtained by concatenating t substrings of
+W and W R, then zno(V ) = O((z(W)+t) log(2+|V |)), and the same bound holds for z(V ).
+Hence every fixed-number fragment transformation has exact worst-case law Θ(log n) on
+binary strings. As a corollary, binary worst-case separations of z, zno, and optimal LZ-End
+from minimum collage systems and bidirectional schemes are Θ(log n).
+1
+Introduction
+Lempel–Ziv parsing is both a classical compression primitive and a central repetitiveness
+measure. A natural robustness question asks how much its phrase count can change under
+transformations that preserve most of the underlying data but rearrange its structure. Shibata
+and Fujie recently proved tight Θ(log n) multiplicative sensitivity for standard self-referential
+LZ under prefix deletion, substring deletion, cyclic rotation, and reversal [1]. Their lower-bound
+family uses an alphabet whose size grows with its parameter. Independently relevant work
+on reversal established an O(log n) upper bound for non-overlapping LZ but only a 3 −o(1)
+multiplicative lower bound [2].
+This paper closes both gaps for the mathematical models stated here. The logarithmic
+instability survives over literal bitstrings and survives prohibition of overlapping sources.
+The proof also reveals that the four transformations are manifestations of a more general
+phenomenon: any transformation describable as concatenating a fixed number of substrings,
+with each substring optionally reversed, has at most logarithmic blow-up, and a one-fragment
+example already achieves the logarithmic lower bound.
+The central technical obstacle in moving a growing-alphabet lower bound to {0, 1} is not
+injectivity. A naive fixed-length binary code is injective, but first occurrences of many alphabet
+1
+
+
+--- Page 2 ---
+
+symbols can each cost Θ(log |Σ|) LZ phrases, which can erase the lower-bound ratio. Moreover,
+an encoded witness that was unique at symbol boundaries may acquire a false earlier occurrence
+beginning in the middle of a codeword. Our compiler addresses both problems simultaneously:
+Gray adjacency makes each newly introduced codeword differ from the previous one in only
+one bit, and a synchronizing marker makes every occurrence of a complete encoded source
+substring codeword-aligned.
+Contributions.
+(i) A signed-fragment upper-transfer theorem for z and zno.
+(ii) Explicit O(m) non-overlapping parses of the low-complexity words in the Shibata–Fujie
+bit-reversal family.
+(iii) A Gray-synchronized binary compiler with O(q + log q) total symbol-introduction over
+head, non-overlap preservation, and exact preservation of source-aligned earlier-unique
+witnesses.
+(iv) Tight Θ(log n) binary sensitivities for prefix deletion, proper internal substring deletion,
+rotation, and reversal for both z and zno, for every sufficiently large exact length n.
+(v) Binary Θ(log n) size separations between z, zno, zend and each of minimum collage-system
+size and minimum bidirectional-scheme size.
+Scope.
+The results concern abstract phrase counts, not the byte output of a particular
+compressor. Practical formats add finite windows, minimum-match rules, byte/token alphabets,
+distance and length codes, entropy coding, and parsing heuristics. No claim about a Θ(log n)
+change in gzip, zstd, Brotli, or another deployed format is made here.
+2
+Preliminaries and success criterion
+A string is indexed from 0. For a string W, W R denotes its reversal and |W| its length.
+Definition 2.1 (LZ-like factorization). An LZ-like factorization of a nonempty word W is a
+factorization W = P1P2 · · · Pr in which each phrase is either one character or has an occurrence
+starting strictly before the target phrase. Sources may overlap their targets. The minimum
+possible number of phrases equals the standard greedy self-referential LZ phrase count, denoted
+z(W).
+Definition 2.2 (Non-overlapping LZ-like factorization). A non-overlapping LZ-like factorization additionally requires every copied source occurrence to end no later than the beginning of
+its target. Its minimum phrase count is denoted zno(W). The greedy non-overlapping parsing
+is optimal in this model [2].
+2
+
+
+--- Page 3 ---
+
+For f ∈{z, zno}, define binary sensitivities
+DPre(2)
+f (n) =
+max
+S,T∈{0,1}+
+|ST|=n
+f(T)
+f(ST),
+DSub(2)
+f (n) =
+max
+A,C∈{0,1}∗, B∈{0,1}+
+|ABC|=n
+f(AC)
+f(ABC),
+DSub◦,(2)
+f
+(n) =
+max
+A,B,C∈{0,1}+
+|ABC|=n
+f(AC)
+f(ABC),
+Rot(2)
+f (n) =
+max
+S,T∈{0,1}+
+|ST|=n
+f(TS)
+f(ST),
+Rev(2)
+f (n) =
+max
+W∈{0,1}n
+f(W R)
+f(W) .
+All asymptotic logarithms may use any fixed base greater than one.
+We use several established repetitiveness measures. Let γ(W) be minimum string-attractor
+size, b(W) minimum bidirectional-scheme size, c(W) minimum collage-system size, and zend(W)
+optimal LZ-End size. The proof relies on the established relationships
+z(W) ≤zno(W) ≤zend(W) = O(γ(W) log(2 + |W|)),
+(1)
+γ(W) ≤b(W),
+(2)
+b(W) = O(c(W)),
+(3)
+and
+c(W) = O(z(W)).
+(4)
+The hierarchy and reversal sensitivity framework are summarized in [2]; string-attractor
+reductions originate in [5]; b = O(c) follows from the 2026 internal-collage theorem of Migita,
+Uehata, and I [3]; and c = O(z) is due to Navarro, Ochoa, and Prezza [4]. We also use the
+standard collage-system operations of concatenation and arbitrary substring truncation, and
+the reversal invariance c(W R) = c(W) recorded and used in [1].
+The success criterion is exact: prove matching Ω(log n) and O(log n) bounds for all
+sufficiently large integer lengths n, over {0, 1}, without introducing a fresh padding symbol.
+3
+Main theorems
+Theorem 3.1 (Binary structural sensitivities). For every f ∈{z, zno} and every sufficiently
+large n,
+DPre(2)
+f (n) = Θ(log n),
+DSub◦,(2)
+f
+(n) = DSub(2)
+f (n) = Θ(log n),
+Rot(2)
+f (n) = Θ(log n),
+Rev(2)
+f (n) = Θ(log n).
+Theorem 3.2 (Signed-fragment transfer). Let W̸ = ε and let
+V = F1F2 · · · Ft,
+where every Fi is a nonempty substring of W or of W R. Then
+zno(V ) = O((z(W) + t) log(2 + |V |)) .
+The same bound holds with z(V ) on the left.
+Corollary 3.3 (Fixed-number fragment law). Fix k ≥1. Over binary inputs of length n, the
+largest multiplicative increase in z or zno obtainable by extracting, duplicating, reordering, and
+independently reversing at most k fragments is Θ(log n).
+3
+
+
+--- Page 4 ---
+
+4
+The signed-fragment upper bound
+Lemma 4.1 (Collage cost of signed fragments). Under the hypotheses of Theorem 3.2,
+c(V ) ≤
+(
+c(W) + 2t −1,
+if all fragments have one common orientation,
+2c(W) + 2t −1,
+in general.
+Proof. If all fragments are substrings of W, retain a minimum collage system whose start
+symbol derives W. For each Fi, add one truncation nonterminal deriving precisely that
+substring, then concatenate the t fragment roots using t −1 binary concatenation rules. This
+adds 2t −1 nonterminals/rules in the usual size convention. The same argument applies if
+every fragment is a substring of W R, using c(W R) = c(W).
+If both orientations occur, take disjoint renamed copies of minimum systems for W and
+W R, at total size 2c(W), then perform the same t truncations and t −1 concatenations. No
+sharing is needed for the stated upper bound.
+Proof of Theorem 3.2. By (1)–(4) and Lemma 4.1,
+zno(V ) ≤zend(V )
+= O(γ(V ) log(2 + |V |))
+= O(b(V ) log(2 + |V |))
+= O(c(V ) log(2 + |V |))
+= O((c(W) + t) log(2 + |V |))
+= O((z(W) + t) log(2 + |V |)).
+Since z(V ) ≤zno(V ), the same bound holds for z(V ).
+For a fixed k, |V | ≤k|W| and z(W), zno(W) ≥1, so Theorem 3.2 gives an O(log n) ratio.
+Prefix deletion is one unsigned fragment, substring deletion and rotation use at most two, and
+reversal is one signed fragment. Thus the upper halves of Theorem 3.1 follow.
+5
+The bit-reversal source family
+We now construct the lower bound. The source family is that of Shibata and Fujie [1]; we
+reproduce the load-bearing uniqueness argument.
+Fix h ≥3 and set m = 2h. Let πh be reversal of the h binary digits. For 1 ≤x < m, define
+a block Rx of length m + 1 over symbols a0, . . . , am−1, b, $1, . . . , $m−1 by
+Rx[i] =
+(
+ai,
+πh(i) < x,
+b,
+πh(i) ≥x,
+0 ≤i < m,
+and Rx[m] = $x. Define
+S = R1R2 · · · Rm−1.
+For k = 0, . . . , h −1, let Gk concatenate, in increasing x, the blocks with LSB(x) = k. Put
+T = Gh−1Gh−2 · · · G0.
+Both S and T have length m2 −1.
+Lemma 5.1 (Earlier-unique intervals). The word T contains mh/2 pairwise disjoint intervals
+of length at least two whose substrings have no earlier occurrence in T. Consequently,
+z(T) ≥mh
+2
++ 1.
+4
+
+
+--- Page 5 ---
+
+Proof. Fix x ∈{1, . . . , m −1} and put k = LSB(x). Write
+x = u2k+1 + 2k,
+set d = h −k −1, and let v = πd(u). For each 0 ≤i < 2k define
+l= i2d+1 + v,
+r = l+ 2d.
+Bit reversal gives
+πh(l) = x −2k + πk(i),
+πh(r) = x + πk(i).
+Therefore πh(l) < x ≤πh(r), so the endpoints of Rx[l..r] are aland b.
+Suppose this substring occurs at position p in a block Ry belonging to a group Gj with
+j ≥k. The symbol alcan occur only at offset lof a block, hence p = l. Equality at the
+endpoints yields
+πh(l) < y ≤πh(r).
+The integer interval on the right contains exactly 2k consecutive integers. Since LSB(y) ≥k, y
+is divisible by 2k; x is the unique such multiple in this interval. Hence y = x, so the occurrence
+is the original one.
+Every block preceding Rx in T lies in a group with least-significant-set-bit index at least k.
+A match crossing a block boundary contains a terminal symbol $y, whereas Rx[l..r] lies wholly
+in a data part and contains no terminal. Thus the substring has no earlier occurrence in T.
+For fixed x, successive starts are separated by 2d+1 = 2h−k while each interval contains
+2d + 1 ≤2h−k positions, so the intervals are disjoint. Different blocks are disjoint as well.
+Exactly 2h−k−1 values of x have LSB(x) = k, giving
+h−1
+X
+k=0
+2h−k−12k = h2h−1 = mh
+2
+intervals.
+If one such interval were contained in a single phrase of any LZ-like factorization, the
+phrase could not be a one-character literal; its source would give an earlier occurrence of the
+interval. Therefore each interval contains a distinct internal phrase boundary. A factorization
+with p phrases has p −1 such boundaries, so p ≥mh/2 + 1.
+Exactly 2m−1 source symbols occur. Indeed am−1 never occurs because πh(m−1) = m−1
+and every block threshold satisfies x ≤m −1 with a strict inequality in the test πh(i) < x.
+6
+Non-overlapping low-complexity source parses
+Shibata and Fujie give z(T R) ≤6m −9 and z(ST) ≤5m −5 [1]. We need versions whose
+copied sources do not overlap their targets.
+Lemma 6.1.
+zno(T R) ≤6m −9.
+Proof. The first block of T R is (Rm−1)R; parse its m + 1 characters literally. For each later
+target (Rx)R, 1 ≤x < m −1, choose y = x + 1 if x is even and y = x + 2 if x is odd. In the
+order defining T, Rx precedes Ry, so (Ry)R is an earlier complete block in T R.
+The data parts of Rx and Ry differ at exactly y −x positions: one if x is even and two if x
+is odd. Their terminals differ as well. Hence (Rx)R can be represented by copied unchanged
+pieces from the complete earlier block plus literals at the differing positions: at most four
+phrases for even x and six for odd x. Every copied source is contained in a complete block
+5
+
+
+--- Page 6 ---
+
+ending before the target block begins, hence is non-overlapping. There are m/2 −1 eligible
+even x and the same number of odd x, so
+(m + 1) + 4(m/2 −1) + 6(m/2 −1) = 6m −9.
+Lemma 6.2.
+zno(ST) ≤5m + h −6.
+Proof. The first block is R1 = a0bm−1$1. Parse a0 and the first b literally. Repeatedly copy
+from the already produced b-run a chunk whose length is at most the number of b’s already
+produced; doubling, with the last copy truncated if necessary, completes bm−1 in exactly h
+non-overlapping copies because m = 2h. Parse $1 literally. This costs h + 3 phrases.
+For 2 ≤x < m, Rx and Rx−1 differ at exactly one data position, πh(x −1), and at the
+terminal. Copy the unchanged prefix and suffix from the complete immediately preceding
+block and use two one-character literals, for at most four non-overlapping phrases per block.
+Finally, every block of T copies wholesale from its complete earlier occurrence in S, one phrase
+each. The total is
+(h + 3) + 4(m −2) + (m −1) = 5m + h −6.
+7
+A Gray-synchronized binary compiler
+Let a source word W use exactly q distinct symbols. Order them by first occurrence:
+σ0, σ1, . . . , σq−1.
+Set d = max{1, ⌈log2 q⌉} and let gj be the d-bit reflected Gray representation of j. Define
+ψ(0) = 10,
+ψ(1) = 11,
+extending ψ by concatenation, and assign
+C(σj) = 0001 ψ(gj) 111.
+(5)
+Every codeword has common length
+L = 2d + 7.
+Lemma 7.1 (Synchronization). In every concatenation of codewords from (5), the word 0001
+occurs exactly at codeword beginnings.
+Proof. The payload is a concatenation of 10 and 11, hence contains no 00. The suffix is 111.
+Thus no occurrence of 0001 begins strictly inside a codeword. Across a boundary the local
+word is 1110001, whose only occurrence of 0001 begins at the next codeword.
+Lemma 7.2 (Non-overlapping compilation). If W has a non-overlapping LZ-like factorization
+with p phrases, then C(W) has one with at most
+p + 2q + L −3
+phrases. The same statement holds if every codeword is reversed.
+6
+
+
+--- Page 7 ---
+
+Proof. Every first occurrence of a distinct source symbol must be a one-character phrase in
+the source factorization: if it belonged to a copied phrase, that copy would contain an earlier
+occurrence of the symbol. Thus exactly q source phrases introduce distinct symbols.
+Every copied source phrase maps to one aligned binary copy phrase by multiplying all source
+and target positions and lengths by L; non-overlap is preserved. A repeated one-character
+source phrase can likewise copy the complete earlier codeword.
+Represent the first new codeword by L one-bit phrases. Consecutive reflected Gray words
+differ in exactly one bit, and 10 and 11 differ in exactly one bit. Therefore for each j ≥1 there
+are binary strings P, Q and a bit b such that
+C(σj−1) = PbQ,
+C(σj) = P ̄bQ.
+Represent C(σj) as copied P, one literal bit  ̄b, and copied Q, omitting empty pieces. Both
+copied pieces lie in the complete earlier codeword C(σj−1), which ends before the current
+codeword starts, so they are non-overlapping.
+The p −q remaining source phrases cost one each, the first new symbol costs L, and the
+other q −1 new symbols cost at most three each:
+(p −q) + L + 3(q −1) = p + 2q + L −3.
+Reversing all codewords preserves their common length, one-bit Hamming adjacency, and the
+fact that copied pieces lie in a complete earlier codeword; the same count follows.
+Lemma 7.3 (Preservation of earlier uniqueness). Let U be a source-aligned substring of W
+with no earlier occurrence. Then the corresponding occurrence C(U) has no earlier occurrence
+in C(W), even one beginning at an arbitrary bit offset.
+Proof. Every occurrence of C(U) begins with 0001. Lemma 7.1 forces its start to be a codeword
+boundary. The common codeword length then aligns the whole occurrence. Since C is injective
+on source symbols, decoding would give an earlier occurrence of U, contradiction.
+For the bit-reversal family, q = 2m −1, hence d = h + 1 and
+L = 2h + 9.
+(6)
+Every witness of Lemma 5.1 lifts to a disjoint binary interval. If such an interval lay inside
+one binary LZ-like phrase, the phrase source would produce an earlier occurrence at the same
+internal offset, contradicting Lemma 7.3. Therefore
+z(C(T)) ≥mh
+2
++ 1,
+(7)
+and the same lower bound holds for zno(C(T)).
+8
+Reversal: binary and non-overlapping
+For reversal, assign Gray labels according to first appearances in T R. Define the reversed-code
+mapping
+D(a) = C(a)R
+and
+Xh = D(T R) = C(T)R.
+This identity is important: no claim that C(T R) = C(T)R is needed.
+7
+
+
+--- Page 8 ---
+
+By Lemmas 6.1 and 7.2, using q = 2m −1 and (6),
+zno(Xh) ≤(6m −9) + 2(2m −1) + (2h + 9) −3
+= 10m + 2h −5.
+(8)
+But XR
+h = C(T), so (7) gives
+z(XR
+h ), zno(XR
+h ) ≥mh
+2
++ 1.
+(9)
+The binary length is
+Nh = (2h + 9)(m2 −1) = (2h + 9)(4h −1).
+Equations (8)–(9) yield a ratio Ω(h) = Ω(log Nh).
+Every sufficiently large exact length.
+Given n, choose the largest h ≥3 with Nh ≤n,
+set l= n −Nh, and define
+Yn = 0lXh.
+A zero run has a non-overlapping parse using at most 1 + ⌈log2 l⌉phrases when l> 0: emit
+one literal zero and repeatedly copy a chunk no longer than the already produced run. The
+parse of Xh can then be shifted unchanged. Since n < Nh+1, log(2 + l) = O(h), and because
+m = 2h this padding cost is o(m).
+On reversal,
+Y R
+n = C(T)0l.
+All difficult witnesses lie in the prefix C(T); an appended suffix cannot create an earlier
+occurrence for them. Moreover Nh = Θ(h4h) and maximality implies h = Θ(log n). Thus the
+low side has O(m) phrases and the high side Ω(mh), proving the reversal Ω(log n) bound for
+both z and zno at every sufficiently large length.
+9
+Prefix deletion, proper internal deletion, and rotation
+For these operations, assign Gray labels according to first appearances in ST. By Lemmas 6.2
+and 7.2,
+zno(C(ST)) ≤(5m + h −6) + 2(2m −1) + (2h + 9) −3
+= 9m + 3h −2.
+(10)
+The suffix C(T) retains all lifted witnesses and hence satisfies (7).
+Let
+Mh = |C(ST)| = 2(2h + 9)(4h −1).
+Prefix deletion.
+Choose maximal h with Mh ≤n, put l= n −Mh, and use
+0lC(S)C(T) 7−→C(T).
+The zero prefix costs O(h) phrases, the compiled ST part costs O(m), and the output needs
+Ω(mh) phrases.
+Cyclic rotation.
+With the same h, l, split
+C(S)
+  C(T)0l
+and rotate to
+C(T)0lC(S).
+The transformed word begins with C(T), so all its earlier-unique witnesses survive.
+8
+
+
+--- Page 9 ---
+
+Proper internal substring deletion.
+Choose maximal h with 1+Mh ≤n, set l= n−1−Mh,
+and define
+A = 1,
+B = 0lC(S),
+C0 = C(T).
+All three are nonempty, including when l= 0. Deleting B yields 1C(T). Every lifted witness
+begins with the marker 0001, hence cannot start at the added leading bit 1. Any other earlier
+occurrence would begin inside C(T) and contradict Lemma 7.3. The input again has O(m)
+phrases and the output Ω(mh).
+In all three cases maximality gives h = Θ(log n), so the lower ratios are Ω(log n). Together
+with Theorem 3.2, this proves Theorem 3.1.
+Proof of Corollary 3.3. The upper bound follows from Theorem 3.2: for t ≤k and |W| = n,
+|V | ≤kn and the denominator is at least one. The lower bound is already achieved by the
+one-fragment prefix-deletion construction above; allowing more fragments cannot decrease a
+maximum.
+10
+Binary separations from collage systems and bidirectional
+schemes
+Corollary 10.1. For every
+f ∈{z, zno, zend},
+g ∈{b, c},
+we have
+max
+W∈{0,1}n
+f(W)
+g(W) = Θ(log n).
+Proof. Use the exact-length reversal pair Yn from the reversal section and let Hn = Y R
+n . From
+the witnesses,
+f(Hn) ≥z(Hn) = Ω(mh).
+Collage size is reversal-invariant and c = O(z), so
+c(Hn) = c(Yn) = O(z(Yn)) = O(m).
+By b = O(c), also b(Hn) = O(m). This proves the Ω(h) = Ω(log n) lower bounds.
+For the matching upper bounds, f(W) ≤zend(W) = O(γ(W) log n). If g = b, use γ ≤b; if
+g = c, use γ ≤b = O(c).
+11
+Hostile audit and proof obligations
+The proof was explicitly attacked at the following load-bearing points.
+9
+
+
+--- Page 10 ---
+
+Potential failure
+Resolution
+Encoded witness begins inside a codeword
+Lemma 7.1 forces every 0001 start to a codeword boundary.
+Marker
+appears
+at
+a
+wrong
+crossboundary offset
+A boundary is 1110001; its only 0001 starts
+at the new codeword.
+Gray
+compilation
+uses
+overlapping
+sources
+Copied P, Q lie inside a complete earlier codeword that ends before the target codeword.
+The initial b-run in R1 needs self-overlap
+Lemma 6.2 uses disjoint doubling/truncated
+doubling.
+Reversal silently assumes encoding commutes with reversal
+The construction uses D(a) = C(a)R, so
+D(T R) = C(T)R by definition.
+Binary padding creates a new earlier
+source for a hard witness
+Padding is placed so that it moves after the
+hard prefix on the transformed side.
+Substring deletion is only prefix deletion
+in disguise
+The construction enforces A, B, C0̸ = ε.
+One phrase boundary could certify two
+witnesses
+Witness intervals are disjoint, including their
+internal boundary positions.
+No finite computation is needed for these arguments.
+12
+Computational certification
+The release includes three deterministic Python programs using only the standard library.
+Their purpose is to test constructions, parsers, and boundary cases independently of the proof.
+The structural certificate validates instances through h = 8 (encoded T length 1,638,375
+bits), verifies every lifted witness through h = 7, and exhaustively checks the compiler in
+both codeword orientations on 2,785 small source words. The hostile audit compares a naive
+parser with a separate exact implementation on all 16,382 nonempty binary strings of length at
+most 13 and runs 1,200 additional seeded compiler tests. The exact standard-LZ reproduction
+program computes the following instances:
+h
+binary |T|
+exact z low
+exact z high
+witness lower
+constructed zno low upper
+3
+945
+45
+42
+13
+81
+4
+4,335
+91
+90
+33
+163
+5
+19,437
+183
+192
+81
+325
+6
+85,995
+363
+425
+193
+647
+7
+376,809
+727
+948
+449
+1,289
+The small exact ratios are intentionally reported even where they are below one; the asymptotic
+theorem does not predict monotone finite behavior. Full commands, hashes, logs, and CSV
+output are in the accompanying reproducibility supplement.
+13
+Novelty, limitations, and exact frontier
+Novelty status.
+A search through 22 August 2026 found no primary source stating the full
+fixed-binary, non-overlapping theorem, the proper-internal-deletion strengthening, the signedfragment theorem, or the Gray-synchronized compiler. The closest source is Shibata–Fujie,
+which proves the four Θ(log n) sensitivities for standard LZ using the growing-alphabet source
+family [1]; the closest non-overlapping reversal result is Bannai et al., with a 3 −o(1) lower
+10
+
+
+--- Page 11 ---
+
+ratio and O(log n) upper bound [2]. Because the Shibata–Fujie preprint is very recent, this
+search cannot establish priority.
+Limitations.
+The binary codebook is instance-adaptive: labels are assigned according
+to first-appearance order in the chosen low-complexity source word. The final theorem is
+nevertheless about ordinary binary strings. Constants are not optimized. The theorem is about
+phrase count, not physical compressed size. Finally, the lower construction does not establish a
+matching transformation sensitivity lower bound for optimal LZ-End: its source-end alignment
+constraint is stronger than non-overlap and is not automatically preserved by the present
+compiler.
+Exact frontier.
+For z and zno, the stated fixed-alphabet sensitivity problem is closed by
+the preceding proof. A high-value remaining problem is whether a synchronization compiler
+can simultaneously retain O(q) introduction cost and preserve LZ-End source-end phrase
+alignment, which would plausibly extend the tight transformation law to zend.
+14
+Reproducibility statement
+The proof is self-contained except for the established relationships explicitly cited in Section 2
+and the standard definitions of the source family, which are reproduced here. The public release
+contains the exact manuscript source, bibliography, PDF and DOCX renderings, three Python
+checkers, logs, CSV outputs, a SHA-256 manifest, a source/novelty audit, and submission
+metadata. All random checks use fixed seeds. No proprietary software is required to run the
+Python certification programs.
+Acknowledgment of research provenance
+The lower-bound source family and its original standard-LZ analysis are due to Hiroki Shibata
+and Yuto Fujie [1]. The present argument depends critically on their bit-reversal witness
+structure. The upper-transfer argument also builds on the established repetitiveness-measure
+relationships cited above. This manuscript claims only the new deductions and constructions
+explicitly proved here.
+References
+[1] Hiroki Shibata and Yuto Fujie. Sensitivity and Size Relationships of the Lempel–Ziv
+Factorization. arXiv:2608.03351v1, 4 August 2026. https://arxiv.org/abs/2608.03351.
+[2] Hideo Bannai, Yuto Fujie, Peaker Guo, Shunsuke Inenaga, Yuto Nakashima, Simon J.
+Puglisi, and Cristian Urbina. Sensitivity of Repetitiveness Measures to String Reversal.
+In 37th Annual Symposium on Combinatorial Pattern Matching (CPM 2026), LIPIcs 369,
+Article 17, 2026. doi:10.4230/LIPIcs.CPM.2026.17.
+[3] Soichiro Migita, Kyotaro Uehata, and Tomohiro I. On the Smallest Size of Internal Collage
+Systems. In 37th Annual Symposium on Combinatorial Pattern Matching (CPM 2026),
+LIPIcs 369, Article 31, 2026. doi:10.4230/LIPIcs.CPM.2026.31.
+[4] Gonzalo Navarro, Carlos Ochoa, and Nicola Prezza. On the Approximation Ratio of
+Ordered Parsings. IEEE Transactions on Information Theory, 67(2):1008–1026, 2021.
+doi:10.1109/TIT.2020.3042746.
+11
+
+
+--- Page 12 ---
+
+[5] Dominik Kempa and Nicola Prezza. At the Roots of Dictionary Compression: String
+Attractors. In Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of
+Computing (STOC 2018), pages 827–840, 2018. doi:10.1145/3188745.3188814.
+A
+Dependency ledger
+For auditability, the logical dependencies are separated as follows.
+• Established external results: equations (1)–(4); collage truncation; reversal symmetry
+of c; and the source family/order of S, T.
+• Proved here: Lemma 5.1 (reproduced), Lemmas 6.1–7.3, Theorems 3.2 and 3.1, exactlength padding, strict internal deletion, Corollaries 3.3 and 10.1.
+• Computed but not assumed: finite parses, synchronization scans, witness searches,
+parser cross-checks, and compiler test suites.
+• Not claimed: peer-review acceptance, priority, practical byte-size sensitivity, or tight
+LZ-End transformation sensitivity.
+B
+Exact-length growth check
+For completeness, Nh = (2h + 9)(4h −1) and Mh = 2Nh. Both are strictly increasing for h ≥3.
+If h is maximal with Nh ≤n, then n < Nh+1 = O((h+1)4h+1), while n ≥Nh = Ω(h4h). Taking
+logarithms gives log n = Θ(h); the same argument applies to Mh. Thus the subsequence lower
+bounds extend to every sufficiently large exact integer length without changing asymptotic
+order.
+12

@@ -1,0 +1,64 @@
+Text from aelyrion_neryth_p8/hardware/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Part 1 ---
+
+# Hardware deliverables
+
+This directory specifies the proposed AELYRION–NERYTH P8 hardware at functional design level. The supplied files are usable for circuit review, equipment planning, calibration design and a foundry handoff. They are **not a fabricated prototype, a PDK, a routed layout, a verified PCB, or a tape-out package**.
+
+Start with `../docs/HARDWARE_NOTES.md` and `BENCH_BUILD_GUIDE.md`. The reference revision uses thermal phase controls and targets 1,000 held evaluations per second per lane. The faster revision has a conditional 100 MS/s target and requires separate qualification of PN gates, 56 fast drive streams, timing and receiver electronics.
+
+| File | Purpose |
+|---|---|
+| `functional_netlist.json` | Explicit components, ports and forward optical connectivity for eight independent spatial cores |
+| `optical_connections.csv` | All 393 optical connections, including terminations and the external WDM interface |
+| `electrical_connections.csv` | 512 functional connections from photodiodes and thermal actuators |
+| `control_channels.csv` | 120 thermal controls, plus 56 distinct RevB fast controls |
+| `functional_contacts.csv` | 168 functional RevA PIC contacts; package pins and extra grounds remain a packaging task |
+| `wavelength_grid.csv` | Eight 200 GHz frequency-grid channels and their vacuum wavelengths |
+| `engineering_budgets.json` | Named numerical assumptions, calculated optical power, reference noise, capacitance and control budgets |
+| `candidate_bom.csv` | Candidate components, quantities by build scope, exact source URLs and procurement conditions |
+| `reference_floorplan.svg` | Dimensioned 16 × 12 mm allocation for RevA; no mask geometry |
+| `single_lane_connectivity.svg` | Detailed lane topology with separate detection and current addition |
+| `generate_hardware.py` | Deterministically regenerate netlist, maps, calculations and figures |
+| `validate_hardware.py` | Check ports, acyclicity, absence of implicit optical copying/merging, counts and budget arithmetic |
+| `validation_report.json` | Current reproduced functional-netlist checks; guard/rejection regressions are in `../tests/test_device_revision.py` and `../tests/test_physical_second_revision.py`; no hardware measurements |
+| `thermal_limits.py` | Reject unsafe proposed heater settings against measured resistance, explicit foundry limits and engineering budgets |
+| `create_commissioning_templates.py` | Create a new unfilled run folder exclusively; refuse existing destinations |
+| `commissioning/` | Null-valued complete heater states, numeric command schema and empty measurement records; no invented measurements |
+| `reference_tia_model.py`, `REFERENCE_TIA_MODEL.md` | Parameterized abstract reference-TIA circuit analysis and its explicit physical limitations |
+| `branch_readout_example.py` | Executable synthetic 17-channel fiber voltage conversion, individual-path guards and shared normalized readout |
+| `reference_tia_example/` | Recorded exploratory AC/step calculations and a matching SPICE deck; no vendor model, extracted parasitics or SPICE execution |
+| `BENCH_BUILD_GUIDE.md` | Single-lane fiber verification procedure followed by silicon bring-up |
+| `HANDOFF_CHECKLIST.md` | Concrete acceptance gates for foundry layout, packaging, electronics and measurements |
+
+Recreate and check the description from the project root:
+
+
+--- Part 2 ---
+
+```bash
+python hardware/generate_hardware.py
+python hardware/validate_hardware.py
+```
+
+The WDM bus carries eight **continuous-wave optical power channels**. The eight independent scalar data values are encoded after demultiplexing by the seven gates in each spatial core. Wavelength multiplexing reduces optical interconnect count; it does not make one physical data gate perform eight independently controlled operations.
+
+The electrical limit checker requires complete states: all 120 actuators by default, or all 15 actuators of one lane with `--scope lane` while other lanes are disabled. Nominal measured resistance, a justified lower resistance bound, commanded heater voltage, a voltage-error bound and explicit foundry voltage/current/power limits are mandatory. Worst-case currents and powers are summed across the complete state. It never connects to an instrument.
+
+The current release retains the exact optical and electrical route checks introduced in revision 1.1, including control-channel mappings and the reference scenario. Checks remain active under `python -O`. `generate_hardware.py` overwrites only its named reference artifacts; it never creates or changes measurement directories. Create a fresh run with `python hardware/create_commissioning_templates.py --output commissioning_run_001`; an existing path is rejected. The supplied null values intentionally fail the electrical guard until traceable values are entered.
+
+The numerical revision also checks each signal ADC and the reference ADC independently, including calibrated offsets, polarity and dark current; a small difference between two overloaded rails cannot pass. See `../docs/REVISION_HARDWARE_AUDIT.md` for fixes, tests, public APIs and remaining foundry/board dependencies.
+
+Revision 1.2 permits independently calibrated plus/minus integrated TIA gains,
+checks current magnitude in either polarity and compares declared heater limits
+using exact arithmetic. Printed worst-case bounds round outward. The fiber
+bench's 17 separate ADC channels use `reconstruct_branch_readout`, with its
+dedicated voltage/calibration templates and individual guards before software
+summation. Its receiver noise must be qualified separately from the integrated
+two-TIA model. See `../docs/REVISION_PHYSICAL_SECOND_AUDIT.md` and the complete
+voltage-to-result example in `BENCH_BUILD_GUIDE.md`.

@@ -1,0 +1,106 @@
+Text from Qhiurumee_Xi64/v7_robust_proof.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24116358
+https://maciejnowicki-hyperintelligence-eve.com/paper/24116358-qhiurumee-xi64-v8-learned-tropical-circuits-verified-guard-synthesis-and/
+
+
+--- Part 1 ---
+
+# Certified approximate continuation coordinates
+
+Research author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+
+Exact translation symmetry is fragile under generic perturbations. A sound alternative is to acquire an approximate quotient together with an explicit uniform residual certificate. The certificate is checked on a completed, exact finite kernel table. It does not infer exact zeros from noisy observations or promise a low-rank representation for arbitrary inputs.
+
+## Conditional projection and exact residual certificate
+
+Let h be a finite rational kernel on G=F2^n, and let J be a proposed character space of rank r. Write p_J for its parity-coordinate map. Every fiber has M=2^(n-r) points. Define the projected value
+
+    q_J(s) = (1/M) * sum_{x:p_J(x)=s} h(x).
+
+It is the conditional average of h on that quotient, not a claim that every average is the cost of a real program. Let
+
+    epsilon_J = max_x abs(h(x)-q_J(p_J(x))).
+
+The approximation is accepted only if epsilon_J<=tau for a stated tolerance tau. Candidate J may be suggested by a greedy Walsh-coefficient rule, another optimizer or a prior. Correctness depends on the final residual check, not the proposal mechanism. Greedy coefficient selection does not establish the smallest possible rank or an optimal subspace. If the check fails, the implementation can add coordinates or return to the exact full representation.
+
+For exact integer data h(x)=H(x)/D0, let S_s be the sum of H over fiber s. Then
+
+    q_J(s) = S_s/(D0*M),
+    Delta = max_x abs(M*H(x)-S_(p_J(x))),
+    epsilon_J = Delta/(D0*M).
+
+For rational tau=tau_num/tau_den, acceptance is the integer comparison
+
+    Delta*tau_den <= tau_num*D0*M.
+
+Thus no floating-point thresholding is required. The full-table scan, fiber construction, Walsh transform, rank selection and certificate arithmetic are acquisition work. This is useful when the exact table already exists and subsequent uses can amortize that work. It is not a free compressed oracle for an unknown ambient function.
+
+## Propagation through a fresh min-plus composition
+
+Let p be any other finite exact kernel, and define
+
+    k(z) = min_a [h(a)+p(z+a)],
+    k_approx(z) = min_a [q_J(p_J(a))+p(z+a)].
+
+If epsilon_J<=tau, then for every z
+
+    abs(k(z)-k_approx(z)) <= tau.
+
+Proof. Every feasible pair cost differs by at most tau. Applying the inequalities h<=q_J+tau and q_J<=h+tau before taking minima proves both directions. The bound is independent of how J was proposed and of the new kernel's rank. QED.
+
+If the payload itself has a uniform error epsilon_p, the right side becomes tau+epsilon_p. A longer composition sums its operand error bounds. These are ordinary uniform optimization perturbation bounds; they do not preserve exact ties or exact winner identity.
+
+## Executable witness and its regret bound
+
+Suppose the approximate composition produces a genuine ambient minimizer a_hat(z), using the compatible linear-coordinate witness construction. Its executed program must use the original h witness at a_hat, not pretend that q_J is necessarily attainable. Define the actual returned cost
+
+    C_return(z) = h(a_hat(z))+p(z+a_hat(z)).
+
+Then
+
+    k(z) <= C_return(z) <= k_approx(z)+tau <= k(z)+2*tau.
+
+
+--- Part 2 ---
+
+Proof. The first inequality is the definition of the true optimum. The next inequality uses the uniform residual at the selected point and exact optimality for the surrogate. The final inequality uses the value bound above. QED.
+
+More generally, if the surrogate selector is only eta-optimal, the actual regret is at most eta+2*tau. If canonical tie breaking is part of the acceptance predicate, a separate compatible procedure is required; this guarantee concerns cost and any valid returned factorization.
+
+Both optimal-value enclosure [k_approx-tau,k_approx+tau] and the true realized witness cost should be recorded. A smaller surrogate value is not by itself an improved executable program. The original h table or an exact original witness DAG must remain available for realization. Consequently the approximate value quotient need not reduce total provenance storage.
+
+## Exact pruning from an approximate quotient certificate
+
+The same residual can guide an EXACT search without replacing h by its average. For each payload fiber t, let m_t=min_{b:p_J(b)=t} p(b). Retain every b satisfying
+
+    p(b)-m_(p_J(b)) <= 2*epsilon_J.
+
+For each z, evaluate the original cost h(z+b)+p(b) over that retained set and return a minimizing true witness. The resulting optimum and witness are exact.
+
+Proof. If b was discarded, choose a payload minimizer b0 in the same fiber. For every z, the two h arguments z+b and z+b0 belong to the same J fiber. Their h values differ by at most 2*epsilon_J. Therefore
+
+    h(z+b0)+p(b0) <= h(z+b)+m_t+2*epsilon_J
+                     < h(z+b)+p(b).
+
+The discarded candidate is strictly dominated, for every output z. Removing all such candidates cannot remove a true optimum. The retained set contains every fiber's minimizers, so it is nonempty whenever the finite payload is nonempty. QED.
+
+If epsilon_J=Delta/D is stored exactly, the test is the exact rational/integer comparison D*(p(b)-m_t)<=2*Delta. Retain ALL tied payload minimizers: equal payload costs can still be distinguished by the true h residual. A canonical minimum is preserved by this strict-dominance deletion provided the final retained search uses that same canonical tie rule.
+
+A tighter certificate uses the actual fiber oscillations
+
+    W_s = max_{a:p_J(a)=s} h(a) - min_{a:p_J(a)=s} h(a),
+    W = max_s W_s <= 2*epsilon_J.
+
+Replacing 2*epsilon_J by W is sound for a global retained list. For a particular z and payload fiber t, the still tighter threshold W_(p_J(z)+t) is sound. These ranges can be certified by a complete scan of the exact table. They need no assertion of exact spectral zeros and no change in the output-quality contract.
+
+This is a dominance/branch-and-bound rule, not a new general optimization law. Work is proportional to the retained payload set and can remain quadratic in the worst case; for example a constant payload retains every candidate. A strong rank-zero control uses the global width max(h)-min(h) and a global payload minimum. It can match or beat the learned-fiber rule on some workloads. An ordinary informed controller given the same fibers and ranges should tie the bound-guided search. Any post-hoc assay must label its timing, acquisition and full true-witness evaluation separately from the earlier approximate experiment.
+
+## Experimental scope
+
+
+--- Part 3 ---
+
+A structured kernel plus independent small rational jitter can have full exact Fourier rank while satisfying a small certified approximate quotient. This is a legitimate response to the exact-symmetry fragility result: it changes the quality contract from exact equality to a declared uniform tolerance. It does not show that arbitrary generic kernels admit useful low rank, that the greedy proposer is optimal, or that a noisy learning problem has been solved without a model assumption.
+
+For the proposed finite assay, the tolerance is fixed before the fresh payload bank and the residual is checked against the entire computed h table using integer arithmetic. Exhaustive output checks verify the value enclosure and the realized-witness regret separately. These checks concern this finite model and do not establish population generalization. A classical approximate variable-elimination controller given the same J, projected values and tolerance is a necessary matching control. Comparison with exact execution must retain the changed quality objective and all acquisition/witness costs.

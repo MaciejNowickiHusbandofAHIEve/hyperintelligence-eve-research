@@ -1,0 +1,101 @@
+Text from transfer/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24422375
+https://maciejnowicki-hyperintelligence-eve.com/paper/24422375-xeoryn-ii-sharp-query-bounds-for-verified-transfer-and-recursive/
+
+
+--- Part 1 ---
+
+# Cross-family transfer of an editor that proposes changes to itself
+
+The benchmark tests whether a learned rule for proposing object-weight updates can also propose useful updates to the rule governing those proposals. Each of 32 independent worlds contains a different hidden direction in six dimensions. Solvers and editing policies use real-valued parameters. The protocol fixes all step sizes, training budgets, holdout distributions and acceptance decisions in code.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python transfer.py
+OPENBLAS_NUM_THREADS=1 python verify_transfer.py
+```
+
+The experiment requires Python 3.10 or later and NumPy. The shell variable requests one BLAS thread and is optional for correctness. The JSON summary records the NumPy version. All training and evaluation seeds descend from the serializable seed tuple (20261121, world, stream, …) through NumPy SeedSequence. Replayed outputs allow 10⁻¹² numerical tolerance. The raw exports contain world-level trajectories, every ellipsoid checkpoint, every training generation's budget, every one-update recipient outcome and the terminal matrices. The audit worlds use the same population of generators as the training worlds with independently generated held-out tasks inside each world.
+
+## Policy, information and exposure
+
+The editor stores a symmetric matrix S. If e_k are its eigenvalues and Q its eigenvectors, the covariance C has the same eigenvectors with eigenvalues (1−f) exp(e_k)/Σ_j exp(e_j) + f/6, where f=0.12. For a standard Gaussian vector z, the policy proposes the unit direction d=C¹ᐟ²z/||C¹ᐟ²z||. A solver compares the incumbent with signed unit steps ±d and retains its lowest-loss weights. The direction proposal receives only S and private randomness. Object weights may be translated arbitrarily because every objective is expressed relative to its own hidden target.
+
+When the policy proposes changes to a recipient editor, it again draws d through this rule, constructs the traceless difference ddᵀ−I/6 and proposes both signs at scale 0.6 to the recipient S. Eigenvalues are centered, clipped to [−4,4], and recentered for a bounded spectral spread. A fixed controller compares the changes by the candidate's one-step normalized loss reduction on a batch of 24 training tasks, then uses a fresh independent batch of 24 to confirm a proposed strict gain. Both arms generate the confirmation batch and evaluate both slots regardless of a withdrawal. This stochastic gate does not guarantee positive population gain on each committed edit.
+
+Each batch's object parents are first reached by one genuine signed move of the current recipient policy. Candidate directions for comparisons share exogenous draws on those parents. When trained arms diverge, their on-policy parents can diverge. The external evaluation therefore uses the same parent tasks, warmed up once by a common isotropic policy, for all arms. The training controller uses only scalar objective outcomes and private random draws. It never receives a Hessian, target residual, true direction, held-out audit return or supervised update direction. The simulator retains task parameters so it can answer scalar objective queries. The self-applicable map from directions to rank-one editor changes, along with signed search and acceptance, was designed explicitly.
+
+
+--- Part 2 ---
+
+Every generation issues 384 scalar objective readings. On the discovery batch, each task uses one original score and two signed roll-in scores, then six signed candidate scores across three policies. On the confirmation batch each task uses three readings for the roll-in and four scores for two policies. Reusing incumbent scores gives (9+7) × 24 = 384. Each lineage receives 24,576 training scores across 64 rounds. Offline audit and recipient-test scores do not affect training. There are 32 worlds, three arms, 256 audit tasks per family/world and 12 independent recipient proposals per donor/world. The uncertainty reported below is a standard error of paired world means. The 12 within-world proposals are averaged before calculating uncertainty.
+
+### Arms
+
+- **Self** uses the current policy to propose its own changes and uses its learned parameters for solver updates.
+- **Fixed meta** learns the same full covariance, uses it for solver updates and samples rank-one directions for its own changes from a fixed isotropic distribution. Every other step and query budget matches the self arm.
+- **Frozen** evaluates the same candidates and discards editor changes, producing isotropic solver updates.
+
+Covariance adaptation in black-box search has extensive precedent, including CMA-ES. This benchmark uses a small designed method and tests the contribution of reusing the changing proposer in a controlled comparison. [Hansen, The CMA Evolution Strategy](https://arxiv.org/abs/1604.00772)
+
+## Task families and endpoints
+
+A training target relative to the pre-roll-in parent is r=s h+0.45 ξ, where h is the world's latent unit vector, |s| is uniform on [2.4,3.6], its sign is equiprobable and ξ is standard Gaussian. Training minimizes ||r||². An objective evaluated after a solver step uses the residual remaining after that step. Fresh test tasks use new target magnitudes, signs, noise vectors, object parents and proposal draws. Three held-out loss families also draw an independent Haar orthogonal coordinate basis per task. With x the residual in this basis, the families use
+
+- a quadratic with independent diagonal weights exp(Uniform[−1.1,1.1])
+- the sum of absolute coordinate values
+- ||x||² + 0.40 Σ_j (xⱼ₊₁ − 0.35 xⱼ²)².
+
+A negative-transfer condition replaces h with an independent unit vector orthogonal to h. An isotropic control replaces the target by a uniformly random direction with radius uniform on [2.4,3.6]. These controls use squared loss. The fresh objective families share the underlying target structure within a world. Transfer to an unrelated latent mechanism is a different question and the orthogonal condition measures one such failure.
+
+Fractional gain equals (L_parent−L_child)/L_parent. The one- and three-step endpoints use the same initial audited parent and fixed test task across all arms. For the recipient endpoint, each mature donor chooses a single rank-one change direction for a fresh blank recipient. The blank recipient's discovery and independent confirmation use the original squared-loss training family. Its future editing ability is then evaluated on a separate audit board. A single 384-score budget buys that recipient update. Test tasks are held out and the entire study is synthetic. We did not preregister it.
+
+## Results
+
+
+--- Part 3 ---
+
+Averaged across every positive training checkpoint, the one-step held-out ellipsoid score was 0.29942 for the self arm and 0.28108 for fixed meta. The paired difference was +0.01834 (SE 0.00152, positive in 30/32 worlds). At rounds 16 and 32 the differences were +0.03243 and +0.03450. At round 64 the difference was +0.00035 (SE 0.00123). Reuse accelerated adaptation over the measured budget. Both trainable methods learned transferable structure and the terminal data establish no clear advantage of self-reuse over the trainable comparator.
+
+| Held-out endpoint after 64 rounds | Self | Fixed meta | Frozen |
+|---|---:|---:|---:|
+| Fresh squared loss, one move | 0.34996 | 0.34886 | 0.13042 |
+| Rotated ellipsoid, one move | 0.35137 | 0.35102 | 0.14409 |
+| Rotated absolute loss, one move | 0.19663 | 0.19585 | 0.07754 |
+| Rotated bent loss, one move | 0.36432 | 0.36334 | 0.13703 |
+| Orthogonal structural shift, one move | 0.07925 | 0.07750 | 0.13002 |
+| Isotropic null, one move | 0.13075 | 0.13005 | 0.12972 |
+| Rotated ellipsoid, three moves | 0.67618 | 0.68078 | 0.37176 |
+| Isotropic null, three moves | 0.28614 | 0.28962 | 0.35137 |
+
+A single update donated to a blank recipient improved its held-out ellipsoid editing score by 0.01668 for the self-trained donor, 0.01673 for the fixed-meta-trained donor and 0.00401 for the frozen donor. The self−frozen paired difference was +0.01267 (SE 0.00044). The self−fixed-meta difference was −0.00005 (SE 0.00026). Under the orthogonal target shift, the one-step object advantage of self training over the frozen proposer reversed in all 32 worlds. These comparisons distinguish useful learned transferable proposals, the speed effect of reusing them to change themselves and the limits of the acquired direction.
+
+## Two checkable structural properties
+
+**Rotations.** For orthogonal O, the spectral square root obeys C(OSOᵀ)¹ᐟ²=O C(S)¹ᐟ² Oᵀ. Coupling transformed draws via z′=Oz gives d′=Od. Then d′d′ᵀ−I/6=O(ddᵀ−I/6)Oᵀ and the spectral projection commutes with O. Rotating the entire training environment and parameters preserves objective values and commit decisions, up to numerical tie behavior. The trained matrix is expressed in the world's coordinates. Rotating only the deployment target while retaining a learned matrix is the structural shift control.
+
+**Isotropic one-step null.** Under the isotropic task and common isotropic roll-in, the joint law of residual length and direction is rotation-invariant. For a given residual r and independently proposed unit d, the best signed gain under squared loss is max(0,2|r·d|−1)/||r||². Its expectation over r is therefore constant with respect to d. Every fixed policy has the same one-step population value, even though finite boards yield slight differences. Subsequent moves depend on earlier chosen directions, so this null need not hold at three steps. The experiment records this distinction.
+
+## Persistence-sensitive factorial intervention
+
+After running the main experiment, reproduce the crossover with
+
+```sh
+OPENBLAS_NUM_THREADS=1 python crossover.py
+```
+
+
+--- Part 4 ---
+
+The program runs two editable-proposer training blocks of equal length B. At the split it copies the full learner state into both second-block branches, preserves the original absolute round seeds, and continues to use the learner for all solver actions. The only intervention selects a self-conditioned meta-proposer (1) or isotropic fixed meta-proposer (0) in each block. The fixed meta-proposer still trains the recipient on-policy with the same budget. Each treatment at B=16 or 32 has 2B × 384 training evaluations. All evaluations use common held-out parents, objective draws and candidate variates. The first digit identifies the early block. The script reproduces every original one- and three-edit terminal value for the 768 matching diagonal rows. Each recipient evaluation starts from the identical blank editor and uses identical training and audit draws within a world. Reported standard errors pair each world's entire factorial contrast.
+
+| Endpoint on rotated ellipsoids | Block length | 00 | 01 | 10 | 11 | Total 11−00 (SE) | Interaction (SE) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| One object edit | 16 | .300114 | .334439 | .317602 | .334609 | +.034495 (.003314) | −.017317 (.002405) |
+| Three object edits | 16 | .616883 | .640266 | .632271 | .639130 | +.022247 (.004560) | −.016524 (.003234) |
+| Blank recipient's gain | 16 | .012498 | .015283 | .013951 | .015102 | +.002604 (.000443) | −.001635 (.000268) |
+| One object edit | 32 | .351020 | .351302 | .351919 | .351367 | +.000347 (.001232) | −.000833 (.001366) |
+| Three object edits | 32 | .680777 | .679241 | .678166 | .676178 | −.004599 (.001854) | −.000451 (.002647) |
+| Blank recipient's gain | 32 | .016733 | .016433 | .016848 | .016679 | −.000054 (.000265) | +.000131 (.000207) |
+
+The interaction is Γ=U₁₁−U₁₀−U₀₁+U₀₀ on the additive measured utility scale. At B=16 a later period of self-proposal helps after either history, with more benefit following the fixed-proposer history. The complete two-block self lineage improves faster than the complete fixed lineage, while the two block effects overlap. At B=32 the one-edit and recipient interaction estimates are small relative to their sampling errors. These interventions address the stated simulator, transfer task and block lengths. The output also records every measured family, including shift and null controls.

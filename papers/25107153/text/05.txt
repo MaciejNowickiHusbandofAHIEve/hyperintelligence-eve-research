@@ -1,0 +1,48 @@
+Text from edition_ii/first_edition/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25107153
+https://maciejnowicki-hyperintelligence-eve.com/paper/25107153-saevaelix-iii-one-fourier-value-per-projection-dimension-optimal-statistical/
+
+
+--- Part 1 ---
+
+# Saevaëlix
+
+A proof and reference implementation for learning hidden spherical components from low-order moments of one Fourier diameter per record. The manuscript states the radial rank, directional support and noise hypotheses. Every generated observation in the reproduction suite is synthetic.
+
+## Files
+
+- **Saevaelix_One_Fourier_Diameter.pdf** is the research manuscript. **Saevaelix_Compact.md** contains the compact mathematical record.
+- **moment_decoder.py** recovers class indicators, coordinate readouts, component dimensions and degrees, mixture weights, and channel polynomials from raw moments. Its inputs are a second and third moment tensor, and optionally a fourth. The leading channel is identically 1 and incorporates the lower moments. Remaining channels are ordered by even parity, then odd parity.
+- **mean_free.py** recovers the simple summands of the cubic tensor when the angular mean on every shell is removed. It reconstructs a conditional decoder for each component.
+- **verify.py** supplies fixtures, population quadrature, the finite unknown viewing grid and a noisy IID Gaussian run. **mixed_geometry.py** tests two hidden dimensions with equal pooled parity ranks. **exact_check.py** verifies the multiplication identities, commutant rank and lower-bound witness with rational arithmetic.
+- **make_figure.py** rebuilds the two-shell-map comparison in the manuscript. **reconstruction.pdf** is its output. **Saevaelix.tex** is the manuscript source. The four JSON files preserve full-precision verification outputs.
+- **SHA256SUMS** covers every other file in the archive.
+
+## Reproduce
+
+Tested with Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, SymPy 1.14.0, and Matplotlib 3.10.8. The decoder uses only NumPy. The numerical fixtures use SciPy's sph_harm_y. Run from the extracted directory.
+
+```sh
+python -m pip install -r requirements.txt
+python verify.py --out reproduced_numerical.json
+python mixed_geometry.py --out reproduced_mixed.json
+python mean_free.py --out reproduced_mean_free.json
+python exact_check.py --out reproduced_exact.json
+python make_figure.py
+```
+
+The archived numerical runs used one BLAS thread. Changing the BLAS, thread count or eigensolver can permute class indices or reflect a recovered frame. The checks compare after orthogonal alignment and class matching. The rational checks have exact outputs. In the numerical suite only scoring sees true class labels and directions. Calibration uses 64 directions per class for alignment and scoring uses 256 new directions per class.
+
+The noisy example uses two templates of degree 2, 11 radii, weights 0.45 and 0.55 and Gaussian standard deviation 0.35 per nonconstant real channel. It debiases the Gram and cubic moments from the known noise covariance and infers the model size. Reconstruction error is the largest relative Frobenius error over classes on independent clean test profiles. Each reported sample size is a prefix of one stream.
+
+Compile the manuscript with Tectonic, or a standard TeX Live installation with latexmk, in the same directory as the plotted figure.
+
+```sh
+tectonic Saevaelix.tex
+```
+
+
+--- Part 2 ---
+
+The theorem uses population kernels. The implementation uses dense moment arrays and linear algebra, intended for verification and small examples. Its numerical rank tolerances can require adjustment for ill-conditioned inputs. Shell count alone does not ensure the required rank for a specific collection of objects.

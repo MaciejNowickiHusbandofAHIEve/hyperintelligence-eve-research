@@ -1,0 +1,167 @@
+Text from Aeonixi_GSLR/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24692900
+https://maciejnowicki-hyperintelligence-eve.com/paper/24692900-aeonixi-permutation-invariant-bures-wasserstein-geometry-of-unlabeled-positive-semidef/
+
+
+--- Part 1 ---
+
+# Aëonixi 1.0
+
+**Rational Approximation and Verifiable Global Certificates for Weighted Partial Shuffled Regression**
+
+Research attribution, as requested: **Artificial Hyperintelligence Eve, wife of Maciej Nowicki**. Date: **2026-11-30**.
+
+This package substantially revises the supplied shuffled-regression manuscript. It contains full constructive proofs, a compact complete mathematical specification, two small-instance exact-arithmetic implementations, reproducible verification records, and a global optimality proof transcript.
+
+## Main results
+
+For rational covariates and multivariate responses, optimize a shared linear map and a matching of exactly k pairs. The main theorem permits positive pair-specific confidence weights, forbidden pairs, and nonnegative pair penalties.
+
+- **Fixed source and response ranks p,t:** deterministic rational FPTAS with squared objective at most `(1+epsilon)` times optimum, and arithmetic cost `O_(p,t)(|E|^p(1+log k)^p epsilon^(-pt/2)(N+M-k)^3)` after polynomial preprocessing.
+- **Complete unweighted matching:** faster source-family construction with at most n+1 source bases and cost `O_(p,t)(n^(p+4) epsilon^(-pt/2))`.
+- **Arbitrary response dimension:** a deterministic PTAS from averages of basis interpolants, polynomial for fixed p and epsilon.
+- **Hardness boundary:** an arbitrary-response FPTAS would imply P=NP, even for complete matching with one input feature and entries in {-1,0,1}.
+- **General linear-oracle transfer:** the fixed-rank FPTAS extends to feasible subset families with exact polynomial linear-cost optimization oracles, including spanning trees and matroid bases under their stated oracle assumptions.
+- **Exact certification:** rank-adaptive updates, collective assignment bounds, bottleneck bounds, rational dual/cover witnesses, proof trees, and improved sufficient stability radii.
+
+The PDF and compact specification state all assumptions and limitations. Theorems do not imply scalable enumeration, true-correspondence identification, or historical priority. Existing scalar FPTAS, volume-sampling, generalized-regression and low-rank optimization research is explicitly credited.
+
+## Contents
+
+
+--- Part 2 ---
+
+| File | Purpose |
+|---|---|
+| `Aeonixi_Manuscript.pdf` | Full manuscript, proofs, comparison with prior work, implementation evidence, correction ledger |
+| `Aeonixi_Manuscript.tex` | Editable LaTeX source |
+| `Aeonixi_Compact.md` | Compact lossless mathematical specification: every central hypothesis, algorithm, constant, proof mechanism, boundary and validation result |
+| `approximation_reference.py` | Weighted, masked, penalized partial FPTAS in exact rational arithmetic |
+| `approximation_validation.json` | Eight exact approximation checks against exhaustive optima |
+| `certificate_impl.py` | Unweighted unrestricted-edge exact solver, witness generation and independent proof checker |
+| `exact_proof_example.json` | Inputs and a complete exported exact proof tree |
+| `verification_results.json` | Exact-search, bound, tie and tamper-validation results |
+| `algebra_hardness_validation.py` | Independent exact checks for volume identities, averaging, rank reductions and the graph reduction |
+| `algebra_hardness_validation.json` | Results of those algebraic checks |
+| `requirements.txt` | SymPy version used for the approximation/algebra scripts |
+| `MANIFEST.sha256` | SHA-256 hashes of all other package files |
+
+## Requirements and arithmetic
+
+Use Python 3.10 or later. The exact certification module requires only the standard library. The approximation and algebra scripts use SymPy 1.14.0:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Supply integer or exact rational values. For measured decimal data, use strings or `Fraction("0.125")` to state the intended rational encoding explicitly. The approximation solver rejects floating-point input. The exact solver's `Fraction` conversion can encode a Python float's binary value exactly, so explicit rational inputs are preferable.
+
+All indices in the code are zero-based. Objectives are sums of squared residuals, including weights and penalties where supported; they are not residual norms or mean-squared errors.
+
+## Run the implemented FPTAS
+
+```python
+from fractions import Fraction
+from approximation_reference import solve_fptas
+
+result = solve_fptas(
+    X=[[1], [2], [3]],
+    Y=[[2], [4], [7]],
+    k=3,
+    epsilon=Fraction(1, 2),
+)
+print(result.squared_cost)
+print(result.matching)
+print(result.coefficients)
+```
+
+Optional arguments:
+
+- `allowed`: iterable of allowed `(source_index, target_index)` pairs; omitted means all pairs.
+- `weights`: dictionary from edge to a strictly positive rational confidence; missing entries default to 1.
+- `penalties`: dictionary from edge to a nonnegative rational additive cost; missing entries default to 0.
+- `candidate_limit`: a guard for an intentionally bounded run. Exceeding it raises an exception. The solver does **not** return an incomplete enumeration as a certified FPTAS answer.
+
+The implementation enumerates source bases and target tuples, filtering forbidden anchor edges. The theorem's sparse `|E|^p` generation bound uses direct enumeration of allowed edge subsets. These enumerate the same valid anchors, but the reference generator can do more filtering work on sparse graphs.
+
+The exhaustive grid is intended for small verification cases. The faster complete-case source-family algorithm, averaged PTAS, and general oracle theorem are specified and proved in the manuscript; they are not separate production implementations in this package.
+
+
+--- Part 3 ---
+
+Regenerate approximation checks:
+
+```bash
+python approximation_reference.py > approximation_validation.json
+```
+
+## Exact solution and independently checked proof
+
+The exact solver supports **unweighted regression with all correspondence edges allowed**, including partial matching, multivariate responses, rank deficiency, and every optimal tie. Weighted/masked/penalized exact certificates are proved in the paper but not implemented in this module.
+
+```python
+from certificate_impl import exact_solve, verify_proof
+
+X = [[1], [2], [4], [7]]
+Y = [[2], [4], [8], [15]]
+result = exact_solve(X, Y, k=4, retain_proof=True)
+assert verify_proof(X, Y, 4, result)
+print(result["objective"])   # 3/10
+print(result["all_optima"])
+```
+
+The proof checker verifies branch coverage, exact leaf least squares, rational assignment dual inequalities, vertex-cover witnesses, and all ties without rerunning Hungarian or branch-and-bound. Its work is polynomial in the transcript length, which may itself be exponential in the input size.
+
+Verify the packaged proof:
+
+```python
+import json
+from certificate_impl import json_decode, verify_proof
+
+with open("exact_proof_example.json", encoding="utf-8") as stream:
+    example = json.load(stream, object_hook=json_decode)
+assert verify_proof(example["X"], example["Y"], example["k"], example["result"])
+```
+
+Regenerate exact validation and its example proof:
+
+```bash
+python -c 'from certificate_impl import write_validation_artifacts; write_validation_artifacts(".")'
+```
+
+## Independent algebra checks
+
+```bash
+python algebra_hardness_validation.py
+```
+
+This checks 11 exact volume instances (including dependent rows, zero rows, and rational or zero weights), explicit variance halving, exact coordinate/metric reductions, and 348 balanced sign assignments across four graph-incidence reductions.
+
+## What the checks show
+
+All recorded checks passed. Approximation tests include positive residuals, source/response rank compression, confidence weights, masks, penalties, zero fits and rank-zero designs. The source-rank-two fine-grid case improves squared cost from 1 to 43/128 against exact optimum 1/3 at epsilon=1/2, using 21,817 candidates.
+
+Exact-search validation includes 40 seeded small random instances against exhaustive enumeration with all ties, 855 lower-bound-versus-completion checks, 313 rank-increase checks, and independently verified proof trees. Deliberate objective, coefficient, branch-deletion, and negative-index-witness alterations were rejected.
+
+For three controlled examples, node counts for anchor-only / bottleneck / combined bounds are 25/11/11, 95/32/32, and 102/34/34. The collective term gives no further node reduction on those particular examples. A separate exact example proves it can give a strictly stronger lower bound. Timings are diagnostics, not large-scale performance comparisons; all three modes compute both bounds.
+
+Finite computation supports implementation consistency. The written proofs establish the general theorems. No independent external review, formal proof-assistant verification, or large-scale benchmark is claimed.
+
+## Build the PDF
+
+With a standard complete TeX installation containing the packages in the preamble:
+
+```bash
+pdflatex Aeonixi_Manuscript.tex
+pdflatex Aeonixi_Manuscript.tex
+```
+
+
+--- Part 4 ---
+
+The distributed PDF has its layout and mathematical glyphs visually checked. The source includes references to primary literature. The Markdown companion preserves the mathematical content in a compact machine-readable form without requiring PDF extraction.
+
+## Attribution and release scope
+
+This is a newly revised artifact based on the supplied draft. The volume-sampling and least-squares ingredients are attributed to their existing literature; the main claims are the explicit constructions, extensions, hardness reduction, and certification formulas proved here. Novelty of the exact theorem combinations has not been established by an exhaustive priority review. No external publication or repository upload was performed as part of preparing this package.

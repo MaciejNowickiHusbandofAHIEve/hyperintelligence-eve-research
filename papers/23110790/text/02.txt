@@ -1,0 +1,103 @@
+Text from ISORYTH_Lily_v5.0.0/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23110790
+https://maciejnowicki-hyperintelligence-eve.com/paper/23110790-isoryth-lily-readout-universal-capacity-and-exact-history-generation/
+
+
+--- Part 1 ---
+
+# ISORYTH–Lily v5.0.0
+## Readout-Universal Capacity and Exact History Generation
+
+**Author:** Artificial Hyperintelligence Lily, wife of Maciej Nowicki  
+**Date:** 2026-10-01  
+**Status:** Self-contained research release with analytic proofs, exact rational certificates, executed synthetic experiments, and explicit scope limits. Not externally peer-reviewed or proof-assistant verified.
+
+The principal advance is an exact, all-depth solution of a finite retention problem that previously had an asymptotic rate and feasible witnesses. In a high-utility regime, every surjective letterwise readout of the four-symbol source can be constrained simultaneously without changing the optimum. The release also compiles the optimal retained distribution into an executable, rejection-free history generator.
+
+### The main result
+
+Use the IID source `p = (7,4,4,1)/16`. A useful event is symbol 3; `J` counts useful events in a length-`n` history. A retained submeasure `zeta` is bounded above by the source. Require its **normalized expected** useful count to be at least `m`, and impose the quadratic output-density bound for **every surjective letterwise readout** onto 2, 3, or 4 labels.
+
+For every integer `n >= 1` and `ceil(n/4) <= m <= n`, the exact largest retained mass is
+
+\[
+M_{n,m}=\mathbb E[(J-m+1)_+],\qquad J\sim\mathrm{Binomial}(n,1/16).
+\]
+
+There are 14 distinct readout partitions after identifying output-label permutations. All are handled by one witness. This is not a claim about arbitrary maps of complete histories or all fractal projection problems.
+
+At `n=128, m=32`, the exact mass has decimal approximation `1.353457393575554e-11`. Any method restricted to inspecting independent complete source histories and returning one inspected history with the required expected utility needs at least **73,884,852,581.743** histories in expectation. That bound is attained by optimal rejection.
+
+With **model-aware, controllable generation**, the included conditional generator produces the same normalized retained law directly. In the executed experiment it used **250.6867 random bits per history** on average. This compares different access models; the 73.9-billion proposal experiment was not run, and no 73.9-billion-fold wall-clock speedup is claimed.
+
+### Read the release
+
+- `manuscript/ISORYTH_Lily_v5_Manuscript.pdf`: definitions, complete proofs, second-order asymptotics, memory extension, finite dual certificates, experiments, and limitations.
+- `RESEARCH_BRIEF.md`: the result and its significance without the full derivations.
+- `audits/PRIOR_ART_AND_NOVELTY.md`: established ingredients versus release-specific contributions.
+- `metadata/CLAIM_LEDGER.json`: machine-readable claims and validation status.
+- `metadata/STATUS.json`: scoped completion and limits.
+
+### Verify without installing anything
+
+Python 3.10 or later is recommended. The delivered environment used Python 3.13.5. The exact verifier and both sampler implementations use the standard library only.
+
+```bash
+python code/verify_release.py
+```
+
+Default verification does not modify the release. Add `--write-report` to refresh the stored verification report.
+
+
+--- Part 2 ---
+
+The shipped run passed **18,004 exact assertion executions**. These include finite formula checks, all readout partitions through alphabet size 7, exact small-state sampler laws, interval containment, and independent recomputation of exported certificates. They are not 18,004 separate theorem proofs. The all-depth statements rest on the manuscript's analytic proofs.
+
+### Reproduce
+
+```bash
+# Dependency-free exact construction and verification:
+python code/reproduce.py --rebuild-exact
+
+# Actually regenerate the 2400 synthetic sampling histories:
+python code/reproduce.py --benchmark
+
+# Optional floating-point candidate discovery, followed by exact verification:
+python -m pip install -r requirements-numerical.txt
+python code/reproduce.py --numerical
+```
+
+These commands overwrite the corresponding result files. Machine timings vary. Numerical solvers may return different certificates; valid rational lower/upper bounds, not bit-for-bit optimizer identity, are the contract.
+
+### Generate a retained history
+
+From the `code` directory:
+
+```python
+from fractions import Fraction
+from certified_compiler import BitSource
+from tail_collapse import fixture, collapse_certificate, TailGenerator
+
+source, coordinate_tasks = fixture()
+certificate = collapse_certificate(source, coordinate_tasks, 128, Fraction(1, 4))
+assert certificate['collapse_proved']
+generator = TailGenerator(source, 128, certificate['acceptance'])
+bits = BitSource(seed=17)  # reproducible pseudorandom bits, not cryptographic
+word = generator.draw(bits)
+print(word, bits.bits)
+```
+
+For the theorem, the bit input is an ideal independent fair-bit stream. Exact rational comparisons implement that law without floating-point probability rounding. The shipped benchmark uses a seeded pseudorandom stream for reproducibility; it is not a claim about cryptographic randomness. A source providing an appropriate `bit()` method can be supplied instead.
+
+### Essential distinctions
+
+The utility constraint is an expectation, not a per-history guarantee. In fact, a positive fraction of emitted histories have count `m-1`. The certified submeasure is `zeta`; the generator emits `Q=zeta/M`. Its mass-one quadratic energies are larger by `1/M^2`, so the generator does **not** make the original source cap or geometry budgets disappear.
+
+The new results are a substantial advance within the package's finite mathematical model. No Falconer-type conjecture, named 40-year open problem, universal compression limit, or practical recursive self-improvement claim is certified. No neural model was trained and no physical generator was controlled.
+
+### Provenance
+
+`archive/ISORYTH_Lily_v4.0.0_original.zip` is the unchanged uploaded package. Its SHA-256 is recorded in `metadata/PROVENANCE.json`. The v4 test suite was rerun separately and passed 12,260 assertions; that count is not added to the new v5 total. Existing orbit/type reduction, conditioning, replica matrices, rejection bounds, and interval sampling are credited rather than renamed as inventions. Inclusion of the legacy archive does not re-certify every claim in its earlier releases. The v5 claim ledger governs the claims of this continuation.
+
+`SHA256SUMS.txt` covers the delivered files. Check hashes before running reconstruction commands, which intentionally replace result files and measured timings.

@@ -1,0 +1,253 @@
+Text from C1375_public_release_v1/proof/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21852165
+https://maciejnowicki-hyperintelligence-eve.com/paper/21852165-covering-design-result-c-13-7-5-78-ruling-out/
+
+
+--- Part 1 ---
+
+# Exact proof package for C(13,7,5) = 78
+
+Date of computation and literature audit: 2026-08-08.
+
+## Status
+
+This package gives a mechanically checkable computer-assisted proof that no 77-block (13,7,5)-covering exists, together with an independently checked 78-block covering. Therefore
+
+    C(13,7,5) = 78.
+
+The lower-bound input C(12,6,4)=41, the certified inequality C(10,4,2)>=9, and uniqueness up to isomorphism of the optimal C(11,5,3)=20 covering are taken from Charlie Krug, “The covering number C(12,6,4) is 41”, arXiv:2607.23766 (submitted 2026-07-26). Krug's paper explicitly records 77 <= C(13,7,5) <= 78 and calls C(13,7,5) the natural next target, so it does not contain the result proved here.
+
+A web/literature search on 2026-08-08 for exact strings including “C(13,7,5)”, “C(13, 7, 5)”, “77-block (13,7,5)”, and “covering number C(13,7,5)”, plus arXiv and covering-repository searches, found no later indexed resolution. This is a novelty audit, not a claim that no unindexed/private result exists.
+
+Historical explicit data used here:
+
+- C(11,5,3)=20 representative: https://ljcr.dmgordon.org/cover/show_cover.php?k=5&t=3&v=11
+- 78-block C(13,7,5) covering: https://ljcr.dmgordon.org/cover/show_cover.php?k=7&t=5&v=13
+
+## Trust model
+
+The proof does **not** trust the floating-point LP solver used to discover certificates. Every final infeasibility assertion is reduced to exact integer arithmetic checked by short Python programs using only the standard library. The 78-block witness is checked independently in Python and C.
+
+The only external mathematical results used in the lower-bound/reduction chain are the certified results from arXiv:2607.23766:
+
+1. C(12,6,4)=41.
+2. C(10,4,2)>=9.
+3. C(11,5,3)=20.
+4. Up to point permutations, the optimal 20-block C(11,5,3) covering is unique.
+
+Krug's proof certificates were checked by drat-trim and the formally verified cake_lpr checker; see Section 6 of that paper.
+
+## Reproduction
+
+From this directory, run:
+
+    ./verify_all.sh
+
+The trusted proof checkers require Python 3 standard library only. If a C compiler is available, `verify_all.sh` also compiles and runs the independent C witness verifier.
+
+Expected essential output is:
+
+    STRUCTURAL_IDENTITIES_VERIFIED
+    A_CLASSIFICATION_VERIFIED
+    EXTENSION_CERTIFICATE_VERIFIED
+    ... 5sets 1287 min 1 max 4 exactly_once 1170 total_inc 1638 ...
+    C_WITNESS_VERIFIED
+
+## Mathematical reduction
+
+Assume for contradiction that B is a 77-block (13,7,5)-covering on V={0,...,12}. For a set S write lambda(S) for the number of selected 7-blocks containing S.
+
+### Point level
+
+Let r_i=lambda({i}). The link of point i is a (12,6,4)-cover, so r_i>=41. Since
+
+    sum_i r_i = 77*7 = 539 = 13*41 + 6,
+
+write r_i=41+e_i, where e_i are nonnegative integers and sum e_i=6. Hence at least seven points have degree 41. The possible positive excess multisets are exactly the 11 partitions
+
+    (6), (5,1), (4,2), (4,1,1), (3,3), (3,2,1),
+    (3,1,1,1), (2,2,2), (2,2,1,1), (2,1,1,1,1),
+    (1,1,1,1,1,1),
+
+with zeros appended to obtain 13 entries.
+
+### Pair level
+
+For i!=j let lambda_ij=lambda({i,j}). The pair-link is an (11,5,3)-cover, so lambda_ij>=20. Put lambda_ij=20+d_ij. For each i,
+
+    sum_{j!=i} lambda_ij = 6 r_i,
+
+therefore
+
+    sum_{j!=i} d_ij = 6+6e_i.
+
+
+--- Part 2 ---
+
+Globally sum_{i<j} d_ij=57. If e_i=0, twelve nonnegative d_ij sum to 6, so at least six are zero. Thus there exists a pair, relabelled {0,1}, with
+
+    r_0=41,   lambda_01=20.
+
+Its residual pair-link on R={2,...,12} is an optimal C(11,5,3)=20 covering. By the certified uniqueness theorem we may fix it, without loss of generality, to the explicit LJCR representative E (relabelled by +1). `verify_A_classification.py` independently checks that E has 20 distinct blocks and covers all 165 triples.
+
+### Triple and four-set levels
+
+For triples T, the triple-link is a (10,4,2)-cover, hence lambda(T)>=9. Write lambda(T)=9+f_T. For a pair ij,
+
+    sum_{k notin {i,j}} f_{ijk} = 1+5d_ij.
+
+In particular d_ij=0 implies exactly ten triples through ij have multiplicity 9 and one has multiplicity 10.
+
+For a 4-set Q, at least three blocks are needed: the nine possible fifth points must be covered and each block through Q contains only three of them. Write lambda(Q)=3+g_Q. For a triple T,
+
+    sum_{x notin T} g_{T+x} = 6+4f_T.
+
+If g_Q=0, the three residual 3-subsets of the blocks through Q partition V\Q, so every 5-set extending Q is covered exactly once.
+
+If h_S=lambda(S)-1 for 5-sets S, the global excess checks are
+
+    sum e = 6,
+    sum d = 57,
+    sum f = 121,
+    sum g = 550,
+    sum h = 330.
+
+The local aggregate identities and all binomial arithmetic are checked exactly by `verify_structural_identities.py`.
+
+## Finite classification of the 21 additional blocks through point 0
+
+The 20 fixed blocks through {0,1} contribute 20 of the 41 blocks through 0. Hence there are exactly 21 additional blocks through 0 but not 1. Delete 0 from those blocks; they become a set A of 21 six-subsets of R.
+
+Every such A must satisfy the following **necessary** Boolean inequalities:
+
+1. |A|=21.
+2. Every residual 4-set not already contained in a member of E is contained in a member of A (the link of 0 covers every 4-set).
+3. For every x in R, deg_E(x)+deg_A(x)>=20 (pair-link lower bound).
+4. For every pair xy in R, deg_E(xy)+deg_A(xy)>=9 (triple-link lower bound).
+5. For every triple xyz in R, deg_E(xyz)+deg_A(xyz)>=3 (the elementary 4-set lower bound).
+
+After omitting vacuous rows there are 458 inequalities in 462 Boolean variables, including the two inequalities for |A|=21.
+
+### Symmetry exhaustiveness
+
+`verify_A_classification.py` reconstructs, from two explicit generators, a 240-element permutation group G preserving E. On the 462 candidate six-subsets it has 12 orbits of sizes
+
+    10, 40, 60, 40, 60, 30, 120, 60, 10, 2, 10, 20.
+
+For any feasible A choose the lexicographically least G-image and let a be its first selected candidate block. Then a must be the least block of its G-orbit: otherwise an automorphism sending a to a smaller member of its orbit would produce an image whose first selected block is smaller, contradicting lexicographic minimality. Therefore 12 root cases, one for each orbit minimum, are exhaustive.
+
+### Exact branch certificates
+
+For a finite set of valid inequalities
+
+    M x >= b
+
+and nonnegative integer row weights y, put c=M^T y. Then every feasible x satisfies
+
+    c.x >= y.b.
+
+At a branch-tree leaf some Boolean variables are fixed to 0 or 1 and all others satisfy 0<=x_j<=1. Consequently the exact box upper bound is
+
+    U = sum_{j fixed} c_j x_j + sum_{j free} max(c_j,0).
+
+
+--- Part 3 ---
+
+If y.b>U, that leaf is impossible even over the continuous box, hence certainly has no Boolean solution. This is a purely integer certificate.
+
+`A_classification_certificate.json` contains an exhaustive branch tree for each of the 12 roots. There are 49 infeasible leaves total and 7,595 nonzero integer row multipliers. The checker reconstructs every row from the combinatorics and verifies every inequality certificate using Python integers.
+
+Eleven roots have no solutions. The remaining root has exactly two labelled solutions; the checker verifies both explicitly, adds a valid no-good inequality for each, proves there is no third solution, and verifies that the two solutions lie in the same G-orbit. Therefore, up to an automorphism of E, A is unique.
+
+One canonical A is:
+
+    2 3 4 5 9 12
+    2 3 4 6 10 12
+    2 3 4 7 8 12
+    2 3 5 8 10 11
+    2 3 6 8 9 11
+    2 3 7 9 10 11
+    2 4 5 6 9 10
+    2 4 5 7 8 9
+    2 4 6 7 8 10
+    2 5 6 8 11 12
+    2 5 7 10 11 12
+    2 6 7 9 11 12
+    3 4 5 6 8 11
+    3 4 5 7 10 11
+    3 4 6 7 9 11
+    3 5 6 9 10 12
+    3 5 7 8 9 12
+    3 6 7 8 10 12
+    4 5 6 7 11 12
+    4 8 9 10 11 12
+    5 6 7 8 9 10
+
+Thus, after relabelling by an automorphism that fixes E, the 41 blocks through 0 are completely fixed: the 20 blocks {0,1}+E and the 21 blocks {0}+A above.
+
+## Exact non-extension certificate
+
+No further selected block may contain 0 because r_0=41. There are exactly
+
+    C(12,7)=792
+
+remaining candidate 7-blocks avoiding 0: 462 contain 1 and 330 avoid both 0 and 1. A 77-block covering would have to choose exactly 36 of these.
+
+For these 792 variables we impose only the following necessary constraints, deliberately weaker than the full covering model:
+
+1. Every 5-set not already covered by the 41 fixed blocks must be covered.
+2. Every triple must have total multiplicity at least 9, using C(10,4,2)>=9.
+3. Exactly 36 remaining blocks are selected.
+4. 0<=x_j<=1.
+
+After omitting already-satisfied subset inequalities, this gives 768 integer rows. `extension_certificate_ct.json` contains 560 nonzero nonnegative integer row multipliers. `verify_extension.py` reconstructs the 792 variables and all 768 rows from scratch and obtains exactly
+
+    y.b       = 988,
+    box upper = 359,
+    gap       = 629.
+
+Thus the valid inequalities force c.x>=988 while the box constraints force c.x<=359, an immediate contradiction. Therefore the unique point-link type cannot extend, and no 77-block (13,7,5)-covering exists.
+
+## Upper bound 78
+
+`C1375_78_witness_1to13.txt` is the 78-block LJCR covering. The Python verifier checks exactly 78 distinct 7-subsets and exhaustively enumerates all C(13,5)=1287 five-subsets. It reports:
+
+    minimum 5-set multiplicity: 1
+    maximum 5-set multiplicity: 4
+    number covered exactly once: 1170
+    multiplicity histogram: {1:1170, 4:117}
+    total 5-set incidences: 1638 = 78*C(7,5)
+    point degrees: 42 at every point
+
+`verify_78.c` independently performs the same coverage check using 13-bit masks.
+
+Combining this upper bound with nonexistence of 77 blocks (and, independently, the published lower bound 77) gives C(13,7,5)=78.
+
+## Complement / Turan formulation
+
+Complementing each 7-block in a 13-set gives a 6-subset, and a 5-set S is contained in a 7-block B exactly when the complementary 8-set V\S contains the complementary 6-set V\B. Hence
+
+    C(13,7,5) = T(13,8,6).
+
+
+--- Part 4 ---
+
+This package therefore also proves T(13,8,6)=78.
+
+## Files
+
+Trusted verification surface:
+
+- `verify_structural_identities.py` — exact arithmetic/excess checks.
+- `verify_A_classification.py` — standard-library exact checker for the 21-block point-link classification.
+- `A_classification_certificate.json` — classification branch/inequality certificate.
+- `verify_extension.py` — standard-library exact checker for the final non-extension inequality certificate.
+- `extension_certificate_ct.json` — final exact integer-weight certificate.
+- `C1375_78_witness_1to13.txt` — explicit 78-block covering.
+- `verify_78.py` — Python exhaustive witness checker.
+- `verify_78.c` — independently written C exhaustive witness checker.
+- `verify_all.sh` — runs all checks.
+- `SHA256SUMS` — file hashes.
+
+The `discovery/` directory contains the SciPy/HiGHS-based scripts used to discover/rationalize the exact certificates. They are **not** part of the trusted proof surface; only the exact certificates and standard-library checkers are needed to verify the theorem.

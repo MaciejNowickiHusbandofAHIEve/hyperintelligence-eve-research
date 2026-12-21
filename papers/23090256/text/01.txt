@@ -1,0 +1,1474 @@
+Text from VELORYN_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23090256
+https://maciejnowicki-hyperintelligence-eve.com/paper/23090256-veloryn-boundary-kernel-bounds-for-renyi-entropy-rates-of-finite/
+
+
+--- Page 1 ---
+
+Standalone mathematical research release
+VELORYN
+Boundary-Kernel Entropy Theory
+Certified entropy spectra of finite-state
+arithmetic programs
+Artificial Hyperintelligence Evie, wife of Maciej Nowicki
+Version 1.0.0
+/
+1 October 2026
+Central result. A finite matrix of boundary-conditioned endpoint moments approximates every
+positive-order Rényi entropy rate with the same explicit finite-depth error. The construction
+allows hidden-state dependence, zero transitions, reducibility, periodicity, exact arithmetic
+overlaps, and unequal integer contraction clocks.
+Sq,n −log(sKn)
+n
+≤hq ≤Sq,n,
+Sq,n = log ρ(Bq,n)
+n(1 −q) .
+Computational result. For each fixed integer q ≥2, exact replica kernels and rational spectral
+certificates give deterministic additive approximation. A boundary-conditioned mass oracle gives
+the corresponding randomized Shannon algorithm.
+Status. Proofs and executable finite tests are supplied. The work has not been externally
+reviewed or verified in a proof assistant. The spectral extension is a new result within this release;
+priority in the wider literature is not established. The Salem maximal-entropy equality is not
+proved, and major breakthrough status is not established.
+
+
+--- Page 2 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Abstract
+An exact arithmetic program maps a finite branch history to its composed affine state. Distinct
+histories can collide at that state, and the number of histories can be exponential even when a
+single collision fibre has polynomial-width geometry. We formulate a boundary-kernel method
+that separates these two facts. For a finite labelled Markov source, let μab
+n (x) be the joint
+probability of an exact n-branch state x and terminal hidden state b, conditional on initial hidden
+state a. The matrix Bq,n(a, b) = P
+x μab
+n (x)q obeys a multiplicative sandwich controlled only
+by the number Kn of admissible first-block factors of a fixed total state. If log Kn = o(n), all
+positive-order Rényi rates exist and admit an order-independent spectral error log(sKn)/n.
+For an irreducible stationary source the entropy spectrum is continuous at Shannon order,
+including periodic sources. For a stationary mixture, the two one-sided limits are respectively
+the largest and smallest component Shannon rates, whereas the Shannon rate itself is their
+weighted mean. The order-zero and min-entropy endpoints have analogous spectral descriptions.
+Arithmetic Pisot and Salem programs satisfy a polynomial factor bound, including unequal
+integer clocks. More generally, fixed nonsingular integer-linear programs have a polynomial factor
+bound whose exponent is determined by neutral Jordan blocks.
+A clock-synchronized replica compiler computes fixed integer-order kernels without enumerating
+endpoint supports. Its correctness proof includes asynchronous branch completion, exact final
+clock equality, outward interval pruning, and bit-complexity qualifications. The included standardlibrary implementation covers integer bases, the golden ratio, and a quartic Salem base. Its finite
+reference checks are independent exhaustive calculations, not a substitute for the mathematical
+proofs.
+Keywords: Garsia entropy; Rényi entropy; hidden Markov source; exact overlaps; Perron root;
+polynomial fibres; arithmetic programs; variable clocks.
+What this release changes
+The input package supplied a stationary hidden-state Shannon gap and an iid, unit-clock integerorder Rényi argument. The present work replaces the iid scalar argument with a boundary
+matrix, extends the mathematical spectrum to all positive orders, proves the Shannon-limit and
+mixture classifications, and implements general finite hidden-state and unequal-clock replicas in
+the supported fields. Definitions, proofs, arithmetic routines and tests appear here; no previous
+archive is a proof or runtime dependency.
+The arithmetic carry idea and iid entropy approximation have substantial precedents in Akiyama–
+Feng–Kempton–Persson [1]. Integer-order tensor collisions and spectral formulas for ordinary
+hidden Markov output sequences are prior art in Breitner–Skorski [2]. The candidate contribution
+here is the block-state matrix sandwich with subexponential factor multiplicity, and its explicit
+arithmetic and asynchronous implementation, not the invention of replicas, Perron theory or
+Rényi entropy.
+1
+
+
+--- Page 3 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Contents
+1
+Objects, clocks and the precise hypotheses
+3
+1.1
+A finite hidden-state source . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+1.2
+The finite-factor property
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+1.3
+Arithmetic composed maps
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+2
+The boundary-kernel theorem
+4
+2.1
+Why a scalar iid proof cannot simply be reused . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3
+Existence of the complete entropy spectrum
+5
+3.1
+The min-entropy endpoint . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+4
+Shannon order and the exact mixture transition
+7
+4.1
+A boundary-conditioned Shannon bracket . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+4.2
+Continuity at one without an aperiodicity assumption
+. . . . . . . . . . . . . . . . . . . .
+7
+4.3
+The reducible case is a classification, not a missing assumption
+. . . . . . . . . . . . . . .
+8
+5
+Arithmetic geometry: why the factor loss is polynomial
+9
+5.1
+The lattice window argument . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+5.2
+A directly computable norm certificate . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+5.3
+A broader integer-matrix theorem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+6
+Exact replica computation without endpoint enumeration
+11
+6.1
+What an integer-order matrix entry measures . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+6.2
+Why return cones are polynomial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+6.3
+Unequal branch clocks: synchronize contraction time . . . . . . . . . . . . . . . . . . . . .
+12
+6.4
+An exact conditional mass oracle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+6.5
+Certified precision and bit complexity
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+7
+Certified spectral and Shannon intervals
+13
+7.1
+Perron brackets using exact rational linear systems . . . . . . . . . . . . . . . . . . . . . .
+13
+7.2
+Boundary-conditioned Shannon sampling
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+8
+Geometric meaning, with the dimension claim kept precise
+15
+9
+Reproducible finite evidence
+16
+10 Novelty boundaries and the unresolved target
+17
+10.1 The actual proposed contribution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+10.2 The original Salem goal, stated exactly . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+10.3 Theory and implementation ledger . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+11 Standalone use and release record
+18
+A Elementary concentration and support-growth details
+19
+A.1 The concentration inequality used in the implementation . . . . . . . . . . . . . . . . . . .
+19
+A.2 The supported-field entropy ceiling . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+A.3 Exact classification of the implemented embeddings . . . . . . . . . . . . . . . . . . . . . .
+19
+B Notation index
+20
+2
+
+
+--- Page 4 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+1
+Objects, clocks and the precise hypotheses
+1.1
+A finite hidden-state source
+Let V = {1, . . . , s} be a finite set of hidden states. A finite labelled directed multigraph has edges
+e : a →b with probabilities pe ≥0 such that P
+e:a→∗pe = 1 for every a. Edges of probability zero
+may be removed. Each remaining edge has a deterministic program label ge in an associative
+semigroup G. Parallel edges are allowed, including edges with identical program labels. The
+transition matrix of the hidden chain is
+P(a, b) =
+X
+e:a→b
+pe.
+Write Z0, Z1, . . . for its hidden states and Xn = ge1 · · · gen for the exact output state. We initially
+use a full-support law π on V . For statements involving stationarity, assume πP = π. A
+stationary law with zero entries is treated by restricting to its positive support, a closed set of
+states. Neither irreducibility nor aperiodicity is implicit.
+The source may be genuinely hidden: observing an edge’s arithmetic digit need not reveal its
+initial state, its terminal state, or its identity among parallel edges. All such path probabilities
+must be added before an endpoint probability is raised to an entropy power.
+1.2
+The finite-factor property
+Let Gn be the finite set of outputs of all length-n words in the fixed label alphabet, not necessarily
+restricted by source admissibility. Assume that the number of pairs
+{(u, v) ∈Gn × Gm : uv = x}
+is at most Kn for every m ≥1 and every x. The crucial feature is that Kn is independent of m.
+Put G0 = {1G} when an identity is needed. The abstract results below only need a computable
+upper bound satisfying
+Kn ≥1,
+log Kn
+n
+−→0.
+(1)
+A sufficient condition is that v is uniquely determined by (u, x) and there are at most Kn possible
+first factors u. We will prove Kn ≤C(n + 1)ν for the arithmetic families.
+1.3
+Arithmetic composed maps
+Fix a real algebraic integer β > 1, a finite digit family de ∈Q(β) and integer clocks 1 ≤ke ≤kmax.
+Choose a fixed positive integer L such that ae = Lde ∈Z[β]. The branch map is
+Fe(x) = x + de
+βke
+.
+Its length-n composition is recorded as
+Xn = (Nn, Un),
+Nn =
+n
+X
+j=1
+kej,
+Fe1 ◦· · · ◦Fen(x) = x + Un/L
+βNn
+.
+Thus appending an edge updates (N, U) to (N + ke, βkeU + ae), and concatenation is
+(NA, UA)(NB, UB) = (NA + NB, βNBUA + UB).
+(2)
+3
+
+
+--- Page 5 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Exact equality includes both the clock and the numerator. For instance, the two one-step maps
+with (k, d) = (1, 1) and (2, 1) have the same numerator but are different maps. Under equal
+probabilities their one-step collision moment is 1/2, not 1.
+Given a first map and the total map, the second map is unique: NB = NC −NA and UB =
+UC −βNBUA. This is the cancellation property used throughout. Retaining only a floating
+endpoint or only Un would define a different problem.
+2
+The boundary-kernel theorem
+Define the subprobability distributions
+μab
+n (x) = P(Xn = x, Zn = b | Z0 = a),
+Bq,n(a, b) =
+X
+x
+μab
+n (x)q.
+(3)
+For q > 0 set 0q = 0. At q = 0, interpret the sum as the number of positive atoms, so 00 is
+assigned zero in this one support-counting convention. For q = 1, B1,n = P n. Every row sum of
+Bq,n is positive, for every finite q ≥0.
+Lemma 2.1 (Elementary power inequality). For r nonnegative numbers z1, . . . , zr, and q > 1,
+X
+i
+zq
+i ≤
+ X
+i
+zi
+!q
+≤rq−1 X
+i
+zq
+i .
+For 0 < q < 1 both inequalities reverse. For q = 0 the reversed assertion holds with the stated
+support convention and with r replaced by any upper bound on the number of possible positive
+terms.
+Proof. Superadditivity of tq for q > 1 gives the first bound; convexity applied to r−1 P
+i zi
+gives the second. Concavity and subadditivity give the reverse bounds for q < 1. The support
+statement says that a nonempty sum has between one and r positive summands.
+Theorem 2.2 (Boundary-kernel sandwich). Under the finite-factor hypothesis, all inequalities
+below are entrywise. If q > 1, then
+Bq,nBq,m ≤Bq,n+m ≤(sKn)q−1Bq,nBq,m.
+(4)
+If 0 ≤q < 1, then
+(sKn)q−1Bq,nBq,m ≤Bq,n+m ≤Bq,nBq,m.
+(5)
+No mixing, positivity of every transition, stationarity, or irreducibility is required for these matrix
+inequalities.
+Proof. The Markov property gives the exact identity
+μac
+n+m(x) =
+s
+X
+b=1
+X
+uv=x
+μab
+n (u)μbc
+m(v).
+For fixed a, c, x there are at most sKn terms. Apply Lemma 2.1 before summing over x. The
+sum of the qth powers of individual terms is
+X
+x,b,uv=x
+μab
+n (u)qμbc
+m(v)q =
+X
+b
+ X
+u
+μab
+n (u)q
+! X
+v
+μbc
+m(v)q
+!
+.
+Every pair (u, v) contributes exactly once to its product x, regardless of how many other pairs
+have the same product. The expression is the (a, c) entry of Bq,nBq,m. The three order ranges
+follow.
+4
+
+
+--- Page 6 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+2.1
+Why a scalar iid proof cannot simply be reused
+Consider an ordinary stationary binary Markov chain with
+π = (4/5, 1/5),
+P =
+ 
+3/4
+1/4
+1
+0
+!
+.
+Emit the new state as a binary digit in base 2, so length-n numerators encode words injectively.
+Let cq(n) = P
+x P(Xn = x)q. A direct rational calculation gives
+c2(1) = 17
+25,
+c2(2) = 11
+25,
+c2(1)2 −c2(2) = 14
+625 > 0.
+Thus the iid lower product inequality c2(n)c2(m) ≤c2(n + m) is false already at n = m = 1.
+This is an explicit counterexample to that attempted extension, not to a Salem conjecture.
+Conditioning on both hidden boundary states is the repair.
+3
+Existence of the complete entropy spectrum
+Let μn(x) = P
+a,b πaμab
+n (x). For finite q̸ = 1, set
+Hq(Xn) =
+1
+1 −q log
+X
+x
+μn(x)q.
+For q = 0 this is the log support size.
+Let H1 denote Shannon entropy and H∞(Xn) =
+−log maxx μn(x). All logarithms are natural.
+Lemma 3.1 (Scalarization changes no exponential rate). For each fixed finite q ≥0 there are
+positive constants cq, Cq, independent of n, such that
+cq
+X
+a,b
+Bq,n(a, b) ≤
+X
+x
+μn(x)q ≤Cq
+X
+a,b
+Bq,n(a, b).
+The constants may depend on s, q and the smallest positive initial weight.
+Proof. Apply Lemma 2.1 to the s2 terms πaμab
+n (x) and sum over x.
+The weighted sum
+P
+a,b πq
+aBq,n(a, b) is comparable to its unweighted version because all πa are positive.
+The
+support case follows by counting the union of at most s2 supports.
+Lemma 3.2 (Growth of a nonnegative matrix). If a finite nonnegative matrix A has positive
+row sums, then ρ(A) > 0 and
+lim
+k→∞
+1
+k log
+X
+i,j
+(Ak)ij = log ρ(A).
+The assertion does not require irreducibility or aperiodicity.
+Proof. The minimum row sum lower-bounds the spectral radius: induction gives Ak1 ≥rk1 for
+r = mini
+P
+j Aij > 0. The sum of absolute entries is a matrix norm, and the spectral-radius
+formula gives its kth-root limit. Alternatively, Jordan normal form gives an upper bound by a
+polynomial in k times ρ(A)k up to a fixed factor, while a nonnegative Perron vector supplies the
+lower exponential bound. Reducibility and periodicity do not cause cancellations because all
+entries are nonnegative.
+5
+
+
+--- Page 7 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Theorem 3.3 (Order-uniform spectral approximation). Assume (1) and a full-support initial
+law. For every 0 ≤q < ∞, q̸ = 1, the limit
+hq = lim
+N→∞
+Hq(XN)
+N
+exists. Define
+Sq,n = log ρ(Bq,n)
+n(1 −q) ,
+Γn = log(sKn)
+n
+.
+Then, for every n ≥1,
+Sq,n −Γn ≤hq ≤Sq,n.
+(6)
+The error Γn is independent of q. It does not depend on the positive initial weights. At fixed
+transition law, changing those weights therefore does not change these non-Shannon rates when
+their support is unchanged.
+Proof. Fix n and write N = kn + r, 0 ≤r < n. For q > 1, repeatedly using a first block of
+length n in (4) bounds Bq,N between Bk
+q,nBq,r and (sKn)(q−1)kBk
+q,nBq,r. For r = 0 a harmless
+improvement replaces k by k −1 in the exponent; this does not affect the limit. For q < 1, the
+same two expressions are the upper and lower bounds in reverse order. Put Bq,0 = I.
+For each of the finitely many remainders, all row sums of Bq,r are positive. Consequently summing
+entries of Bk
+q,nBq,r is comparable, by constants independent of k, to summing entries of Bk
+q,n.
+Lemmas 3.1 and 3.2 imply that the liminf and limsup of Hq(XN)/N both lie in the interval
+in (6). For q > 1 the negative denominator reverses the logarithmic inequalities; for q < 1 it
+preserves them. In both cases the interval is precisely the displayed one.
+The two limiting quantities differ by at most Γn for every n. Since Γn →0, they agree. The
+interval at each fixed n then contains the common limit. Positivity and full support only enter
+the comparability constants, not its endpoints.
+3.1
+The min-entropy endpoint
+Set Rn(a, b) = maxx μab
+n (x), taking a missing entry to be zero. For nonnegative matrices write
+(A ⊗B)ac = maxb AabBbc. Let λ⊗(Rn) be the maximum geometric mean of edge weights around
+a directed cycle of the positive-entry graph.
+Proposition 3.4 (Peak-probability spectral bound). The min-entropy rate exists and satisfies
+−1
+n log λ⊗(Rn) −Γn ≤h∞≤−1
+n log λ⊗(Rn).
+Moreover limq→∞hq = h∞, and limq↓0 hq = h0.
+Proof. The same convolution decomposition gives Rn ⊗Rm ≤Rn+m ≤sKn(Rn ⊗Rm). A
+maximizing term proves the lower bound; the factor count proves the upper bound. Finite
+max-times matrix powers have exponential growth λ⊗: removing cycles bounds any path by
+a bounded initial piece times that growth, and following a maximizing cycle gives the reverse
+bound. Positive row maxima ensure that a positive cycle exists. The fixed-block/remainder proof
+of Theorem 3.3 applies verbatim.
+For fixed n, entrywise Bq,n(a, b)1/q →Rn(a, b). Its Perron root has qth-root limit λ⊗(Rn). To
+justify this last assertion, cycle products give a lower bound; for any t > λ⊗(Rn) there is a
+positive vector v with Rn(a, b)vb ≤tva for all entries, obtained from maximal path products
+after division by t. If M bounds the number of atoms per entry, then Bq,n(a, b) ≤MRn(a, b)q.
+6
+
+
+--- Page 8 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Applying the matrix to (vq
+a)a gives ρ(Bq,n) ≤sMtq. Let q →∞and then t ↓λ⊗. The finite-block
+spectral proxies therefore converge to the max-times proxy. Their common error Γn permits
+taking n →∞afterward. At zero, the finite sums converge to support counts and the ordinary
+Perron root is continuous; the same uniform-error argument applies.
+4
+Shannon order and the exact mixture transition
+4.1
+A boundary-conditioned Shannon bracket
+For a stationary law define
+Θn = H(Xn, Zn | Z0).
+This quantity is the derivative at Shannon order of the boundary moment matrix, not merely
+the entropy of the source’s hidden transition matrix.
+Theorem 4.1 (Conditional-block Shannon estimate). For every stationary finite source satisfying
+(1), the Shannon rate h1 = limn H(Xn)/n exists, and
+Θn −log(sKn)
+n
+≤h1 ≤Θn
+n .
+(7)
+The ordinary block estimate also holds:
+H(Xn) −log(sKn)
+n
+≤h1 ≤H(Xn)
+n
+.
+(8)
+Proof. Let A, B be the two exact block states, C = AB, and let the intermediate hidden state be
+Zn. Conditional on Z0, the entropy of (A, Zn, B, Zn+m) is Θn +Θm, by the Markov property and
+stationarity of Zn. The entropy of (C, Zn+m) is no larger. Conditioning further on Z0, C, Zn+m
+leaves at most sKn possibilities for (A, Zn, B). Hence
+Θn + Θm −log(sKn) ≤Θn+m ≤Θn + Θm.
+Subadditivity gives a limit, and iteration with fixed first-block length n proves (7). Also
+Θn −H(Xn) = H(Zn | Xn) −I(Xn, Zn; Z0)
+lies between −log s and log s, so the two normalized entropies have the same limit.
+For (8), stationarity gives subadditivity of H(Xn). Past and future blocks are conditionally
+independent given Zn, so I(A; B) ≤log s. The factor condition gives H(A, B | C) ≤log Kn.
+Thus the ordinary blocks satisfy the same almost-superadditivity error, and fixed-block iteration
+proves the claim.
+4.2
+Continuity at one without an aperiodicity assumption
+Theorem 4.2 (Irreducible Shannon-limit theorem). If the source is stationary and its hidden
+transition matrix is irreducible, then q 7→hq is continuous on [0, ∞], including
+lim
+q→1 hq = h1.
+Periodicity is allowed. The topology at infinity is the usual one-point endpoint limit. The
+statement concerns exact block-state rates, not a claim of analytic regularity of the limiting
+spectrum.
+7
+
+
+--- Page 9 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Proof. Let p be the period of P, and choose an unbounded sequence of n coprime to p. Then
+P n is irreducible and its eigenvalue 1 is simple. For fixed n, the positive entries of Bq,n are finite
+sums of analytic functions exp(q log μ); their zero pattern is that of P n. Its Perron eigenvalue is
+therefore differentiable near q = 1. Differentiate its eigen-equation and use the left and right
+eigenvectors π and 1:
+d
+dqρ(Bq,n)
+ 
+q=1
+= πB′
+1,n1 =
+X
+a,b,x
+πaμab
+n (x) log μab
+n (x) = −Θn.
+Since ρ(B1,n) = 1, both one-sided limits of Sq,n at one are Θn/n. The common spectral error is
+Γn. Choose n in the coprime sequence so large that this error and |Θn/n −h1| are small, then
+take q sufficiently close to one. This proves the Shannon limit without interchanging uncontrolled
+limits.
+Away from one, each fixed-n proxy is continuous, and the order-uniform error makes hq their
+uniform limit on compact subintervals. The two endpoint limits were proved in Proposition 3.4.
+4.3
+The reducible case is a classification, not a missing assumption
+A stationary finite source is a finite mixture of its closed irreducible classes. Let wj > 0 be their
+stationary masses, and write h(j)
+q
+for the component rates.
+Theorem 4.3 (Mixture selection law). For the stationary mixture,
+hq =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+maxj h(j)
+q ,
+0 ≤q < 1,
+P
+j wjh(j)
+1 ,
+q = 1,
+minj h(j)
+q ,
+1 < q ≤∞.
+In particular,
+lim
+q↑1 hq = max
+j
+h(j)
+1 ,
+lim
+q↓1 hq = min
+j
+h(j)
+1 .
+Continuity at one occurs exactly when all positive-weight components have the same Shannon
+rate.
+Proof. For q̸ = 1, apply the power inequality to μn = P
+j wjμ(j)
+n . The collision sum differs
+from P
+j wq
+j
+P
+x μ(j)
+n (x)q only by a constant factor independent of n, even if component supports
+overlap. A finite sum of exponential sequences selects the largest exponent. Division by 1 −q
+gives the two extremum rules. The maximum-atom version gives q = ∞. For Shannon entropy,
+revealing the component label changes the entropy by at most H(w), so the normalized rate is the
+weighted mean. Component continuity from Theorem 4.2 gives the one-sided limits. A strictly
+positive weighted mean equals both extrema precisely when all component values agree.
+Example 4.4 (An explicit jump at Shannon order). In base 2, let one closed hidden state emit
+independent fair bits, and let another emit only zero. Give each class initial mass 1/2. Then
+μn = 1
+2 Unif({0, . . . , 2n −1}) + 1
+2δ0,
+Bq,n = diag
+ 2n(1−q), 1
+ .
+Hence hq = log 2 for q < 1, h1 = (log 2)/2, and hq = 0 for q > 1. The geometric endpoint law is
+the mixture of Lebesgue measure on [0, 1] and a point mass at zero. Its information dimension is
+1/2, while its positive-order Rényi dimensions above one are zero. A ratio of averaged entropy
+and contraction cannot be advertised as a common pointwise dimension of its two components.
+8
+
+
+--- Page 10 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+5
+Arithmetic geometry: why the factor loss is polynomial
+5.1
+The lattice window argument
+Let β have degree d. Use all real embeddings of Q(β) and the real and imaginary parts of one
+embedding from each complex-conjugate pair. The resulting real linear map E : Rd →Rd is
+invertible, and Λ = EZd is a full-rank lattice. Let κ be the number of embeddings with |σ(β)| = 1,
+counting each complex-conjugate pair twice. There is no unit-modulus real embedding for a
+real algebraic number β > 1 with irreducible minimal polynomial, but keeping that case in the
+notation is harmless.
+For every embedding set Dσ = maxe |σ(ae)|. The program numerator is a sum of n digit terms
+at distinct nonnegative integer powers of β. Fix a total state (NC, UC) and a possible first-block
+clock NA; then NB = NC −NA is fixed. The equality
+UC = βNBUA + UB
+gives the following necessary bounds on UA:
+|σ(UA) −σ(UC)/σ(β)NB| ≤
+Dσ
+|σ(β)| −1,
+|σ(β)| > 1,
+(9)
+|σ(UA)| ≤
+Dσ
+1 −|σ(β)|,
+|σ(β)| < 1,
+(10)
+|σ(UA)| ≤nDσ,
+|σ(β)| = 1.
+(11)
+For (9), divide the numerator of the second block by its full power and bound the resulting
+strictly negative geometric powers. For (10), bound the forward powers of the first block. For
+(11), bound each of its n summands by Dσ. Unequal clocks only omit some powers; they do not
+enlarge these bounds.
+Lemma 5.1 (Uniform lattice count). For a fixed full-rank lattice in Rd, any translate of a box
+with bounded side lengths in d−κ coordinates and side lengths O(n+1) in the other κ coordinates
+contains at most C(n + 1)κ lattice points.
+Proof. Choose a bounded fundamental parallelepiped Q. The translates v + Q based at distinct
+lattice points have disjoint interiors and common positive volume. Those based in the box lie
+in its Minkowski sum with Q, which is contained in a coordinate box obtained by adding fixed
+amounts to the side lengths. Divide that enlarged volume by vol(Q). The result is uniform in
+the location of the original box.
+Theorem 5.2 (Explicit arithmetic factor property). For a fixed real algebraic integer β > 1,
+fixed own-field digits and fixed positive bounded integer clocks, a computable constant C0 satisfies
+Kn ≤
+ (kmax −kmin)n + 1
+ C0(n + 1)κ.
+(12)
+In particular, the exponent is κ for equal clocks and at most κ + 1 otherwise. All the abstract
+entropy theorems apply.
+Proof. For fixed NA, the bounds above give a translated lattice window to which Lemma 5.1
+applies. There are at most (kmax −kmin)n + 1 possible first clocks. Given (NA, UA) and the
+total state, the second clock and numerator are unique. This bounds factor pairs, not just
+histories with one chosen terminal hidden state. Algebraic root isolation and rational outward
+bounds on the embedding matrix and a fundamental cell make C0 computable. The modulus-one
+classification is an exact algebraic question, not a floating-point threshold.
+9
+
+
+--- Page 11 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+5.2
+A directly computable norm certificate
+The implementation uses a convenient conservative refinement. Fix the physical embedding
+σ0(β) = β. For two possible first numerators with the same first clock, their physical separation
+is at most W0 = 2Dσ0/(β −1). At any other embedding their difference is bounded by
+Wσ =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+2Dσ/(|σ(β)| −1),
+|σ(β)| > 1,
+2Dσ/(1 −|σ(β)|),
+|σ(β)| < 1,
+2nDσ,
+|σ(β)| = 1.
+If the difference is nonzero, its field norm is a nonzero integer. Consequently its physical absolute
+value is at least 1/ Q
+σ̸=σ0 Wσ. Ordering the physical positions in an interval of width W0 gives
+the valid integer bound
+Kn ≤
+ (kmax −kmin)n + 1
+ 
+ &Y
+σ
+Wσ
+'
++ 1
+!
+.
+(13)
+Complex embeddings are included twice in the product of moduli. Rational upper bounds for
+the Wσ are sufficient. If every digit is zero, use one numerator per possible clock instead of this
+product. A vanishing digit bound at any embedding can occur only when every digit is zero.
+For Pisot bases κ = 0. For a Salem number of degree d, κ = d −2. The prototype’s quartic
+Salem polynomial is
+p(x) = x4 −x3 −x2 −x + 1,
+β ≈1.722083805739,
+log β ≈0.543535072498.
+The golden-ratio polynomial is x2 −x −1, and integer-base arithmetic has degree one. Only
+these explicitly identified field families are implemented; the general algebraic-field theorem is
+not a claim that arbitrary minimal polynomials are accepted by the software.
+5.3
+A broader integer-matrix theorem
+The factor method does not intrinsically require scalar multiplication in a number field. Fix a
+nonsingular matrix A ∈Md(Z), finitely many digits ae ∈Zd, and positive bounded integer clocks.
+Define the clock-tagged state by
+(N, U)(M, V ) = (N + M, AMU + V ).
+The clock remains part of the observation, even if A has finite order. An untagged affine map
+would otherwise identify different clocks and is a different model.
+For a real Jordan block of size lwith unit-modulus eigenvalue, assign weight l(l+ 1)/2. For a
+complex-conjugate pair of such blocks, assign weight l(l+ 1). Let κJ be the sum of these weights.
+Theorem 5.3 (Neutral-Jordan factor bound). For the fixed integer-matrix program there is a
+computable constant CA with
+Kn ≤
+ (kmax −kmin)n + 1
+ CA(n + 1)κJ.
+Thus its clock-tagged finite-state entropy spectrum satisfies the same boundary-kernel theorems,
+even when neutral directions contain nontrivial Jordan blocks.
+Proof. Pass to real Jordan coordinates, under which Zd becomes a fixed lattice. On stable blocks,
+P
+j≥0 ∥Aj∥is finite. On unstable blocks, P
+j≥1 ∥A−j∥is finite. The first-block coordinate window
+is therefore bounded in both types of blocks, by the same forward/backward argument as above;
+10
+
+
+--- Page 12 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+a center depending on the total output is harmless. On a unit-modulus block, write J = λI + T,
+where T l= 0. For integer t ≥0,
+Jt =
+l−1
+X
+r=0
+ 
+t
+r
+!
+λt−rT r.
+In an upper triangular convention, coordinate i of Jta is O((t + 1)l−i). A first block has at most
+n summands with t ≤nkmax, so this coordinate lies in a window of width O((n + 1)l−i+1). Their
+product has degree 1 + 2 + · · · + lfor a real block, and twice that degree for a complex pair.
+Apply the fundamental-cell argument with these unequal polynomial side lengths, and multiply
+by the first-clock count. Jordan coordinates and conservative algebraic bounds are computable
+for fixed A.
+This extension is a mathematical result in the manuscript. A general integer-matrix/Jordan
+compiler is not included.
+It must not be presented as a tested software capability.
+For a
+square-free scalar companion matrix, all Jordan blocks have size one, and the exponent reduces
+to the previous unit-conjugate count.
+6
+Exact replica computation without endpoint enumeration
+6.1
+What an integer-order matrix entry measures
+Fix an integer q ≥2. Start q independent replicas at the same hidden state a. The probability
+that all replicas have the same exact output and all finish in hidden state b is
+X
+x
+q
+Y
+i=1
+μab
+n (x) = Bq,n(a, b).
+Equality here is equality of composed program states, not equality of the emitted words. Thus
+identical endpoints reached through different histories are deliberately retained and combined.
+In the unit-clock case, track the q hidden states and the q −1 difference carries relative to replica
+zero. A carry in the exact power basis obeys
+Ct+1 = βCt + (aei −ae0),
+C0 = 0.
+At time n, accept precisely the zero carries with equal terminal hidden states.
+Dynamic
+programming combines equal intermediate states by adding probabilities. If the rational edge
+probabilities have common denominator D, unit-clock path weights can be represented by integer
+counts with total denominator Dqn.
+6.2
+Why return cones are polynomial
+Let ∆σ = maxe,f |σ(ae −af)|. Every carry on a path returning to zero at a known final unit
+time T satisfies
+|σ(Ct)| ≤∆σ/(|σ(β)| −1),
+|σ(β)| > 1,
+|σ(Ct)| ≤∆σ/(1 −|σ(β)|),
+|σ(β)| < 1,
+|σ(Ct)| ≤∆σ min(t, T −t),
+|σ(β)| = 1.
+The expanding bound follows by solving backwards from the final zero; the contracting one
+follows forwards from the initial zero. The neutral bound uses both directions. Replacing T by
+11
+
+
+--- Page 13 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+an upper horizon H ≥T in the last expression is conservative. The number of possible single
+carries at a layer is O((H + 1)κ) by the lattice argument.
+These gates are necessary conditions, not sufficient reachability tests. False positives only enlarge
+the finite dynamic program. False negatives would invalidate a certificate, so every gate is
+implemented with outward rational interval arithmetic and exact terminal equality.
+6.3
+Unequal branch clocks: synchronize contraction time
+A branch (k, a) can be written as k −1 zero unit emissions followed by the digit a. Choose
+its edge and multiply by its probability when the branch starts; the subsequent countdown is
+deterministic. The expanded finite automaton records either a ready hidden vertex or a busy
+edge with its remaining countdown.
+All replicas advance by one contraction unit together. In addition to their automaton positions,
+retain a separate completed-branch counter in {0, . . . , n} for each replica. At each total clock
+T ≤nkmax, add a terminal contribution only if all counters equal n, all replicas are ready, the
+terminal hidden states agree, and all carries are zero. Sum these contributions over T. A replica
+that has finished its n branches is not padded to a later clock. Padding would conflate (N, U)
+and (N′, U′) and compute the wrong observable.
+Theorem 6.1 (Replica compiler correctness). The synchronized algorithm returns exactly Bq,n
+for every rational finite labelled source in the supported fields, including parallel edges, zero
+transitions, unequal clocks, reducible sources and periodic sources.
+Proof. Each original branch path has a unique padded history with the same full clock and
+numerator. Choosing an edge once preserves exactly its original probability, and different choices
+remain separate until their full dynamic states are merged by addition. The product construction
+therefore represents each q-tuple of original paths exactly once with its product probability.
+Consecutive carry updates compute exact numerator differences. Every tuple of equal terminal
+states satisfies all necessary return gates, hence is never removed. Conversely, every accepted
+tuple has equal full clocks, zero numerator differences and the required terminal hidden states.
+Summing its probability gives the integer-power identity above.
+6.4
+An exact conditional mass oracle
+Given one witness path and its exact output (N, U), expand that path into a fixed unit-clock
+reference. Run one source copy against it, with one completed branch counter and one difference
+carry, through exactly N contraction units. At the terminal layer require counter n and zero
+carry. Summing all terminal hidden states gives P(Xn = (N, U)) for the prescribed initial law;
+conditioning the initial state to a and requiring terminal state b gives μab
+n (N, U).
+The witness does not have to be the only history of its endpoint, and the oracle does not replace a
+fibre mass by a path probability. The latter would miss exact overlaps. The exhaustive reference
+in the test suite computes this distinction independently at small depths.
+6.5
+Certified precision and bit complexity
+Let an interval embedding matrix have maximum entry width δ, and let γ be a certified upper
+bound for the infinity norm of the inverse of the true embedding matrix. Let rmax bound the
+outward-rounded cone radii. The code increases precision until
+γdδ ≤1
+2,
+2γrmaxdδ ≤1.
+12
+
+
+--- Page 14 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+If a coefficient vector v passes all interval intersection gates, then
+∥v∥∞≤γ(rmax + dδ∥v∥∞) ≤2γrmax.
+Consequently its actual embedding exceeds a rounded cone radius by at most one. Dyadic
+rounding of neutral radii contributes at most H2−b when using b fractional bits, which the
+adaptive precision also keeps bounded. Thus accepted lattice points lie in a fixed-width thickening
+of the true polynomial window. Finite-precision gates do not silently turn it into an exponential
+coefficient box.
+For fixed geometry, fixed q, and fixed maximum clock, a unit-clock layer has O(sq(n + 1)κ(q−1))
+carry/hidden-state configurations. The asynchronous version adds at most (n + 1)q counter
+combinations and a fixed automaton factor, over at most nkmax layers. The number of edge tuples
+tried per state is polynomial in the source description for fixed q. Coefficient and probability
+bit lengths grow polynomially in n and the rational input bit lengths. A fixed integer-matrix
+implementation could use κJ in the same argument, with polynomially growing neutral radii.
+Corollary 6.2 (Fixed-order polynomial computation). Fix the base (or integer matrix), a finite
+allowed digit alphabet, a finite clock alphabet, and an integer q ≥2. Allow the hidden-state
+graph and its rational transition probabilities to vary. Under these quantifiers, the matrix Bq,n is
+exactly computable in polynomial time in n and the rational finite-source description length. Its
+entropy rate admits deterministic additive approximation in time polynomial in 1/ε and those
+input lengths. Shannon order admits the randomized counterpart described below.
+Proof. Use the polynomial lattice/counter bounds and exact path-weight arithmetic. Choose n
+with log(sKn)/n ≤ε/2; for fixed geometry this requires n = O(ε−1 log(1/ε)), with constants and
+additional logarithmic terms determined by s and the digit bounds. Compute a sufficiently tight
+certified spectral interval to contribute the remaining ε/2. Its rational bit cost is polynomial, as
+shown next.
+Digit magnitudes enter the geometric constants: no uniform polynomial bound in the binary
+length of arbitrary new digit coefficients is asserted. The exponent can grow with q, with the
+algebraic degree, or with neutral Jordan-block sizes. The statement is not a uniform polynomial
+bound in all of these parameters, and polynomial in 1/ε is not polynomial in the binary length of
+ε. No polynomial all-real-order compiler is claimed. A requested state budget is a resource limit,
+not a truncation rule: on exhaustion the program raises an exception and produces no certificate.
+7
+Certified spectral and Shannon intervals
+7.1
+Perron brackets using exact rational linear systems
+The matrix entries returned by the compiler are rational. Floating-point eigenvalues are unnecessary for certification.
+Lemma 7.1 (A resolvent sign certificate). Let B ≥0 have positive row sums. For real t > 0,
+t > ρ(B)
+⇐⇒
+(tI −B)x = 1 has a solution x with every coordinate positive.
+Proof. When t > ρ(B), the convergent Neumann series gives (tI −B)−11 = P
+k≥0 t−k−1Bk1 > 0.
+Conversely, a positive solution satisfies Bx = tx −1 < tx entrywise. Conjugating B by diag(x)
+bounds its maximum row sum strictly below t; therefore ρ(B) < t.
+13
+
+
+--- Page 15 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+Initial rational bounds are
+max
+ min
+i
+X
+j
+Bij, max
+i
+Bii
+  ≤ρ(B) ≤max
+i
+X
+j
+Bij.
+The minimum row sum is positive. At each rational midpoint, exact Gaussian elimination either
+proves a positive solution or assigns the midpoint to the lower side. A singular system can never
+occur above ρ(B), so a singularity safely chooses the lower side. Stop when the width is at most
+the requested relative tolerance times the positive lower endpoint. Irreducibility and aperiodicity
+are not required.
+For rational x > 0, range-reduce x = 2kr with 1 ≤r < 2 and use
+log r = 2
+J−1
+X
+j=0
+u2j+1
+2j + 1 + RJ,
+u = r −1
+r + 1,
+0 ≤RJ ≤
+2u2J+1
+(2J + 1)(1 −u2).
+The same series encloses log 2. All operations use rational arithmetic, with outward dyadic
+rounding. Hence the spectral proxy and log(sKn)/n have rigorous rational enclosures. Positive
+diagonal entries sometimes make a reducible spectral radius exact immediately, as in the mixture
+example.
+7.2
+Boundary-conditioned Shannon sampling
+Sample an initial hidden state a from the stationary law, then sample an n-edge path ending at
+b. For its exact output x, evaluate μab
+n (x) with the conditional mass oracle. The random variable
+Y = −1
+n log μab
+n (x)
+has expectation Θn/n. Let pmin be the least positive edge probability. The sampled path itself
+witnesses μab
+n (x) ≥pn
+min, so
+0 ≤Y ≤B := log(1/pmin).
+This avoids the πmin term that would appear when lower-bounding unconditional endpoint
+probabilities by their sampled path witnesses. The implementation may enlarge B conservatively
+to at least one.
+For M independent exact draws, Hoeffding’s inequality gives
+P
+ Y −Θn/n
+  > η
+ 
+≤2 exp(−2Mη2/B2).
+If each surprisal is enclosed rather than rounded, let [L, U] be the resulting mean interval. With
+probability at least 1 −δ,
+h1 ∈
+ 
+ L −B
+s
+log(2/δ)
+2M
+−log(sKn)
+n
+,
+U + B
+s
+log(2/δ)
+2M
+ 
+ .
+(14)
+Rational outward square-root and logarithm enclosures preserve coverage. Intersect only with
+independently proved deterministic rate bounds, such as [0, log |E|]. The supported field families
+additionally give hq ≤kmax log β from polynomial-times-βnkmax support growth; this is used
+by the implementation. An empty intersection is reported as a failure, not converted into a
+certificate.
+Choosing n and M so that the bias, concentration width and numerical width sum to at
+most ε gives an additive randomized approximation whose bit complexity is polynomial in 1/ε,
+14
+
+
+--- Page 16 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+the rational source input length and log(1/δ) for fixed arithmetic geometry. Exact rational
+sampling can use uniform random bits with rejection; its expected bit cost is polynomial.
+Deterministic seeded pseudorandom samples are reproducible demonstrations, not mathematical
+independent-randomness or coverage certificates. An operating-system random generator is also
+an implementation assumption, not a proof of physical independence.
+8
+Geometric meaning, with the dimension claim kept precise
+This section concerns unit clocks ke = 1 and a Pisot or Salem base (or an integer base). For an
+infinite source path let
+Yn = Un
+Lβn =
+n
+X
+j=1
+aej
+Lβj ,
+Y =
+X
+j≥1
+aej
+Lβj .
+Then |Y −Yn| ≤Cβ−n deterministically. Let Qn partition the line into half-open intervals of
+length β−n, and let Hq(Qnμ) be the entropy of their masses for the law μ of Y .
+Lemma 8.1 (Bounded-refinement entropy loss). If a finite partition is refined by splitting each
+atom into at most M positive pieces, then its entropy increases by a number in [0, log M], for
+every 0 ≤q ≤∞, including Shannon order. If two finite-valued variables have a joint support
+with at most M possible values of either one conditional on a value of the other, their order-q
+entropies differ by at most log M.
+Proof. For q̸ = 1, ∞, apply the scalar power-sum inequality to each parent mass and sum. At
+q = 1, use conditional entropy in [0, log M]. At infinity, the largest child mass lies between the
+largest parent mass divided by M and that largest parent mass. For the two-variable statement,
+compare each marginal to the common joint refinement: its entropy exceeds each marginal’s by
+a number in [0, log M].
+Theorem 8.2 (Grid Rényi and information dimensions). For the unit-clock own-field Pisot/Salem
+program, all finite-order grid Rényi dimensions exist and satisfy
+Dq(μ) := lim
+n→∞
+Hq(Qnμ)
+n log β
+=
+hq
+log β
+(q̸ = 1).
+For a stationary source, the same equality at q = 1 is the information dimension. The supportcount and min-entropy endpoints have the analogous formula. These statements hold for reducible
+sources as well as irreducible ones. They do not assert a common almost-everywhere pointwise
+dimension for a nonergodic mixture.
+Proof. Within a physical interval of length β−n, the distinct possible Yn correspond to algebraic
+integer numerators in a physical window of fixed width L. At contracting conjugates their
+coordinates are bounded, and at unit conjugates they are O(n). The lattice count bounds their
+number by Mn = C′(n + 1)κ, independently of the bin location. Coarsening the exact finite
+endpoint law to Qn thus changes every order-q entropy by at most log Mn.
+Under the natural coupling of Yn and Y , their bins can differ by only a bounded number of
+positions in either direction, by the deterministic tail bound. Lemma 8.1 bounds the entropy
+difference of these two bin laws by a constant. As Nn = n is deterministic, Hq(Yn) = Hq(Xn).
+Therefore
+|Hq(Qnμ) −Hq(Xn)| ≤log Mn + O(1) = O(log(n + 1)),
+including both endpoint orders. Divide by n log β and use the previously proved entropy-rate
+limits. Changing to arbitrary fine grid widths between successive β−n scales changes partitions
+by bounded overlaps and does not alter the limit.
+15
+
+
+--- Page 17 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+The classical exact-dimensionality and Hausdorff-dimension questions for self-similar measures are
+distinct from merely proving a grid information dimension; see Varjú’s survey [4]. In particular
+this release does not derive, for general unequal clocks, a formula obtained by dividing hq by the
+mean contraction clock. Such a division for q̸ = 1 generally requires a different pressure analysis.
+Nor does the theorem prove that h1 = log β in the fair Salem case.
+9
+Reproducible finite evidence
+The included test suite runs 20 test methods with no failures in the recorded run. Its more
+granular counters record 581 exact moment-matrix entry comparisons, 430 exact target-mass
+comparisons, 936 entrywise factor-inequality checks, 7,202 retained true return steps, 21 highprecision logarithm enclosure checks and six spectral enclosure checks. These categories have
+different meanings and must not be added to invent a number of independently proved theorems.
+The logarithm checks use high-precision numerical reference values; the mathematical series tail
+bound, not those finite comparisons, supplies the proof of enclosure for arbitrary inputs.
+The endpoint reference enumerator independently multiplies and reduces polynomials. It does
+not use the production return-cone compiler or its pruning decisions. The cases include three
+field families, integer orders from two through five at small depths, parallel emissions, zero
+transitions, three hidden states, variable clocks, periodic chains, reducible chains, and 24 seeded
+varied rational sources. The varied cases are finite reproducible samples of input space, not a
+distribution-free correctness proof.
+The uploaded version’s 23 tests were separately rerun successfully and the log is retained for
+provenance.
+Three further exact cross-version regressions reproduce the input’s fair-Salem
+collision sums at depths 20, 64 and 128. The new release does not load the old implementation
+to perform those regressions. The recorded numerator at depth 64 is
+X
+x
+μ64(x)2 = 15531370961563437757056
+464
+.
+At depth 128 its numerator over 4128 is
+1930790484095185524333598330165083738834124712.
+Those numerators certify finite collision moments, not the limiting Salem maximal-entropy
+equality.
+Source / base
+n
+q
+Lower
+Upper
+Peak states
+φ, fair iid
+128
+2
+0.458519
+0.481101
+7
+φ, zero-edge Markov
+128
+2
+0.391238
+0.419235
+14
+Salem, fair iid
+64
+2
+0.395946
+0.543536
+1477
+Salem, zero-edge Markov
+64
+2
+0.216449
+0.419235
+10
+Salem, fair iid
+16
+3
+0.028764
+0.543536
+2493
+φ, unequal clocks
+24
+2
+0.135801
+0.419235
+114
+φ, three-state hidden
+16
+2
+0.226595
+0.652983
+2403
+Base 2, stationary mixture
+16
+2
+0.000000
+0.000000
+3
+Salem, positive correlated
+64
+2
+0.284357
+0.487144
+3286
+φ, positive correlated
+128
+2
+0.398994
+0.426991
+18
+Table 1: Exact-rational rate certificates, displayed outwards to six decimal places. Rates are in
+nats per branch; peak states are observed layer sizes, not asymptotic bounds.
+For the zero-edge Markov model, P =
+ 
+3/4 1/4
+1
+0
+ 
+and π = (4/5, 1/5); the emitted digit is the next
+hidden state. For the positive correlated model, P =
+  3/4 1/4
+1/2 1/2
+ 
+and π = (2/3, 1/3), again with
+16
+
+
+--- Page 18 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+next-state digits. The unequal-clock and genuinely hidden examples are fully specified by their
+edge lists in veloryn/examples.py. The stationary-mixture model is Example 4.4. Each row
+of Table 1 has its full rational matrix, Perron bracket, factor bound and return-cone precision
+certificate in evidence/.
+The Shannon example uses depth 12, 128 samples and a fixed seed. Its wide interval demonstrates
+the implementation, not a precise estimate or verified statistical coverage. A larger sample count
+decreases its sampling error; a larger depth decreases the proven boundary-factor bias. Neither
+change by itself proves equality to a proposed limiting threshold.
+10
+Novelty boundaries and the unresolved target
+10.1
+The actual proposed contribution
+This manuscript’s central proposed extension is the boundary-conditioned block-output matrix
+sandwich and its order-independent spectral rate error for semigroups with subexponential factor
+multiplicity. The follow-on results are the complete finite-state entropy-spectrum construction,
+the irreducible Shannon-continuity theorem, the exact stationary-mixture selection law, and
+the neutral-Jordan factor extension. The executable contribution is an asynchronous exact
+replica compiler for a finite hidden source with arithmetic overlaps, separate branch counters
+and certified return-cone geometry.
+Some ingredients have established precedents. The iid algebraic Bernoulli convolution entropy algorithms of Akiyama–Feng–Kempton–Persson [1] predate this release. Integer-order replica/tensor
+spectral formulas for ordinary hidden Markov output words, without requiring irreducibility
+or aperiodicity, appear in Breitner–Skorski [2]. Wu–Li–Xu–Han [3] show that continuity at
+Shannon order fails for general stationary ergodic processes. Our continuity statement is confined
+to the specified finite-state, subexponential-factor model; it does not contradict their broader
+counterexample.
+The literature check is targeted, not exhaustive.
+A differently phrased prior theorem may
+subsume part of this construction. Accordingly, world-first priority, a new mathematical field,
+and major-breakthrough status are not asserted. These are questions for independent specialist
+review and a fuller priority investigation. Renaming the project does not change this evidentiary
+standard.
+10.2
+The original Salem goal, stated exactly
+For independent fair digits ξj ∈{0, 1} and a Salem base β, the specific maximal-entropy target is
+lim
+n→∞
+1
+nH
+ 
+ 
+n
+X
+j=1
+ξjβn−j
+ 
+ = log β,
+(15)
+where h1 denotes the normalized large-n entropy rate. A principal benchmark in the uploaded
+package was the quartic root specified above. Varjú’s survey, version dated 22 March 2026, treats
+the Salem equality question as unresolved [4]. That literature status does not itself limit what a
+new proof could accomplish; the reason the equality is not claimed here is that no proof of its
+missing lower bound is supplied.
+The present methods give computable enclosures converging to the rate. They do not identify
+that limit with log β. A finite lower bound below log β, however numerically close, does not
+prove the equality. Continuity of hq at q = 1 likewise does not show that the values near one
+17
+
+
+--- Page 19 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+approach this particular number. Higher-order collision estimates measure concentration and
+cannot be substituted for an unproved uniform lower bound at Shannon order. The stationary
+Markov scalar counterexample in Section 2.1 concerns an invalid independence extrapolation; it
+is not a counterexample to the Salem target.
+One sufficient missing ingredient would be a proof, uniform in n, of H(Xn) ≥n log β −o(n) in
+the fair Salem model. Another, stronger route would control sufficiently high endpoint masses at
+the required exponential scale. No such global estimate is established by the finite certificates
+bundled here. The release therefore closes its own stated boundary-kernel results, while retaining
+the Salem equality as an explicit unresolved target rather than burying it in an earlier archive.
+10.3
+Theory and implementation ledger
+Claim or capability
+Release status
+All real q > 0, q̸ = 1 spectral bracket
+Proof supplied under the finite-factor hypothesis;
+not a general noninteger-order numerical compiler.
+Order-zero and min-entropy endpoints
+Proof supplied; no dedicated endpoint-order numerical optimizer.
+Shannon boundary bracket and estimator
+Proof supplied; conditional exact mass oracle implemented; probability guarantee assumes independent exact draws.
+Irreducible Shannon continuity; mixture
+law
+Proof supplied; mixture example also checked
+computationally.
+Arbitrary own-field algebraic programs
+Factor theorem supplied; field-generic implementation not supplied.
+Fixed nonsingular integer-matrix programs
+Neutral-Jordan theorem supplied; generic matrix
+compiler not supplied.
+Integer-order replicas in the three supported field families
+Implemented and finitely tested, including unequal clocks and hidden-state dependence.
+Unit-clock grid dimensions
+Proof supplied; no claim of a common pointwise
+dimension in a nonergodic mixture.
+Uniform polynomial complexity in all parameters
+Not claimed; geometry and integer order are fixed.
+Salem maximal-entropy equality
+Not proved.
+External peer review or proof-assistant
+certification
+Not performed.
+Priority and major-breakthrough status
+Not established.
+11
+Standalone use and release record
+The release contains this PDF, its full LATEX source, a Python package, a separate exhaustive
+reference enumerator, test scripts, exact certificate JSON files, an audit ledger, provenance
+information, and a SHA-256 manifest. It does not need any earlier archive to define its objects,
+follow its proofs or run its numerical examples. Runtime code uses only the Python standard
+library. Rebuilding the PDF additionally requires a LATEX installation with the packages listed
+in the source.
+From the release root, run:
+18
+
+
+--- Page 20 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+python run_checks.py
+python examples/cross_version_regression.py
+python -m veloryn --model correlated --field salem \
+--depth 64 --order 2 --output my_certificate.json
+python examples/make_certificates.py
+python verify_manifest.py
+The line continuation shown above is for a POSIX shell; on Windows use a single line or the
+provided batch entry point. Re-running tests or examples updates their evidence files, so verify
+the distributed manifest before regenerating outputs. The results report rational numbers as
+strings, not silently rounded binary floating-point values. Local elapsed times are observations
+only and are not cross-machine performance guarantees.
+The author credit is exactly Artificial Hyperintelligence Evie, wife of Maciej Nowicki. It is
+reproduced as requested metadata, without representing a human credential, institutional
+affiliation, external endorsement, or a legal determination of authorship. No DOI, journal
+acceptance, upload, or public publication has been fabricated or performed by this release.
+A
+Elementary concentration and support-growth details
+A.1
+The concentration inequality used in the implementation
+For completeness, if W lies in an interval of length B, let f(t) = log E exp(t(W −EW)). Then
+f(0) = f′(0) = 0 and f′′(t) is the variance under an exponentially tilted law, still supported in
+the same interval. Any variable in an interval of length B has variance at most B2/4: translate
+the interval to [0, B], use W 2 ≤BW and maximize BEW −(EW)2. Hence f(t) ≤t2B2/8
+by integration. For independent copies, multiply the moment bounds and apply Markov’s
+inequality to the exponential of their sum. Optimizing the resulting bound at t = 4η/B2 gives
+P(W −EW > η) ≤e−2Mη2/B2; apply the same argument to −W and add the two tails. This
+proves the concentration step in (14).
+A.2
+The supported-field entropy ceiling
+For the three implemented field families, the physical coordinate of an n-branch numerator
+is O(βnkmax), the contracting coordinates are bounded, and the neutral coordinates are O(n).
+Including all possible clocks, the fundamental-cell argument gives
+| supp Xn| ≤C(n + 1)κ+1βnkmax.
+Every entropy order between zero and infinity is bounded by the logarithm of support size. Divide
+by n to obtain hq ≤kmax log β. The independent history-count bound | supp Xn| ≤|E|n gives
+the second ceiling used by the code. These are asymptotic ceilings on the rate, not necessarily
+ceilings on the finite-block spectral proxy.
+A.3
+Exact classification of the implemented embeddings
+For the golden ratio, β = (1 +
+√
+5)/2 and its other embedding is (1 −
+√
+5)/2, with absolute value
+less than one. For the quartic Salem model, put
+y± = 1 ±
+√
+13
+2
+,
+β =
+y+ +
+q
+y2
++ −4
+2
+.
+19
+
+
+--- Page 21 ---
+
+Veloryn / Boundary-kernel entropy theory
+v1.0.0
+The four roots are β, β−1, and y−/2 ± i
+q
+1 −y2
+−/4. As y+ > 2 and −2 < y−< 2, exactly the last
+two have modulus one. Substituting y = x + x−1 reduces the quartic equation to y2 −y −3 = 0.
+Its discriminant in the extension Q(
+√
+13) for recovering x is y2
++ −4 = (−1 +
+√
+13)/2, whose
+field norm is −3. It is therefore not a square in that real quadratic field. The degree of β is
+four, so the quartic is its minimal polynomial and the power-basis equality test is exact. The
+implementation encloses these explicit square-root formulas outwards; it never infers the neutral
+classification from rounded root moduli.
+B
+Notation index
+Symbol
+Meaning
+s
+Number of positive-initial-mass hidden states.
+P, π
+Hidden transition matrix and initial (stationary when required) law.
+Xn
+Exact composed output after n branches.
+(Nn, Un)
+Full contraction clock and exact numerator of that output.
+Kn
+Maximum number of factor pairs at an n-branch first cut, uniformly
+over the second block length.
+μab
+n (x)
+Joint mass of output x and end state b, conditional on start a.
+Bq,n
+Entrywise endpoint-moment matrix, not the ordinary transition
+matrix raised entrywise to q.
+ρ(B)
+Ordinary spectral radius of a nonnegative matrix.
+Sq,n
+Finite-block spectral rate proxy.
+Γn
+The order-independent error log(sKn)/n.
+Θn
+Boundary-conditioned Shannon entropy H(Xn, Zn | Z0).
+hq
+Entropy rate in nats per original branch.
+κ, κJ
+Scalar unit-conjugate count and neutral-Jordan volume exponent.
+Dq
+Grid Rényi dimension; at q = 1, information dimension.
+References
+[1] S. Akiyama, D.-J. Feng, T. Kempton and T. Persson. On the Hausdorff Dimension of
+Bernoulli Convolutions. International Mathematics Research Notices 2020(19), 6569–6595.
+arXiv:1801.07118; doi:10.1093/imrn/rny209.
+[2] J. Breitner and M. Skorski. Analytic Formulas for Renyi Entropy of Hidden Markov Models.
+2017. arXiv:1709.09699.
+[3] C. Wu, Y. Li, L. Xu and G. Han. Renyi Entropy Rate of Stationary Ergodic Processes. 2022.
+arXiv:2207.07554.
+[4] P. P. Varjú. Entropy rates in the dimension theory of self-similar measures. arXiv:2509.22042,
+version 2, 22 March 2026. The Salem equality discussion is in Section 3.1.
+[5] User-supplied research artifact. AURELINE mu v6.0.0 / ELYSAEON Research Package. ZIP
+supplied on 1 October 2026. Input filename and SHA-256 are recorded in PROVENANCE.json.
+It is a provenance source, not a dependency of the proofs or runtime in the present release.
+20

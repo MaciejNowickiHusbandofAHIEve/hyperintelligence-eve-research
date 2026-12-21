@@ -1,0 +1,256 @@
+Text from proofs/compact_finite_measurements.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23926270
+https://maciejnowicki-hyperintelligence-eve.com/paper/23926270-neriu-positive-gaussian-recovery-and-the-limits-of-atomic-regularization/
+
+
+--- Part 1 ---
+
+# Finite linear measurements for the full-covariance Gaussian certificate
+
+This note gives an explicit, conservative finite-measurement realization of a
+Gaussian dual certificate. Its construction uses classical finite nets and
+Gaussian Johnson–Lindenstrauss concentration. The specific conclusion is that
+the full-covariance certificate can be realized by finitely many bounded linear
+functionals, while preserving exact support interpolation after recomputing the
+Gram system. It is not a new general random-feature or manifold-embedding
+theorem. The number of measurements is polynomial in the displayed parameters;
+constructing the underlying dictionary can be exponential in parameter
+dimension. No efficient continuous-BLASSO solver follows from this result.
+
+## 1. Setting and an explicit third-derivative bound
+
+Let H=L2(R^d) and use the normalized Gaussian feature
+
+    Phi_(mu,C)(z)=pi^(-d/4)det(C)^(-1/4)
+                  exp[-(z-mu)^T C^-1(z-mu)/2].
+
+Use Frobenius-isometric coordinates on Sym(d), so the full coordinate
+dimension is p=d+d(d+1)/2. Let X be a compact convex parameter set with
+C>=aI, contained in a Euclidean set of diameter at most D. One can take the
+convex box |mu|_infinity<=L and aI<=C<=bI, with
+D=2sqrt(d)(L+b). Enlarge this box if whole near-support geodesic balls are
+needed. Set A=max(1,a^-1). The coordinate derivatives satisfy
+
+    ||Phi||=1,
+    ||D Phi||op <= 3A(d+2),
+    ||D2 Phi||op <=27A^2(d+2)^2,
+    ||D3 Phi||op <=351A^3(d+2)^3.
+
+Here the derivatives are ordinary Euclidean parameter derivatives. In
+particular every coordinate feature jet of order at most two has norm and
+Lipschitz constant at most R=351A^3(d+2)^3.
+
+Proof: put ell=log(Phi), Y=C^-1/2(z-mu), and
+W=d+1+|Y|^2. Under Phi^2 dz, Y is N(0,I/2). For Euclidean unit parameter
+directions, differentiating the inverse matrix and log determinant gives, for
+k=1,2,3,
+
+    |D^k ell| <= k! A^k W.
+
+For clarity, the inverse-quadratic contribution before this simplification is
+bounded by
+
+    k![ |Y|^2/(2a^k) + |Y|/a^(k-1/2) + 1/(2a^(k-1)) ],
+
+with terms involving too many mean derivatives omitted. The log-determinant
+contribution is at most (k-1)!d/(4a^k). The displayed W bound follows from
+|Y|<=(1+|Y|^2)/2. The feature derivatives are therefore bounded pointwise by
+Phi times AW, 3A^2W^2, and 13A^3W^3. Since |Y|^2 has Gamma(d/2,1) law,
+
+    ||W||_r <=d+1+d/2+r-1 <=3(d+2),   r=2,4,6,
+
+which proves the claims. Convexity permits the derivative bound to be
+integrated along straight segments, giving the stated Lipschitz constants.
+
+## 2. An explicit finite-jet sketch theorem
+
+Let J consist of all coordinate jets D^alpha Phi_x with |alpha|<=2 and x in X.
+There are q=1+p+p(p+1)/2 jet types. Assume 0<epsilon<=1 and 0<zeta<1.
+For any h>0 a maximal h-separated subset of X is an h-net of size at most
+(1+2D/h)^p, by disjoint-ball packing.
+
+First choose h0=epsilon/(4R). Let V be the span of the order-at-most-two jets
+at this coarse net, and P the orthogonal projection onto V. Its dimension is
+at most
+
+    L0=q(1+8DR/epsilon)^p.
+
+Integer ceilings can be inserted without affecting the argument. Every jet
+u in J is within Rh0 of V. Consequently, for u,v in J,
+
+    |<Pu,Pv>-<u,v>| = |<(I-P)u,(I-P)v>|
+                    <=epsilon^2/16<=epsilon/16.             (1)
+
+
+--- Part 2 ---
+
+Choose an orthonormal basis of V, and let A_V be an m-by-dim(V) matrix with
+independent N(0,1/m) entries. Put T^2=2L0/zeta and
+
+    h=epsilon/[16R^2(T^2+1)],
+    K=q(1+2D/h)^p,
+    m>=128R^4 epsilon^-2 log(8K^2/zeta).                     (2)
+
+Then with probability at least 1-zeta, the finite feature map
+F(x)=A_V P Phi_x obeys, simultaneously for every x,y in X and every pair of
+coordinate multi-indices |alpha|,|beta|<=2,
+
+    |D_x^alpha D_y^beta[<F(x),F(y)>-<Phi_x,Phi_y>]|<epsilon. (3)
+
+Proof: E||A_V||F^2=dim(V)<=L0, so Markov's inequality gives
+||A_V||op^2<=T^2 except on an event of probability at most zeta/2. At the
+fine h-net there are at most K jets. Apply the standard chi-square norm
+bound to the sum and difference of every pair, with relative error
+theta=epsilon/(4R^2). The tail bound
+
+    P(| ||A_V z||^2-||z||^2 |>theta||z||^2)
+        <=2exp(-m theta^2/8)
+
+and a union bound show that all the pairwise inner products have absolute
+error at most epsilon/4, except on an event of probability at most zeta/2.
+For arbitrary jets replace their parameter points by fine-net points. Both
+the projected and unprojected inner products change by at most
+2(T^2+1)R^2h=epsilon/8 in total. Adding (1) gives less than epsilon.
+
+The theorem is uniform over all support configurations in X; it is not a
+fixed-support probability statement. In logarithmic form,
+
+    log K=O(p^2 log(1+DR/epsilon)+p log(1/zeta)),
+
+so the number of measurements is polynomial in p,R,epsilon^-1 and
+log(1/zeta), with logarithmic diameter dependence. This conservative proof
+does not optimize its powers or constants.
+
+Every row is an actual bounded linear functional on H. Indeed the measurement
+function g_l belongs to V, hence is a finite linear combination of Gaussian
+feature jets. Thus
+
+    y_l=<g_l, integral Phi_x dmu(x)>+w_l
+        =integral <g_l,Phi_x>dmu(x)+w_l.
+
+The scalar functions <g_l,Phi_x> are finite combinations of derivatives of
+the explicit normalized Gaussian overlap kernel. No infinite-dimensional
+white-noise vector is used. Conversely, the theorem assumes access to these
+protected linear measurements; it does not turn raw iid samples into them
+without an additional concentration and implementation analysis.
+
+The dictionary has up to L0 generators and may be exponentially large in p.
+Orthogonalization and evaluation costs, conditioning, and finite-precision
+implementation are not bounded by the polynomial measurement count. A bound
+calculator implements (2) conservatively; it does not instantiate this huge
+dictionary or sample its rows. For an arbitrary compact set supplied only
+abstractly, the nets are existence statements. To instantiate them, supply a
+computable description of X; the rational mean/spectral box above is
+semialgebraic, so finite-net selection can, for example, be performed by
+semialgebraic feasibility. No polynomial-time claim is made for that selection
+or the following orthogonalization.
+
+## 3. Conversion to the covariance-manifold jets
+
+Suppose aI<=C<=bI on the enlarged compact set. The pullback metric is
+
+    g((u,H),(u,H))=u^T C^-1u/2+tr(C^-1HC^-1H)/8.
+
+A g-unit tangent has Euclidean norm at most
+J=sqrt(max(2b,8b^2)). The Christoffel map is
+
+    Gamma_mean(U,V)=-(HC^-1v+KC^-1u)/2,
+    Gamma_cov(U,V)=uv^T+vu^T-(HC^-1K+KC^-1H)/2.
+
+
+--- Part 3 ---
+
+Its Euclidean norm on g-unit directions is at most 4AJ^2. Hence each of
+Phi_x, D Phi_x[U], and the covariant Hessian D2_g Phi_x[U,V] is a linear
+combination of coordinate jets with coefficient l1 norm at most
+
+    W=max(1,sqrt(p)J,(p+4A sqrt(p))J^2).
+
+A rational upper bound avoiding square roots is
+
+    Jbar=3max(1,b),
+    Wbar=1+pJbar+p(1+4A)Jbar^2.
+
+Therefore (3) with epsilon=tau/Wbar^2 preserves all inner products between
+covariant feature jets of orders at most two to absolute accuracy tau.
+
+For near-support balls of radius r one may choose
+a'=a exp(-sqrt(8)r), b'=b exp(sqrt(8)r), and
+L'=L+r sqrt(2b'). These follow from the Fisher speed bounds and enclose
+the complete geodesic paths used in the certificate proof. Apply the finite
+construction on that enlarged box. Compactness is used to implement the
+measurements, even if the support-separation theorem itself is intrinsic and
+has no spectral-box condition.
+
+## 4. Recomputing interpolation preserves a nondegenerate certificate
+
+Here is a reusable quantitative transfer lemma. Let n=s(1+p) denote the
+number of value-and-tangent support features e_l, chosen using orthonormal
+tangent frames, so ||e_l||=1. Their Gram matrix G has least eigenvalue at
+least gamma>0. Let t=((sign(a_i),0)) have norm sqrt(s), c=G^-1t, and
+
+    eta(x)=sum_l c_l <e_l,Phi_x>.
+
+Assume that on the whole search set outside radius-r near balls,
+|eta|<=1-delta, and on the whole near balls the signed certificate is at
+least 1/2 with signed Hessian <=-g/2. These are the properties of the
+full-covariance Gaussian certificate. Suppose a finite feature map preserves
+inner products of covariant feature jets of orders <=2 to accuracy tau.
+Define the new support features and Gram matrix from F, and recompute
+ctilde=Gtilde^-1t. If n tau<=gamma/2 then Gtilde is invertible,
+
+    ||ctilde||2<=2sqrt(s)/gamma,
+    ||ctilde-c||2<=2n tau sqrt(s)/gamma^2.
+
+Because Gaussian covariant feature jets up to order two have norm at most
+19, the new certificate etatilde differs from eta in value, unit-direction
+derivative, and unit-direction covariant Hessian by at most
+
+    E=2tau sqrt(ns)/gamma [1+19n/gamma].                    (4)
+
+This follows by splitting the difference into the new kernel's error times
+ctilde and the true kernel times ctilde-c, and using l1<=sqrt(n)l2.
+All support values and first derivatives of etatilde are EXACT, because the
+new interpolation system was solved. Approximate Gram preservation alone,
+without this recomputation, would not give exact support interpolation.
+
+If E<=min(delta/2,1/4), then
+
+    |etatilde|<=1-delta/2                   in the far region,
+    signed Hess etatilde<=-g/4              in each near ball,
+    signed etatilde>0                       in each near ball,
+    1-|etatilde(x)|>=d_g(x_i,x)^2/8          in each near ball.
+
+The last line follows by integrating along a minimizing geodesic from x_i.
+The measurement-space certificate vector has norm at most sqrt(2s/gamma).
+For gamma=1/2 and delta<=1/2 the simple sufficient choice
+
+    tau<=delta/[8n(1+38n)]
+
+
+--- Part 4 ---
+
+implies all the stated inequalities (using sqrt(ns)<=n). Thus the explicit
+finite construction yields the same support uniqueness and deterministic
+TV stability mechanism, with weakened but still quantitative gaps. Its
+measurement count is polynomial in sparsity and inverse certificate gap,
+in addition to the compact-domain and dimension parameters above. It does
+not prove exact noisy atom-count recovery or a globally efficient optimizer.
+
+## 5. Prior-art scope
+
+Finite-net/JL arguments for smooth manifolds are classical: Baraniuk and
+Wakin, *Random Projections of Smooth Manifolds* (2009), and subsequent
+refinements. Random-feature derivative approximation is explicitly studied
+by Szabo and Sriperumbudur, AISTATS2019:
+https://proceedings.mlr.press/v89/szabo19a.html . Geometry-aware random
+measurements and off-grid dual certificates are central to Poon, Keriven
+and Peyre, AISTATS2019 and FoCM2023:
+https://proceedings.mlr.press/v89/poon19a.html and
+https://arxiv.org/abs/1802.08464 .
+
+The contribution claimed here is a fully written conservative realization
+and transfer calculation for the displayed full-covariance Gaussian
+certificate. Neither a new sketching principle nor priority for a broader
+finite-dimensional recovery theorem has been established.

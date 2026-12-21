@@ -1,0 +1,483 @@
+Text from veyra_spawn_v1.0.0/docs/kinetic_proofs.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23236304
+https://maciejnowicki-hyperintelligence-eve.com/paper/23236304-veyra-spawn-toward-universal-nanofabrication-through-persistent-state-geometry-and/
+
+
+--- Part 1 ---
+
+# Adversarial audit of the reversible-gate / irreversible-dose model
+
+**Date:** 8 October 2026.  
+**Scope:** mathematical validation of the stated model and conservative reset bounds. These results do not establish that a particular chemistry implements the model.
+
+## 1. Model, dimensions, and initial conditions
+
+For row r and column c, let h_r(t) be a reversible activation fraction and q_rc(t) an accumulated effective cure dose. Consider
+
+\[
+\dot h_r=\alpha a_r(t)(1-h_r)-\beta h_r,
+\qquad
+\dot q_{rc}=\gamma b_c(t)h_r.
+\]
+
+Inputs a_r,b_c are nonnegative. Initial activation is in [0,1]. The quantity alpha*a and beta must have units of inverse time; gamma*b has units of effective dose per time. A normalized q can be dimensionless, but it is then a modeled effective dose rather than mass or a directly measured conversion fraction.
+
+The interval 0 <= h_r <= 1 is invariant: at h=0 its derivative is nonnegative, and at h=1 its derivative is -beta <= 0. The dose is nondecreasing because gamma,b,h are nonnegative.
+
+Dark reset changes h. It does **not** reset q in this model. Once the model's cure dose has accumulated, it remains accumulated. Whether an eventual cure threshold has the assumed sharpness is a separate material question.
+
+## 2. Exact constant-pulse solution
+
+On a pulse of length tau with constant a and b, let k=alpha*a, lambda=k+beta. If lambda>0, define h_eq=k/lambda. Then
+
+\[
+h_1=h_{\rm eq}+(h_0-h_{\rm eq})e^{-\lambda\tau},
+\]
+
+\[
+I_h:=\int_0^\tau h(t)\,dt
+=h_{\rm eq}\tau
+ +(h_0-h_{\rm eq})\frac{1-e^{-\lambda\tau}}{\lambda},
+\qquad
+q_1=q_0+\gamma b I_h.
+\]
+
+These formulas are correct. If lambda=0, then k=beta=0, h(t)=h0, and I_h=h0*tau. Implement that case explicitly or use analytic limit functions.
+
+### Stable numerical form
+
+For z=lambda*tau, define
+
+\[
+\phi(z)=\frac{1-e^{-z}}z,\quad\phi(0)=1,
+\qquad
+\psi(z)=\frac{z-1+e^{-z}}{z^2},\quad\psi(0)=\frac12.
+\]
+
+Then
+
+\[
+h_1=h_0e^{-z}+k\tau\phi(z),
+\qquad
+I_h=h_0\tau\phi(z)+k\tau^2\psi(z).
+\]
+
+For small z, use `expm1` and/or the series
+
+\[
+\phi(z)=1-z/2+z^2/6-z^3/24+\cdots,
+\qquad
+\psi(z)=1/2-z/6+z^2/24-z^3/120+\cdots.
+\]
+
+The direct equilibrium formula can lose precision when very short pulses require subtracting nearly equal terms. A code test should check the zero-input/zero-rate limit, positivity, invariant interval, and agreement between pulse subdivision and the closed-form evolution.
+
+## 3. Exact monotone parameter envelopes
+
+Assume a fixed common input schedule, a common initial h0 in [0,1], and independent rectangular parameter bounds
+
+\[
+\alpha\in[\alpha_-,\alpha_+],\quad
+\beta\in[\beta_-,\beta_+],\quad
+\gamma\in[\gamma_-,\gamma_+],
+\]
+
+all nonnegative. Then at every time
+
+\[
+h(t;\alpha_-,\beta_+)
+\leq h(t;\alpha,\beta)
+\leq h(t;\alpha_+,\beta_-),
+\]
+
+and, for equal initial dose,
+
+\[
+q(t;\alpha_-,\beta_+,\gamma_-)
+\leq q(t;\alpha,\beta,\gamma)
+\leq q(t;\alpha_+,\beta_-,\gamma_+).
+\]
+
+**Proof.** On the invariant interval, the vector field f(h)=alpha*a*(1-h)-beta*h increases with alpha and decreases with beta. Scalar ODE comparison gives the activation ordering for the same input and initial state. Integrating the nonnegative quantity gamma*b*h gives the dose ordering. QED.
+
+
+--- Part 2 ---
+
+The extrema are attained by those corner parameter choices if the full independent global box is the admissible uncertainty set. This is a useful exact global envelope within the model; exhaustive interior parameter sampling is unnecessary. If parameters are correlated, these corners remain conservative bounds whenever the correlated set lies in the box, but they may be unattainable. If initial h0 also lies in an interval, use its lower and upper endpoints in the corresponding corner trajectories.
+
+The theorem remains a bound for time-varying parameters that stay pointwise inside the box, by the same comparison. Endpoint attainability depends on whether those constant endpoint functions are admissible.
+
+### Caveats that change the theorem's use
+
+- The same applied schedule must be compared. A feedback policy that changes pulse timing depending on the unknown parameters can generate different schedules; corner ordering of its complete policy outcome does not follow without a separate argument.
+- If h is consumed by cure chemistry, the model needs an additional term such as -kappa*b*h, and the current formulas no longer describe it.
+- If q is a fraction constrained to [0,1], the stated dose equation does not enforce that constraint. It can instead be an effective integrated hazard with conversion x=1-exp(-q), if that constitutive relation is justified experimentally.
+- The bounds are for the declared model. They do not include unmeasured optical cross-talk, diffusion, activation leakage, irreversible photodamage, or substrate depletion.
+
+## 4. Exact dark reset and old-state memory
+
+During a genuinely dark gap of length g with a=b=0,
+
+\[
+h_{\rm after}=h_{\rm before}e^{-\beta g},
+\qquad q_{\rm after}=q_{\rm before}.
+\]
+
+Thus h_after <= exp(-beta_min*g) when h_before<=1. The right side is an upper bound, not the general equality for h_after.
+
+### Old initial-state contribution even under later reactivation
+
+Fix a subsequent input schedule and consider two activation trajectories with initial difference Delta h0>=0. Since the activation equation is affine in h,
+
+\[
+\Delta h(t)=\Delta h_0
+ \exp\left[-\int_0^t(\alpha a(s)+\beta)\,ds\right]
+\leq\Delta h_0e^{-\beta_{\min}t}.
+\]
+
+Consequently the difference in their subsequent doses is bounded by
+
+\[
+\Delta q(T)\leq\gamma_{\max}\Delta h_0
+ \int_0^T b(t)e^{-\beta_{\min}t}\,dt
+\leq\gamma_{\max}\Delta h_0\int_0^T b(t)\,dt.
+\]
+
+Taking Delta h0<=exp(-beta_min*g) gives the proposed single-reset old-memory bound. It remains true for that separately tracked initial-state contribution even when the row is activated again, because reactivation only increases the decay coefficient of the difference. It does **not** bound total later activation or total later cure dose: future activations create new positive contributions.
+
+## 5. A cumulative per-cell ghost-dose bound
+
+Suppose pulse k is preceded by a global dark reset of length g_k. Let its duration be tau_k. For a particular non-target cell (r,c), suppose row r is not activated during that pulse, so a_r=0, while its column input is a nonnegative b_c,k(t). Then
+
+\[
+h_r(t)\leq e^{-\beta_{\min}g_k}e^{-\beta_{\min}t}
+\quad(0\leq t\leq\tau_k),
+\]
+
+and the pulse's ghost dose obeys
+
+\[
+\Delta q_{rc,k}^{\rm ghost}
+\leq\gamma_{\max}e^{-\beta_{\min}g_k}
+ \int_0^{\tau_k}b_{c,k}(t)e^{-\beta_{\min}t}\,dt.
+\]
+
+For constant column intensity b_c,k and beta_min>0,
+
+
+--- Part 3 ---
+
+\[
+\Delta q_{rc,k}^{\rm ghost}
+\leq\frac{\gamma_{\max}b_{c,k}}{\beta_{\min}}
+ e^{-\beta_{\min}g_k}(1-e^{-\beta_{\min}\tau_k})
+\leq\gamma_{\max}b_{c,k}\tau_k e^{-\beta_{\min}g_k}.
+\]
+
+Sum this bound over all pulses with row r off and column c on. If the planned rectangles never intentionally select a non-target cell, these are precisely the pulses capable of contributing to its dose in the ideal input-support model. This yields a **per-cell cumulative** ghost bound. Bounding a sum over all cells or a norm of the entire dose field requires the corresponding additional sums or norm factors.
+
+For a common gap g and `S_rc = gamma_max * sum_k integral b_c,k(t) exp(-beta_min*t) dt` over those ghost pulses,
+
+\[
+q_{rc}^{\rm ghost}\leq S_{rc}e^{-\beta_{\min}g}.
+\]
+
+If beta_min>0, a sufficient common reset for every monitored off-target cell is
+
+\[
+g\geq\frac1{\beta_{\min}}
+ \max\left\{0,\log\frac{\max_{(r,c)\notin\mathcal T}S_{rc}}
+ {q_{\rm ghost,allow}}\right\}.
+\]
+
+If the numerator is zero, g=0 suffices for this particular ghost mechanism. If beta_min=0, no finite dark gap yields uniform exponential suppression over the parameter box. One must narrow the uncertainty, add an active erasure mechanism, or accept a nonsuppressed carryover bound.
+
+### Why the sum matters
+
+Reusing a column after several different rows have been activated creates multiple opportunities to accumulate off-target dose. Checking only the largest individual pulse, only the final h state, or only the last gap can miss an irreversible cumulative threshold crossing. A rectangle plan that is perfect under instantaneous Boolean AND gates can therefore fail under this continuous state model.
+
+## 6. Exact positive memory-kernel representation
+
+Define Lambda_r(t)=integral_0^t(alpha*a_r(v)+beta)dv. Variation of constants gives
+
+\[
+h_r(t)=h_r(0)e^{-\Lambda_r(t)}
++\int_0^t\alpha a_r(s)e^{-[\Lambda_r(t)-\Lambda_r(s)]}\,ds.
+\]
+
+Substitute this into the dose integral and interchange nonnegative integrals:
+
+\[
+\begin{aligned}
+q_{rc}(T)-q_{rc}(0)
+={}&\gamma h_r(0)\int_0^T b_c(t)e^{-\Lambda_r(t)}\,dt\\
+&+\gamma\int_0^T\alpha a_r(s)
+ \int_s^T b_c(t)e^{-[\Lambda_r(t)-\Lambda_r(s)]}\,dt\,ds.
+\end{aligned}
+\]
+
+Every term is nonnegative. This identity shows exactly how an activation event at time s contributes to all later column exposures until its memory decays. It is more informative than an ideal rectangle factorization when comparing schedule order, resets, or background exposures. It also makes clear that algebraic subtraction of dose cannot occur in this model.
+
+## 7. Leakage floors and missing physical effects
+
+### Row activation leakage
+
+The ghost-reset bound assumes a_r=0 for an unselected row. If a supposedly off row experiences a constant leakage \(a_{\rm leak}>0\), set \(k_{\rm leak}=\alpha_{\max}a_{\rm leak}\) and \(\lambda_{\rm leak}=k_{\rm leak}+\beta_{\min}\). Its worst-case activation tends toward
+
+\[
+h_{\rm leak,eq}=\frac{k_{\rm leak}}{k_{\rm leak}+\beta_{\min}}.
+\]
+
+The exact pulse formula with this activation floor replaces the pure exponential-decay bound. Even after a perfect initial reset, ongoing row leakage creates new dose. Increasing the reset gap cannot remove that during-pulse floor.
+
+### Column leakage during nominally dark periods
+
+
+--- Part 4 ---
+
+The model has no cure during reset only because b=0 is assumed. If a nonzero background b_leak persists, reset itself can accumulate additional dose while h decays. That contribution must be integrated. A longer gap decreases the later residual state but does not erase the dose already accumulated during the gap.
+
+### Geometry versus material outcome
+
+Passing a dose-separation test certifies only a target pattern in the stated threshold model. It does not by itself certify complete conversion, density, mechanical strength, nanoscale feature dimensions, permeability, absence of inclusions, final composition, or arbitrary object functionality.
+
+## 8. Recommended acceptance statement
+
+For a fixed compiled schedule, evaluate the two monotone corner trajectories and retain complete q histories. If cure thresholds lie in a measured interval [theta_low,theta_high], require
+
+\[
+\min_{(r,c)\in\mathcal T}q_{rc}^{\rm lower}\geq\theta_{\rm high},
+\qquad
+\max_{(r,c)\notin\mathcal T}q_{rc}^{\rm upper}<\theta_{\rm low}.
+\]
+
+Keep explicit margins for any effects outside the parameter box. A physical result requires a held-out experiment showing the intended pattern and those margins. Within the declared ODE and uncertainty set, the parameter-box part of this acceptance test is exact. The material realization remains an experimental hypothesis until measured.
+
+## 9. Cumulative ghost-budget allocation theorem
+
+Fix the pulse order, every pulse duration, and every on-pulse row and column amplitude. Only the dark-gap lengths are optimized. Assume beta_min>0, finite nonnegative coefficients, and positive allowed off-target dose budgets epsilon_i for the monitored non-target cells i.
+
+For each variable gap k, set z_k=exp(-beta_min*g_k), so 0<z_k<=1. For a cell i=(r,c), define
+
+\[
+W_{ik}=
+\begin{cases}
+\displaystyle
+\gamma_{\max}b_{c,k}
+\frac{1-e^{-\beta_{\min}\tau_k}}{\beta_{\min}},
+& a_{r,k}=0,\ b_{c,k}>0,\\
+0,&\text{otherwise}.
+\end{cases}
+\]
+
+This definition assumes every planned pulse rectangle lies inside the target mask and there is no input leakage. More general measured off-row input requires the leakage-aware kinetic bound instead. Then Section 5 gives the sufficient robust certificate
+
+\[
+q_i^{\rm off}\leq\sum_k W_{ik}z_k.
+\]
+
+A first pulse starting from an exactly fresh h=0 has zero ghost contribution. Its convenient fixed notation z_0=0 must be omitted from the optimization variables and the logarithmic objective: -log(0) is not a finite reset cost.
+
+### Convex program
+
+The minimum total dark time certified by this particular upper bound is
+
+\[
+\begin{aligned}
+\text{minimize}_{0<z_k\leq1}\quad
+ &-\frac1{\beta_{\min}}\sum_k\log z_k\\
+\text{subject to}\quad &Wz\leq\epsilon.
+\end{aligned}
+\]
+
+The problem is strictly convex, has a finite unique minimizer, and has zero duality gap. With c=1/beta_min, there exist nonnegative multipliers lambda_i such that
+
+\[
+z_k^*=\min\left\{1,\frac{c}{(W^T\lambda)_k}\right\},
+\qquad
+\lambda_i[(Wz^*)_i-\epsilon_i]=0,
+\]
+
+where a zero denominator selects z_k*=1. The primal solution is unique; the multiplier vector need not be.
+
+
+--- Part 5 ---
+
+**Proof.** W is fixed and nonnegative, so the inequalities define a convex set. The objective Hessian is diagonal with strictly positive entries c/z_k^2. A sufficiently small positive vector z lies strictly below 1 and satisfies Wz<epsilon, proving strict feasibility. Since a finite feasible point exists and every objective sublevel set stays bounded away from z_k=0, a minimizer exists. Strict convexity gives uniqueness. Slater's condition yields strong duality and the KKT conditions. Introduce upper-bound multipliers nu_k>=0. Stationarity is
+
+\[
+-c/z_k+(W^T\lambda)_k+\nu_k=0,
+\qquad \nu_k(z_k-1)=0.
+\]
+
+If z_k<1, nu_k=0 and z_k=c/(W^T lambda)_k. If z_k=1, stationarity permits nu_k=c-(W^T lambda)_k>=0. These are exactly the clipped formula. QED.
+
+Zero columns of W need no reset under this certificate, so their unique optimum is z=1. If a budget epsilon_i is zero and its row of W is nonzero, finite positive z cannot satisfy it; no finite dark gap produces exact zero residual in this model. Positive tolerance is essential to this formulation.
+
+### What optimality means
+
+This solves the minimum total dark time **for the stated sufficient ghost bound, fixed pulses, fixed ordering, and common conservative beta_min**. It does not prove global optimality over pulse durations, amplitudes, rectangle covers, orderings, feedback policies, different chemistry, or the exact nonlinear feasible region. The reset certificate may be conservative because it replaces the actual pre-gap h by its upper bound 1. A final exact corner simulation can establish a stronger empirical-within-model certificate, but a numerical search using that exact simulator is not automatically convex.
+
+Target lower doses can be made independent of the reset choices by sizing each intended pulse against a fresh h=0 state at (alpha_min,beta_max,gamma_min). Actual initial h is nonnegative, so monotonicity makes every such pulse's dose at least that fresh-state contribution. If a target has an upper dose limit, verify it separately using the upper corner trajectory; the ghost bound alone does not establish it.
+
+### Classical mathematical overlap
+
+Changing sign turns this objective into maximization of weighted logarithmic utilities under linear capacity constraints. That mathematical form is established in proportional-fair resource allocation and network utility optimization; Kelly, Maulloo, and Tan's work is a direct prior-art comparator [KMT]. The application-specific contribution here is the derivation of W from persistent gate kinetics, its cumulative per-cell meaning, and its connection to a fabrication acceptance test. It would be inaccurate to claim a newly invented convex optimization principle or a newly invented KKT rule.
+
+## 10. Exact zero-ghost ordering for a fixed rectangle plan
+
+Let the finite target support be a set T of row-column pairs. Pulse j activates a nonempty row set R_j and exposes a nonempty column set C_j with strictly positive amplitudes for a strictly positive duration. Assume R_j times C_j is contained in T for every j. Pulses are sequential, the initial activation is zero, alpha and gamma are strictly positive, beta is finite, dark gaps are finite, and no exact erase or negative cure operation is available.
+
+Construct a directed graph on the pulses with an edge
+
+
+--- Part 6 ---
+
+\[
+k\longrightarrow j
+\quad\Longleftrightarrow\quad
+(R_j\times C_k)\cap T^c\ne\varnothing.
+\]
+
+Then a pulse order has zero off-target dose if and only if it respects every directed edge. Such an order exists if and only if this graph is acyclic. If the pulse rectangles also cover T, a respecting order realizes exactly T as the positive-dose support.
+
+**Proof of necessity.** Suppose an edge k->j is violated, so j occurs before k. There are r in R_j and c in C_k with (r,c) outside T. Pulse j makes h_r strictly positive. Under finite decay and finite waiting, h_r remains strictly positive at all subsequent finite times. Pulse k exposes c for a positive interval, so gamma*b_c*h_r is positive there. Thus q_rc becomes positive outside T.
+
+**Proof of sufficiency.** Consider pulse k. Its currently selected rows R_k and columns C_k form a permitted rectangle. An earlier activated row belongs to some R_j with j earlier than k. If it paired with any exposed c in C_k outside T, the graph would contain edge k->j, contradicting the respected order. Rows never previously or currently activated still have h=0. Therefore pulse k contributes dose only inside T. Apply this to every pulse. Positive amplitudes and durations make every covered target cell's dose positive. Existence of a respecting total order is precisely topological orderability of a finite directed graph. QED.
+
+### Examples and limits
+
+For a frame mask, first expose the full column set on the top and bottom rows. Then expose only the left and right columns on the middle rows. Old activation on the top and bottom rows causes additional dose only on already permitted frame cells. The corresponding graph has a safe order.
+
+For the two-cell diagonal target {(r1,c1),(r2,c2)}, two singleton pulses require both orders simultaneously: each earlier row would contaminate the other pulse's column. The graph contains a directed two-cycle. Finite dark waiting reduces the unwanted dose but cannot make it mathematically zero.
+
+Numerical underflow can make an implementation print exp(-beta*g)=0 for a large finite g. This is not an exact erase mechanism. Exact support claims should be evaluated by positivity and the graph criterion, not inferred from floating-point zeros.
+
+## 11. Classification of exactly attainable positive-dose supports
+
+### Abstract persistence principle
+
+The support argument needs less than the particular scalar ODE. It applies to any finite row/column system with these operational properties: each row starts inactive; once activated it has positive activity at every later finite time; an unactivated row stays inactive; and a cell has positive final cure support exactly when its row activity and a positive column exposure overlap on a set of positive measure. Cure support cannot be erased. For constructive sufficiency, the device must permit independent activation of selected rows and exposure of arbitrary selected column sets in finite positive-duration operations.
+
+
+--- Part 7 ---
+
+Under these assumptions, the sets of times at which rows have positive activity are nested by their first-activation times. Their overlaps with each column's exposure set therefore have nested support neighborhoods. This proves the necessity below without linear kinetics, exponential decay, or a calibrated numerical rate. The scalar reversible-gate ODE is one explicit realization of this abstract support model because its finite-time decay preserves strict positivity. The quantitative reset, uncertainty, and dose-window theorems still require their stated kinetic assumptions.
+
+Within the same model, even allowing arbitrary finite integrable nonnegative row and column input schedules rather than rectangle pulses, the exactly attainable positive-dose support masks are precisely those whose nonempty row neighborhoods are totally ordered by inclusion. These are the established Ferrers/chain bipartite masks, equivalently bipartite graphs with no induced pair of independent edges (2K2) [CHAIN]. Empty rows are never activated.
+
+This classification assumes strictly positive row activation and row-column cure couplings, zero initial activation, and finite cumulative decay on every finite time interval. A structural zero cure coupling at an otherwise forbidden row-column pair, an independent cell inhibitor, or exact erasure changes the model and can invalidate the classification.
+
+### Necessity
+
+For each row r that is ever activated, let t_r be the onset of positive accumulated activation. The variation-of-constants formula shows that h_r(t)>0 at every later time at which any positive activation has already occurred; finite decay cannot turn it exactly to zero. Order rows by t_r.
+
+If t_i<=t_j, then whenever h_j(t)>0, h_i(t)>0 as well. If a column c acquires positive dose in row j, there is a set of positive measure on which b_c(t)h_j(t)>0. On that same set, b_c(t)h_i(t)>0, so row i also acquires positive dose in column c. Therefore
+
+\[
+t_i\leq t_j\quad\Longrightarrow\quad N_i\supseteq N_j,
+\]
+
+where N_i is row i's positive-dose neighborhood. The neighborhoods are nested.
+
+### Sufficiency
+
+Suppose the distinct nonempty neighborhoods satisfy N1 strictly contains N2 strictly contains ... strictly contains Ns. Group all rows with the same neighborhood. Starting from h=0, sequentially activate group j and expose precisely columns Nj for a positive-duration pulse. Every earlier group has a superset neighborhood, so residual activation causes additional dose only on its permitted cells. Every member of group j obtains positive dose on every column of Nj. No other cell receives dose. Thus the prescribed support is attained in finite time with at most one pulse per distinct nonempty row neighborhood.
+
+### Equivalent forbidden pattern
+
+If two row neighborhoods are incomparable, choose c in Ni minus Nj and d in Nj minus Ni. Their 2-by-2 submatrix has two diagonal ones and the two cross entries zero, an induced 2K2. Conversely, such a submatrix gives incomparable neighborhoods. This proves the equivalence directly.
+
+If a rectangle family covers the full target and that target contains such a forbidden submatrix, pulses covering its two independent edges cannot be the same rectangle. Those two pulses necessarily create both directed cross edges in the ordering graph. The two-cycle is an explicit obstruction witness.
+
+### Interpretation
+
+
+--- Part 8 ---
+
+The classification is for positive-dose support. It does not impose a minimum useful target dose, a maximum permitted target dose, mechanical specifications, or a realizable chemistry. It is not a no-go theorem for all fabrication technology. It precisely identifies what this persistent, shared-row, nonnegative-dose model loses when ideal instantaneous Boolean gates are replaced by finite-lifetime physical states. Positive off-target tolerance and measured decay can recover much richer finite masks through the reset allocation theorem.
+
+The graph class and its forbidden-pattern characterization are classical. The specific dynamic reduction and its role in the proposed compiler should be described as a derived model result. A limited literature comparison does not establish a world-first claim for the kinetic application.
+
+## 12. Quantified finite-mask realizability with positive tolerance
+
+Let the target be any finite n-by-m binary mask. Assume exact row and column switching, no background input, initial h=q=0, independent parameter boxes with alpha_min>0, gamma_min>0, beta_min>0, and finite upper endpoints. On a selected row or column use unit input; a known nonunit column cap b_max would multiply the ghost coefficient below.
+
+Let ell>0 be the required target dose floor, h_max its permitted ceiling, and epsilon>0 the permitted off-target and additional target-dose budget. Impose the essential pulse-window hypothesis: there exists a duration tau>0 for which the isolated fresh-row corner doses satisfy
+
+\[
+d_{\rm fresh}^{\rm lower}(\tau)\geq\ell,
+\qquad
+d_{\rm fresh}^{\rm upper}(\tau)\leq h_{\max}-\epsilon.
+\]
+
+Then every such finite mask is realizable in this model with final doses
+
+\[
+q_{rc}\in[\ell,h_{\max}]
+\quad\text{on target cells},
+\qquad
+q_{rc}\leq\epsilon
+\quad\text{off target}.
+\]
+
+If K is the number of nonempty rows, at most K<=n row-star pulses and K-1 dark gaps suffice. A row-star pulse activates just its row and exposes exactly the columns marked in that row. Activate each nonempty row once. For K>=2 choose the common gap
+
+\[
+g=\max\left\{0,
+\frac1{\beta_{\min}}\log
+\frac{\gamma_{\max}K\tau}{\epsilon}\right\}.
+\]
+
+Place the gap **before each pulse except the first**, equivalently after every pulse except the last. Total runtime is
+
+\[
+T=K\tau+(K-1)g.
+\]
+
+For K=0 use no pulses. For K=1 no reset is needed; the reserved epsilon in the isolated target ceiling can be dropped if no other error budget requires it.
+
+**Proof.** Before row r's only activation pulse, h_r remains exactly zero, even if some of its columns have already been exposed. Its own pulse therefore starts in the same fresh state used to size tau. Its selected target cells receive dose between ell and h_max-epsilon. During every later pulse the row is unselected and has been preceded by a global gap. Its activation is at most exp(-beta_min*g), and a unit-intensity column can add at most gamma_max*tau*exp(-beta_min*g) dose in that pulse. Summing the conservative K-pulse bound gives at most epsilon additional dose in any cell. Off-target cells have no own-pulse contribution; target cells have at most epsilon extra dose. Empty rows remain at h=0. QED.
+
+### The pulse-window hypothesis cannot be omitted
+
+
+--- Part 9 ---
+
+Positive activation and cure rates guarantee a finite duration reaching any fixed positive lower dose if no upper dose limit is imposed. They do not guarantee that an arbitrarily narrow target interval is robustly attainable. For example, if only gamma varies over [1,100], then the high-corner fresh dose is 100 times the low-corner dose at every duration. A target interval [1,2] cannot be certified by any common pulse duration under that uncertainty box.
+
+For unit input, the lower fresh dose is
+
+\[
+f_-(\tau)=\gamma_-
+\frac{\alpha_-}{\alpha_-+\beta_+}
+\left[\tau-
+\frac{1-e^{-(\alpha_-+\beta_+)\tau}}
+{\alpha_-+\beta_+}\right].
+\]
+
+It is continuous and strictly increasing for tau>0, starts at zero, and diverges to infinity. Thus there is a unique tau_ell with f_-(tau_ell)=ell. The upper fresh corner dose f_+ is also increasing, so the pulse-window hypothesis holds if and only if
+
+\[
+f_+(\tau_\ell)\leq h_{\max}-\epsilon.
+\]
+
+This gives a direct pre-compilation feasibility test rather than an unexplained assumption about a "suitable" pulse.
+
+The theorem establishes finite-cell pattern realizability in the specified kinetic and uncertainty model. It establishes neither arbitrary materials nor atomically specified objects. The worst-case runtime grows with the number of nonempty rows and logarithmically with inverse off-target tolerance through the reset gaps. Sending epsilon to zero makes the sufficient gaps diverge for generic masks, consistently with the exact-support obstruction.
+
+## 13. Optional ideal exact-reset episode statement
+
+If a different model grants an operation that sets every h_r exactly to zero between episodes while preserving accumulated q, each episode's exact positive-dose support is a chain mask by Section 11. Since doses are nonnegative and accumulate, an exactly fabricated support is the union of those chain masks. Conversely, any cover of the target's ones by chain submasks can be executed episode by episode with ideal exact resets.
+
+Therefore the minimum number of ideal exact-reset episodes equals the minimum number of chain subgraphs whose union covers the target. Overlap is allowed; this is a cover, not necessarily an edge partition. Do not call this quantity Ferrers dimension without qualification: that term has established uses involving intersections, whereas the construction here uses unions. This episode statement assumes an exact-reset capability absent from the finite dark-decay ODE.
+
+## References for the overlap assessment
+
+[KMT] F. P. Kelly, A. K. Maulloo, and D. K. H. Tan. *Rate control for communication networks: shadow prices, proportional fairness and stability*. Journal of the Operational Research Society 49 (1998), 237-252. DOI: https://doi.org/10.1057/palgrave.jors.2600523 . Author's official publication page: https://www.statslab.cam.ac.uk/~fpk1/rate.html . Its abstract explicitly describes primal/dual optimization and proportional fairness. The log-utility equivalence above is a direct mathematical comparison of objective forms.
+
+
+--- Part 10 ---
+
+[CHAIN] B. Alecu, V. Lozin, D. de Werra, and V. Zamaraev. *Letter graphs and geometric grid classes of permutations: Characterization and recognition*. Discrete Applied Mathematics 283 (2020), 482-494. DOI: https://doi.org/10.1016/j.dam.2020.01.038 . The article explicitly states the nested-neighborhood and induced-2K2-free characterizations of chain graphs. Preprint: https://arxiv.org/abs/1804.11217 . See also B. Alecu, A. Atminas, V. Lozin, and D. Malyshev, *Combinatorics and algorithms for quasi-chain graphs*, arXiv:2104.04471, https://arxiv.org/abs/2104.04471 .

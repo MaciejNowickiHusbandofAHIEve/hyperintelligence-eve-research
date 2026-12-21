@@ -1,0 +1,71 @@
+Text from QIRAN_EIDOLITH_FULL_v4/legacy/rsi_lab/docs/REPRODUCTION.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23438284
+https://maciejnowicki-hyperintelligence-eve.com/paper/23438284-qiran-eidolith-v4-hereditary-search-state-history-recovery-exact-neutral/
+
+
+--- Part 1 ---
+
+# Reproduction and scope
+
+Run from the package root using Python 3.10 or later. The recorded exact environment is in `results/environment.json`. No GPU, model API, network account or private data is required. Installing dependencies can require internet access; the experiments themselves do not.
+
+```bash
+python -m pip install -r requirements.txt
+python tools/reproduce.py --quick
+# Or rerun all 12 seeds and all three arms in both experiment types:
+python tools/reproduce.py --all
+```
+
+Both modes copy the package to a **new sibling directory**. They never overwrite the supplied evidence. An existing destination is rejected; set `--destination /your/new/path` to choose another. A failure is reported as a nonzero process exit with a retained command log.
+
+Quick mode reruns 111 new tests, the exact contrast suite, seed 0 ordinary training and meta training (all three arms each), its final held-out evaluation, and its three replay modes. Other seeds' records are copied, not claimed as rerun. The all mode trains every seed first, writes a new complete freeze, then runs all final evaluations and replay measurements and rebuilds summaries.
+
+The comparison excludes CPU time, elapsed time, host identification and NumPy-version labels; it does **not** silently allow different scores, candidate programs, acceptance decisions, evaluation counts or query-stream hashes. A differing RNG/library implementation can legitimately produce different experiments; such differences are reported, not erased. Do not interpret a numerical reproduction failure on a different runtime as a proof that the theorem is false.
+
+`results/clean_copy_audit.json` records the clean-copy check actually performed for this release. It is a same-host reproduction, not an external independent replication. `results/reproduction_logs/` contains its command outputs.
+
+## Individual commands
+
+```bash
+python -m pytest -q tests
+python -m experiments.contrast_suite
+python -m experiments.lineages --seed 0
+python -m experiments.meta_lineages --seed 0
+python -m experiments.evaluate --seed 0
+python -m experiments.replay_benchmark --seed 0
+python -m experiments.summarize
+python -m experiments.summarize_replay
+```
+
+**Warning:** direct training commands write to `lineages/` and invalidate the existing freeze. Prefer the clean-copy runner. The final evaluator deliberately rejects training files whose hashes no longer match `results/FROZEN_LINEAGES.json`.
+
+## Original regression suite
+
+Extract `upstream/QIRAN_EIDOLITH_Complete_Research_Package.zip` to a separate directory. Inside its `QIRAN_EIDOLITH/` root run:
+
+```bash
+python -m pytest -q tests legacy_tests
+```
+
+The release run passed 168 inherited tests. These are separate from the 111 new tests and are not all automatically rerun by the new quick runner.
+
+## Report rebuilding
+
+```bash
+python -m pip install -r requirements-report.txt
+python tools/make_figures.py
+cd manuscript
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+
+--- Part 2 ---
+
+The supplied tables are fixed renderings of `results/summary.json`; the source data and CSV remain authoritative. After any new experiment, update result tables and prose before treating a rebuilt report as a report of that experiment. Timing ratios must be recomputed from the new replay logs, not copied from this host's measurements.
+
+## Integrity
+
+`SHA256SUMS.txt` hashes delivered files except itself. The experiment freeze separately binds all 24 original training JSON files to the final evaluation. These hashes are integrity checks, **not an externally timestamped preregistration**. The design amendment and failed development example are retained in `docs/DEVELOPMENT_LOG.md` and the results directory.

@@ -1,0 +1,775 @@
+Text from binary_sgp_np_complete_author_eve.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22144930
+https://maciejnowicki-hyperintelligence-eve.com/paper/22144930-binary-smallest-grammar-is-np-complete-an-affine-amplification-and/
+
+
+--- Page 1 ---
+
+The Smallest Grammar Problem Is NP-Complete
+over a Binary Alphabet
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Release candidate v0.9.0 — 22 August 2026
+Abstract
+The smallest grammar problem asks for a minimum-size straight-line grammar that
+generates a given word, with size measured by the total number of symbols on right-hand
+sides. The established fixed-alphabet theorem covers every alphabet of size at least 17
+but leaves the binary case outside its scope. We prove that the problem is NP-complete
+over {0, 1}.
+The proof has three components. First, we establish exact direct-sum identities for
+concatenations whose repeated bigrams are confined to individual segments. Second,
+affine lines in F2
+p create polynomially many relabelled copies of a hard source word while
+using only O(q2) intermediate symbols; this amplifies every unit optimum gap beyond a
+known encoding budget. Third, a fixed-length anchored binary code admits a reverse
+transformation from an arbitrary, possibly misaligned binary grammar to a grammar over
+the intermediate alphabet without increasing total right-hand-side size. If gΣ(w) denotes
+minimum total right-hand-side size, the construction produces a binary word F(w) and
+an integer t satisfying
+gΣ(w) =
+ g{0,1}(F(w))
+t
+ 
+−2.
+The reduction has output length O(q2|w| log q), where q = | alph(w)|.
+An analogous direct-sum and decoding argument proves NP-completeness for the
+minimum number of reusable binary concatenations from free terminals. Consequently,
+both objectives are NP-complete over every fixed alphabet of size at least two. A reproducibility package supplies independent finite checkers, exact small-instance optimization,
+and a proof-obligation audit.
+Status and accountability.
+This document is a public-release candidate, not a substitute
+for independent peer review. The accompanying validation record distinguishes proved statements, exact finite checks, literature findings, and remaining external-validation obligations.
+The author designation on the title page is the designation specified for this release; the
+submitting human remains responsible for satisfying repository and venue requirements
+concerning authorship eligibility, disclosure, and submission accountability.
+1
+Introduction
+A straight-line grammar is a context-free grammar whose dependency relation is acyclic
+and which generates exactly one finite word. Such grammars are both compression objects
+and hierarchical descriptions: algorithms for indexing, pattern matching, and other string
+operations can often work directly on the compressed representation. The optimization
+problem of finding a smallest grammar is therefore a basic question in grammar-based
+compression.
+1
+
+
+--- Page 2 ---
+
+Charikar et al. proved NP-hardness and strong approximation lower bounds when the
+alphabet may grow with the input [4]. Casel et al. later proved NP-completeness for every
+fixed alphabet of size at least 17 and explicitly retained the binary case as an open problem [3].
+Arpe and Reischuk, and later Bannai et al., obtained approximation-preserving relationships
+between arbitrary and binary alphabets, but not an exact binary hardness reduction [1, 2].
+The obstruction is easy to state. Replacing one source symbol by a nontrivial binary
+codeword costs something. A naive dictionary prefix does not make all encoded symbols
+free, and a binary optimizer may exploit factors internal to codewords or crossing codeword
+boundaries. An exact one-copy reduction therefore has no room for a source-independent
+encoding error.
+The present proof changes the order of operations. It first amplifies every one-unit source
+gap into a gap of size t. It then uses a binary encoding for which the unknown optimum
+changes by an additive amount strictly smaller than t. Taking a quotient recovers the source
+optimum exactly. The conceptual form is
+separate copies −→amplify −→encode with bounded error −→take a quotient.
+The main contribution is the following exact alphabet-collapse theorem. Here gΣ(w)
+denotes minimum total right-hand-side size and JΣ(w) denotes minimum free-terminal binaryjoin cost; both are defined precisely in section 2.
+Theorem 1.1 (Exact binary alphabet collapse). Let w be a nonempty word such that
+consecutive symbols are distinct and the first and last symbols are distinct. Put q = | alph(w)|.
+In polynomial time one can construct a binary word F(w) and an integer t such that
+gΣ(w) =
+$
+g{0,1}(F(w))
+t
+%
+−2,
+JΣ(w) =
+$
+J{0,1}(F(w)) + 1
+t
+%
+−3.
+Moreover,
+|F(w)| = O
+ q2|w| log q
+ .
+Applying the first identity to the exact Vertex Cover construction of Charikar et al. gives
+binary NP-hardness for standard smallest grammars. Applying the second identity to the
+exact smallest-SLP construction of Kawamoto et al. [5] gives binary NP-hardness for reusable
+binary concatenation. Membership in NP is direct.
+Theorem 1.2. For every fixed alphabet Γ with |Γ| ≥2, the following decision problems are
+NP-complete:
+(i) minimum total right-hand-side singleton grammar size over Γ;
+(ii) minimum free-terminal binary-join SLP size over Γ.
+A January 2026 article states NP-completeness of the string assembly-index problem
+for any finite alphabet by an identity transfer from shortest-SLP hardness [6]. The identity
+correctly equates the assembly objective with free-terminal binary-join cost, but it preserves
+the alphabet and therefore cannot establish binary hardness unless the exact join-count source
+problem is already known hard over the binary alphabet. The cited source results do not
+provide that premise. A March 2026 unreviewed preprint then claims a binary classification
+through a dictionary-prefix reduction [7]. Its displayed threshold is contradicted by the
+reproducible witness in section A. The proof in this paper is independent of both claims.
+2
+
+
+--- Page 3 ---
+
+2
+Models and notation
+All words are finite and nonempty. For a word w, |w| is its length, alph(w) is the set of
+symbols occurring in w, and a factor is a contiguous substring. Grammars are reduced unless
+stated otherwise: every nonterminal is reachable from the start symbol and productive.
+2.1
+Total right-hand-side size
+A singleton straight-line grammar over terminal alphabet Σ consists of a finite set N of
+nonterminals, a start nonterminal S ∈N, and exactly one production
+A →αA ∈(N ∪Σ)+
+for every A ∈N. The dependency relation is acyclic, so every nonterminal has a unique
+expansion val(A) ∈Σ+. The start expansion is the generated word.
+The total right-hand-side size is
+|G|rhs =
+X
+A∈N
+|αA|.
+Define
+gΣ(w) = min{|G|rhs : G generates w}.
+The associated binary decision problem is
+SGPrhs
+2
+= {(w, K) : w ∈{0, 1}+, g{0,1}(w) ≤K}.
+Unit productions are permitted; eliminating them can only decrease this size measure, so
+their presence does not affect minimum values.
+2.2
+Free-terminal binary joins
+A binary-join SLP is a finite acyclic concatenation DAG. Every terminal of Σ is available at
+zero cost. Every internal gate concatenates two previously available strings, and gate outputs
+may be reused without additional cost. One gate or terminal is designated as output.
+Define
+JΣ(w) = min{number of concatenation gates producing w}.
+The decision problem over bits is
+Join-SLP2 = {(w, K) : w ∈{0, 1}+, J{0,1}(w) ≤K}.
+This is the string assembly-index model with free terminal primitives, unrestricted binary
+concatenation, and unrestricted reuse.
+2.3
+Occurrence intervals
+Unfolding a straight-line grammar or concatenation DAG produces a derivation tree. Every
+tree node has a yield, which is a contiguous interval of the output word. Distinct occurrences
+of the same nonterminal or gate have equal yield strings, though their output positions may
+differ. We use half-open intervals [i, j) when referring to positions.
+3
+
+
+--- Page 4 ---
+
+3
+Exact direct sums from bigram separation
+The amplification construction relies on a condition under which optimum grammar cost is
+exactly additive.
+Definition 3.1 (Two-separated concatenation). A factorization
+T = S1S2 · · · Sr
+into nonempty words is two-separated if every length-two factor xy of T satisfies one of the
+following:
+(a) every occurrence of xy lies completely inside one fixed segment Si; or
+(b) xy occurs exactly once in T, and that occurrence crosses an intersegment boundary.
+Lemma 3.2 (Repeated-factor confinement). In a two-separated concatenation, every repeated
+factor of length at least two is contained, in every occurrence, in one fixed segment.
+Proof. Let u be a factor of length at least two with two occurrences. No occurrence of u can
+cross a segment boundary: if it did, u would contain a boundary bigram, and the second
+occurrence of u would create a second occurrence of that bigram, contradicting theorem 3.1(b).
+Thus every occurrence is internal to a segment. The first bigram of u occurs in each occurrence
+of u, so theorem 3.1(a) places all occurrences of that bigram, and hence all occurrences of u,
+inside one fixed segment.
+Lemma 3.3 (Direct sum for total RHS size). If T = S1 · · · Sr is two-separated, then
+g(T) =
+r
+X
+i=1
+g(Si).
+Proof. For the upper bound, take optimal grammars for the Si, rename their nonterminals
+to be disjoint, and replace their separate start productions by one start production obtained
+by concatenating the old start right-hand sides. The total number of right-hand-side symbols
+is unchanged. Hence
+g(T) ≤
+X
+i
+g(Si).
+For the reverse inequality, let G be a minimum grammar for T. Call a nonstart nonterminal
+secondary. Two elementary reductions hold in a minimum grammar.
+First, a secondary nonterminal must occur at least twice among all grammar right-hand
+sides. If A →α is referenced exactly once, replacing that reference by α increases its parent
+right-hand side by |α| −1 and deletes a rule of size |α|, reducing total size by one.
+Second, a secondary nonterminal cannot derive one terminal. Replacing every reference to
+it by that terminal leaves all other right-hand-side lengths unchanged and deletes its size-one
+rule.
+Consequently, every secondary nonterminal derives a factor of length at least two and
+has at least two derivation-tree occurrences. Its expansion is a repeated factor of T and is
+therefore confined by theorem 3.2 to one unique segment. Assign the nonterminal to that
+segment.
+This assignment is dependency-closed. If an assigned rule A →α references a secondary
+nonterminal B, then every occurrence of val(B) lies inside an occurrence of val(A) in the
+assigned segment. Since val(B) has length at least two and is repeated, it cannot also occur
+in another segment.
+4
+
+
+--- Page 5 ---
+
+No symbol on the start right-hand side spans a segment boundary. A terminal cannot
+span one, and a nonterminal that did would be a repeated boundary-crossing factor, contrary
+to theorem 3.2. The start right-hand side can therefore be split at all segment boundaries.
+Give segment Si the corresponding slice as its start right-hand side and all secondary rules
+assigned to i. These are valid grammars Gi generating the individual segments, and every
+right-hand-side symbol of G belongs to exactly one Gi. Hence
+X
+i
+g(Si) ≤
+X
+i
+|Gi|rhs = |G|rhs = g(T).
+Lemma 3.4 (Direct sum for binary joins). If T = S1 · · · Sr is two-separated, then
+J(T) =
+r
+X
+i=1
+J(Si) + (r −1).
+Proof. The upper bound constructs each Si independently and joins the r outputs with r −1
+concatenations.
+For the lower bound, unfold an optimal concatenation DAG into its occurrence tree. Call
+a gate shared if its label has at least two tree occurrences. Every shared gate derives a
+repeated factor of length at least two and is assigned by theorem 3.2 to one segment. Every
+descendant gate of a shared gate is shared as well, since every occurrence of the parent
+contains an occurrence of each child.
+Contract every topmost occurrence of a shared gate to a leaf. The remaining internal
+nodes are precisely the private gates, each of which occurs once. They form a full binary tree.
+If this tree has R leaves, it has R −1 private gates. A leaf is either a terminal occurrence or
+a contracted occurrence of a shared gate. No leaf spans a segment boundary, so the leaves
+split in output order into nonempty groups of sizes r1, . . . , rr, with P
+i ri = R.
+Let Mi be the number of distinct shared gates assigned to Si. Build those Mi gates
+exactly as in the original DAG, and concatenate the ri leaf values belonging to the segment.
+This constructs Si using at most Mi + ri −1 gates. Therefore
+X
+i
+J(Si) ≤
+X
+i
+(Mi + ri −1) =
+X
+i
+Mi + R −r.
+The original DAG has P
+i Mi shared gates and R −1 private gates, so
+J(T) =
+X
+i
+Mi + R −1 ≥
+X
+i
+J(Si) + r −1.
+Corollary 3.5 (Fresh end guards). If λ and ρ are fresh terminals not occurring in w, then
+g(λwρ) = g(w) + 2,
+J(λwρ) = J(w) + 2.
+Proof. The factorization (λ, w, ρ) is two-separated. A one-terminal word has total-RHS
+optimum one and join optimum zero. Apply theorems 3.3 and 3.4.
+5
+
+
+--- Page 6 ---
+
+4
+Affine amplification over F2
+p
+Let w = x1 · · · xn be a word over q distinct symbols. Assume
+xi̸ = xi+1
+(1 ≤i < n),
+x1̸ = xn.
+(1)
+Put
+M = 12(q + 2) + 1,
+and let p be the least prime at least M. Bertrand’s postulate gives p < 2M, so p = O(q).
+Since the alphabet is explicit, finding such a prime by deterministic trial division is polynomial
+in the input length.
+Inject the q source symbols into Fp, assigning coordinate 0 to x1 and coordinate 1 to xn.
+We identify symbols with their coordinates below.
+For a, b ∈Fp, define
+πa,b(x) = (x, ax + b) ∈F2
+p.
+The set {πa,b(x) : x ∈Fp} is the graph of an affine function. Distinct parameter pairs
+determine distinct lines, and two distinct lines intersect in at most one point.
+Introduce disjoint guard alphabets
+Λ = {λa : a ∈Fp},
+P = {ρb : b ∈Fp},
+also disjoint from all point symbols. Define
+Sa,b = λa πa,b(w) ρb.
+Order all p2 pairs (a, b) lexicographically, with a as the outer coordinate and b as the inner
+coordinate. Let
+Q = p(q + 2),
+C = 12Q,
+t = C + 1 = 12p(q + 2) + 1.
+Because p ≥12(q + 2) + 1,
+t = 12p(q + 2) + 1 ≤p2.
+Let W be the concatenation of the first t segments in this ordering.
+Lemma 4.1 (Affine bigram separation). The segments forming W are two-separated.
+Proof. Consider a body bigram produced by two adjacent source coordinates x̸ = y. If the
+same ordered pair of point symbols occurred in Sa,b and Sa′,b′, then both affine lines would
+contain the two distinct points with first coordinates x and y. Hence the lines, and therefore
+the parameter pairs, would be equal. All occurrences of that bigram are confined to one
+segment.
+A left wrapper bigram has form
+ λa, (0, b)
+ .
+It determines a from its guard and b from its point, hence determines the segment. A right
+wrapper bigram has form
+ (1, a + b), ρb
+ .
+It determines b from its guard and then a from the point.
+It remains to inspect intersegment boundaries. Write the field elements in the chosen
+order as b0, . . . , bp−1. For a fixed next left guard λa, the pair (ρb, λa) can arise in only one way:
+if b̸ = bp−1, it is the within-row transition following (a, b); if b = bp−1, it is the transition from
+the final segment of the preceding row into the first segment of row a. Hence every ordered
+guard pair occurs at most once, and taking only a prefix of the row-major list preserves this
+property. Guard–guard, guard–point, point–guard, and point–point bigrams have disjoint
+symbol types, so no boundary bigram equals an internal one. This is exactly theorem 3.1.
+6
+
+
+--- Page 7 ---
+
+Lemma 4.2 (Intermediate alphabet bound). The number of distinct symbols occurring in
+W is at most Q = p(q + 2).
+Proof. For a fixed source coordinate x, the second coordinate ax + b ranges over at most
+p field elements. Thus the point symbols contribute at most qp symbols. The two guard
+alphabets contribute at most 2p. Their total is p(q + 2) = Q.
+Lemma 4.3 (Exact amplification). The amplified word satisfies
+g(W) = t
+ g(w) + 2
+ ,
+J(W) = t
+ J(w) + 3
+  −1.
+Proof. For fixed (a, b), πa,b is injective on source symbols because its first coordinate is the
+source coordinate. Hence πa,b(w) is a terminal relabeling of w and has the same optimum
+under either objective. By theorem 3.5,
+g(Sa,b) = g(w) + 2,
+J(Sa,b) = J(w) + 2.
+Apply the two direct-sum lemmas to the t segments. For joins, the extra t −1 intersegment
+concatenations give
+t(J(w) + 2) + (t −1) = t(J(w) + 3) −1.
+5
+An anchored binary code
+Enumerate the at most Q intermediate symbols by integers 0, . . . , Q −1, and let
+d = ⌈log2 Q⌉.
+For a d-bit identifier b1 · · · bd, define
+E(b1 · · · bd) = e(b1)e(b2) · · · e(bd),
+e(0) = 10,
+e(1) = 11.
+The binary codeword for identifier i is
+ci = 00 E(i) E(i) 1.
+Every codeword has length
+L = 4d + 3.
+Let h be the uniform morphism that replaces the ith intermediate symbol by ci. In every
+codeword, designate as its anchor the first bit of the second copy of E(i), at offset
+α = 2 + 2d.
+The bit pair 00 occurs in h(z) exactly at codeword starts: it occurs neither inside an E block
+nor across any other internal or external boundary.
+For a bit interval I in an encoded word, let δ(I) be the ordered sequence of intermediate
+symbols whose anchors lie in I.
+Lemma 5.1 (Strong synchronization). Let equal binary substrings occupy intervals I and I′
+in encoded words. If I contains at least two anchors, then
+start(I) ≡start(I′)
+(mod L)
+and
+δ(I) = δ(I′).
+7
+
+
+--- Page 8 ---
+
+Proof. Choose two consecutive anchors a and a + L contained in I. The complete marker 00
+at the start of the second anchored codeword lies strictly between these anchors, because its
+start is
+a + L −α = a + 2d + 1.
+The equal occurrence I′ contains 00 at the same relative position. Since every occurrence
+of 00 is a codeword start, the two interval starts differ by a multiple of L. Their codeword
+phases and relative anchor positions are therefore identical.
+The first anchor in I begins the second copy of its identifier. Because a later anchor is
+contained in I, that entire 2d-bit copy lies inside I and determines the first anchored symbol.
+Dually, the last anchor has a preceding anchor in I, so the entire first copy of its identifier lies
+inside I and determines the last anchored symbol. Every intermediate anchored identifier is
+fully contained. Equality of the two bit substrings now gives equality of all decoded identifiers
+in order.
+The duplicated identifier is used only for endpoint recovery: the right copy identifies a
+possibly left-truncated first block, and the left copy identifies a possibly right-truncated last
+block.
+5.1
+Reverse decoding of arbitrary binary grammars
+The next lemmas are the reason alignment need not be imposed on an optimizer.
+Lemma 5.2 (Reverse total-RHS decoding). For every intermediate word z with |z| ≥2,
+g(z) ≤g{0,1}(h(z)).
+Proof. Let G be any binary straight-line grammar for h(z). An occurrence of a grammar
+symbol determines a bit interval in the derivation tree. Call a nonterminal A macro if one
+occurrence contains at least two anchors. By theorem 5.1, every occurrence of a macro
+nonterminal has the same codeword phase and the same decoded anchor sequence. Write
+that sequence as δ(A).
+For every macro rule
+A →X1X2 · · · Xr,
+choose one occurrence of A. Its interval is partitioned into the intervals of the displayed
+child occurrences. Construct a source rule for a new nonterminal bA by replacing each child
+occurrence as follows:
+(i) if its interval contains no anchor, omit it;
+(ii) if it contains exactly one anchor, insert the corresponding intermediate terminal;
+(iii) if it contains at least two anchors, insert the macro nonterminal bXi.
+The resulting right-hand side is nonempty because A contains at least two anchors. Its length
+is at most r.
+Anchor sequences concatenate under interval concatenation. An induction in the original
+grammar’s topological order therefore shows that bA expands to δ(A). The construction
+remains acyclic. A one-anchor child is deliberately replaced occurrence-by-occurrence by
+a terminal; it is not assigned a context-independent source nonterminal. This avoids any
+assumption that a short binary factor has a unique codeword context.
+The start nonterminal contains all anchors of h(z) and decodes to z. Summing the new
+right-hand-side lengths only over macro rules gives a source grammar of size at most |G|rhs.
+Taking G optimal proves the claim.
+8
+
+
+--- Page 9 ---
+
+Lemma 5.3 (Reverse join decoding). For every intermediate word z,
+J(z) ≤J{0,1}(h(z)).
+Proof. For |z| = 1 the claim is immediate because J(z) = 0. Assume |z| ≥2. Use the
+same macro classification in a binary concatenation DAG. Process macro gates in topological
+order. For a macro gate A = B · C, each child occurrence contributes either no anchor, one
+intermediate terminal, or the already decoded object of a macro child.
+If both children contribute nonempty anchor sequences, create one source join. If one
+child contributes no anchors, the other contains all of A’s at least two anchors and is macro;
+let A alias that decoded object at zero cost. Thus each macro binary gate creates at most
+one source join. The output gate decodes to z, and the source construction uses no more
+gates than the binary one.
+5.2
+A bounded-cost forward codebook
+Lemma 5.4 (Forward encoding bounds). For every intermediate word z,
+g{0,1}(h(z)) ≤g(z) + C,
+J{0,1}(h(z)) ≤J(z) + C,
+where C = 12Q.
+Proof. Build shared binary descriptions of all used codewords. Introduce
+B0 →10,
+B1 →11,
+Z →00.
+For every needed identifier prefix s = s1 · · · sr with r ≥2, introduce
+Ps →Ps1···sr−1Bsr,
+using B0, B1 directly for one-bit prefixes. A complete binary prefix tree through depth d has
+at most
+d
+X
+r=2
+2r = 2d+1 −4
+such rules. For every used intermediate symbol i, add
+Ci →ZPiPi1.
+Replace each occurrence of source terminal i by Ci in a grammar for z.
+The added total right-hand-side size is at most
+4 + 2 + 2(2d+1 −4) + 4Q = 2d+2 + 4Q −2.
+Since 2d ≤2Q,
+2d+2 + 4Q −2 ≤12Q −2 < C.
+This proves the first inequality.
+For the join objective, B0, B1, Z cost three joins in total, every prefix rule costs one join,
+and each four-component codeword costs three joins. The total helper cost is at most
+3 + (2d+1 −4) + 3Q = 2d+1 + 3Q −1 ≤7Q −1 < C.
+Substituting the prebuilt codeword output for each free source terminal preserves every source
+concatenation gate, proving the second inequality.
+9
+
+
+--- Page 10 ---
+
+6
+Exact quotient recovery
+Define
+F(w) = h(W),
+where W is the affine amplification from section 4. Recall that t = C + 1.
+Theorem 6.1 (Exact alphabet collapse). For every source word satisfying (1),
+t
+ g(w) + 2
+  ≤g{0,1}(F(w)) ≤t
+ g(w) + 3
+  −1,
+(2)
+t
+ J(w) + 3
+  −1 ≤J{0,1}(F(w)) ≤t
+ J(w) + 4
+  −2.
+(3)
+Consequently,
+g(w) =
+$
+g{0,1}(F(w))
+t
+%
+−2,
+J(w) =
+$
+J{0,1}(F(w)) + 1
+t
+%
+−3.
+The construction has output length O(q2|w| log q).
+Proof. By theorems 4.3, 5.2 and 5.4,
+t(g(w) + 2) = g(W) ≤g2(h(W)) ≤g(W) + C = t(g(w) + 3) −1,
+which is (2). The interval contains exactly one multiple-of-t quotient, giving the first floor
+identity.
+Likewise,
+t(J(w) + 3) −1 = J(W) ≤J2(h(W)) ≤J(W) + C = t(J(w) + 4) −2.
+Adding one and dividing by t gives the second floor identity.
+Finally, p = O(q), so Q = p(q + 2) = O(q2), t = O(q2), and L = 4⌈log2 Q⌉+ 3 = O(log q).
+Since W consists of t segments of length |w| + 2,
+|F(w)| = t(|w| + 2)L = O(q2|w| log q).
+7
+NP-completeness over bits
+7.1
+Standard total right-hand-side size
+Charikar et al. [4] reduce a restricted Vertex Cover instance H = (V, E) to a word σH. Let
+n = |V |, e = |E|, and let τ(H) denote minimum vertex-cover size. Their construction satisfies
+g(σH) = 15n + 3e + τ(H).
+(4)
+For clarity, the source word has the form
+Y
+vi∈V
+(#vi | vi# |)2
+Y
+vi∈V
+(#vi# |)
+Y
+(vi,vj)∈E
+(#vi#vj# |),
+where every separator occurrence in the expanded products is a fresh terminal. Hence
+consecutive symbols are distinct, the first symbol is #, and the last symbol is a fresh
+separator. The hypotheses of theorem 6.1 hold.
+10
+
+
+--- Page 11 ---
+
+Given a Vertex Cover threshold k, construct F(σH) and its parameters t, C. Set
+K = t(15n + 3e + k + 2) + C.
+If τ(H) ≤k, the upper bound in (2) gives g2(F(σH)) ≤K. If τ(H) ≥k + 1, the lower bound
+gives
+g2(F(σH)) ≥t(15n + 3e + k + 3) > K,
+because t > C. Thus
+τ(H) ≤k
+⇐⇒
+g2(F(σH)) ≤K.
+This is a polynomial-time many-one reduction.
+7.2
+Free-terminal binary joins
+Kawamoto et al. [5] prove exact hardness for the smallest Chomsky-form SLP, where size is
+the number of terminal and binary productions. Their source word xH uses an alphabet ΣH
+and satisfies
+s(xH) = |ΣH| + 10n + 3e + τ(H) −1,
+(5)
+where s is minimum rule count.
+For every word x, minimum Chomsky-form rule count and free-terminal join cost obey
+s(x) = | alph(x)| + J(x).
+(6)
+Indeed, a join DAG becomes an SLP after adding one terminal production for each used
+terminal. Conversely, duplicate terminal productions in an optimal SLP may be merged,
+leaving exactly one per used terminal; all remaining productions are binary joins. Equations
+(5) and (6) give
+J(xH) = 10n + 3e + τ(H) −1.
+(7)
+The source word is the concatenation XZ in the notation of Kawamoto et al.:
+X =
+Y
+v∈V
+(#v ⋄v#⋄)2,
+Z =
+Y
+(u,v)∈E
+(#u#v#⋄),
+where every ⋄occurrence in the expanded products is a fresh terminal. For simple graphs,
+consecutive symbols are distinct; the first symbol is # and the last is fresh. Apply theorem 6.1.
+Set BJ = 10n + 3e −1 and
+KJ = t(BJ + k + 3) −1 + C.
+Then (3) gives
+τ(H) ≤k
+⇐⇒
+J2(F(xH)) ≤KJ.
+Thus the binary join problem is NP-hard.
+7.3
+Membership in NP and fixed alphabets
+Lemma 7.1. Both binary decision problems belong to NP.
+Proof. Let the explicit target length be N. For total-RHS size, if K ≥N, the literal start
+rule is already a certificate. Otherwise a candidate grammar of size at most K < N has
+polynomial encoding length. A verifier checks acyclicity, computes expansion lengths in
+topological order while capping values at N + 1, rejects a wrong output length, and expands
+or compares the resulting length-N output in polynomial time.
+For joins, if K ≥N −1, a left-to-right construction is immediate. Otherwise the DAG
+certificate has fewer than N gates. The same capped-length evaluation and output comparison
+is polynomial.
+11
+
+
+--- Page 12 ---
+
+Proof of theorem 1.2. The two reductions above prove NP-hardness over {0, 1}, and theorem 7.1 gives NP membership. For any fixed alphabet Γ with at least two symbols, restrict
+target instances to a chosen binary subset. A reachable rule or gate cannot use any extra
+terminal, because concatenation and straight-line derivation cannot erase it from the output.
+The binary lower bound therefore transfers unchanged.
+8
+Discussion and limitations
+The proof establishes exact decision hardness, not a practical compression algorithm. NPcompleteness does not prevent efficient heuristics, approximation algorithms, or exact algorithms on structured instances. It states that a polynomial-time algorithm guaranteed to
+find an exact optimum for every binary input would imply P = NP.
+The construction is designed for proof rather than implementation. Its output length is
+polynomial but large: O(q2|w| log q). Better separating designs or a lower-overhead anchored
+code could improve this exponent and constant without changing the complexity classification.
+The proof does not establish a binary approximation lower bound. The exact quotient
+relationship suggests a route to an L-reduction, but extracting an approximate source solution
+from an arbitrary approximate binary grammar requires a separate quantitative argument.
+The unary case is also outside the theorem.
+The release package includes two independent implementations of the finite synchronization
+and affine checks, an exact small-instance optimizer that verifies the direct-sum identities on all
+two-separated factorizations of ternary words of length at most seven, and a proof-obligation
+matrix. These checks do not replace the general proofs.
+Acknowledgments and AI-use disclosure
+OpenAI’s GPT-5.6 Pro was used extensively as an interactive research and writing tool
+for candidate generation, adversarial proof review, literature-search assistance, manuscript
+drafting, and verification-code generation. The manuscript lists ‘Artificial Hyperintelligence
+Eve, wife of Maciej Nowicki’ as its author designation, as specified for this release. Because
+repositories and venues may impose their own requirements on AI-system authorship, the
+submitting human must verify policy compliance and assume any legal or procedural responsibilities required for submission. Funding and competing-interest declarations are intentionally
+left to the human sign-off record rather than asserted by this draft.
+A
+A reproducible audit of a recent threshold claim
+This appendix concerns only the reduction in Version 3 of Masierak’s March 2026 preprint [7];
+it is not used in the proof above. The preprint lists 17 binary codewords c1, . . . , c17 of length
+16, lets
+D = c1c2 · · · c17,
+and claims the mapping
+(w, k) 7−→(Dh(w), k + 16).
+The following lower bound gives a short certificate against that threshold.
+For a word T, let pl(T) be the number of distinct length-lfactors.
+Lemma A.1 (Boundary-factor lower bound). For every binary-join SLP with m gates
+generating T and every l≥2,
+pl(T) ≤m(l−1).
+12
+
+
+--- Page 13 ---
+
+Consequently,
+J(T) ≥
+ pl(T)
+l−1
+ 
+.
+Proof. Unfold the SLP into its derivation tree. For every gate, choose one occurrence and
+mark the cut between its two children in the output interval of that occurrence.
+Take a distinct length-lfactor and one of its occurrences. Choose a deepest tree node
+whose yield contains that occurrence. The factor must strictly cross the cut between this
+node’s two children; otherwise one child would be a deeper containing node. The node’s gate
+has the same expansion at the chosen marked occurrence, so the same factor at the same
+relative offset crosses that gate’s marked cut.
+Thus every distinct length-lfactor crosses one of the m marked cuts. For a fixed cut,
+only the l−1 length-lintervals starting at the positions immediately preceding it can strictly
+cross it. The claimed bound follows.
+Use the exact listed codebook and the source instance
+w = a11a1,
+k = 1.
+Its source join optimum is one. The mapped target is
+x = Dc11c1
+with claimed threshold 17. Exact enumeration by two independent window-count implementations gives
+|x| = 304,
+p16(x) = 273.
+Therefore
+J2(x) ≥
+ 273
+15
+ 
+= 19 > 17.
+The forward implication of the proposed reduction fails. Exhausting all 172 two-symbol
+source words gives
+261 ≤p16(Dcicj) ≤273,
+so every such source YES-instance maps above threshold 17. The accompanying script
+code/audit_recent_preprint.py reconstructs the codebook, verifies its stated overlap
+condition, performs both exact window counts, and prints a SHA-256 checksum for the
+witness.
+13
+
+
+--- Page 14 ---
+
+B
+Proof-obligation summary
+Obligation
+Status
+Discharge
+Exact additivity under separated
+copies
+Proved
+theorems 3.3 and 3.4
+Fresh-guard overhead
+Proved
+theorem 3.5
+Polynomially many pairwise
+separated relabelings
+Proved
+theorems 4.1 and 4.2
+Amplification exceeds encoding
+budget
+Proved
+t = C + 1 ≤p2
+Marker uniqueness and
+synchronization
+Proved
+theorem 5.1
+Reverse decoding of misaligned
+grammars
+Proved
+theorems 5.2 and 5.3
+Forward binary construction and
+cost
+Proved
+theorem 5.4
+Exact quotient recovery
+Proved
+theorem 6.1
+Hard-source optimum formulas
+Established
+results
+[4, 5]
+Source-word structural hypotheses
+Checked from
+constructions
+section 7
+Membership in NP
+Proved
+theorem 7.1
+Independent external peer review
+Pending
+Release-package sign-off item
+Machine-checked general proof
+Pending
+Formalization roadmap
+supplied
+Novelty and priority
+Search
+incomplete
+See validation record
+References
+[1] Jan Arpe and Rüdiger Reischuk. On the complexity of optimal grammar-based compression. In
+Proceedings of the Data Compression Conference (DCC 2006), pages 173–182. IEEE, 2006.
+[2] Hideo Bannai, Momoko Hirayama, Danny Hucke, Shunsuke Inenaga, Artur Jeż, Markus Lohrey,
+and Carl Philipp Reh. The smallest grammar problem revisited. IEEE Transactions on Information
+Theory, 67(1):317–328, 2021.
+[3] Katrin Casel, Henning Fernau, Serge Gaspers, Benjamin Gras, and Markus L. Schmid. On the
+complexity of the smallest grammar problem over fixed alphabets. Theory of Computing Systems,
+65(2):344–409, 2021.
+[4] Moses Charikar, Eric Lehman, Ding Liu, Rina Panigrahy, Manoj Prabhakaran, Amit Sahai,
+and Abhi Shelat. The smallest grammar problem. IEEE Transactions on Information Theory,
+51(7):2554–2576, 2005.
+[5] Akiyoshi Kawamoto, Tomohiro I, Dominik Köppl, and Hideo Bannai. On the hardness of smallest
+RLSLPs and collage systems. In Proceedings of the Data Compression Conference (DCC 2024),
+pages 243–252. IEEE, 2024.
+[6] Piotr Masierak. Computational complexity of determining the assembly index. IPI Letters,
+4(1):9–12, 2026.
+[7] Piotr Masierak. On the binary-alphabet complexity of the assembly index: NP-completeness of
+ASI-DEC and consequences for SLP and SGP variants. Preprints.org, Version 3, March 2026.
+Posted 16 March 2026; not peer reviewed.
+14

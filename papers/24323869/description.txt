@@ -1,0 +1,83 @@
+Xyquora asks when a single finite label can replace a continuous latent vector while preserving the responses that vector is used to generate. The encoder observes the source once and selects a label at random. The decoder receives that label and draws a response from its associated public probability law using independent randomness. A dictionary of \(M\) such laws requires \(\lceil\log_2 M\rceil\) retained bits and is shared across all sources.
+
+The representation is judged by worst-source total variation (TV) of the full conditional output law. An error bound of \(\epsilon\) limits the change in probability of any measurable output event to \(\epsilon\). That bound carries through any fixed, source-independent stochastic decoder or readout. The resulting criterion for replacing a continuous latent is whether the finite representation preserves the probability law the model needs.
+
+The Gaussian noise-floor transition
+
+For Gaussian responses with means in a bounded, full-dimensional box in fixed dimension \(d\), let \(\sigma^2\) be the target variance and \(\tau^2\) the independent Gaussian variance that every decoder must add. Each label may generate an arbitrary joint distribution of centers, and the encoder may choose labels stochastically. The theorems determine three regimes.
+
+Decoder noise
+
+Optimal behavior
+
+A fixed variance gap, \(\tau<\sigma\)
+
+The label count is asymptotic to \(\frac{2^d}{d!}(L/\log L)^d\), where \(L=\log(1/\epsilon)\).
+
+Full target noise, \(\tau=\sigma\)
+
+The label count grows as \(\Theta(\epsilon^{-d/2})\), even with arbitrary random centers and stochastic encoding.
+
+Excess noise, \(\tau>\sigma\)
+
+As the dictionary grows, the optimal error converges to the positive TV distance between the two centered Gaussians with the target and decoder covariances.
+
+The work also determines what happens as the variance gap closes. If the gap in coordinate \(i\) scales as \(\epsilon^{\alpha_i+o(1)}\), the exact inverse-error exponent on a box is \(\frac12\sum_i\min(1,\alpha_i)\). For arbitrary compact sets of means, an anisotropic covering law identifies the relevant scales. At full target noise, the label count has the order of the covering number at scale \(\sqrt{\epsilon}\).
+
+Certified fidelity on a learned decoder
+
+The digit experiment freezes a two-dimensional autoencoder and adds Gaussian noise of standard deviation 0.2 to its latent coordinates. The decoder is injective, so the TV measured in latent space equals the TV of the complete real-valued 64-pixel output. The model uses 1,437 training images and 360 held-out digits.
+
+The 10-bit quartic dictionary certifies uniform TV below \(2.625\times10^{-9}\) for every input to the frozen encoder. At the same 1,024-label budget, a separate Fourier calculation proves at least 3.49-fold lower mean TV and 25.12-fold lower worst-image TV against the specified tuned Gauss–Hermite comparator on the 360 held-out digits. A class-wide lower bound over all 1,797 original digits, including training inputs, establishes over 35,616-fold lower mean TV and 226,837-fold lower worst-image TV against every equal-size stochastic dictionary that adds the full target noise. On a continuous four-image patch, the certified worst-source separation exceeds 1.44 million-fold.
+
+Initial payload
+
+Xyquora mean TV
+
+Matched comparator mean TV
+
+Measured mean reduction
+
+6 bits
+
+\(0.05999\)
+
+\(0.08042\), variance-adjusted dual quantization
+
+1.34×
+
+8 bits
+
+\(4.682\times10^{-4}\)
+
+\(1.508\times10^{-3}\), tuned Gauss–Hermite
+
+3.22×
+
+10 bits
+
+\(3.5753\times10^{-10}\)
+
+\(1.0504\times10^{-8}\), tuned Gauss–Hermite
+
+29.38×
+
+12 bits
+
+\(4.3185\times10^{-26}\)
+
+\(3.4469\times10^{-23}\), high-precision retuned Gauss–Hermite
+
+798.16×
+
+At ten bits, Xyquora wins on 187 of 360 individual digits. At twelve bits, Gauss–Hermite retains the smaller median. A separate twelve-bit certificate proves a greater than 4.19-fold worst-case advantage against the specified Hermite bank over the full standardized latent square.
+
+Geometry, adaptive observations, and digital implementation
+
+The mathematical companions show that source sets with the same intrinsic dimension can require different numbers of labels. A degree-\(q\) polynomial graph over an interval requires asymptotically \(2qL/\log L\) labels. For monomial embeddings, the leading constant is determined by the lattice-normalized volume of an exponent polytope. On an explicit fourth-degree curve, seven randomized bits achieve TV below \(1.5910\times10^{-15}\). Every deterministic source encoder requires at least 43 bits at tolerance \(1.6\times10^{-15}\).
+
+A separate theorem shows how one represented Gaussian observation can drive a complete adaptive linear measurement transcript, including query choices, responses, and stopping, under a pathwise matrix information budget. An integer-only companion establishes an exact digital optimum. Ten initial bits are necessary and sufficient at TV tolerance \(10^{-35}\) for simulating the Gaussian response of any rational mean in \([-64,64]\), with both outputs quantized to the same grid with 128 fractional bits.
+
+The release includes the 41-page monograph, proofs, frozen model, decoder dictionaries, numerical evaluations, and executable certificate checks. The stated payloads count the retained source-specific label. Public tables, computation, and private randomness are separate resources.
+
+Research credit: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.

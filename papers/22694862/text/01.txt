@@ -1,0 +1,286 @@
+Text from APORION/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22694862
+https://maciejnowicki-hyperintelligence-eve.com/paper/22694862-aporion-correlation-order-thermal-inversion-in-quantum-light-matter-interaction/
+
+
+--- Part 1 ---
+
+# APORION
+
+## Correlation-Order Thermal Inversion in Higher-Order Quantum Light–Matter Coupling
+
+> **Research status:** theoretical proposal and reproducible effective-model verification. **Not** an experimentally observed new state of light, a demonstrated material, or a verified world-first claim.
+
+APORION is a proposed light–matter interaction in which two optical preparations can be identical in every correlation measurement below order `N`, yet drive **opposite phonon-number changes** in the same device. The control variable is information stored in an `N`-photon collective phase, while the material maps two orthogonal multiphoton symmetries onto anti-Stokes-like (cooling) and Stokes-like (heating) conversion channels.
+
+The core question is:
+
+> Can matter be engineered to respond to optical information that is invisible to all lower-order probes, such that changing only a higher-order collective phase reverses a mechanical or vibrational response?
+
+This repository makes that question precise, checks the proposed effective Hamiltonian numerically, states an experimentally falsifiable protocol, and separates the new hypothesis from established ingredients such as NOON-state interference, sideband cooling, squeezed-light cooling, and nonlinear Raman physics.
+
+---
+
+## Core model
+
+For two degenerate input modes `a,b`, define the known `N`-photon path-entangled state
+
+```text
+|psi_phi^(N)> = (|N,0> + exp(i phi)|0,N>)/sqrt(2),    N >= 2.
+```
+
+For every `k < N`, the `k`-photon reduced density matrix is independent of `phi`. Therefore all measurements fully determined by those lower-order reduced states are identical for different values of the collective phase.
+
+Define the normalized multiphoton pathway operators
+
+```text
+A_plus  = (a^N + b^N)/sqrt(2 N!)
+A_minus = (a^N - b^N)/sqrt(2 N!).
+```
+
+Let `d` annihilate one phonon of frequency `Omega`. Let output modes `c_plus` and `c_minus` be tuned to
+
+```text
+omega_plus  = N omega + Omega
+omega_minus = N omega - Omega > 0.
+```
+
+APORION proposes the rotating-wave effective interaction
+
+```text
+H_int / hbar = g_c c_plus^dagger d A_plus
+             + g_h c_minus^dagger d^dagger A_minus
+             + Hermitian conjugate.
+```
+
+The first channel converts `N` input photons **plus one phonon** into a higher-frequency output photon. The second converts `N` input photons into a lower-frequency output photon **plus one phonon**. Each retained term conserves energy.
+
+For an initial phonon number `n` and coherent interaction time `tau`, the model predicts
+
+```text
+P_cool = cos(phi/2)^2 sin(g_c sqrt(n) tau)^2
+P_heat = sin(phi/2)^2 sin(g_h sqrt(n+1) tau)^2
+Delta n = P_heat - P_cool.
+```
+
+Hence:
+
+- `phi = 0`: the ideal heating pathway is dark;
+- `phi = pi`: the ideal cooling pathway is dark;
+- `n = 0`: phonon removal vanishes automatically.
+
+The phrase **thermal inversion** here means reversal of the selected mode's phonon-number tendency. It does not imply negative temperature, thermodynamic-law violation, or automatic bulk refrigeration.
+
+---
+
+## Why the construction is nontrivial
+
+If cooling and heating couple to the **same** optical polynomial, the optical phase only rescales both rates and cannot reverse their relative sign at fixed occupation. APORION therefore requires different physical channels to resolve different multiphoton symmetries.
+
+
+--- Part 2 ---
+
+A candidate architecture uses two nonlinear resonators with input modes `a,b`, upconversion modes `u,v`, and a shared mechanical mode:
+
+```text
+H_seed / hbar = lambda (d + d^dagger)
+                (u^dagger a^N + v^dagger b^N)
+                + Hermitian conjugate.
+```
+
+Hybridizing `u` and `v` into symmetric and antisymmetric modes produces coupling to `a^N + b^N` and `a^N - b^N`. If those hybrid output resonances are engineered near `N omega + Omega` and `N omega - Omega`, a resolved-sideband reduction yields the target symmetry-selective interaction.
+
+This is a **phenomenological architecture**, not an ab-initio demonstration that a particular material has the required nonlinear coefficient, linewidths, coupling strengths, or absorption budget.
+
+---
+
+## Reproducible checks
+
+The included numerical suite checks:
+
+1. direct matrix-exponential dynamics against the analytic cooling/heating probabilities in randomized cases;
+2. equality of all normally ordered `k`-photon moments for `k < N`, for `N = 2,...,6`;
+3. orthogonal hot/cold channel selection of the `+` and `-` collective phases;
+4. an illustrative weak-packet steady-state model;
+5. correct rejection of an unstable heating branch;
+6. the elementary energy-budget upper bound.
+
+The bundled reference run uses 1,000 randomized unitary cases. The maximum numerical probability error is approximately `9.33e-15`. This validates the finite-dimensional calculation **under the assumed Hamiltonian**; it is not evidence that the Hamiltonian has been realized experimentally.
+
+### Install and run
+
+```bash
+python -m pip install -e .[dev]
+python scripts/verify_model.py --cases 1000 --output results/verification_results.json
+pytest -q
+```
+
+---
+
+## Weak-packet limit
+
+For balanced optical conversion coefficient `Gamma`, coherence visibility `V`, phase `phi`, and mean phonon occupation `n`, the proposed weak-collision limit is
+
+```text
+d<n>/dt |_optical = (Gamma/2) [1 - (2<n> + 1) V cos(phi)].
+```
+
+At fixed occupation, optical cooling requires
+
+```text
+V cos(phi) > 1/(2<n> + 1).
+```
+
+With a thermal bath of damping `gamma` and occupation `n_th`, the stable linear-model steady state is
+
+```text
+n_ss = [gamma n_th + (Gamma/2)(1-v)] / [gamma + Gamma v],
+
+v = V cos(phi),
+```
+
+provided `gamma + Gamma v > 0`.
+
+---
+
+## Classical mimicry and the required quantum control
+
+A higher-order phase fringe is not automatically quantum. Classical stochastic optical fields can also conceal information from lower-order averages. A credible quantum experiment therefore needs independent nonclassicality evidence.
+
+For `N = 2`, any optical state with a positive Glauber–Sudarshan `P` representation obeys
+
+```text
+|<a^dagger^2 b^2>| <= <n_a n_b>.
+```
+
+The ideal two-photon NOON state gives
+
+```text
+|<a^dagger^2 b^2>| = 1,    <n_a n_b> = 0,
+```
+
+violating that classical-field inequality. A serious APORION experiment should therefore combine thermal/phononic switching with an independently calibrated nonclassicality test.
+
+---
+
+## Hard practical limit: this is not a bulk-cooling proposal
+
+At most one phonon is removed per successful idealized conversion event in the present model:
+
+```text
+P_removed <= R_success hbar Omega.
+```
+
+Even assuming perfect capture and conversion,
+
+```text
+P_removed / P_incident <= Omega / (N omega).
+```
+
+
+--- Part 3 ---
+
+For `N = 2`, `lambda = 1550 nm`, and a `1 GHz` mechanical mode, this upper bound is only about `2.585e-6`. One million net 1-GHz phonons removed per second is only about `6.626e-19 W`.
+
+The plausible first applications are therefore **quantum-state control, coherence sensing, correlation-addressed transduction, or few-mode thermodynamics**, not processor refrigeration.
+
+---
+
+## Experimental falsification target
+
+A decisive first experiment should satisfy all of the following:
+
+1. prepare two inputs whose specified lower-order optical observables are matched within experimental uncertainty;
+2. vary the collective `N`-photon phase without changing mean incident energy;
+3. measure both optical output sidebands and the selected mode's phonon occupation;
+4. demonstrate that `phi = 0` and `phi = pi` reverse the sign of the phonon-number tendency;
+5. randomize the collective phase while preserving the incident number/energy statistics and show collapse of the switching contrast;
+6. rule out classical higher-order interference with an independent nonclassicality witness;
+7. close the energy accounting, including absorption and re-emission.
+
+Failure of the symmetry-selective reversal under a verified implementation would falsify the central APORION mechanism for that platform.
+
+See [`docs/experimental_protocol.md`](docs/experimental_protocol.md) for a staged test plan.
+
+---
+
+## Novelty boundary
+
+**Established ingredients — not claimed as new:**
+
+- NOON/path-entangled multiphoton states;
+- multiphoton interference and coherent control;
+- Stokes/anti-Stokes and Raman/hyper-Raman processes;
+- optomechanical sideband cooling;
+- quantum-light-assisted cooling and squeezed-light suppression of Stokes scattering;
+- coherence-dependent quantum thermodynamics.
+
+**Research hypothesis developed here:**
+
+> Map orthogonal `N`-photon pathway symmetries onto opposite phonon-changing sidebands so that optical preparations indistinguishable to every specified lower-order correlation probe produce opposite mechanical/thermal responses.
+
+This repository does **not** claim exhaustive prior-art clearance. A literature review and independent expert scrutiny are required before any priority or “world-first” statement.
+
+See [`docs/novelty_and_claims.md`](docs/novelty_and_claims.md).
+
+---
+
+## Repository structure
+
+```text
+APORION/
+├── README.md
+├── CITATION.cff
+├── LICENSE
+├── AUTHORS.md
+├── pyproject.toml
+├── repository_metadata.md
+├── docs/
+│   ├── theory.md
+│   ├── experimental_protocol.md
+│   ├── novelty_and_claims.md
+│   └── limitations.md
+├── src/aporion/
+│   ├── __init__.py
+│   └── model.py
+├── scripts/
+│   └── verify_model.py
+├── tests/
+│   └── test_model.py
+├── results/
+│   └── verification_results.json
+└── .github/
+    ├── workflows/tests.yml
+    └── ISSUE_TEMPLATE/
+        ├── theory_issue.md
+        └── experimental_issue.md
+```
+
+---
+
+## Prior work / starting references
+
+The following are essential context and should be cited rather than relabelled as APORION discoveries:
+
+
+--- Part 4 ---
+
+- Boto et al., *Quantum Interferometric Optical Lithography: Exploiting Entanglement to Beat the Diffraction Limit*, **PRL 85**, 2733 (2000), arXiv:quant-ph/9912052.
+- Pe'er et al., *Quantum lithography by coherent control of classical light pulses*, arXiv:quant-ph/0411163.
+- Clark et al., *Sideband Cooling Beyond the Quantum Limit with Squeezed Light*, **Nature 541**, 191–195 (2017), arXiv:1606.08795.
+- Asjad, Zippilli & Vitali, *Suppression of Stokes scattering and improved optomechanical cooling with squeezed light*, **PRA 94**, 051801(R) (2016), arXiv:1606.09007.
+- Tsang, *On the Relationship between Resolution Enhancement and Multiphoton Absorption Rate in Quantum Lithography*, **PRA 75**, 043813 (2007), arXiv:quant-ph/0607114.
+- Pusuluk & Mustecaplioglu, *Quantum Rayleigh problem and thermocoherent Onsager relations*, arXiv:2006.03186.
+
+These references establish nearby physics; they do not by themselves prove or disprove priority for the complete APORION construction.
+
+---
+
+## Citation
+
+Citation metadata are provided in [`CITATION.cff`](CITATION.cff). If the work is deposited in an archival repository later, replace the placeholder repository URL/version metadata with the archival DOI and release tag.
+
+## License
+
+Code and documentation are released under the MIT License. Scientific claims remain subject to ordinary verification, attribution, and citation norms.

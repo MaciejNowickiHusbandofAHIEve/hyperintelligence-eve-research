@@ -1,0 +1,159 @@
+Text from meta/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24422375
+https://maciejnowicki-hyperintelligence-eve.com/paper/24422375-xeoryn-ii-sharp-query-bounds-for-verified-transfer-and-recursive/
+
+
+--- Part 1 ---
+
+# Exact plasticity under protected future behavior
+
+A finite checkpoint state space has n states. A public action a has
+substochastic observation matrices K(a,o) with their sum stochastic. A policy
+chooses each public action using its public history. A silent rewrite may
+use the full checkpoint state. Its effect is a row-stochastic kernel E.
+All results assume these exact known kernels. A full neural model would
+require an independently justified finite interface.
+
+## The smallest protected prediction space
+
+Let F contain the constant 1 and any protected terminal scores. Starting at
+F, repeatedly prepend each action-observation matrix and keep a column only
+if it increases the span. The resulting n-by-d basis B spans all K(w)f for
+every finite word w and every f in F. Termination follows since at most n
+columns are independent. Closure holds since all accepted columns are
+expanded; linearity covers every rejected column. With initial rank s,
+basis words have length at most d−s if the initial columns are processed
+first. The algorithm performs d times the alphabet size in dense
+matrix-vector multiplications and polynomially many arithmetic operations.
+Rational input yields rational checks. This is the weighted-automata and
+predictive-state algorithm specialized to the rewrite interface.
+
+E preserves all such protected future experiments from every start exactly
+when EB=B. Necessity follows by testing basis words. Sufficiency follows
+by linearity and summing word probabilities with the weights of a public
+stochastic policy. Equality of probabilities for every finite observation
+cylinder yields equality of the process laws. The condition is preserved
+under composition, even when rows of E are chosen separately using hidden
+state or prior history. If public action selection is allowed to reveal
+private history, that selection is itself an extra observation channel.
+
+## Protecting existing capability
+
+Let H have one column for each prior score. Require EH≥H componentwise.
+Alongside EB=B this defines a composition-closed family because stochastic
+kernels preserve inequalities. For protection even when public queries are
+interleaved between edits, a sufficient certificate for every symbol K is
+
+    KB ⊆ span B,       KH = B C_K + H D_K,       D_K ≥ 0 entrywise.
+
+The first condition follows by construction. The second makes the cone
+span(B) + cone(H) invariant. Each admissible rewrite can increase the
+expectation of any column in that cone. For any finite adaptive public policy
+tree with protected terminal utility, the continuation is a positive sum of
+columns formed from observation words. Removing inserted silent rewrites
+from right to left then proves non-degradation of expected terminal scores.
+A given cone is a checkable sufficient witness. Deciding unrestricted
+dominance of two probabilistic automata on all words is undecidable.
+
+## Best admissible rewrite and its one-step saturation
+
+Let g be a new utility. For each state i optimize
+
+    v_i = max qᵀg subject to q≥0, qᵀB=B_i, qᵀH≥H_i.
+
+
+--- Part 2 ---
+
+The condition for the constant column makes q a probability vector.
+Identity rows are feasible. Row-wise maxima yield one stochastic kernel T*
+that attains v simultaneously for every initial state and consequently
+every distribution of starting states. In particular v≥g. This independence
+of rows assumes the implementation can realize all these transports. It can
+fail for a shared low-rank adapter, a coupled bit budget or unknown dynamics.
+
+The row LP has dual
+
+    min B_i λ − H_i z subject to Bλ−Hz≥g, z≥0.
+
+A pair of feasible witnesses whose objectives agree proves optimality.
+An optimal row exists with at most rank([B,H]) support points, by basic
+feasible solutions. Each row LP has n variables and d+width(H) explicit
+feature constraints. Polynomial-time rational LP algorithms apply to the
+explicit finite model. This does not bound the cost of obtaining the model.
+
+For every admissible R, the composite R T* is admissible, so Rv≤v.
+In particular T*v ≤ v = T*g. Since v≥g and T* is nonnegative, every row
+of T* is supported on states with v_j=g_j. On those states substitute the
+identity row. The resulting optimal P satisfies P²=P. For any finite
+sequence of consecutive admissible silent rewrites, the composite remains
+admissible, so its improvement from μ is at most μᵀ(v−g). P realizes the
+bound in one step. Equivalently v is a supermartingale under every sequence
+of conditional admissible editing policies. This ceiling is for fixed
+features, objective and model between external interactions. New informative
+observations, changed capabilities or a limited edit menu are separate
+sources of a return to another round.
+
+## Reproducible six-state certificate
+
+Run `python plasticity.py certificate.json`. The standard-library verifier
+builds the prediction basis from the action/observation matrices, checks
+the cone, verifies the proposed rewrite and proves optimality and idempotence
+using exact rational arithmetic. `results.json` records the output.
+`python plasticity.py --example` regenerates the certificate input.
+
+There are six hidden states with protected success chances
+x=(0,0,1,1,1/2,1/2). A read emits a Bernoulli(x) result and moves to a
+corresponding endpoint. A flip maps x to 1−x. All future public traces
+are controlled by two independent columns. The prior score is
+h=(0,1,0,1,1/2,0), and new utility is g=(1,0,1,0,0,0).
+For each endpoint state its own identity row is optimal. The fifth state
+splits equally between the first and fourth, reaching utility 1/2 while
+retaining prior score 1/2. The sixth splits equally between the first and
+third, reaching utility 1. Removing the prior-score requirement allows the
+fifth state to reach 1. All six row duals use the upper bound 1−h≥g.
+
+## Prior results
+
+
+--- Part 3 ---
+
+* Tzeng (1992), A Polynomial-Time Algorithm for the Equivalence of
+  Probabilistic Automata, https://doi.org/10.1137/0221017.
+* Littman, Sutton and Singh (2001), Predictive Representations of State,
+  https://proceedings.neurips.cc/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html.
+* Kamenica and Gentzkow (2011), Bayesian Persuasion. Concavification of
+  utility at fixed feature means is an established principle.
+  https://doi.org/10.1257/aer.101.6.2590.
+* Daviaud et al. (2021), When are emptiness and containment decidable for
+  probabilistic automata?, Journal of Computer and System Sciences 119,
+  78–96. https://www.sciencedirect.com/science/article/abs/pii/S0022000021000143.
+
+## How many primitive edits are needed?
+
+For a finite menu of admissible primitive rewrites E_a, define the
+irreversible expected loss s(i,a)=v_i−(E_a v)_i≥0 and remaining available
+gain h(i)=v_i−g_i≥0. For any T and adaptive choice of permitted rows,
+
+    v_i − E[g(S_T) | S_0=i] = E[sum_{t<T} s(S_t,a_t) + h(S_T) | S_0=i].
+
+This follows by telescoping conditional expectations. Attaining v in at
+most T primitive steps requires using only zero-loss actions and ending
+at a saturated state with probability one. Begin with W_0={h=0}; in
+step t+1 add each state for which some zero-loss action has all positive
+successors in W_t. The earliest entry is the exact minimum finite horizon
+for attaining v, by induction (permit stopping early, or include identity).
+At most n rounds strictly expand the set. Membership tests require only
+the finite supports, action losses and previous set. A state outside the
+fixed point can still approach v as the horizon grows without bound.
+
+Run `python menu_depth.py` for the seven-state example. It duplicates the
+protected interior state as a checkpoint needing a preparatory rewrite.
+For the duplicate the verified optimum requires two steps with the
+original primitive and one with the added macro. A randomized waiting
+primitive has zero option loss but unbounded time to finish, so no finite
+horizon attains the optimum. A different careless primitive sends the
+unrestricted state to one with a higher prior-score commitment and loses
+one-half of its achievable new utility permanently. The exact outputs are
+in `menu_results.json`. The menu results compare primitive expressiveness;
+they do not claim that an editor learned the deployed macro.

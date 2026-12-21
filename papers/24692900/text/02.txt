@@ -1,0 +1,269 @@
+Text from Aeonixi_Compact.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24692900
+https://maciejnowicki-hyperintelligence-eve.com/paper/24692900-aeonixi-permutation-invariant-bures-wasserstein-geometry-of-unlabeled-positive-semidef/
+
+
+--- Part 1 ---
+
+# Aëonixi 1.0 — compact complete mathematical specification
+
+Date: 2026-11-30. Research attribution, as requested: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+Companion to `Aeonixi_Manuscript.pdf`. Compression removes exposition/repetition, not theorem hypotheses, algorithms, constants, proof mechanisms, limitations, or verification results. No priority/epochal claim is made.
+
+## 0. Model and result map
+
+Input: rational `X:N×d`, `Y:M×m`; allowed edges `E⊆[N]×[M]`; edge weights `a_e>0`, penalties `b_e≥0`; `1≤k≤min(N,M)`; rational `0<eps≤1`. A feasible `P⊆E` has exactly k distinct source/target indices. Define
+
+`F(P,W)=Σ_(i,j)∈P[a_ij ||x_iW-y_j||²+b_ij]`, `F*=min_(P,W)F(P,W)=D²`, `p=rank X`, `t=rank Y`, `s=N+M-k`.
+
+Finite feasible matchings plus attained weighted least squares (LS) give an attained rational optimum. Empty feasible family is reported. Original GSLR: all edges, a=1,b=0; complete MSLR: additionally N=M=k=n. Affine: append an all-one column to X before computing p.
+
+All approximation guarantees below are **squared objective** `Fhat≤(1+eps)F*`; therefore root objective ratio is `≤sqrt(1+eps)≤1+eps`. Arithmetic bounds have polynomial bit overhead and polynomial ambient-dimension preprocessing.
+
+|Regime|Guarantee/cost|
+|---|---|
+|Fixed p,t; weighted/masked/penalized partial matching|Deterministic rational FPTAS: `O_(p,t)(|E|^p(1+log k)^p eps^(-pt/2)s³)`; `|E|≤NM`|
+|Complete, unweighted, b=0|`O_(p,t)(n^(p+4)eps^(-pt/2))`; ≤n+1 response-independent source bases|
+|Fixed p,eps; arbitrary m|Deterministic PTAS: `Σ_r H_r^ceil(r/eps) s³ poly(d,m,p,1/eps)`, `H_r≤binom(N,r)(M)_r`|
+|Arbitrary m, even complete d=p=1|No FPTAS unless P=NP; proof §7|
+|General subset family with exact linear-cost oracle|Fixed-p,t FPTAS; §6|
+|Exact optimum/all ties|Rational B&B with independent proof-tree checker; tree size may be exponential|
+
+Not covered automatically: nonlinear/constrained transforms, pair-dependent matrix-valued losses, unknown k, statistical recovery/identifiability, or large-scale practical speed. NP-hardness does not prove the displayed exponents optimal.
+
+## 1. Exact ranks, metrics, and LS orthogonality
+
+Source: choose independent columns K, `A=X[:,K]∈Q^(N×p)`, col A=col X. Any prediction XW has form AV; lift V by putting its rows at K and zero elsewhere.
+
+Target: choose independent rows `H∈Q^(t×m)` spanning row Y. Rational LDL: `HHᵀ=L diag(g_l)Lᵀ`. Choose dyadic h_l with `g_l≤h_l²<4g_l`. Set
+
+`T=diag(h_l^-1)L^-1 H`, `K_T=TTᵀ=diag(g_l/h_l²)`, `(1/4)I≤K_T≤I`, `Z=YTᵀK_T^-1`, `Y=ZT`.
+
+Projection of predicted responses onto row Y decreases every edge loss. Thus an optimum is `XW=A V T`, `V:p×t`. Exact costs use `(u-z_j)K_T(u-z_j)ᵀ`, not a substituted identity metric. `||u||/2≤||uT||≤||u||`.
+
+If p=0: solve one k-matching at W=0 with costs `a_e||y_j||²+b_e`. If t=0: one matching with costs b_e and W=0 is exact.
+
+For fixed P, analytical weighted matrices `A_P=diag(sqrt a_e)X_P`, `B_P=diag(sqrt a_e)Y_P`; square roots need not be executed. An LS minimizer W_P satisfies `A_Pᵀ(B_P-A_PW_P)=0`, hence
+
+`F(P,W)=F(P,W_P)+||A_P(W-W_P)||_F²`.                                             (PY)
+
+Penalties are fixed on P. Prediction precision sqrt(eps)D is sufficient; using eps D via a triangle inequality is unnecessarily expensive.
+
+## 2. Exact k-matching oracle
+
+
+--- Part 2 ---
+
+For N' real sources, M real targets, add M-k dummy sources and N'-k dummy targets: square size N'+M-k. Real-dummy/dummy-real costs=0. Forbidden real-real and dummy-dummy costs `H=1+Σ_allowed c_e`. Nonnegative c ensures every allowed k-matching extends to assignment cost<H. Any optimal assignment using a forbidden edge proves no allowed k-matching. Otherwise it contains exactly k real-real edges. Rational Hungarian: cubic arithmetic; common-denominator scaling gives integer costs of polynomial bit length. Test initial graph feasibility once. Use all sources in all candidate calls.
+
+## 3. Volume interpolation lemma (singular bases allowed in the data)
+
+Let `S:k×r`, `SᵀS=I`, `SᵀE=0`. For nonsingular r-row bases B, let `p_B=det(S_B)²`, `H_B=S S_B^-1 E_B`. Then
+
+`Σp_B=1`, `Σp_BH_B=0`, `Σp_B||H_B||_F²≤r||E||_F²`.                         (V)
+
+Proof: normalization is Cauchy–Binet. For a residual column e and coordinate l, write `S'` for S with column l replaced by e. Cramer + mixed Cauchy–Binet:
+
+`Σ_invertible det(S_B)²(S_B^-1e_B)_l = Σ_all det(S_B)det(S'_B)=det(SᵀS')=0`.
+
+Singular original minors contribute zero to this mixed sum. For variance,
+
+`Σ_invertible det(S_B)²|(S_B^-1e_B)_l|² = Σ_invertible det(S'_B)² ≤ Σ_all det(S'_B)² = det(S'ᵀS')=||e||²`.
+
+Other columns are orthonormal and orthogonal to e. Sum coordinates/output columns; S preserves Frobenius norm. Keeping ≤ instead of = is necessary when singular bases have nonzero replaced-column minors.
+
+Consequence: on any rank-r weighted LS instance, one independent r-row interpolant has weighted **squared** prediction error≤r times full LS squared residual. Row scalings cancel from interpolation. On the global optimal matching, coarse interpolant total cost≤`F*+r R*²≤(r+1)F*`, where R*² is the weighted residual excluding penalties.
+
+## 4. Main FPTAS: full algorithm and proof
+
+Use A,Z,T from §1. Assume p,t>0 and feasible graph. Evaluate V=0 globally.
+
+**Coarse enumeration.** For each `1≤r≤min(p,k)`, enumerate r-element subsets of allowed edges with distinct endpoints and independent source rows. Sort by source to obtain B,J. Form
+
+`A_B^+=A_Bᵀ(A_BA_Bᵀ)^-1`, `C_B=A A_B^+`, `V0=A_B^+Z_J`.
+
+Optimize matching under predictions `C_B Z_J T` on **all N sources**. Source-span filtering is unnecessary. Record smallest cost U² including V=0. By (V),(PY), `D²≤U²≤(p+1)D²`. If U²=0, return exact zero. Otherwise choose dyadic Ubar with `U²≤Ubar²<4U²`, so `D≤Ubar<2sqrt(p+1)D`.
+
+**Rational fine constants.** `h=ceil(sqrt t)` by integer comparisons. Largest dyadic eta with `eta²≤2eps` obeys `eps/2<eta²≤2eps`. Rank-r spacing `delta=eta/(r h)`; `L_r=ceil(4/delta)`; scalar grid `delta{-L_r,…,L_r}`; each theta_l is t such coordinates. For anchor edge l choose dyadic g_l with `a_(b_l,j_l)≤g_l²<4a_(b_l,j_l)` and base `B_l=2Ubar/g_l`. Let Q be least nonnegative integer satisfying `4^Q≥16(p+1)k`.
+
+Enumerate q_l∈{0,…,Q}, all theta_l in the coordinate grid, and set
+
+`s_hat_l=B_l2^-q_l`, `P_l=z_(j_l)+s_hat_l theta_l`, `V=A_B^+P`.
+
+Optimize matching globally at `C_BPT` using original a,b,E. Keep best coarse/fine/zero candidate; optionally exact-LS refit selected matching. Lift VT to original d rows.
+
+
+--- Part 3 ---
+
+**Proof.** Choose optimal P*, weighted LS W* in row Y, reduced V* with `XW*=AV*T`; inlier set I*, matching pi*, rank r. Rank0 is attained at V=0. Let `alpha_i=a_(i,pi*(i))`, residual norm e_i, and `R*²=Σalpha_i e_i²≤D²`. D=0 is caught coarse: a true independent inlier basis interpolates all optimal inlier responses, and all penalties on P* vanish.
+
+For D>0,r>0 define proof-only `s_i=sqrt(e_i²+D²/(k alpha_i))`. Then `e_i≤s_i`, `Σalpha_i s_i²=R*²+D²≤2D²`. Choose B maximizing Gram determinant of normalized inlier rows A_i/s_i. Replacing row l multiplies Gram determinant by squared expansion coefficient; maximality yields
+
+`A_i=Σ_l c_il A_(b_l)`, `|c_il|≤s_i/s_(b_l)`.
+
+Thus with `P*_l=A_(b_l)V*`, any anchor correction obeys
+
+`||A_i(V-V*)T||≤s_i Σ_l ||(P_l-P*_l)T||/s_(b_l)`.                         (MV)
+
+At true anchor l, `D/sqrt(k alpha_l)≤s_(b_l)≤sqrt(2)D/sqrt(alpha_l)`. The dyadic confidence surrogate and Ubar give
+
+`B_l/[4sqrt((p+1)k)]<s_(b_l)<2B_l`.
+
+Hence some enumerated scale satisfies `s_(b_l)/2≤s_hat_l≤s_(b_l)`. Target conditioning gives `||P*_l-z_(j_l)||≤2e_(b_l)`, so `theta*_l=(P*_l-z_j)/s_hat_l` has norm≤4. Coordinate rounding error≤delta/2 gives
+
+`||(P_l-P*_l)T||≤s_hat_l sqrt(t)delta/2≤s_(b_l)eta/(2r)`.
+
+Apply (MV), square and weight:
+
+`Σalpha_i||A_i(V-V*)T||²≤(eta²/4)Σalpha_i s_i²≤eta²D²/2≤eps D²`.
+
+(PY) gives fixed-optimal-matching cost≤(1+eps)D²; the global matching oracle can only improve it. Coarse and fine witnesses may be different bases.
+
+**Cost.** ≤`binom(|E|,r)≤|E|^r` anchors (also ≤`binom(N,r)(M)_r` after endpoint/rank tests); `(Q+1)^r=O_p((1+log k)^r)` scales; `O_(p,t)(eps^(-rt/2))` corrections. Each cost matrix and cubic assignment fit in O_(p,t)(s³). Sum r≤p. No confidence/conditioning ratio enters candidate count. Unweighted tighter choice: base Ubar and `4^Q≥4(p+1)k` also works.
+
+## 5. Complete-case source-family acceleration
+
+Only for N=M=k=n, all edges, a=1,b=0. A:n×p full-column-rank; G=AᵀA. For independent p-row B:
+
+`p_B=det(A_B)²/det G`; `u_iB`=appropriate column of A_B^-1; `d_iB=u_iBᵀG u_iB` if i∈B, else0.
+
+Construct rational q_B≥0,z_i≥0 with `Σq_B=1`, `Σq_B d_iB+z_i=p`, using ≤n+1 nonzero q_B. Feasibility proof: analytical S=A G^-1/2 gives p_B=det(S_B)². Cofactors give `p_Bd_iB=det(S_(B\{i})S_(B\{i})ᵀ)`. Adding omitted nonnegative minors yields
+
+`Σ_B p_Bd_iB≤e_(p-1)(I-s_iᵀs_i)=1+(p-1)(1-||s_i||²)≤p`; Σp_B=1.
+
+For any feasible q and any residual matrix E, triangle+Cauchy–Schwarz:
+
+`Σ_Bq_B||S_B^-1E_B||_F²≤pΣ_i||E_i||²Σ_Bq_Bd_iB≤p²||E||_F²`.
+
+Some supported B therefore has `||A A_B^-1E_B||≤p||E||`.
+
+**Purification:** write constraints Mw=b,w≥0; initial w0=(p_B,z0). Basic set: any q column plus n slack columns (invertible). Nonbasic untouched positive variables U retain w_j=w0_j; Z are zero. Pick j∈U, solve `M_B v=M_j`, set basic weights `w_B+theta v`, j weight `w0_j-theta`, where `theta=min(w0_j,{-w_i/v_i:v_i<0})`. If j reaches0, discard; otherwise swap leaving zero basic i with j (v_i≠0), discard i. Every iteration removes one U, including degenerate zero-step pivots. Maintain RHS `b_U=b-Σ_(j∈U)w0_j M_j` by adding back the removed original product; recompute basic weights from current basis. ≤O_p(n^p) solves of size n+1, giving O_p(n^(p+3)); determinant/subset-sum invariants ensure polynomial bits. Do not recompute the full untouched sum naively at every step.
+
+
+--- Part 4 ---
+
+**Conditioning:** `G=L_G diag(g_l)L_Gᵀ`; dyadic h_l²∈[g_l,4g_l); `R=L_G^-T diag(h_l^-1)`, `S0=AR`, `(1/4)I≤S0ᵀS0≤I`. Target T as §1. Predictions S0 C T.
+
+Enumerate supported B and injective target tuples J, centers `C0=R^-1 A_B^-1 Z_J`. Coarse best `D²≤U²≤(1+p²)D²` by (PY). Handle U²=0. Dyadic Ubar²∈[U²,4U²), tau²≤eps<4tau², integer h0=ceil sqrt(pt), `delta=tau Ubar/[(p+1)h0]`, `L=ceil(4pUbar/delta)`. Enumerate `Delta∈(delta{-L,…,L})^(p×t)` at each center; full assignment at S0(C0+Delta)T.
+
+Good center prediction error≤pD; both outer minimum singular values≥1/2 imply parameter error≤4pD. Grid covers. Rounded prediction error≤`sqrt(pt)delta/2≤tau Ubar/[2(p+1)]<tau D`. (PY) proves factor1+eps. ≤(n+1)n^p centers and O_(p,t)(eps^-pt/2) points, cubic assignment: O_(p,t)(n^(p+4)eps^-pt/2).
+
+**Support lower bound (architecture only):** X=1_n; response-independent selected anchor rows U, |U|=q<n. Set e_i=a/sqrt n on U and `-qa/[(n-q)sqrt n]` outside. Then 1ᵀe=0, `||e||²=a²q/(n-q)`; each selected one-row interpolant prediction error²=a². Guarantee error≤C||e|| forces `q≥n/(1+C²)`. This does not lower-bound all algorithms (constant-design LS itself uses response mean).
+
+## 6. General linear-oracle transfer
+
+Ground set L items, item rational x_e,y_e,a_e>0,b_e≥0; feasible family S of subsets, every |S|≤K≥1; exact polynomial linear-cost oracle minimizes Σ_(e∈S)c_e for supplied nonnegative rational c and returns S. Feature and response ranks p,t fixed.
+
+Then `min_(S,W)Σ_(e∈S)[a_e||x_eW-y_e||²+b_e]` has a rational FPTAS with
+
+`O_(p,t)(L^p(1+log K)^p eps^-pt/2 [T_oracle(L)+L])` plus preprocessing/bit overhead.
+
+Proof/algorithm: same as §4 but enumerate independent item bases (each already has its response), use the linear oracle at every predictor, replace k by K in grid constants. Hidden scales `s_e²=e_e²+D²/(K a_e)` satisfy `Σ_(S*)a_e s_e²=R*²+|S*|D²/K≤2D²`. Volume coarse bound and max-volume covering unchanged. A sampled anchor need not be feasible or extendible; true witness lies in S*. Empty/rank0/zero optimal sets handled by W=0 or exact interpolation. Candidate count≤L^p. Exact polynomial oracle assumption is essential.
+
+Examples: matching with items=allowed edges gives sparse |E|^p; spanning trees use MST and K=|V|-1; matroid bases use weighted greedy with polynomial independence oracle. MST/matroid instances are theorem instantiations, not implemented solvers. Related low-rank nonlinear FPTAS literature [7] needs explicit comparison; no automatic first-ever claim.
+
+## 7. Arbitrary-response PTAS and matching hardness
+
+**PTAS (also allows a_e=0):** for each r≤min(p,k), enumerate every rank-r source basis B and injective allowed target tuple J; candidate `W(B,J)=X_B^+Y_J`. Let H_r be candidate count. For `v_r=ceil(r/eps)`, enumerate all ordered v_r-tuples with repetition, average their W, solve exact global weighted/masked/penalized k-matching. Also W=0.
+
+
+--- Part 5 ---
+
+Proof: on hidden optimum, weighted design A*=D_a X_I has rank r. If r=0 its loss on P* is independent of W. Otherwise volume-sampled r-bases have positive weights; `(D_B X_B)^+D_B Y_J=X_B^+Y_J` since X_B full row rank. Choose basis T_X for row A*, A*=C T_X; minimum-norm W*=T_X^+V*. Basis interpolants correspond to C-basis interpolation. Lemma(V) gives weighted prediction error H with mean0 and E||H||²≤rR*². Independent average has variance≤rR*²/v_r≤eps R*². Some enumerated tuple achieves this; (PY)+fixed nonnegative penalties gives cost≤F*+eps R*²≤(1+eps)F*. Matching improves it. Zero handled exactly. Runtime as §0; arbitrary m only polynomial; this is PTAS, not FPTAS. Do not replace independent averaging by an unjustified large-single-volume-subset variance formula [3].
+
+**Hardness:** start unweighted MAX CUT instance with v vertices,q≥1 edges [6]; add v isolated vertices, n=2v. Every original cut extends to balanced cut by allocating isolates; maximum bisection=maxcut. Let Y:n×q be oriented vertex-edge incidence; X:n×1 has n/2 signs+1 and n/2 signs−1. Entries∈{−1,0,1}, rank X=1. Permutations realize all balanced vertex signs s. Exact LS gives
+
+`W_s=(1/n)Σ_u s_u y_u`,
+`F_s=||Y||_F²-(1/n)||Σs_u y_u||²=2q-(4/n)Cut(s)`.
+
+Different cut values imply cost gaps≥4/n. An arbitrary-response FPTAS run at `eps=1/[n(q+1)]` has polynomial runtime and excess≤eps F*≤2q/[n(q+1)]<2/n. Refit returned matching exactly; it must have maximum cut because gap≥4/n. Thus arbitrary-m FPTAS would imply P=NP, even complete d=1,a=1,b=0. This proves a PTAS-versus-FPTAS boundary, not optimality of our particular parameter exponents.
+
+## 8. Exact rank-adaptive certificates
+
+Pinned matching P0, h=|P0|, q=k-h; rational optimum F0 and any LS minimizer L; `G=Σ_(P0)a_e x_eᵀx_e`, row space R=row G. Completing square: pin cost at L+H is `F0+tr(HᵀGH)`.
+
+For remaining allowed e=(i,j), `c_e=||y_j-x_iL||²`. If x_i∈R, `ell_i=x_i G^+ x_iᵀ` (rational restricted inverse suffices): exact singleton increment
+
+`delta_e=b_e+a_e c_e/(1+a_e ell_i)`.
+
+If x_i∉R, delta_e=b_e: choose v∈kerG with x_iv≠0 and `H=v(y_j-x_iL)/(x_iv)`; pin predictions unchanged and new residual0. This also handles empty/rank0 pins.
+
+For q>0 define `w_e=b_e+a_e c_e/(1+q a_e ell_i)` in-row, else b_e. Let `L_q=min_(remaining q-matchings)Σw_e`, `B_q=min_(remaining q-matchings)max delta_e`. Every completion satisfies
+
+`F(completion)≥F0+max(L_q,B_q)`; q=0 exactF0; no feasible remaining qmatching means infeasible.
+
+Collective proof: distribute pin quadratic into q shares, then
+
+`min_H[tr(HᵀGH)+Σ_e(a_e||x_eH-r_e||²+b_e)]`
+`≥Σ_e min_H[tr(HᵀGH)/q+a_e||x_eH-r_e||²+b_e]=Σ_e w_e≥L_q`.
+
+Bottleneck proof: dropping all added edges except one can only lower objective; then minimize over qmatchings. Summing original singleton deltas is invalid in general; q scaling is essential.
+
+Strict improvement example: pin x=1→y=0; remaining x=0,0 and y=−1,+1. F0=0, delta=w=1 per edge, B2=1,L2=2, exact completion2.
+
+
+--- Part 6 ---
+
+**Witnesses:** padded assignment dual u_i+v_j≤C_ij gives lower bound Σu+Σv; primal permutation of equal cost certifies optimum. A vertex cover of size<q in graph delta_e<lambda proves B_q≥lambda; a qmatching with delta_e≤lambda gives equality. Cover of size<q for full allowed graph certifies infeasibility. For every next source branch over skip and all allowed unused targets, with explicit cardinality feasibility. Exact leaves plus certified prunes cover all matchings. Prune strictly above incumbent to retain all ties. Checker validates coverage, LS, dual inequalities, covers, leaf costs and full ties. Verification polynomial in transcript/bit length; transcript can be exponential. No polynomial global certificate-size claim.
+
+## 9. Stability
+
+Hold mask,weights,penalties,k fixed. Unique optimal matching P0: D0=sqrt F(P0); competitor endpoint `D1=min_(P≠P0)sqrt F(P)>D0`. If no competitor, correspondence trivially fixed. Coefficient uniqueness is separate.
+
+**Y-only:** amax=max allowed a; ||ΔY||_F≤EY. Each fixed-matching root optimized objective equals norm of projected weighted response augmented by sqrt penalties, hence sqrt(amax)-Lipschitz. Unique matching persists if `2sqrt(amax)EY<D1-D0`, all ranks. If using certified D0≤h0<h1 with every competitor strictly>h1, weak `2sqrt(amax)EY≤h1-h0` suffices. Actual gap requires strict inequality; equality may create ties.
+
+**Joint:** ||ΔX||_F≤EX; gamma=sqrt(amax)EX, beta=sqrt(amax)EY; optimal rational W0 at P0. Every competing original weighted A_P has positive singular values≥smin>0 and its perturbed Atilde_P has same rank. Full column rank for all competitors +gamma<smin is sufficient. Rank0 competitors remain rank0. Let `M_w=max_(P≠P0)||B_P||_F≤sqrt(amax) M_Yk`, M_Yk=sqrt(sum of k largest ||y_j||²).
+
+For equal-rank projectors Pi,Pi_tilde, principal-angle identity gives
+
+`||Pi_tilde-Pi||=||(I-Pi_tilde)Pi||=||(I-Pi_tilde)(A-Atilde)A^+||≤gamma/smin`.
+
+Competitor root cost drops≤beta+M_w gamma/smin; fixed W0 incumbent rises≤beta+||W0||op gamma. Sufficient uniqueness:
+
+`2beta+(||W0||op+M_w/smin)gamma<D1-D0`.
+
+Using original pseudoinverse improves draft denominator smin−gamma to smin. These are sufficient, not maximal radii. Root gaps/singular values may be irrational; rational certified enclosures suffice. Rank changes can cause discontinuity: X=[0],Y=[1] has F*=1, but X=[u≠0] has F*=0 via W=1/u. This does not say all deficient designs unstable.
+
+## 10. Bit bounds and zero/degenerate cases
+
+For total rational encoding length B, exact elimination, minors, and Hadamard bounds give polynomial-sized inverse/LDL entries. A dyadic square-root surrogate has exponent O(entry bit length), including negative exponents. Every grid is built from original inputs and bounded-size expressions, not recursively from previous candidates. Integer grid indices use O_(p,t)(1+log1/eps) bits; scale exponents O_p(1+logk). Assignment common denominator products have polynomial bits because each matrix has polynomially many entries. Purification uses original columns plus original-value subset sums, so Cramer bounds apply at each step. PTAS averages increase encoding at most polynomially in v_r. Bit bounds apply at fixed ranks (FPTAS) or fixed p,eps (PTAS); no unit-cost arbitrary-precision assumption.
+
+
+--- Part 7 ---
+
+Duplicate rows/responses and exact ties allowed. Discrete uniqueness differs from coefficient uniqueness. Original unmasked a=1,b=0 problem is immediately zero if k≤rank X: interpolate any k independent sources to any k distinct targets. Do not interpret this as statistical recovery. With masks/penalties that shortcut need not apply.
+
+## 11. Implementation and recorded checks
+
+`approximation_reference.py`: exact weighted/masked/penalized partial FPTAS; SymPy preprocessing; Fraction grids and cubic Hungarian. Equivalent source/target enumeration rather than sparse edge generation. Explicit candidate-limit failure; no guarantee on a truncated return. Rejects floating inputs. `approximation_validation.json`: eight tests passed; raw costs checked against exhaustive matching+exact weighted LS and by original-coordinate substitution. Includes rank0, zero fit, source/response compression, weights/masks/penalties. Representative coarse→raw/exact:
+
+- response rank2: `5/4→65/64`, optimum1, 4629 candidates;
+- response compression: `7/2→91/32`, optimum14/5, 149 candidates;
+- source compression: `1/4→13/64`, optimum1/5, 149 candidates;
+- source rank2: `1→43/128`, optimum1/3, 21817 candidates, eps1/2.
+
+`certificate_impl.py`: stdlib Fraction exact solver+checker for **unweighted unrestricted edges only**, arbitrary k,m, ranks and ties. Weighted certification theorem is not implemented here. `exact_solve(...,retain_proof=True)` exports tree; `verify_proof` checks without Hungarian/B&B. `exact_proof_example.json` stores one complete example; `verification_results.json` stores 40 seeded random exhaustive comparisons including all ties, 855 bound/completion checks, 313 rank-increase checks,1115 visited nodes,142 prunes; all passed. Proof checks on40 random+9 comparisons; JSON roundtrip; objective, coefficient, branch-deletion and negative-index witness tampering rejected. Controlled node counts anchor/bottleneck/combined: `25/11/11`, `95/32/32`, `102/34/34`. Collective term gives no further node reduction on those three tests; strict mathematical improvement shown §8. All modes compute both bounds, so timings are diagnostics. No scalability claim.
+
+Separate exact algebra checks verify volume normalization, unbiasedness, variance with singular/zero rows, equality case, three explicit variance-halving checks, and incidence reduction over348 balanced assignments across four graphs (11 volume cases in total). Finite tests supplement proofs; they are not formal proof or evidence of global priority. Generic oracle/PTAS/complete sparse-family algorithms are specified mathematically; the implemented approximation solver is the partial construction.
+
+## 12. Prior art, corrections, significance boundaries
+
+
+--- Part 8 ---
+
+[1] already uses scalar FPTAS, LS orthogonality and sqrt-eps nets, and discusses volume anchors. [2] establishes volume unbiasedness/averaging. [3] warns that a larger single volume-sampled subset lacks a tempting universal `1+r/(s-r+1)` guarantee. [4] explicitly claims global convergence, disproving draft's blanket 'only local/RANSAC' characterization. [5] gives adjacent polynomial matching/registration for a largest-consistent-subset/pseudoconvex formulation, not automatically this injective squared-sum model. Draft's Rana–Shetiya–Basu Roy–Das exact-runtime reference was not verified; omitted, not declared nonexistent. [7] is related nonlinear low-rank FPTAS literature; principal assumptions include monotonicity, scaling, positive linear statistics/optimum. Natural profiled LS `c-z²/g` has cancellation and decreases in positive z, so that parameterization is not an automatic instance; alternate reductions not excluded.
+
+Corrections closed: irrational grid arithmetic; missing squared-objective improvement; rank metric distortion; coarse/fine witness conflation; k=1 logarithm; unnecessary span filtering; purification RHS cost/bit invariants; rank-saturation requirement for one-edge bounds; unsafe singleton summation; exact tie-pruning inequality; root-gap strictness; avoidably weak projector bound; unqualified rank-instability wording; false no-prior-global-guarantee claim; unsupported specific exponential lower bound. Main new package also proves oracle transfer and the explicit PTAS/no-FPTAS boundary.
+
+Established scope: constructive optimization theorems and exact certificates. Not established: world-first priority, an epochal rating, globally optimal parameter exponents, polynomial worst-case exact certification, universal scalability, or true-correspondence identification. Mathematical correctness is not downgraded merely for absence of outside review; historical novelty and practical performance are separate evidence questions.
+
+## References (primary)
+
+1. Hsu–Shi–Sun, *Linear regression without correspondence*, NeurIPS2017: https://proceedings.neurips.cc/paper_files/paper/2017/file/c32d9bf27a3da7ec8163957080c8628e-Paper.pdf
+2. Dereziński–Warmuth, *Reverse Iterative Volume Sampling for Linear Regression*, JMLR19(23):1–39,2018: https://www.jmlr.org/papers/volume19/17-781/17-781.pdf
+3. Dereziński–Warmuth–Hsu, *Leveraged volume sampling for linear regression*, NeurIPS2018: https://arxiv.org/abs/1802.06749
+4. Li–Fujiwara–Okura–Matsushita, *Generalized Shuffled Linear Regression*, ICCV2021:6474–6483: https://openaccess.thecvf.com/content/ICCV2021/html/Li_Generalized_Shuffled_Linear_Regression_ICCV_2021_paper.html
+5. Olsson–Enqvist–Kahl, *A Polynomial-Time Bound for Matching and Registration with Outliers*, CVPR2008: https://iacl.ece.jhu.edu/proceedings/cvpr2008/papers/417.pdf
+6. Garey–Johnson–Stockmeyer, *Some simplified NP-complete graph problems*, TCS1(3):237–267,1976: https://doi.org/10.1016/0304-3975(76)90059-1
+7. Mittal–Schulz, *An FPTAS for optimizing a class of low-rank functions over a polytope*, Math.Program.141:103–120,2013: https://doi.org/10.1007/s10107-011-0511-x ; https://web.mit.edu/schulz/www/epapers/ms-mp-2013.pdf

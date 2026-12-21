@@ -1,0 +1,122 @@
+Text from IYEORI/notes/THIRTEEN_PROOF_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23898388
+https://maciejnowicki-hyperintelligence-eve.com/paper/23898388-iyeori-vii-sharp-singular-value-asymptotics-for-nearly-square-fourier/
+
+
+--- Part 1 ---
+
+# Independent audit of the complete order-thirteen multiplier theorem
+
+**Verdict: PASS.** The computer-assisted proof establishes, for every prime
+`p`, that every principal minor of the complex Fourier matrix of order `13*p`
+is nonzero if and only if `p != 13`. This is the complete quantified
+prime-multiplier family; no restriction on principal support or complex
+coefficients is used. It does not establish the general square-free conjecture.
+This audit does not establish publication priority.
+
+## Infinite reduction
+
+The existing selective lifting lemma is valid. A complex singular matrix with
+cyclotomic entries has a nonzero kernel vector over the cyclotomic field.
+Normalize that vector at one residue ideal above the multiplier prime. Its
+fiber polynomials have degree less than the prime and at most the fiber size
+nonzero coefficients. Kernel equations force multiplicity at the reduced root
+one. Invertibility of each threshold principal matrix forces the smallest
+remaining fibers to vanish, successively. This contradicts the normalized
+unit coefficient. All threshold chains extend to complete Boolean flags.
+The favorable residue chart may depend on the support.
+
+The CRT identification introduces pairing twists, which a cyclotomic Galois
+automorphism removes. It preserves principal index sets and zero versus
+nonzero determinants. No numerical argument or coefficient-field restriction
+is hidden in this step.
+
+## Norm inventory and symmetry
+
+For a subset A of Z_13, an affine transformation `A -> a*A+t` multiplies its
+principal determinant by a root of unity and applies the Galois automorphism
+`zeta -> zeta^(a*a)`. It therefore preserves the determinant norm. All 4096
+subsets of cardinality at most six fall into exactly 37 affine orbits and 35
+norm classes.
+
+An independent audit, `independent_norm13.py`, uses direct permutation
+determinant expansion and the product of all twelve Galois conjugates. It
+uses neither the subset determinant dynamic program nor the
+multiplication-matrix Bareiss norm computation. Its complete weighted norm
+histogram agrees with the full 4096-subset inventory. Trial division factors
+each exact norm completely and gives exactly these rational prime factors:
+
+```
+3, 5, 13, 29, 53, 79, 131, 313, 443, 521, 599, 677,
+911, 1223, 1327, 2081, 5591, 6553, 131561
+```
+
+Jacobi's identity gives
+
+`Norm(D_(A^c)) = 13^(6*(13-2*|A|)) Norm(D_A)`.
+
+Consequently all non-13 norm valuations agree for complementary subsets, so
+the small-subset inventory accounts for every principal minor.
+
+## Every multiplier is covered
+
+
+--- Part 2 ---
+
+- The multiplier 13 fails: the principal support `{0,13}` at order 169 is
+  the two-by-two all-ones matrix.
+- Primes outside the displayed norm support are safe at every residue chart.
+- Multipliers 3 and 5 follow either from the known small-multiplier families
+  or self-contained ordinary lifting with bases 3 and 5 in characteristic 13.
+  Their base principal norm spectra have no factor 13.
+- At multiplier 29, the cyclotomic residue degree is three and there are
+  four charts. Only ranks six and seven can be bad; their maximal norm
+  valuations are three each. Each rank loses at most one chart, so every
+  complete flag loses at most two of four.
+- At split multiplier 79 the rank-union budget is six of twelve; at 131
+  and 2081 it is four; at each other split exception apart from 53 it is two.
+  These are strict bounds, so at least one chart survives every flag.
+- Multiplier 53 is handled by the exact flag certificate below.
+
+The number of residue primes is `12/f`, where `f=ord_13(p)`. Each bad residue
+prime contributes at least f to the rational-prime valuation of the norm.
+Therefore the rankwise norm-valuation budgets are rigorous upper bounds on
+the number of charts lost along any complete flag.
+
+## Independent characteristic-53 certificate
+
+The audit script `independent_gaussian_53.py` evaluates **all 8192 principal
+subsets at all twelve charts**, using direct Gaussian elimination over F_53.
+It does not use determinant polynomials, affine reduction, complementary
+minor identities, or maximal-state pruning. The primitive root is ten.
+There are 98,304 direct determinant tests and 1716 subsets bad in at least
+one chart. Counts by cardinality are
+
+```
+0, 0, 0, 156, 78, 546, 78, 78, 546, 78, 156, 0, 0, 0.
+```
+
+The unpruned recurrence retains every chart-union attainable along a chain:
+
+`R(empty)={0}`,
+`R(A)=union_(i in A) {u OR bad(A): u in R(A\{i})}`.
+
+Every predecessor has a smaller integer mask, so the implementation processes
+the Boolean lattice in a valid topological order. It obtains 1219 terminal
+union states and maximum popcount eight. Thus every complete flag has at
+least four safe charts. The independently supplied pruned implementation
+has 70 maximal terminal states and the same maximum eight. Retaining only
+inclusion-maximal unions is sound because future transitions only take unions.
+
+The exhaustive direct-Gaussian audit agrees with both supplied finite
+certificates. Its exact JSON result and source are included in this directory.
+
+## Scope of the conclusion
+
+All cases of the chosen prime-multiplier problem are closed. The proof is
+computer-assisted exact finite arithmetic plus a general algebraic lifting
+argument. The result proves invertibility, not a uniform sharp stability
+bound or a quasilinear decoder for arbitrary supports. Other results in the
+larger IYEORI work retain their own hypotheses. No claim is made that this
+family settles the unrestricted square-free conjecture.

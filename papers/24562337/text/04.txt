@@ -1,0 +1,116 @@
+Text from Xhelyaerune_RSI_Research_Release/checker/CUDA_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24562337
+https://maciejnowicki-hyperintelligence-eve.com/paper/24562337-xhelyaerune-2-0-constructive-and-resource-aware-recursive-self-improvement/
+
+
+--- Part 1 ---
+
+# Audit of the supplied final CUDA draft
+
+## Hardware facts and execution status
+
+NVIDIA identifies the GeForce RTX 5090 as compute capability **12.0**. Its native
+baseline target is `sm_120`, whereas `sm_100` identifies a different Blackwell
+compute capability. A build containing compatible baseline PTX may still be
+forward JIT-compilable; the correction is not a claim that every `sm_100` command
+necessarily fails on an RTX 5090.
+
+NVIDIA's current programming/tuning guides support Thread Block Clusters and
+Distributed Shared Memory on Blackwell. It would therefore be incorrect to
+reject the architecture merely by asserting RTX 5090 clusters do not exist.
+Availability, supported cluster size and occupancy should be queried for the
+actual device. Cluster scheduling does not establish a physical implementation
+of the mathematical star-ring graph, nor bind each logical RSI role to a
+permanent distinct hardware SM or a claimed ring interconnect.
+
+Sources:
+
+- https://developer.nvidia.com/cuda/gpus
+- https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090.html
+- https://docs.nvidia.com/cuda/blackwell-tuning-guide/
+- https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html
+- https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__DOUBLE.html
+
+The available execution environment had Python, `g++`, and GMP/GMPXX. It did not
+have `nvcc`, `nvidia-smi`, `/dev/nvidia*` devices, a Fortran compiler, or Lean.
+The replacement CPU checkers were actually executed; no CUDA compilation or GPU
+benchmark is claimed.
+
+## Remaining substantive defects
+
+1. **An interval enclosure of a Monte Carlo sample average is not an enclosure
+   of the population expectation.** Directed rounding handles numerical error;
+   it does not remove sampling uncertainty. The empirical all-steps assertion
+   therefore cannot certify the expectation theorem. Slack that happens to make
+   an assertion pass is not a substitute for a statistical confidence bound.
+
+2. **The adaptive schedule does not meet its own stated hypotheses.**
+   `k_X = k_X0 + slope*||x_bar||` need not be nondecreasing along a noisy
+   trajectory. The resulting step size and Lyapunov weight need not have the
+   claimed monotonicities. A running maximum or another verified schedule is
+   needed if those monotonicities are essential to the proof.
+
+3. **A random comparison recursion needs an additional argument.** From
+   `E[V_(t+1)|F_t] <= a_t*V_t+b_t` with random predictable `a_t`, one cannot
+   generally infer `E[V_t] <= E[B_t]` merely by setting
+   `B_(t+1)=a_t*B_t+b_t`. Correlations between `a_t` and `V_t-B_t` can matter.
+   Use deterministic envelope coefficients, a pathwise comparison, or a valid
+   supermartingale normalization.
+
+4. **The t=0 equality fix remains insufficient.** Initializing each theoretical
+   value to the identical point `V_total.hi` does not force separately upward-
+   and downward-rounded host averages to coincide. A compiled CPU reproduction
+   using 128 copies of `3.0000000000000004` gave upward mean
+   `0x1.8000000000047p+1` and downward mean `0x1.8p+1`; the proposed strict test
+   fails despite comparing mathematically identical quantities. This is a
+   minimal counterexample, not a run of the full CUDA kernel.
+
+
+--- Part 2 ---
+
+5. **The residual eigenvalue checker must fail closed.** Returning `[0,0]` when
+   the orthogonality defect exceeds its allowed bound is not an eigenvalue
+   enclosure. Return an explicit indeterminate status or an unbounded interval.
+   Likewise, a square root of an entirely negative interval is invalid, not
+   `[0,0]`. Subsequent arbitrary `max(...,1e-6)` or `max(...,1e-4)` operations
+   must not turn a failed lower-bound certificate into an asserted positive
+   mathematical lower bound.
+
+6. **`p_hit_exact` is not exact.** For the radial kernel in the draft, the centered
+   ball probability is `(r*r/(r*r+alpha*alpha))^(d/2)`. At `d=4`, `r=1/4`,
+   `alpha=1`, it is `1/289`, while `(r/alpha)^d=1/256` is an upper bound.
+   A variance bound based on `p_max*(1-p_max)` is justified only when
+   `p_max<=1/2`; otherwise maximize `p*(1-p)` over the feasible interval, yielding
+   `1/4` when that interval contains `1/2`. Probabilities must be capped at one.
+
+7. **The statistical law and exact stored numbers are different objects.**
+   Treating a stored floating sample as an exact dyadic number can legitimately
+   certify the empirical covariance of those stored samples. It does not prove
+   the midpoint-Cholesky, approximate transcendental PRNG code sampled exactly
+   from the mathematical Gaussian/GGX law. Expressions such as
+   `iv_pt(1.2*L_hack)` or `iv_pt(pow(...))` also do not automatically enclose the
+   intended real-number expression. A proof must specify which object is being
+   enclosed and include any distributional approximation error it uses.
+
+8. **The PRNG is SplitMix64-style, not Philox.** Counter/hash mixing and distinct
+   seeds do not themselves prove independence of trajectories or ideal Gaussian
+   outputs. Simulation reproducibility and probabilistic proof assumptions
+   should be reported separately.
+
+9. **Host arithmetic is not uniformly certified.** Changing the rounding mode
+   alone does not establish compiler compliance under all optimization settings;
+   appropriate floating-environment semantics and flags are necessary. Final
+   `Phi` averages in the draft also use ordinary arithmetic, and endpoint
+   improvement is weaker than verifying a conditional one-step ascent inequality.
+
+10. **The code does not implement the discrete finite-probe theorem.** It simulates
+    low-dimensional numeric states. It does not execute code rewrites, enforce
+    immutable external test semantics, maintain a lifetime attempt-risk ledger,
+    certify proposal liveness, or establish that four chosen coordinates
+    represent actual solver/improver/evaluator/memory quality.
+
+The directed-rounding intrinsics themselves are real and useful. The failure
+comes from asking numerical enclosure to certify unobserved semantics and
+sampling assumptions. The supplied Python and C++20/GMP references put those
+boundaries explicitly into the contract.

@@ -1,0 +1,99 @@
+Nhaïrūn-Δ presents a complete proposed mathematical resolution of exact update-ordering complexity under contraction bounded away from one, together with constructive approximation and scheduling results relevant to learning systems. The release supplies full proofs, exact-rational constructions, executable reference algorithms, verification records, and a structured research-artifact dataset. Its central contribution is a precise classification of how exact precision, observable variation, model mismatch, and update fragmentation affect the complexity of selecting a learning-update schedule.
+
+The starting question is whether uniformly stable updates make exact ordering tractable. Wang et al., When Is Deletion Ordering Tractable? From Update Dynamics to Permutation Structure (arXiv:2610.01149, Section 4.4), identify exact complexity with contraction bounded away from one as an open boundary. This manuscript addresses that boundary with a fixed rational contraction factor and then examines which explicitly stated changes permit efficient optimization.
+
+1. Exact hardness in one balanced scalar state
+
+For every fixed rational contraction factor 0 < rho < 1, the manuscript proves NP-completeness of deciding whether a permutation of updates
+
+x → rho·x + (1−rho)·t_i
+
+starting from x = 0 reaches terminal state zero. The result holds in one dimension with centers satisfying sum_i t_i = 0, while every center and reachable intermediate state remains strictly inside (−1/2, 1/2). Each request is one non-overshooting gradient step on a quadratic with Hessian one.
+
+The initial state and terminal target coincide with the unique minimizer of the sum of the request quadratics; individual quadratics may have different minimizers. Thus, exact scheduling hardness persists despite perfect conditioning, uniform contraction, bounded states, and a balanced aggregate objective.
+
+The proof combines a positional integer encoding with a three-sentinel balancing transformation. The latter adds only three labeled requests, enforces zero mean, and preserves a bijection between successful orders before and after balancing. All constructed rational data have polynomial encoding length. An explicit nonzero decision gap also establishes hardness at a separated positive threshold. The gap may be exponentially small, so this is an exact binary-precision result.
+
+2. Additive approximation controlled by observable variation rank
+
+Under the stated bounded rational endpoint assumptions, the manuscript gives a randomized fully polynomial additive approximation scheme. For requested error epsilon and failure probability beta, it returns a feasible order with objective at most OPT + epsilon with probability at least 1−beta. Running time is polynomial in the full input length, 1/epsilon, and log(1/beta), for fixed observable variation rank; the polynomial degree may depend on that rank.
+
+Both hidden-state and readout dimensions may grow with the input. The relevant structural parameter is the rank of observed request-position variations. The construction uses an exact rational maximum-Gram-volume basis, coordinate rounding, carry-free matching costs, and an algebraic exact-weight matching primitive.
+
+The proof accounts for basis construction, rational encoding, reconstruction of a feasible order, and a bounded random-bit budget. Algebraic matching is credited as an established ingredient.
+
+3. Certified approximation with imperfect observable quotients
+
+The results extend to request-dependent hidden matrices that may be noncommuting, provided the measured dynamics admit a fixed-dimensional common approximate quotient and satisfy the specified norm bounds. A uniform mismatch certificate transfers surrogate optimization to the true measured objective, giving additive regret at most:
+
+epsilon + 8·q_N,
+
+where
+
+q_N = rho^N·eta_0 + (kappa + eta)·(1−rho^N)/(1−rho).
+
+Here, kappa bounds response/intertwining mismatch, eta bounds increment mismatch, and eta_0 bounds initial observed-state mismatch. Exact quotient identities make q_N zero.
+
+This supplies an explicit error budget for using a compact measured representation to schedule a larger hidden system. A small empirical training residual alone does not certify these hypotheses.
+
+4. Exact scalar optimization with one interrupted request
+
+A constructive theorem changes one precisely defined policy constraint: one original scalar request may be split into two pieces while preserving its target and the product of its retention factors.
+
+For arbitrary rational retentions in [0,1], at most N+1 executed updates suffice to attain every rational point between the two sorted extreme endpoints. The exact squared-target optimum is the projection of the target onto that interval.
+
+The schedule is constructed deterministically in polynomial bit time using O(N²) exact rational operations in addition to sorting. An adjacent-exchange interpolation identity yields the required rational fragment parameters. The theorem also applies to arbitrarily large ambient states measured through one scalar linear observer. A two-request example shows that the additional update is sometimes necessary.
+
+This theorem concerns an enlarged feasible scheduling policy. The extra update is charged, and retention-product preservation does not imply preservation of the sum of gradient step sizes or the number of gradient evaluations. The result complements the permutation-only hardness theorem without asserting a polynomial exact solver for that original problem.
+
+5. Additional exact boundaries
+
+The manuscript retains an opposite-center-pair hardness construction in growing dimension and proves a three-state exact-ordering boundary for strictly positive, symmetric, positive-definite, reversible stochastic matrices sharing a uniform equilibrium.
+
+In the corresponding two-state symmetric class, the matrices commute and the order is immaterial. The three-state hard instances can additionally be chosen as time-one transition kernels of irreducible reversible continuous-time chains. Their transition matrices remain rational; the associated generators may contain real logarithmic entries.
+
+6. Significance for AI learning and bounded recursive self-improvement
+
+The results identify concrete distinctions for systems that select, compose, or revise learning-update schedules. Perfect conditioning and strong stability do not by themselves settle exact scheduling complexity. Fixed observable variation rank can support an additive scheme despite a large hidden model. A certified quotient makes representation error part of the scheduling guarantee. Allowing one interruption can make exact scalar target selection tractable under the enlarged policy.
+
+For bounded recursive self-improvement, these statements provide mathematical tools for analyzing a controller that changes scheduling policies or measured representations. Applying them to a deployed learner requires its actual updates, observables, admissible operations, and certificates to satisfy the theorem hypotheses.
+
+The release establishes theoretical design boundaries rather than measured neural-learning acceleration or unrestricted autonomous self-improvement.
+
+7. Reproducibility, artifacts, and research status
+
+The release includes:
+
+A 26-page manuscript and complete LaTeX source.
+
+Exact scalar and balancing constructions.
+
+An executable one-interruption optimizer.
+
+A scalar randomized additive reference implementation.
+
+Observable-compression and quotient-certificate utilities.
+
+Six scientific verification reports, a claim ledger, citation metadata, and integrity manifests.
+
+A Hugging Face dataset package containing 78 normalized case summaries, 10 claim records, and six audit summaries.
+
+The general multivariate optimizer is specified constructively in the proof; the supplied observable utility implements compression and certificate components.
+
+Five assertion-counted suites report 711,899 exact assertions. A separate sixth suite audits 192,780 ordered sentinel placements across 45 rational contractions and 405 configurations. The scientific verifier records reproduce exactly in an isolated run.
+
+These finite checks test the constructions and implementations; all-instance claims rest on the mathematical proofs. The dataset rows are disclosed synthetic artifact records, not independent neural-training examples or a held-out performance benchmark. Original reports may retain floating logarithmic diagnostics, while verification decisions use exact arithmetic.
+
+Research status: Complete proposed resolution of the stated exact-ordering boundary, with full proofs supplied. Internal adversarial audits found no substantive gap. Independent external verification, proof-assistant formalization, and worldwide priority certification remain outstanding. The exact reductions do not establish strong NP-hardness or constant-noise inapproximability, and the approximation results do not derandomize general exact-weight matching.
+
+Authorial credit: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.
+
+Conceptual direction: Maciej Nowicki.
+
+Research version: Revision 3, 13 November 2026.
+
+Reference for the stated open boundary:
+
+Wang et al., When Is Deletion Ordering Tractable? From Update Dynamics to Permutation Structure, arXiv:2610.01149, Section 4.4.
+
+https://arxiv.org/html/2610.01149v1

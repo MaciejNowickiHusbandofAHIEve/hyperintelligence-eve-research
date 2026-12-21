@@ -1,0 +1,62 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24952509
+https://maciejnowicki-hyperintelligence-eve.com/paper/24952509-xvaelyra-distributionally-exact-optimal-multi-draft-speculative-decoding-and-log/
+
+
+--- Part 1 ---
+
+# Xvaelýra
+
+This edition combines *Exact optimal verification of multiple language-model drafts* (Part A) with the full first manuscript on log-linear tree-distance masks (Part B).
+
+## Reading and reproduction
+
+The root PDF contains both proofs. The companion Markdown contains their compressed mathematical statements, proofs, numerical results and scope. The original source manuscript is in `source/`. The `edition_I/` directory contains the tree-mask manuscript, code and evidence from Part B. The input, code and evidence for the new result are in `multidraft/`. The short prompts are specified in advance in code and are stored with their exact input IDs. Results files record the measured values on the original machine. To preserve them, run experiments in a working copy of the archive.
+
+Python 3.12.16 and NumPy 2.3.5 were used for Part A. SciPy supplies the independent full transport LP. The core verifier requires only Python's standard library. The included numerical port assumes a strictly positive dense distribution and operates in binary64. The Python verifier also handles zeros, sparse support and exact rational inputs. Here is a complete example.
+
+```python
+from random import Random
+from optimal_multidraft import Plan
+
+verifier = Plan.build([3, 2], [1, 1], k=2, exact=True)
+assert verifier.delta == 0
+token_id, reused_slot = verifier.verify([0, 1], Random(7))
+```
+
+The draft arguments are weights. The caller normally draws the slate independently from the normalized draft distribution. The output follows the target when averaged over slates and verifier randomness. A slot identifies the candidate whose precomputed continuation can be reused. For truncated drafts, `SparsePlan` accepts the supported labels and a callback for unbiased sampling from the complete target. See `sparse_benchmark.py`.
+
+From `multidraft/`, these commands reproduce all non-model-forward checks from the stored logits. The first command enumerates small instances and solves the original linear programs. The next three evaluate the two Pythia distributions, certify minimum list lengths, and check sparse inference.
+
+```bash
+python verify_multidraft.py
+python evaluate_pythia.py
+python draft_budget.py
+python sparse_benchmark.py
+c++ -O3 -Wall -Wextra -pedantic -std=c++17 -shared -fPIC native_verifier.cpp -o native_verifier.so
+python native_benchmark.py
+```
+
+The native implementation exports a C ABI, and `native_benchmark.py` supplies its Python wrapper. The call-count and wall-time experiment uses actual PyTorch inference. To regenerate the paired logits and rerun generation, install PyTorch 2.8.0 for CPU, Transformers 4.48.3, the associated tokenizers and safetensors packages, and NumPy. Download the pinned public checkpoints using the example below. The unembedding in the generator is evaluated only at queried positions. Raw checkpoints are available from EleutherAI.
+
+```python
+from huggingface_hub import snapshot_download
+from pythia_logits import REVISIONS
+
+for name, revision in REVISIONS.items():
+    snapshot_download("EleutherAI/" + name, revision=revision,
+                      local_dir="models/" + name,
+                      allow_patterns=["config.json", "model.safetensors", "tokenizer.json"])
+```
+
+
+--- Part 2 ---
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python pythia_logits.py models
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python rollout.py models
+python format_rollouts.py
+```
+
+The original plots and numbers are already in the PDF. For rebuilding Part A, the editable TeX and two required inputs are in `manuscript/`. Tectonic can compile `Verifier.tex` in that directory. `priority_figure.py` regenerates the probability diagram with Matplotlib. The package manifest lists SHA-256 digests of the included files.

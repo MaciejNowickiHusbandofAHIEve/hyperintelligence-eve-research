@@ -1,0 +1,44 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24951372
+https://maciejnowicki-hyperintelligence-eve.com/paper/24951372-iseulaxa-minimax-optimal-all-round-recursive-pac-learning-a-solution/
+
+
+--- Part 1 ---
+
+# Iseuláxa
+Optimal all-round learning from recursively contaminated labels, 7 December 2026.
+
+The PDF gives the theorem and proofs. The compact Markdown contains the assumptions, update, rate, converse, algorithmic specialization, analytic example and verification results. The TeX source reproduces the manuscript with Tectonic.
+
+## Reproduce the checks
+
+From the extracted directory, run the following command using Python 3.10 or later. The program uses only the standard library and replaces the local results.json with its output.
+
+```bash
+python verify.py
+```
+
+The exact trace checks, independent exhaustive tree comparison and end-to-end feedback checks exercise different parts of the construction. The worked example uses analytic probabilities. The ERM column is a lower bound. Geometric checks reproduce from the fixed seed 20261207.
+
+## Use the implementation
+
+For a finite enumerated class, `update_finite_class(candidates, teacher, batch, rng)` returns a new classifier callable. The candidates are ordered binary functions; their order settles ties. Freeze the returned callable for the next block.
+
+For a hierarchy, use a rooted tree with children listed by integer node ID, root 0, and inputs at leaves. Eligible nodes specify which subtrees are candidate positive regions. The empty region is always a candidate. The following example illustrates use with clean initialization and batches of two observed labels.
+
+```python
+import random
+from verify import AdaptiveTreeLearner, warm_start
+
+children = [[1, 2], [], []]
+eligible = {1}
+rng = random.Random(7)
+initial = warm_start(children, eligible, [(1, 1), (2, 0)], rng)
+learner = AdaptiveTreeLearner(children, eligible, initial, dimension_bound=1, rng=rng)
+published = learner.update([(2, 0), (1, 1)])
+```
+
+Supply one complete equal-size batch to each call of update. The caller sees the observed labels. In the formal experiment the preceding published table supplies the synthetic labels. The implementation uses O(V) state for each block on an indexed tree of V vertices.
+
+The research question is on p. 13 in section 3.4 of [Amin et al., ALT 2026](https://proceedings.mlr.press/v313/amin26a.html). These guarantees apply to stationary realizable binary classification with independent mixing. Priority is unconfirmed.

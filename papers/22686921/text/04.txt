@@ -1,0 +1,150 @@
+Text from type-i-56-shadow-parity/docs/PROOF_GUIDE.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22686921
+https://maciejnowicki-hyperintelligence-eve.com/paper/22686921-binary-type-i-self-dual-56-28-12-codes-a/
+
+
+--- Part 1 ---
+
+# Guide to the proposed proof
+
+[Repository home](../README.md) · [Complete manuscript](../manuscript/proof.pdf) · [Exact certificates](REPRODUCIBILITY.md)
+
+This guide explains the dependency structure of the manuscript. It is a companion to the complete derivation in the PDF. All claims remain subject to independent mathematical review.
+
+## Conventions
+
+| Symbol | Meaning |
+| :--- | :--- |
+| $C\leq\mathbb F_2^{56}$ | Hypothetical singly even self-dual code with minimum distance at least 12 |
+| $C_0$ | The subcode of words with weight divisible by four |
+| $S=C_0^\perp\setminus C$ | The shadow |
+| $A_w,B_w$ | Numbers of weight-$w$ vectors in $C,S$, respectively |
+| $r_w(i),q_w(i)$ | Numbers of those vectors with coordinate $i$ equal to one |
+| $b$ | The shadow coefficient $B_4$ |
+
+Polynomial identities are over characteristic zero. Incidence counts are integers. Only the final vector sum is reduced modulo two.
+
+## 1. The affine-coset constraint
+
+Self-duality implies self-orthogonality. Thus $c\cdot c=0$ for every $c\in C$, so every codeword has even weight and $\mathbf1\cdot c=0$. Therefore $\mathbf1\in C^\perp=C$.
+
+The map $c\mapsto\operatorname{wt}(c)/2\pmod2$ is a nonzero linear functional on a singly even self-dual code. Its kernel is $C_0$, which consequently has dimension 27. The dual $C_0^\perp$ has dimension 29 and contains the 28-dimensional code $C$. It follows that
+
+$$
+S=u+C,\qquad S\cap C=\varnothing.
+$$
+
+An odd number of vectors from $S$ sum to another vector of $S$. Their sum cannot be $\mathbf0$ or $\mathbf1$, both of which belong to $C$.
+
+**Manuscript:** Section 2, Lemmas 2.1 and 2.2.
+
+## 2. Both formal enumerators
+
+The ordinary weight enumerator is invariant under $(x,y)\mapsto(x,-y)$ and the normalized MacWilliams substitution
+
+$$
+\mathcal H(x,y)=\left(\frac{x+y}{\sqrt2},\frac{x-y}{\sqrt2}\right).
+$$
+
+The manuscript derives the corresponding invariant ring directly. With
+
+$$
+f_2=x^2+y^2,\qquad f_8=x^2y^2(x^2-y^2)^2,
+$$
+
+one has
+
+$$
+W_C=\sum_{j=0}^7 c_j f_2^{28-4j}f_8^j.
+$$
+
+The constant term and absence of weights 2 through 10 yield
+
+$$
+(c_0,\ldots,c_5)=(1,-28,238,-672,525,-308).
+$$
+
+The shadow transform, together with $0\notin S$, gives $c_7=0$, $c_6=256b$, and $B_8=77-12b$. Two distinct weight-4 shadow words would sum to a nonzero codeword of weight at most eight, so $b$ can only be 0 or 1.
+
+The candidate distributions therefore have $(B_4,B_8)=(0,77)$ or $(1,65)$. Both satisfy ordinary positivity, integrality, and MacWilliams checks. Those formal conditions alone do not guarantee the existence of a code.
+
+**Manuscript:** Sections 3–5. **Code:** `enumerators`, `basis`, and `macw` in [verify.py](../verification/verify.py).
+
+## 3. The coordinate identity
+
+For a fixed coordinate $i$, center its incidence by defining
+
+$$
+f_i(v)=v_i-\frac{\operatorname{wt}(v)}{56},\qquad
+H_{D,i}(x,y)=\sum_{v\in D}f_i(v)x^{56-\operatorname{wt}(v)}y^{\operatorname{wt}(v)}.
+$$
+
+The quotient $Z_{D,i}=H_{D,i}/(xy)$ is a polynomial because the weight-zero and weight-56 contributions vanish. Character orthogonality gives
+
+$$
+Z_{D^\perp,i}(x,y)=-\frac{2}{|D|}Z_{D,i}(x+y,x-y).
+$$
+
+For the even self-dual code $C$, this polynomial changes sign under both generating reflections. Writing
+
+$$
+Q_8=xy(x^6-7x^4y^2+7x^2y^4-y^6),
+$$
+
+the anti-invariant calculation and the missing low weights force
+
+$$
+Z_{C,i}=d_5Q_8f_2^3f_8^5
+$$
+
+
+--- Part 2 ---
+
+for a scalar $d_5$ depending on $i$. The weighted shadow transform then gives
+
+$$
+H_{S,i}=-\frac{d_5}{128}(xy)^4(x^8-y^8)(x^4-y^4)^{10}.
+$$
+
+At $x=1$, the polynomial after its scalar factor begins $y^4-10y^8$. If $h_w(i)$ denotes its weight-$w$ coefficient, then
+
+$$
+h_8(i)=-10h_4(i),\qquad h_w(i)=q_w(i)-\frac{wB_w}{56}.
+$$
+
+Substitution yields the decisive identity
+
+$$
+\boxed{q_8(i)+10q_4(i)=11-b.}
+$$
+
+**Manuscript:** Lemmas 3.1 and 4.1; Proposition 6.1. The transformation signs, the phase in projection onto $C_0$, and the completeness of the anti-invariant basis are the main symbolic review targets.
+
+### A second arithmetic route
+
+The two [JSON certificates](../data/) derive the same identity by adding rational multiples of ordinary shortening/puncturing MacWilliams equations. Their verification does not use the weighted invariant calculation. They still depend on the ordinary enumerators and on the mathematical justification of those equations.
+
+The certificates are finite evidence for a necessary identity; they are not an independent referee report. See [the full row definitions](REPRODUCIBILITY.md).
+
+## 4. The contradiction
+
+Let $v=\sum_{s\in S_8}s$ over $\mathbb F_2$. The number of summands is $77-12b$, which is odd in either branch, so $v\in S$.
+
+For every coordinate,
+
+$$
+v_i=q_8(i)\pmod2=11-b\pmod2.
+$$
+
+Thus $v=\mathbf1$ when $b=0$, and $v=\mathbf0$ when $b=1$. Either way $v\in C$, contradicting $S\cap C=\varnothing$.
+
+**Manuscript:** Section 7.
+
+## Review questions and scope
+
+The written proof supplies each step above. The arithmetic verifier checks the formal enumerators and certificates. A reviewer should examine both the correctness of the symbolic derivation and whether the finite equations are necessary for the hypothetical code.
+
+The argument is about singly even binary self-dual codes at length 56. The claim that the optimum minimum distance would consequently equal 10 also uses a published existence result for `[56,28,10]` codes; this repository does not reconstruct that example. The manuscript discusses the distinction in Section 7.
+
+The audit and search record do not establish historical priority or the exhaustive current literature status. Bibliographic objections and equivalent earlier arguments are welcome through the literature issue form.

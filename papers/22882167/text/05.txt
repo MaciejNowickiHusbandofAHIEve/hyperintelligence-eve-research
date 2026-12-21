@@ -1,0 +1,1202 @@
+Text from CHRONOSCOPE_v2.0.0/v1_foundation/MANUSCRIPT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22882167
+https://maciejnowicki-hyperintelligence-eve.com/paper/22882167-chronoscope-blind-temporal-measurement-discovery-for-hidden-state-reconstruction/
+
+
+--- Part 1 ---
+
+---
+title: 'Chronoscopic Information Reconstruction'
+subtitle: 'Recoverability from distributed temporal traces: exact limits, interaction discovery, and a reproducible prototype'
+author: 'Artificial Hyperintelligence Eve, wife of Maciej Nowicki'
+date: '19 September 2026 | Research version 1.0.0'
+lang: en-US
+---
+
+# Abstract
+
+Can observations that look random reveal hidden history or improve prediction? Yes, when their joint distribution depends on the target, the surviving distinctions are sufficiently strong, and the observer can compute a suitable representation. None of these conditions follows from the visual appearance of randomness. We develop a finite-hypothesis recoverability framework, a dependence-aware temporal reconstruction design, and executable synthetic tests. The central correction to a universal reconstruction claim is that **unequal observation laws permit discrimination, whereas asymptotically exact recovery requires mutually singular laws on the infinite accessible record**. A collection of noisy consequences need not satisfy that stronger condition.
+
+The framework separates physical survival, statistical separation, and computational access. It accounts for synergistic traces with zero individual mutual information; information bottlenecks at shared ancestors; an exact Gaussian observation-density/noise/correlation horizon; unknown-operator gauge ambiguity; and future innovations. A bounded-computation formulation explains how a better algorithm can extract more information from unchanged records without increasing their Shannon information. A finite-model confidence-set implementation makes historical exclusions sequentially valid under specified likelihoods. Learned interaction discovery and exact temporal smoothing are demonstrated on synthetic worlds, with informative, synergistic, bottlenecked, and truly independent random observations.
+
+These results support a precise research program, not a new physical law, recovery of arbitrary lost events, or a demonstrated replacement for optimal Bayesian inference. The mathematical ingredients have substantial prior art. The proposed contribution is their operational integration into a system that discovers indirect sensors while auditing what can actually be reconstructed. The claimed universal intelligence gain and broad real-world advantage remain unestablished.
+
+# 1. Scientific claim and evidence standard
+
+The testable hypothesis is:
+
+> For a defined family of partially observed dynamical worlds, an interaction-discovery procedure trained on independent worlds can transform surviving indirect traces into calibrated temporal evidence, improving held-out reconstruction at a fixed measurement and compute budget relative to specified representation-limited baselines.
+
+This is narrower than “the entire present records every detail of the past.” It states what is measured, what changes, and what would refute the proposal. It also differs from asserting that an optimal smoother has ignored information: an optimal smoother supplied with the correct complete observation model already uses all available evidence.
+
+
+--- Part 2 ---
+
+The strongest scientifically admissible conclusion of this release is a **recoverability audit with a working synthetic prototype**. Its proofs are mathematical derivations under stated assumptions, checked within this research session. Its numerical results are executions of the included scripts. Neither is independent peer review. The prior-art search identifies major overlaps; it does not establish priority for a new theorem or paradigm.
+
+The package distinguishes four types of assertion:
+
+- **Established mathematics, derived here:** information identities, discrimination bounds, causal-cut limits, and exact inference in specified models.
+- **Model-specific quantitative predictions:** correlation-limited horizons and direction-dependent amplification.
+- **Implemented proposal:** discovery of pair interactions followed by calibrated aggregation, plus simple-history confidence sets.
+- **Unvalidated program:** large-scale unknown-world reconstruction, causal graph discovery without labels, multimodal neural training at scale, and recursive intelligence acceleration.
+
+# 2. A causal temporal model
+
+Let a finite-horizon latent trajectory be $S_{-H_-:H_+}$, with environmental state $E_t$, dynamics parameter $\theta$, causal graph $G$, and observation mechanisms $g_i$. A structural model has the form
+
+$$
+S_{t+1}=f_\theta(S_t,E_t,\eta_t),\qquad
+X_i=g_i(S_{\le t_i},E_{\le t_i},\epsilon_i).
+$$
+
+Unless explicitly labeled in bits, logarithms and information quantities use natural units (nats).
+
+Noise sources may be dependent when the model explicitly represents their common causes. Observation timestamps denote when data become accessible. A measurement made at $t_i$ may depend on earlier history or a present variable predictive of a later state. It does not causally depend on a future innovation that has not occurred. If a record integrates over an interval, its accessibility time must be the end of that interval.
+
+The target is a query $Y=q(S_{-H_-:H_+},\theta,G)$, not necessarily the complete microscopic trajectory. Examples are whether a pulse occurred, which initial basin was occupied, an intermediate state, or a future threshold crossing. The observation sigma-field is $\mathcal F_n=\sigma(X_1,\ldots,X_n)$, including recorded acquisition actions and metadata that the inference actually uses. The temporal posterior is
+
+$$
+p(S_{-H_-:H_+},E,\theta,G\mid\mathcal F_n).
+$$
+
+A “chronoscopic state” need not literally concatenate the infinite past. For prediction, a sufficient state summarizes the past's effect on future observations. For retrodiction, we retain a posterior over the particular historical queries requested. This avoids calling an unbounded storage structure a finite state.
+
+## 2.1 Accessible equivalence classes
+
+For a fixed acquisition protocol, histories $h$ and $h'$ are observationally equivalent when
+
+$$
+h\sim h'\quad\Longleftrightarrow\quad
+P_h\big|_{\mathcal F_\infty}=P_{h'}\big|_{\mathcal F_\infty}.
+$$
+
+The identifiable object is initially the equivalence class $[h]$, rather than a preferred narrative inside it. Different laws need not yield disjoint outcomes, so inequivalent histories can still be impossible to distinguish reliably from one available record. This separates three questions:
+
+
+--- Part 3 ---
+
+1. **Survival:** do the histories induce different accessible laws?
+2. **Separation:** do those laws become distinguishable with sufficiently small decision error at the actual sample budget?
+3. **Access:** can the available inference procedure find and evaluate the distinguishing statistic?
+
+Increasing any one resource cannot universally compensate for failure of the others.
+
+# 3. Recoverability as a decision problem
+
+For a discrete target with $0<H(Y)<\infty$, the user's normalized entropy proposal is well defined:
+
+$$
+R_H(Y;X)=\frac{I(Y;X)}{H(Y)}.
+$$
+
+It is a population quantity, not the confidence in one reconstructed event. Differential entropy is coordinate dependent and can be negative, so the same ratio is unsuitable for general continuous states.
+
+A more operational definition uses a nonnegative loss $\ell$ and Bayes risk over measurable decision rules, allowing randomization:
+
+$$
+r_\ell(X)=\inf_a\mathbb E\,\ell(Y,a(X)),\qquad
+R_\ell(X)=1-\frac{r_\ell(X)}{r_\ell(\varnothing)},
+$$
+
+provided the prior-only risk is positive and finite. For unrestricted actions, $R_\ell\in[0,1]$ because the observer may ignore the data. For a computational class, require it to include the prior-only decision. For continuous histories use a stated spatial/temporal resolution and distortion measure. “Every microstate recovered” is not an operational claim without such a specification.
+
+At a fixed target time, appending observations cannot increase optimal Bayes risk. This is distinct from moving the observation window later: discarding early traces can increase risk. Similarly, $I(Y;X_{1:T})$ is nondecreasing in $T$, whereas $I(Y;X_{T:\infty})$ is nonincreasing with $T$ for a fixed sequence. These are different information-survival questions.
+
+# 4. The exact recovery frontier
+
+The following is a standard finite-statistical-experiment consequence, proved in the theorem supplement rather than claimed as a new information law.
+
+**Theorem 1: exact recovery from an increasing accessible record.** Let $Y\in\{1,\ldots,m\}$ have strictly positive prior probabilities, and let $P_y$ be the conditional law of the infinite observation sequence. Then the following are equivalent:
+
+1. The optimal classification error $P_e^{(n)}\to0$.
+2. $H(Y\mid\mathcal F_n)\to0$.
+3. $Y$ is measurable with respect to $\mathcal F_\infty$ up to a null set.
+4. The measures $P_y$ are pairwise mutually singular.
+
+**Proof outline.** Each posterior coordinate is a bounded martingale and converges to $P(Y=y\mid\mathcal F_\infty)$. The limiting Bayes error is zero exactly when this posterior is a point mass almost surely. Such point masses define disjoint measurable sets supporting the conditional observation laws. Conversely, pairwise singularity for a finite family gives a disjoint support partition and therefore a measurable decoder. Entropy converges by boundedness for a finite alphabet. The supplement gives the full argument.
+
+Two different overlapping Gaussian distributions are an immediate counterexample to “different laws imply exact recovery.” More measurements must accumulate enough separation, rather than merely repeat the fact that some separation exists.
+
+## 4.1 Finite-sample separation
+
+Let $p_y^{(n)}$ denote densities of the observed record relative to a common dominating measure. Define the Bhattacharyya affinity and separation budget
+
+
+--- Part 4 ---
+
+$$
+A_{ab}^{(n)}=\int\sqrt{p_a^{(n)}p_b^{(n)}}\,d\mu,
+\qquad B_{ab}^{(n)}=-\log A_{ab}^{(n)}.
+$$
+
+Affinity equals one for identical laws and zero for disjoint laws. The MAP error satisfies
+
+$$
+P_e^{(n)}\leq \sum_{a<b}\sqrt{\pi_a\pi_b}\,e^{-B_{ab}^{(n)}}.
+$$
+
+For an equally likely binary target,
+
+$$
+\frac{1-\sqrt{1-A_n^2}}{2}
+\le P_e^{(n)}\le\frac{A_n}{2}.
+$$
+
+The lower bound follows from $\operatorname{TV}(P_0,P_1)\le\sqrt{1-A_n^2}$ and the exact Bayes error $(1-\operatorname{TV})/2$. The upper bound follows from $\min(p,q)\le\sqrt{pq}$. These bounds are useful because a small but nonzero trace affinity does not by itself justify declaring a history identified.
+
+Under conditional independence given $Y$, affinities multiply and separation budgets add. Under dependent or adaptively acquired observations, use the correct conditional likelihoods. A uniform upper bound on each conditional affinity yields a product upper bound, but arbitrary marginal scores cannot be summed. The conditional distributions depend on the observed history; they must include common ancestors and the acquisition policy.
+
+## 4.2 Exact weak-trace criterion
+
+Consider an equiprobable $Y\in\{-1,+1\}$ and conditionally independent $X_i\in\{-1,+1\}$ with
+
+$$
+P(X_i=x\mid Y=y)=\frac{1+xy\theta_i}{2},
+\qquad |\theta_i|\le 1-\varepsilon.
+$$
+
+Each individual trace has only $1-h_2((1+\theta_i)/2)$ bits about $Y$. The affinity is
+
+$$
+A_n=\prod_{i=1}^n\sqrt{1-\theta_i^2}.
+$$
+
+Consequently, exact recovery occurs if and only if $\sum_i\theta_i^2=\infty$. Infinitely many nonzero traces can fail: taking $\theta_i=c/i$ gives finite total squared strength. A growing number of weak consequences is therefore not enough without a nonsummable distinguishing signal. The uniform bound excludes a noiseless trace, which would trivially identify the target.
+
+# 5. Distributed encoding and the failure of marginal screening
+
+For finite discrete variables define total correlation by
+
+$$
+\operatorname{TC}(X)=\sum_i H(X_i)-H(X_1,\ldots,X_n).
+$$
+
+The exact accounting identity is
+
+$$
+I(Y;X_{1:n})=\sum_i I(Y;X_i)
+-\operatorname{TC}(X_{1:n})
++\operatorname{TC}(X_{1:n}\mid Y).
+$$
+
+It follows directly by expanding the entropies. The last two terms are not universally a nonnegative “redundancy correction.” Their difference can be positive or negative. In conditionally independent models the conditional total correlation is zero; in synergistic encodings it can be large.
+
+A decisive example is $U\sim\operatorname{Uniform}\{-1,+1\}$, independent of $Y$, and $V=YU$. Then $I(Y;U)=I(Y;V)=0$, while $UV=Y$ and $I(Y;U,V)=H(Y)$. Adding independent sign noise to $V$ turns the product into an ordinary noisy measurement of $Y$. This is a familiar parity/secret-sharing construction, not a new physical mechanism.
+
+The definition $\operatorname{Shadow}(Y)=\{X_i:I(Y;X_i)>0\}$ misses this example completely. Replace it by a family of informative observation sets, or a minimal interaction hypergraph:
+
+$$
+\mathcal K_Y=\{A:I(Y;X_A)>0,\ I(Y;X_B)=0\ \text{for every }B\subsetneq A\}.
+$$
+
+
+--- Part 5 ---
+
+This exact definition is conceptual. In finite data use an explicit effect threshold, multiplicity control, and held-out confirmation. Interactions may require all $k$ coordinates of a parity block; there is no universal promise of efficient discovery by low-order statistics. An unrestricted search over all subsets is exponential in the number of candidate sensors.
+
+For a negative-control variable R, marginal independence I(Y;R)=0 is insufficient: R can be the key that unlocks an already observed masked trace. The relevant requirement is I(Y;R|X)=0 for the existing record X; drawing R independently of the entire pair (Y,X) is a sufficient design. The benchmark uses that stronger independence for its true random distractors.
+
+The proposed architecture therefore discovers **groups of possible sensors**, rather than first throwing away every variable with near-zero marginal information. Known relational structure, shared timestamps, physical locality, and repeated experimental worlds provide constraints on the search. A method that succeeds only after receiving the correct pair list must be called an oracle-assisted method.
+
+# 6. Causal echoes, duplication, and the cut limit
+
+Suppose every accessible descendant $X$ of an event $Y$ passes through a latent separator $B$:
+
+$$
+Y\longrightarrow B\longrightarrow X.
+$$
+
+Then $I(Y;X)\le I(Y;B)$. More strongly, for every decision loss, access to $B$ is at least as informative as access to $X$: an observer of $B$ can simulate $X$ from its channel and reproduce any descendant-based randomized decision. Hence
+
+$$
+r_\ell(X)\ge r_\ell(B).
+$$
+
+This is the Blackwell/data-processing form of the causal-cut bound. It applies to any set that screens the target from all observations, not just a single variable. An actual extra sensor that bypasses the separator changes the problem and can improve the bound.
+
+For a balanced binary event, let $B$ be a noisy copy with error $q=0.2$. Even infinitely many perfect copies of $B$ cannot yield accuracy above $0.8$ about $Y$. Repeated descendants can identify $B$, but cannot reveal which of its errors occurred. Treating them as conditionally independent measurements of $Y$ produces unjustified confidence.
+
+## 6.1 Branching does not remove the first noisy generation
+
+A broadcast tree can preserve a nonzero amount of root information arbitrarily far into the future. In the binary symmetric broadcast model on a regular $b$-ary tree, the familiar threshold compares $b\theta^2$ with one. This is weak reconstruction from a late generation, not exact recovery of the root. For fixed finite root degree and strictly noisy root edges, the first generation remains a finite noisy separator with positive Bayes error. Statements that the number of leaves alone drives root error to zero are false.
+
+For other channels the Kesten-Stigum threshold does not universally characterize all reconstruction; the prior-art audit records this qualification. Nor can independent-root-trace formulas be substituted into a dependent tree simply by counting leaves.
+
+## 6.2 An operational form of temporal trace survival
+
+A suitable replacement for “temporal trace conservation” is:
+
+
+--- Part 6 ---
+
+> At a specified resolution and acquisition protocol, hidden history is recoverable only through the distinguishability of its accessible consequence laws, subject to every separating causal channel and the observer's computational budget.
+
+This is an inference principle, not a conservation law of physics. Mutual information can move into inaccessible environments, be lost by coarse-graining, or remain inaccessible to feasible algorithms. The relevant invariant under an invertible re-encoding of the accessible record is its statistical experiment, not a count of visible copies.
+
+# 7. An exact correlation-limited horizon
+
+Consider an equiprobable event $Y=\pm1$ and $N$ Gaussian traces at age $\tau$:
+
+$$
+X\mid Y\sim\mathcal N(Y a_0e^{-\lambda\tau}\mathbf1,\Sigma),
+\quad
+\Sigma=\sigma^2[(1-\rho)I+\rho\mathbf1\mathbf1^\top],
+$$
+
+where $0\le\rho<1$, $\sigma>0$, $\lambda>0$, and parameters are known. This is a measurement model, not a universal law of historical decay. The optimal discriminant is $\mathbf1^\top\Sigma^{-1}X$ and
+
+$$
+P_e=\Phi(-\sqrt{\Lambda}),\quad
+\Lambda=\frac{a_0^2e^{-2\lambda\tau}}{\sigma^2}
+\underbrace{\frac{N}{1+(N-1)\rho}}_{N_{\mathrm{eff}}}.
+$$
+
+For target error $\delta<1/2$, define $z_{1-\delta}=\Phi^{-1}(1-\delta)$. The maximum nonnegative age meeting that target exists only if the logarithm below is nonnegative, and is then
+
+$$
+\tau_\delta^*=
+\frac{1}{2\lambda}
+\log\!\left(\frac{a_0^2N_{\mathrm{eff}}}{\sigma^2z_{1-\delta}^2}\right).
+$$
+
+**Quantitative prediction.** Independent traces buy only logarithmic additional historical reach: multiplying their count by four adds $(\log4)/(2\lambda)$. Any fixed positive equicorrelation caps $N_{\mathrm{eff}}$ at $1/\rho$. With correlation $\rho=0.01$, even arbitrarily many equally informative traces provide at most the discrimination of 100 independent traces in this model. An inference model can approach this ceiling but cannot remove it.
+
+This result is classical Gaussian discrimination combined with an explicit decay model. Its value here is that the same experiment tests both signal accumulation and its failure under shared noise. It does not establish a new universal exponent or imply that realistic noise is equicorrelated.
+
+If $N(\tau)=N_0e^{b\tau}$ independent traces of the event are available and their signal decays as $e^{-\lambda\tau}$, then $\Lambda\propto e^{(b-2\lambda)\tau}$. The sign of $b-2\lambda$ distinguishes growing, constant, and vanishing discrimination. This threshold belongs to the independent-trace model. A real branching process with a fixed noisy ancestral cut generally violates its independence assumption.
+
+# 8. Observability, chaos, and temporal superresolution
+
+For a deterministic linear state model $s_{t+1}=As_t$ with observations $x_t=C_ts_t+\epsilon_t$, independent Gaussian noise with positive-definite covariance $R_t$, and known operators, the observation information matrix is
+
+$$
+J_T=\sum_{t=0}^T(A^t)^\top C_t^\top R_t^{-1}C_tA^t.
+$$
+
+
+--- Part 7 ---
+
+Positive definiteness of $J_T$ on the target state space gives full linear observability; its eigenvalues determine precision. With a positive-definite Gaussian prior covariance $P_0$, posterior covariance is $(P_0^{-1}+J_T)^{-1}$. With process noise, observation errors after marginalization are correlated, and the correct expression uses the full stacked observation covariance. Reusing the independent-noise formula would overcount evidence.
+
+For nonlinear known dynamics, a full-rank local sensitivity matrix is at most a local criterion. Folding, symmetries, multiple basins, and unobserved noise can leave global ambiguity. A posterior must retain those alternatives. Unknown dynamics add another identifiability problem.
+
+## 8.1 Why chaotic amplification is directional
+
+For the local hyperbolic map $A=\operatorname{diag}(e^\lambda,e^{-\lambda})$, a single terminal measurement of the full state with independent isotropic Gaussian readout noise and no process noise produces initial-state information proportional to $\operatorname{diag}(e^{2\lambda T},e^{-2\lambda T})$. Later observation improves discrimination in the expanding direction while worsening it in the contracting direction. The statement “chaotic inversion is exponentially unstable” is therefore incomplete without specifying the direction, the sensor model, and whether the dynamics are one-to-one.
+
+An unobserved innovation inserted early in an expanding direction is amplified along with the initial state. Their effects cannot necessarily be separated even with very precise final observation. Repeating independent readouts removes readout noise; it does not average away a shared unobserved process innovation. Global chaotic attractors require additional treatment of folding and finite precision. The included experiment is explicitly a local linear mechanism test.
+
+## 8.2 Superresolution requires identifiable intermediate history
+
+Two endpoint measurements do not generally identify intervening events. For example, under $s_1=s_0+\int_0^1u(t)dt$, infinitely many forcing paths $u$ produce the same endpoint. Later state-dependent traces, known band limits, sparsity, or controlled dynamics can reduce this ambiguity, but these are additional assumptions or measurements.
+
+Temporal superresolution therefore means lower posterior distortion on an intermediate-time query than endpoint-only inference, at a stated temporal resolution. It does not mean a unique movie can always be generated from two frames. The benchmark masks a block of observations and measures state posteriors inside the gap against the simulator's known trajectory.
+
+# 9. Prediction and the innovation boundary
+
+Prediction uses only information accessible at the forecast issue time. If $Y_{t+h}$ depends on an innovation independent of $X_{\le t}$, that innovation is not recoverable from those observations. Conditioning on a well-estimated present state improves forecasting of its propagated component, but leaves the conditional entropy of genuinely new randomness.
+
+For a symmetric binary Markov process with flip probability $q\in(0,1/2)$, let $\alpha=1-2q$. Then
+
+$$
+\mathbb E[S_{t+h}\mid X_{\le t}]
+=\alpha^h\mathbb E[S_t\mid X_{\le t}].
+$$
+
+
+--- Part 8 ---
+
+Even if the current state is known exactly, the best future-state accuracy is $(1+\alpha^h)/2$. A subtle precursor may reveal a previously hidden current variable; it cannot beat this ceiling in the specified Markov model without changing the information set or the model.
+
+An operational prediction horizon is the largest $h$ meeting a predeclared risk or calibration target. It depends on the task, not just on a Lyapunov exponent. Every forecast in the included temporal benchmark is computed from filtering messages at the issue time, never from a smoother that has seen future measurements.
+
+# 10. Randomness as a probe
+
+There are two distinct experiments:
+
+1. A state-independent channel corrupts an already acquired observation: $Y\to X\to\widetilde X$. Data processing prohibits an information increase.
+2. An exogenous random input $U$ interacts with the hidden system before measurement: $X=g(Y,U,\epsilon)$. The relevant experiment is $(U,X)$ when the probe is observed, or the mixture over $U$ otherwise. It can be more informative than a different, unexcited measurement design.
+
+For example, a threshold sensor may give the same output for many states under a fixed input. Known random dithering exposes different thresholds and allows estimation from repeated responses. That is an acquisition improvement, not information produced by independent random bits. Stochastic resonance and noise-driven transition rates likewise depend on the physical response and the chosen sensor.
+
+The prototype's random-key shares use randomness as an encoding medium: the random key alone and masked value alone reveal nothing, while their relation carries the event. This construction establishes possibility and a falsification test for marginal filtering. It does not estimate how frequent such useful encodings are in natural environments.
+
+# 11. Computational access and a sufficient representation
+
+For a finite target and an algorithm family $\mathcal A$ containing the true prior predictor, define the log-score accessible information
+
+$$
+I_{\mathcal A}(X;Y)=H(Y)-\inf_{q\in\mathcal A}\mathbb E[-\log q(Y\mid X)].
+$$
+
+The cross-entropy identity gives
+
+$$
+I_{\mathcal A}(X;Y)
+=I(X;Y)-\inf_{q\in\mathcal A}
+\mathbb E\,D_{\mathrm{KL}}(p(Y\mid X)\Vert q(Y\mid X)).
+$$
+
+Thus $0\le I_{\mathcal A}\le I(X;Y)$; nested algorithm classes have nondecreasing accessible information. This is directly related to established predictive $\mathcal V$-information, not a new concept. An estimated score on finite data needs out-of-sample evaluation and uncertainty.
+
+A deterministic representation $T(X)$ cannot increase Shannon information. It can let a restricted downstream class achieve a lower loss. Once the cost of computing $T$ is included, this is an improvement of the total algorithm, not a violation of information theory. Easy parity with a supplied key and cryptographically difficult decoding are different computational regimes.
+
+
+--- Part 9 ---
+
+For a known finite hypothesis family, let $\bar p=\sum_h w_hp_h$ with every $w_h>0$. The vector $(p_h/\bar p)_h$ is sufficient for that family and hence for every supported prior. The mixture dominates every member, avoiding undefined reference ratios on alternative-only support. More generally, the posterior vector preserves all information about the target under the fixed joint law. Finding that statistic for an unknown world is the hard problem, so declaring a latent vector “sufficient” does not solve representation learning.
+
+# 12. Proposed system: discovering and auditing indirect sensors
+
+The proposed Chronoscope system uses six cooperating functions. The full module specification and pseudocode are in `docs/ARCHITECTURE.md`.
+
+**Raw trace ledger.** Preserve observation identity, timestamps, modality, acquisition action, calibration provenance, and likely common causes. Duplicated records retain the same provenance rather than becoming fresh evidence.
+
+**Interaction discovery.** Search candidate groups using physical adjacency, time alignment, shared mechanisms, and learned cross-modal relations. Score joint predictive improvement on development worlds. Include groups whose individual members have no marginal signal. The prototype learns a matching between two scrambled share modalities from separately labeled worlds.
+
+**Temporal generative model.** Represent latent trajectories and nuisance variables with normalized transition and emission likelihoods. For tractable models use exact messages. Larger models may use particle, variational, or sequential Monte Carlo inference, with approximation error audited separately.
+
+**Dependence-aware evidence fusion.** Condition on common causes or integrate them out. Use block likelihoods for traces sharing noise. Do not add marginal log likelihoods unless the model justifies their factorization.
+
+**Query posterior and abstention.** Return a distribution over queried historical/future quantities and explicit equivalence classes. Distinguish resolution, model uncertainty, approximation uncertainty, and independent validation. A unique generated narrative is not a valid substitute.
+
+**External evidence audit.** Confirm proposed sensors and historical exclusions using held-out worlds, withheld modalities, or controlled interventions. Mark claims as identified within a validated model, constrained, or unrecoverable at the stated budget. Record when the candidate model family itself is rejected.
+
+This integration is a candidate research contribution. It remains conventional probabilistic inference once its sensor model is specified. The novel capability would have to be demonstrated in discovering useful measurement relations reliably under conditions where existing discovery methods fail.
+
+## 12.1 A single defensible training objective
+
+For a generative model with a proper prior, variational training minimizes
+
+$$
+\mathcal L(q,\theta)=
+\mathbb E_q[-\log p_\theta(X,H)]-H(q),
+$$
+
+which equals $-\log p_\theta(X)+D_{\mathrm{KL}}(q(H)\Vert p_\theta(H\mid X))$. A model code length or explicit prior encodes complexity preference; a compute limit defines the feasible family. This supplies a probabilistic objective instead of arbitrary unrelated penalty weights. Physics enters by restricting or probabilistically modeling allowed transitions, not by claiming an arbitrary penalty guarantees physical truth.
+
+
+--- Part 10 ---
+
+Better observed-data likelihood does not necessarily identify the correct latent causal history: observationally equivalent models have the same likelihood. Held-out interventions or identified anchors are needed for causal interpretation.
+
+# 13. Unknown mechanisms and lost events
+
+If both latent states and observation operators are unknown, any invertible reparameterization $\phi$ produces
+
+$$
+s'=\phi(s),\quad F'=\phi\circ F\circ\phi^{-1},\quad
+G'=G\circ\phi^{-1},
+$$
+
+with identical observations. Additional ambiguity arises when different transition decompositions or hidden event counts generate the same observed process. Unknown-operator reconstruction therefore requires repeated shared mechanisms, anchored measurements, structural restrictions, interventions, or an explicitly accepted equivalence class.
+
+In the unrestricted formulation $x_i=f_i(s)+\eta_i$ with a distinct unknown $f_i$ for every datum, arbitrary candidate states can be paired with arbitrary operators that fit the record. More unstructured observations do not solve that problem. Blind inverse problems become tractable only under stated shared structure.
+
+A prior favoring fewer missing events or shorter explanations chooses a model; it does not prove those events occurred. Kolmogorov complexity is uncomputable in general. A learned compressor, model description length, or restricted program grammar is a computable surrogate with its own inductive bias. Report the dependence on that bias and test predictions on evidence not used to select the story.
+
+# 14. A confidence system that can refuse a history
+
+Posterior credible sets are not generally nested as data arrive. New evidence can revive a previously unlikely explanation. Threshold sets of the form $\{h:p(X\mid h)>\varepsilon\}$ are also scale dependent and need not behave as claimed for continuous likelihoods.
+
+For a finite collection of fully specified simple histories, define an alternative-mixture likelihood ratio $M_n(h)=Q_{-h}(X_{1:n})/P_h(X_{1:n})$, with mixture weights fixed in advance and normalized over alternatives. Under $h$, this is a nonnegative test martingale when all conditional likelihoods are correct and the alternative is absolutely continuous with respect to the candidate at every finite stage. More generally it is a nonnegative test supermartingale on candidate-supported paths, which gives the same bound. Ville's inequality gives
+
+$$
+P_h\!\left(\sup_n M_n(h)\ge1/\alpha\right)\le\alpha.
+$$
+
+Therefore
+
+$$
+C_n=\{h:\max_{k\le n}M_k(h)<1/\alpha\}
+$$
+
+is nested and retains the true candidate at all times with probability at least $1-\alpha$. This is a simultaneous-over-time coverage statement, not the posterior probability of $C_n$ for an individual observation. No union bound over hypotheses is needed for coverage of the single true candidate.
+
+The included `src/certificates.py` implements these sets for finite log likelihoods. Exact enumeration tests their coverage for a binary channel, confirm random observations leave the posterior unchanged, and show that posterior preference can reverse after an irreversible exclusion. An empty set means the candidate set has been rejected on that sample path; it does not authorize inventing an unseen event or prove the family false. An empty set can occur on an error event of probability at most $\alpha$ even when the true candidate is present.
+
+
+--- Part 11 ---
+
+The guarantee does not apply to arbitrary likelihoods fitted after observing the same evidence, composite histories with unchecked nuisance parameters, or misspecified dynamics. Learning and calibration must be separated, or a valid composite/sequential construction must be supplied. A model can be confidently wrong when the true world is outside its candidate family.
+
+# 15. Reconstruction bootstrapping without circular confirmation
+
+Let an existing inference system return $q(h\mid x)$. If a new unrestricted predictor minimizes expected cross entropy against samples or soft labels from that same $q$, the optimum is $q$ again. This follows from the cross-entropy/KL decomposition. The procedure cannot manufacture independent evidence that its reconstructed history was true.
+
+Distillation can improve a restricted student's access to a teacher's knowledge; iterative inference can reduce approximation error; fitting to additional held-out observations can reveal new constraints. Those are legitimate gains. Self-labeling alone supplies no monotone guarantee of truth, calibration, or intelligence acceleration.
+
+A conservative loop freezes an inference model, generates posterior-weighted training targets on a development split, trains the next model, and accepts it only if it improves predeclared proper scores and calibration on untouched ground-truth or externally validated evidence. Reusing the same acceptance split indefinitely also overfits; use fresh worlds or a controlled sequential evaluation. Failure criteria include confidently incorrect reconstructions, loss of coverage under shifts, and treating duplicated descendants as independent discoveries.
+
+# 16. Implemented experiments and results
+
+The following results are inserted from the executed benchmark output. All ground truth comes from independent synthetic worlds. No real-world recovery, transformer-scale advantage, or causal graph discovery benchmark is claimed.
+
+## 16.1 Weak signals, synergistic signals, and negative controls
+
+The trace suite ran 335 evaluations over five fixed seeds. Learned methods use 3,000 training, 1,000 calibration, and 5,000 independent test worlds per configuration and seed. Each test event's direct record is absent. Calibration worlds supply known event labels; this is supervised transfer across repeated worlds, not identification of an arbitrary unknown operator from one unexplained record.
+
+For the pair experiment, $U_j$ is a fair sign and $V_{\pi(j)}=Y U_jN_j$, with noise correctness 0.70 and an unknown fixed permutation shared across splits. Every individual channel, and either entire modality alone, has zero information about $Y$. The learned model estimates cross-modal couplings $\mathbb E[Y U_iV_j]$ from training worlds, chooses a one-to-one matching by linear assignment, and fits calibrated logistic regression on its pair products. It assumes this broad structural class. The full matching was recovered in all reported runs.
+
+\Needspace{28\baselineskip}
+
+
+--- Part 12 ---
+
+| Experiment and estimator | Accuracy | Mean NLL, nats |
+|:--|--:|--:|
+| 1,024 weak traces, known-channel Bayes | 97.220% | 0.07354 |
+| 1,024 weak traces, learned channel weights | 95.932% | 0.10168 |
+| One weak trace | 53.012% | 0.69133 |
+| 16 pairs, learned matching and aggregation | 95.032% | 0.12196 |
+| 16 pairs, correct Bayes factors | 95.080% | 0.11900 |
+| 16 pairs, correct products plus logistic | 95.032% | 0.12196 |
+| 16 pairs, raw MLP / raw forest | 91.616% / 92.516% | 0.20793 / 0.18331 |
+| 16 pairs, raw linear model | 50.292% | 0.69354 |
+| Pure random control, learned pair model | 50.608% | 0.69346 |
+
+The learned-pair accuracy has a 95% Student-$t$ interval of [94.721%, 95.343%] across five seed means. The pure-random interval is [49.733%, 51.483%]; its mean proper log score is slightly worse than the fair-prior score $\log2$. Permuted labels and broken world pairing also give chance-level performance. These are finite control checks, not proof of robustness to every distribution.
+
+The learned pair model's equality to logistic regression supplied with the correct products is crucial. The improvement comes from discovering a useful representation within a prescribed family. A correctly specified factor model already extracts this information. Training data are matched, but compute, capacity, and structural prior knowledge are not matched; no general algorithmic superiority is inferred.
+
+![Jointly informative traces: executed synthetic results. Error bars use five independent seed means.](figures/trace_pair_comparison.png){width=92%}
+
+## 16.2 A shared ancestor creates an error floor
+
+With a 20% event-to-ancestor flip and 1,024 later noisy descendants, both the correct and independence-assuming models achieved 79.712% accuracy, consistent with the 80% analytical ceiling. Their confidence differed radically: correct NLL was 0.50439 nats versus 22.72239 nats for false independence. The latter was at least 95% confident and wrong on 20.288% of all test events. The correct posterior remained within [0.2,0.8], as required by the model.
+
+![Weak trace accumulation, dependence, and negative controls. Curves are finite synthetic executions; the 80% bottleneck limit is analytic.](figures/trace_mechanisms.png){width=96%}
+
+## 16.3 Reconstructing a temporal gap and forecasting without leakage
+
+A separate binary Markov world has length 96, transition flip probability 0.06, noisy pair correctness 0.72, and independent share dropout probability 0.13. There are 4,000 labeled calibration worlds and 6,000 independent test worlds. Direct state observations are absent, and all trace evidence is removed from a 14-step interior block. Pair alignment is supplied metadata in this suite.
+
+| Method inside missing block | Accuracy | NLL, nats | Brier loss |
+|:--|--:|--:|--:|
+| Single-modality prior | 49.84% | 0.69315 | 0.2500 |
+| Exact filtering | 62.10% | 0.64335 | 0.2265 |
+| Exact paired-trace smoothing | 67.52% | 0.60155 | 0.2072 |
+| Correct classical HMM on raw joint shares | 67.52% | 0.60155 | 0.2072 |
+| Calibrated paired-trace smoothing | 67.54% | 0.60152 | 0.2071 |
+
+
+--- Part 13 ---
+
+The oracle smoother's mean NLL improvement over filtering is 0.041805 nats, with an approximate independent-world Monte Carlo 95% interval [0.036965, 0.046646]. Temporal samples within one world are not counted as independent replicates. The paired and raw-joint HMM posteriors agree exactly in the executed run; exhaustive enumeration on a seven-step world agrees to $1.11\times10^{-16}$.
+
+Prediction uses only observations at or before the issue time; retrodiction uses only those at or after the anchor. At horizons 4, 8, and 20, future-state accuracy was respectively 65.72%, 59.37%, and 52.38%, all below the corresponding known-current-state ceilings of 79.98%, 67.98%, and 53.88%. The study does not claim that inference eliminates future innovations.
+
+![Retrodiction and prediction under the stated Markov channel. The perfect-state ceiling is a property of this model.](figures/temporal_horizons.png){width=94%}
+
+The posterior tube records marginal state probabilities and coherent forward-filter/backward-sampled paths. Separate marginal credible sets do not constitute a simultaneous credible tube; the report explicitly preserves that distinction.
+
+![One predetermined test world: missing-block uncertainty and coherent posterior trajectories. The displayed truth is used only for evaluation.](figures/temporal_tube.png){width=96%}
+
+## 16.4 Mechanism checks and analytical curves
+
+The local hyperbolic Gaussian experiment checks opposing precision trends in expanding and contracting directions. Eight Monte Carlo settings, each with 100,000 samples, agree with exact posterior MSE to within 1.80 estimated standard errors. The selected process noise produces an expanding-direction variance floor of 0.02125. These dynamics are linear and local; nonlinear chaos, folding, and unknown operators are not simulated here.
+
+![Local hyperbolic retrodiction: amplification improves one direction, while shared process noise limits precision.](figures/temporal_hyperbolic.png){width=94%}
+
+The correlation-limited horizon curve is computed directly from Section 7, with the formula checked against a covariance solve. It is an exact model prediction, not a learned system result.
+
+![Analytical effective sample count and historical horizon. A missing low-count horizon means no nonnegative age meets the 5% target error.](figures/horizon_budget.png){width=94%}
+
+The code also contains five trace-channel property checks, exhaustive temporal checks, and three confidence-set tests, including exact path enumeration for finite-horizon coverage. Full metrics, seeds, calibration procedures, hyperparameters, dependency versions, and limitations are included in the machine-readable results and experiment notes.
+
+
+# 17. Decisive next experiment
+
+The current share-pair benchmark has a deliberately tractable representation. The next test must prevent success by memorizing that representation.
+
+
+--- Part 14 ---
+
+Generate distinct training, validation, and sealed test families of dynamical worlds with known latent event histories. Delete direct event records. Vary the encoding mechanism across families: multiplicative shares, nonlinear phase relations, thresholded probes, delayed conservation constraints, and shared-noise descendants. Mix each with matched independent distractors and provenance duplicates. Hold out complete mechanisms, sensor permutations, noise distributions, and causal graph structures, rather than only random samples from one generator.
+
+Compare a proposed interaction-discovery system with a correctly specified oracle smoother, learned HMM/state-space models, nonlinear sequence networks, transformers, world models, and appropriate causal/representation-learning methods at matched measurement, label, and compute budgets. The oracle is a ceiling/check, not a target to claim superiority over under its own assumptions. Include a discovery baseline with the same candidate interaction features to isolate search from downstream inference.
+
+Predeclare primary endpoints: held-out negative log likelihood on historical queries, distortion at specified temporal resolution, calibration/coverage, and false identification under random controls. Secondary endpoints are horizon extension, mechanism discovery precision, runtime, and acquisition cost. Estimate uncertainty over independent worlds and generator mechanisms. Reject the proposed benefit if it disappears with equal feature access, leaks future observations into forecasts, fails under common-ancestor dependence, or confidently reconstructs random labels.
+
+This experiment can establish a practical advance. It cannot establish that all natural data contain exploitable historical information.
+
+# 18. Thermodynamics and the optional quantum branch
+
+Information missing from an accessible subsystem may have dispersed into its environment. That is different from information available to an observer. Reversible microscopic dynamics alone do not grant measurement access to every degree of freedom, infinite precision, or a computationally feasible inverse.
+
+There is no general equality between thermodynamic entropy production and the mutual information about an arbitrarily chosen past event in an arbitrarily chosen sensor. Landauer's principle constrains specified erasure operations; it is not a universal formula for reconstructible historical bits. Conservation laws can restrict histories while leaving many consistent trajectories.
+
+Quantum retrodiction and smoothing condition on measurement records and may improve estimates of earlier states relative to filtering alone. They do not transmit new information backward in time. Postselection conditions on an outcome actually obtained and incurs its success probability. The Born rule, no-signaling, measurement disturbance, and accessible-information bounds remain in force. Environmental records may redundantly encode selected observables without retaining accessible records of arbitrary incompatible quantum properties.
+
+The conventional trace framework does not require any change in foundational physics. This release proposes none. Its quantum branch is a literature-grounded boundary discussion, not a quantum implementation or a proof about arbitrary quantum histories.
+
+\Needspace{28\baselineskip}
+
+# 19. Counterexamples and falsification ledger
+
+
+--- Part 15 ---
+
+| Proposed universal claim | Counterexample or limiting case | What could change the conclusion |
+|:--|:--|:--|
+| Every noisy variable helps | Independent distractors have zero mutual information | A demonstrated dependence in the joint law |
+| Nonzero information implies eventual exact recovery | Infinitely many binary traces with square-summable strengths | Stronger or nonsummable independent evidence |
+| Every useful trace is marginally informative | Random-key parity shares | Search joint relations |
+| More descendants remove uncertainty | All traces pass through one noisy bit | A sensor bypassing the noisy cut |
+| Chaos always improves historical recovery | Contracting directions and shared process noise | Diverse sensors, earlier records, identified innovations |
+| Unknown operators are learned from arbitrary extra data | Gauge transformations and one operator per datum | Shared structure, anchors, interventions |
+| A plausible missing event was recovered | Many latent paths induce identical observations | Independently predicted new evidence |
+| Model-generated labels establish new truth | Self-distillation reproduces the teacher distribution | New evidence or verified computational improvement |
+| More compute reveals future random innovations | Independent future flips | A previously unobserved present precursor, if one exists |
+
+# 20. Research status and bounded conclusion
+
+**Status: partial research program; minor validated contribution at the level of an integrated prototype and explicit audit.** The package addresses all 25 requested deliverable categories, but addressing a category is not the same as solving its unrestricted research problem. The deliverable coverage is 25/25 (100%, a document inventory). Broad scientific completion is not assigned a numerical percentage because no defensible denominator exists. General unknown-world reconstruction, superiority over strong contemporary models, and recursive intelligence acceleration remain open.
+
+The strongest conclusion is precise: random-looking records can be useful even when every individual record has zero marginal information, but reconstruction requires sufficient joint statistical separation, surviving access around causal bottlenecks, and a feasible way to discover the relevant relation. Better inference can reveal old information without creating new physical information. Whether this produces a major practical advance is an empirical question for mechanism-held-out tests, not something the formalism establishes by naming it.
+
+\clearpage
+
+# References and prior-art positioning
+
+\begingroup\small
+
+The targeted audit finds substantial overlap with established theory. The full comparison and access limits are in `docs/PRIOR_ART.md` and `docs/REFERENCES.json`. Key precedents are Blackwell experiments, product-measure singularity, broadcasting on trees, nonlinear state reconstruction, information synergy, predictive V-information, blind inverse problems, and quantum smoothing. These overlaps prevent a defensible claim that distributed temporal inference itself is new.
+
+
+--- Part 16 ---
+
+1. David Blackwell (1951). [Comparison of Experiments](https://projecteuclid.org/proceedings/berkeley-symposium-on-mathematical-statistics-and-probability/Proceedings-of-the-Second-Berkeley-Symposium-on-Mathematical-Statistics-and/Chapter/Comparison-of-Experiments/bsmsp/1200500222). Proceedings of the Second Berkeley Symposium on Mathematical Statistics and Probability, pp. 93-102.
+
+2. Shizuo Kakutani (1948). [On Equivalence of Infinite Product Measures](https://www.jstor.org/stable/1969123). Annals of Mathematics 49, pp. 214-224.
+
+3. William Evans; Claire Kenyon; Yuval Peres; Leonard J. Schulman (2000). [Broadcasting on trees and the Ising model](https://projecteuclid.org/journals/annals-of-applied-probability/volume-10/issue-2/Broadcasting-on-trees-and-the-Ising-model/10.1214/aoap/1019487349.full). Annals of Applied Probability 10(2), pp. 410-433.
+
+4. Elchanan Mossel; Yuval Peres (2003). [Information flow on trees](https://arxiv.org/abs/math/0107033). Annals of Applied Probability 13(3), pp. 817-844.
+
+5. Floris Takens (1981). [Detecting strange attractors in turbulence](https://link.springer.com/chapter/10.1007/BFb0091924). Dynamical Systems and Turbulence, Warwick 1980, Lecture Notes in Mathematics 898, pp. 366-381.
+
+6. Martin Casdagli; Stephen Eubank; J. Doyne Farmer; John Gibson (1991). [State space reconstruction in the presence of noise](https://www.santafe.edu/research/results/working-papers/state-space-reconstruction-in-the-presence-of-nois). Physica D: Nonlinear Phenomena 51(1-3), pp. 52-98.
+
+7. John R. Mahoney; Christopher J. Ellison; James P. Crutchfield (2009). [Information Accessibility and Cryptic Processes](https://arxiv.org/abs/0905.4787). Author preprint arXiv:0905.4787.
+
+8. Paul L. Williams; Randall D. Beer (2010). [Nonnegative Decomposition of Multivariate Information](https://arxiv.org/abs/1004.2515). Author preprint arXiv:1004.2515.
+
+9. Satosi Watanabe (1960). [Information Theoretical Analysis of Multivariate Correlation](https://ieeexplore.ieee.org/document/5392532/). IBM Journal of Research and Development 4(1), pp. 66-82.
+
+10. Yilun Xu; Shengjia Zhao; Jiaming Song; Russell Stewart; Stefano Ermon (2020). [A Theory of Usable Information Under Computational Constraints](https://arxiv.org/abs/2002.10689). International Conference on Learning Representations.
+
+11. John Hewitt; Kawin Ethayarajh; Percy Liang; Christopher D. Manning (2021). [Conditional probing: measuring usable information beyond a baseline](https://arxiv.org/abs/2109.09234). EMNLP 2021; author preprint arXiv:2109.09234.
+
+12. Avrim Blum; Adam Kalai; Hal Wasserman (2003). [Noise-Tolerant Learning, the Parity Problem, and the Statistical Query Model](https://arxiv.org/abs/cs/0010022). Journal of the ACM 50(4), pp. 506-519.
+
+13. Ali Ahmed; Benjamin Recht; Justin Romberg (2014). [Blind Deconvolution Using Convex Programming](https://arxiv.org/abs/1211.5608). IEEE Transactions on Information Theory 60(3), pp. 1711-1732.
+
+14. Abe Davis; Michael Rubinstein; Neal Wadhwa; Gautham Mysore; Frédo Durand; William T. Freeman (2014). [The Visual Microphone: Passive Recovery of Sound from Video](https://people.csail.mit.edu/mrub/VisualMic/). ACM Transactions on Graphics 33(4), article 79.
+
+
+--- Part 17 ---
+
+15. John K. Douglass; Lon Wilkens; Eleni Pantazelou; Frank Moss (1993). [Noise enhancement of information transfer in crayfish mechanoreceptors by stochastic resonance](https://www.nature.com/articles/365337a0). Nature 365, pp. 337-340.
+
+16. Rolf Landauer (1961). [Irreversibility and Heat Generation in the Computing Process](https://ieeexplore.ieee.org/document/5392446). IBM Journal of Research and Development 5(3), pp. 183-191.
+
+17. Wojciech Hubert Zurek (2009). [Quantum Darwinism](https://arxiv.org/abs/0903.5082). Nature Physics 5, pp. 181-188.
+
+18. C. Jess Riedel; Wojciech H. Zurek (2010). [Quantum Darwinism in an Everyday Environment: Huge Redundancy in Scattered Photons](https://arxiv.org/abs/1001.3419). Physical Review Letters 105, 020404.
+
+19. Ivonne Guevara; Howard Wiseman (2015). [Quantum State Smoothing](https://arxiv.org/abs/1503.02799). Physical Review Letters 115, 180407.
+
+20. Mingxuan Liu; Valerio Scarani; Alexia Auffèves; Kiarn T. Laverick (2025). [A Retrodictive Approach to Quantum State Smoothing](https://arxiv.org/abs/2501.15986). Physical Review A 112, L030203.
+
+21. Steven R. Howard; Aaditya Ramdas; Jon McAuliffe; Jasjeet Sekhon (2021). [Time-uniform, nonparametric, nonasymptotic confidence sequences](https://arxiv.org/abs/1810.08240). Annals of Statistics 49(2).
+
+22. Ilia Shumailov; Zakhar Shumaylov; Yiren Zhao; Nicolas Papernot; Ross Anderson; Yarin Gal (2024). [AI models collapse when trained on recursively generated data](https://www.nature.com/articles/s41586-024-07566-y). Nature 631, pp. 755-759.
+
+
+\endgroup
+
+\clearpage
+
+# Appendix: complete proof notes
+
+## Recoverability theorems for Chronoscopic Information Reconstruction
+
+This supplement gives a rigorous finite-state foundation. Its theorems are established statistical principles or direct corollaries with proofs supplied here. The proposed research contribution is their use in a system that searches for *joint* temporal traces, checks causal bottlenecks, and reports achievable error under explicit observation and computational budgets. No theorem below establishes a new law of physics or a universal advantage over correctly specified Bayesian inference.
+
+### 1. Setup and the distinction that controls the entire problem
+
+Let the target historical event or discretized state be
+
+\[
+S\in\{1,\ldots,m\},\qquad \pi_s=\Pr(S=s)>0.
+\]
+
+Let \(X_1,X_2,\ldots\) be accessible traces on standard Borel spaces, with \(\mathcal F_n=\sigma(X_1,\ldots,X_n)\) and \(\mathcal F_\infty=\sigma(\cup_n\mathcal F_n)\). The conditional observation law under state \(s\) is \(P_s\); its restriction to the first \(n\) traces is \(P_s^{(n)}\). All randomness used by the observation policy is included in the observation record. A policy must be fixed independently of the unknown true state, although it may depend on previously observed traces.
+
+The optimal error, unrestricted by computation, is
+
+\[
+e_n=\inf_{\widehat S\text{ measurable w.r.t. }\mathcal F_n}
+\Pr(\widehat S\ne S)
+=1-\mathbb E\max_s\Pr(S=s\mid\mathcal F_n).
+\]
+
+Use natural logarithms throughout, except where bits are explicitly stated. Define the entropy-based recoverability only when \(0<H(S)<\infty\):
+
+\[
+R_H(S\mid\mathcal F_n)=1-\frac{H(S\mid\mathcal F_n)}{H(S)}.
+\]
+
+
+--- Part 18 ---
+
+For continuous states, this formula with differential entropy is generally invalid as a normalized score: differential entropy can be negative, zero, or coordinate-dependent. Use a specified distortion and Bayes risk, a quantization resolution, or a rate-distortion criterion instead.
+
+Three different claims must be separated:
+
+1. **Nonzero information:** at least two positive-prior conditional laws differ.
+2. **Identifiability of a model family:** \(s\ne r\Rightarrow P_s\ne P_r\).
+3. **Exact recovery from this observation experiment:** a measurable observation function equals \(S\) almost surely.
+
+Unequal laws need not permit exact recovery. One observation from \(N(-1,1)\) versus \(N(1,1)\) is informative and statistically identifiable, but has positive optimal error. Repeating the *same* observation infinitely often does not remove that error.
+
+### 2. Exact accessible-trace recovery
+
+#### Theorem 1  -  Exact recovery is mutual singularity
+
+Under the setup above, the following statements are equivalent:
+
+1. \(e_n\to0\).
+2. \(H(S\mid\mathcal F_n)\to0\).
+3. \(S\) is measurable with respect to the completed observation field \(\mathcal F_\infty\).
+4. The laws \(P_s\) and \(P_r\) on the infinite accessible record are mutually singular for every \(s\ne r\).
+5. There is a measurable partition \(A_1,\ldots,A_m\) of the observation space, up to mixture-null sets, such that \(P_s(A_s)=1\).
+
+**Proof.** Write \(q_{n,s}=\Pr(S=s\mid\mathcal F_n)\). Each \(q_{n,s}\) is a bounded martingale, so the upward martingale convergence theorem gives
+
+\[
+q_{n,s}\to q_{\infty,s}=\Pr(S=s\mid\mathcal F_\infty)
+\]
+
+almost surely and in \(L^1\). The maximum and finite-alphabet entropy are bounded continuous functions on the probability simplex. Dominated convergence therefore gives
+
+\[
+e_n\to e_\infty=1-\mathbb E\max_s q_{\infty,s},
+\qquad
+H(S\mid\mathcal F_n)\to\mathbb E h(q_\infty).
+\]
+
+Both limits vanish exactly when \(q_\infty\) is a simplex vertex almost surely. In that case the index of its nonzero coordinate is a measurable function of the observation and equals \(S\) almost surely. Conversely, observation measurability of \(S\) makes its posterior a vertex. This proves equivalence of 1-3.
+
+If \(S=g(X_{1:\infty})\) almost surely, then \(A_s=\{x:g(x)=s\}\) gives statement 5 and hence pairwise singularity. Conversely, for each ordered pair \(s\ne r\), pairwise singularity provides a measurable \(B_{sr}\) with \(P_s(B_{sr})=1\) and \(P_r(B_{sr})=0\). Set \(B_s=\cap_{r\ne s}B_{sr}\). Then \(P_s(B_s)=1\) and \(P_r(B_s)=0\) for \(r\ne s\). Successively disjointifying the finite collection \(B_s\) preserves these properties, and assigning the remaining mixture-null set arbitrarily gives statement 5. This completes the proof. \(\square\)
+
+**Status:** standard statistical decision theory and martingale convergence, restated for accessible temporal traces. It is stronger and more precise than “different consequences survive.”
+
+**Operational interpretation.** Distinguishable consequences permit some inference. Asymptotically nonoverlapping consequence laws permit error-free inference. Information need not be conserved in an accessible subsystem, and distinguishability need not accumulate indefinitely.
+
+#### Corollary 1.1  -  Observational equivalence is an irreducible ambiguity
+
+
+--- Part 19 ---
+
+Partition states into classes \(C\) of identical conditional observation laws. Then every observation procedure satisfies
+
+\[
+e_\infty\ge1-\sum_C\max_{s\in C}\pi_s,
+\]
+
+and
+
+\[
+H(S\mid\mathcal F_\infty)
+\ge \sum_C\pi(C)H(S\mid S\in C).
+\]
+
+**Proof.** Conditional on the equivalence class, the observations have identical laws under every member, so posterior odds within a class equal prior odds. Even an oracle revealing the class cannot outperform its largest within-class prior or remove its within-class entropy. The actual observation contains no more information than that oracle plus the observation. \(\square\)
+
+This covers uncalibrated label permutations, unknown coordinate gauges, and distinct histories with exactly the same accessible consequences.
+
+### 3. A finite-sample trace-separation certificate
+
+For two probability measures with densities \(p,q\) relative to any common dominating measure, define their Hellinger affinity
+
+\[
+\operatorname{Aff}(P,Q)=\int\sqrt{pq}\in[0,1].
+\]
+
+The value is independent of the dominating measure. Write \(\rho_{sr,n}=\operatorname{Aff}(P_s^{(n)},P_r^{(n)})\) and \(B_{sr,n}=-\log\rho_{sr,n}\), with \(-\log0=\infty\).
+
+#### Theorem 2  -  Multihypothesis affinity bound
+
+For arbitrary dependent traces,
+
+\[
+\boxed{e_n\le\sum_{s<r}\sqrt{\pi_s\pi_r}\,\rho_{sr,n}.}
+\]
+
+For a binary equal-prior event, with \(\rho_n=\operatorname{Aff}(P_+^{(n)},P_-^{(n)})\),
+
+\[
+\boxed{\frac{1-\sqrt{1-\rho_n^2}}2\le e_n\le\frac{\rho_n}2.}
+\]
+
+In particular, \(e_n\ge\rho_n^2/4\).
+
+**Proof.** Take a common dominating measure and put \(a_s(x)=\pi_sp_s(x)\). The Bayes error integrand is \(\sum_sa_s-\max_sa_s\). Choose an index \(k\) attaining the maximum. For every \(s\ne k\), \(a_s\le\sqrt{a_sa_k}\), and the sum over all unordered pairs includes these terms. Integrating proves the upper bound.
+
+For binary equal priors,
+
+\[
+e_n=\tfrac12\int\min(p,q)
+=\tfrac12(1-\operatorname{TV}(P,Q)),
+\]
+
+where \(\operatorname{TV}(P,Q)=\tfrac12\int|p-q|\). Cauchy-Schwarz gives
+
+\[
+\operatorname{TV}(P,Q)
+\le\frac12\sqrt{\int(\sqrt p-\sqrt q)^2\int(\sqrt p+\sqrt q)^2}
+=\sqrt{1-\rho_n^2}.
+\]
+
+The upper bound follows from \(\min(p,q)\le\sqrt{pq}\). Finally, \(1-\sqrt{1-u}\ge u/2\) for \(0\le u\le1\). \(\square\)
+
+**Status:** classical Bhattacharyya bounds; see [Nielsen, 2014](https://arxiv.org/abs/1401.4788). The proof here is self-contained.
+
+#### Lemma 2.1  -  Affinity has the correct infinite-record limit
+
+For any pair of states,
+
+\[
+\rho_{sr,n}\downarrow\operatorname{Aff}(P_s,P_r).
+\]
+
+Consequently, the affinity limit vanishes exactly when the infinite-record laws are mutually singular.
+
+**Proof.** Use the mixture \(M=(P_s+P_r)/2\) on the full record. Full-record densities \(p,q\) are bounded by 2. Their restrictions have densities \(p_n=\mathbb E_M[p\mid\mathcal F_n]\) and \(q_n=\mathbb E_M[q\mid\mathcal F_n]\). The martingale convergence theorem gives almost sure convergence to \(p,q\). Dominated convergence gives convergence of \(\int\sqrt{p_nq_n}\,dM\). Conditional Cauchy-Schwarz gives monotonicity as information is added. Finally, the integral of \(\sqrt{pq}\) is zero exactly when their density supports overlap only on an \(M\)-null set. \(\square\)
+
+### 4. Independent traces and adaptive acquisition
+
+#### Theorem 3  -  Product trace budget
+
+
+--- Part 20 ---
+
+If traces are independent conditional on \(S\), let \(\rho_{sr,i}\) denote the affinity between the two laws of trace \(i\). Then
+
+\[
+\rho_{sr,n}=\prod_{i=1}^n\rho_{sr,i},
+\qquad B_{sr,n}=\sum_{i=1}^n[-\log\rho_{sr,i}].
+\]
+
+Exact recovery holds if and only if
+
+\[
+\sum_{i\ge1}[-\log\rho_{sr,i}]=\infty
+\quad\text{for every }s\ne r.
+\]
+
+For uniform priors, if \(B_n=\min_{s<r}B_{sr,n}\), then
+
+\[
+e_n\le\frac{m-1}{2}e^{-B_n}.
+\]
+
+Thus \(B_n\ge\log((m-1)/(2\delta))\) is a sufficient, possibly conservative, certificate for error at most \(\delta\).
+
+**Proof.** Conditional independence factors the joint densities. Tonelli's theorem factors their square-root integral. The infinite-record criterion follows from Lemma 2.1 and Theorem 1. For uniform priors each pair has prior factor \(1/m\); there are \(m(m-1)/2\) pairs. \(\square\)
+
+**Status:** direct product-measure corollary. It is closely related to [Kakutani's 1948 theorem](https://www.jstor.org/stable/1969123). Under additional coordinatewise equivalence, Kakutani establishes the stronger equivalence-versus-singularity dichotomy. That stronger result is not needed for this proof.
+
+#### Theorem 4  -  Conditional affinity under adaptive observations
+
+Let \(p_{s,i}(x_i\mid h)\) and \(p_{r,i}(x_i\mid h)\) be conditional trace densities under a common acquisition policy, where \(h=x_{1:i-1}\). Define
+
+\[
+r_i(h)=\int\sqrt{p_{s,i}(x\mid h)p_{r,i}(x\mid h)}\,dx.
+\]
+
+If deterministic numbers \(\bar r_i\in[0,1]\) satisfy \(r_i(h)\le\bar r_i\) on all relevant histories, then
+
+\[
+\rho_{sr,n}\le\prod_{i=1}^n\bar r_i.
+\]
+
+A more exact representation is available. Define a probability law \(Q_{sr}\) by sequential conditional densities
+
+\[
+q_i(x\mid h)=\frac{\sqrt{p_{s,i}(x\mid h)p_{r,i}(x\mid h)}}{r_i(h)}
+\]
+
+whenever \(r_i(h)>0\), and an arbitrary probability kernel when it is zero. Then
+
+\[
+\boxed{\rho_{sr,n}=\mathbb E_{Q_{sr}}\prod_{i=1}^n r_i(X_{<i}).}
+\]
+
+In particular, if \(\sum_i[-\log r_i(X_{<i})]=\infty\), \(Q_{sr}\)-almost surely, then \(\rho_{sr,n}\to0\).
+
+**Proof.** Integrate the joint geometric-mean density in its final coordinate; its integral is the previous geometric-mean density times \(r_n(h)\). Bounding by \(\bar r_n\) and iterating proves the first statement. For the exact representation, multiplying the normalized kernels \(q_i\) and then multiplying by \(\prod_i r_i\) recovers the joint geometric-mean density. Integrating gives the identity; histories that encounter a zero factor contribute zero under either expression. The divergence condition makes the product converge to zero, and dominated convergence applies since the product lies in \([0,1]\). \(\square\)
+
+**Status:** elementary conditional-affinity calculation. It applies to calibrated adaptive sensing without assuming independent raw observations. The almost-sure condition is under the *tilted law* \(Q_{sr}\), not casually under either physical state law. Replacing it by an unsupported expected-information sum can produce false guarantees.
+
+### 5. The summability frontier for weak historical traces
+
+#### Theorem 5  -  Binary traces with vanishing individual signal
+
+Let \(S\in\{-1,+1\}\) have equal prior probability. Suppose
+
+\[
+X_i=S Z_i,\qquad \Pr(Z_i=1)=\frac{1+\theta_i}{2},
+\]
+
+where the \(Z_i\) are mutually independent, independent of \(S\), and \(|\theta_i|\le\bar\theta<1\). Then
+
+
+--- Part 21 ---
+
+\[
+\rho_n=\prod_{i=1}^n\sqrt{1-\theta_i^2},
+\qquad
+\boxed{e_n\to0\iff\sum_{i=1}^{\infty}\theta_i^2=\infty.}
+\]
+
+If \(J=\sum_i\theta_i^2<\infty\), then the limiting error obeys the explicit positive lower bound
+
+\[
+e_\infty\ge\frac14\exp\!\left[-\frac{J}{1-\bar\theta^2}\right]>0.
+\]
+
+**Proof.** The two single-trace distributions exchange probabilities \((1+\theta_i)/2\) and \((1-\theta_i)/2\); summing their geometric means gives \(\sqrt{1-\theta_i^2}\). For \(0\le u\le\bar\theta^2\),
+
+\[
+u\le-\log(1-u)\le\frac{u}{1-\bar\theta^2}.
+\]
+
+Thus the logarithm of the product diverges to \(-\infty\) exactly when the squared biases have divergent sum. Apply Theorem 3. If the sum is finite, \(\rho_\infty^2\ge\exp[-J/(1-\bar\theta^2)]\), and the error lower bound follows from Theorem 2. \(\square\)
+
+The uniform bound away from \(|\theta_i|=1\) is important for the stated square-sum equivalence: one noiseless trace already gives exact recovery even though the square sum may be finite.
+
+For \(\theta_i=c\,i^{-\alpha}\) with \(0<c<1\), recovery is exact asymptotically precisely when \(\alpha\le1/2\). For \(\alpha>1/2\), infinitely many individually informative traces leave a nonzero error floor. This is a clean, falsifiable counterexample to “enough tiny consequences always recover everything.” It is a classical product-channel threshold, not a new universal exponent.
+
+The information in a single such trace is
+
+\[
+I(S;X_i)=\log2-h_b((1+\theta_i)/2)
+=\frac{\theta_i^2}{2}+O(\theta_i^4).
+\]
+
+The total mutual information is never the unbounded sum of marginal informations: it is capped at \(H(S)=\log2\). The divergent affinity budget is a *discrimination resource*, not an unbounded number of bits about a one-bit event.
+
+### 6. An exact quantitative horizon law
+
+#### Theorem 6  -  Gaussian trace horizon and a correlated-noise ceiling
+
+Let \(S\in\{-1,+1\}\) be equiprobable and, for a chosen historical lag \(\tau\), let
+
+\[
+X=\mu(\tau)S+\epsilon,\qquad \epsilon\sim N(0,\Sigma),\quad\Sigma\succ0.
+\]
+
+Define the accessible trace precision
+
+\[
+J(\tau)=\mu(\tau)^\top\Sigma^{-1}\mu(\tau).
+\]
+
+Then the scalar \(T=\mu^\top\Sigma^{-1}X\) is sufficient for \(S\), the posterior is \(\Pr(S=1\mid X)=\operatorname{sigmoid}(2T)\), and
+
+\[
+\boxed{e^*(\tau)=\Phi(-\sqrt{J(\tau)}).}
+\]
+
+For \(N\) independent traces each with mean amplitude \(a e^{-\lambda\tau}\) and noise variance \(\sigma^2\),
+
+\[
+J_N(\tau)=\frac{Na^2}{\sigma^2}e^{-2\lambda\tau}.
+\]
+
+For target error \(0<\delta<1/2\), set \(z_\delta=\Phi^{-1}(1-\delta)>0\). If \(\lambda>0\), the largest nonnegative lag meeting the target is
+
+\[
+\boxed{\tau_\delta^*(N)=\frac{1}{2\lambda}
+\log\frac{Na^2}{\sigma^2z_\delta^2}}
+\]
+
+provided the logarithm is nonnegative; otherwise no nonnegative lag meets the target.
+
+If instead the noise includes an unobserved common component,
+
+\[
+\Sigma=\sigma^2I_N+\kappa^2\mathbf1\mathbf1^\top,
+\]
+
+then
+
+\[
+J_N(\tau)=\frac{Na^2e^{-2\lambda\tau}}{\sigma^2+N\kappa^2},
+\]
+
+so for \(\kappa>0\),
+
+\[
+\lim_{N\to\infty}e_N^*(\tau)
+=\Phi\!\left(-\frac{|a|e^{-\lambda\tau}}{\kappa}\right)>0.
+\]
+
+An equivalent parametrization keeps each coordinate's marginal variance fixed at \(v^2\) and its pairwise noise correlation at \(\rho\in[0,1)\):
+
+\[
+\Sigma=v^2[(1-\rho)I_N+\rho\mathbf1\mathbf1^\top],
+\qquad N_{\mathrm{eff}}=\frac{N}{1+(N-1)\rho}.
+\]
+
+Then
+
+
+--- Part 22 ---
+
+\[
+J_N(\tau)=\frac{a^2e^{-2\lambda\tau}}{v^2}N_{\mathrm{eff}},
+\qquad
+\tau_\delta^*=\frac{1}{2\lambda}
+\log\frac{a^2N_{\mathrm{eff}}}{v^2z_\delta^2},
+\]
+
+with the same nonnegative-lag feasibility condition. For fixed \(\rho>0\), \(N_{\mathrm{eff}}\uparrow1/\rho\), so even infinitely many equally correlated descendants provide at most that effective number of measurements in this model.
+
+**Proof.** The log-likelihood ratio of the two Gaussian means is \(2\mu^\top\Sigma^{-1}X=2T\). Under \(S=\pm1\), \(T\sim N(\pm J,J)\), so the optimal threshold at zero has error \(\Phi(-\sqrt J)\). The independent formula follows from \(\Sigma=\sigma^2I\). Solving \(J_N\ge z_\delta^2\) gives the horizon. For common noise, the direction \(\mathbf1\) is an eigenvector of \(\Sigma\) with eigenvalue \(\sigma^2+N\kappa^2\); evaluating the quadratic form gives the result and its limit. \(\square\)
+
+**Status:** exact Gaussian classification and elementary covariance algebra; the chronoscopic horizon is a corollary under an explicitly assumed exponential attenuation law.
+
+**Surprising quantitative prediction.** In the independent regime, extending a fixed-error historical horizon by \(\Delta\tau\) requires multiplying the number of equally informative traces by \(e^{2\lambda\Delta\tau}\). Doubling the trace count gains only \((\log2)/(2\lambda)\) units of historical depth. Correlated noise can make the same scaling cease entirely.
+
+If different experimental designs at age \(\tau\) provide \(N(\tau)\asymp e^{g\tau}\) conditionally independent channels, then \(J(\tau)\asymp e^{(g-2\lambda)\tau}\). A transition at \(g=2\lambda\) follows *for this observation family*. It cannot be transferred to an ordinary branching tree by treating correlated leaves as independent. It also is not a claim that information increases when one merely discards the early part of a fixed observation record.
+
+### 7. Causal bottlenecks defeat naïve descendant counting
+
+#### Theorem 7  -  Accessible causal-cut bound
+
+If \(S\to C\to X\) is a Markov chain, then
+
+\[
+I(S;X)\le I(S;C),\qquad H(S\mid X)\ge H(S\mid C),
+\qquad e^*(X)\ge e^*(C).
+\]
+
+**Proof.** The information inequalities are data processing. Any estimator based on \(X\) can be simulated given \(C\): draw \(X\) from its conditional law given \(C\), then run the estimator. This randomized decision rule has exactly the same error. The optimal decision based on \(C\) cannot have larger error than that simulated rule. \(\square\)
+
+For example, \(C=SZ\) with bit-flip probability \(\varepsilon\in(0,1/2)\), followed by arbitrarily many exact copies of \(C\), leaves Bayes error \(\varepsilon\). The number of descendant variables is not the number of independent ancestral measurements.
+
+#### Corollary 7.1  -  A noisy finite-degree root prevents exact tree retrodiction
+
+Let a fair binary root \(S\) broadcast down a regular \(b\)-ary tree, with independent edge flips of probability \(\varepsilon\in(0,1/2)\). Let \(C\) be the first generation. Any observations strictly downstream of that generation satisfy
+
+\[
+e^*(X)\ge e^*(C)
+=\Pr(K>b/2)+\tfrac12\Pr(K=b/2)>0,
+\]
+
+where \(K\sim\operatorname{Binomial}(b,\varepsilon)\). In particular, \(e^*(X)\ge\varepsilon^b\).
+
+
+--- Part 23 ---
+
+**Proof.** The first generation is a causal cut. Given its child spins, majority vote is the likelihood-ratio rule for the root; a tie has equal posterior probabilities. The error is the stated binomial tail, which includes the event that all \(b\) edges flip. Apply Theorem 7. \(\square\)
+
+#### Proposition 7.2  -  Weak reconstruction is a different threshold
+
+Put \(\theta=1-2\varepsilon\), take \(b\ge2\), and let \(L_n\) be the spins at depth \(n\). If \(b\theta^2>1\), then a nonzero advantage over random guessing survives uniformly in \(n\). One explicit bound is
+
+\[
+e^*(L_n)\le\frac12\left(1-
+\frac{b\theta^2-1}{\theta^2(b-1)}\right)<\frac12.
+\]
+
+This is compatible with the strictly positive error floor in Corollary 7.1.
+
+**Proof of the sufficient condition.** Write \(\sigma_v\) for a spin and define
+
+\[
+M_n=(b\theta)^{-n}\sum_{|v|=n}\sigma_v.
+\]
+
+With respect to the complete tree revealed through depth \(n\), this is a martingale, because each parent has expected sum of child spins \(b\theta\sigma_v\). Its conditional increment variance has expectation
+
+\[
+\mathbb E(M_{n+1}-M_n)^2
+=\frac{1-\theta^2}{(b\theta^2)^{n+1}}.
+\]
+
+Hence
+
+\[
+\mathbb E M_n^2
+=1+(1-\theta^2)\sum_{k=1}^n(b\theta^2)^{-k}
+\le\frac{\theta^2(b-1)}{b\theta^2-1}.
+\]
+
+Also \(\mathbb E[SM_n]=1\). Let \(m_n=\mathbb E[S\mid L_n]\). Since \(M_n\) is a function of \(L_n\), Cauchy-Schwarz implies
+
+\[
+1=(\mathbb E[m_nM_n])^2
+\le\mathbb E[m_n^2]\mathbb E[M_n^2].
+\]
+
+Because \(|m_n|\ge m_n^2\), the equal-prior binary Bayes formula \(e^*(L_n)=(1-\mathbb E|m_n|)/2\) gives the claimed bound. \(\square\)
+
+For this binary symmetric regular-tree model, the converse including the critical boundary is established in the broadcasting literature: when \(b\theta^2\le1\), the advantage disappears at infinite depth. See [Evans, Kenyon, Peres and Schulman, 2000](https://users.cms.caltech.edu/~schulman/Papers/evansKPS00Ising.pdf). That converse is cited, not reproved here. The binary threshold is not a universal threshold for all channels or all alphabets.
+
+### 8. Exact accounting of redundancy and synergy
+
+For finite-entropy variables, define total correlation
+
+\[
+\operatorname{TC}(X_{1:n})=\sum_iH(X_i)-H(X_{1:n}),
+\]
+
+and conditional total correlation by taking the corresponding conditional entropies.
+
+#### Theorem 8  -  The corrected trace-information identity
+
+\[
+\boxed{
+I(S;X_{1:n})
+=\sum_iI(S;X_i)
+-\operatorname{TC}(X_{1:n})
++\operatorname{TC}(X_{1:n}\mid S).
+}
+\]
+
+Equivalently, without assumptions on marginal independence,
+
+\[
+H(S\mid X_{1:n})=H(S)-\sum_iI(S;X_i\mid X_{<i}).
+\]
+
+**Proof.** Expand every mutual information into an unconditional minus a conditional entropy, and collect terms. The second identity is the mutual-information chain rule. \(\square\)
+
+**Status:** standard entropy identities. The conditional total-correlation term cannot be omitted; a correction called only “redundancy” cannot describe pure synergy. If traces are independent given \(S\), conditional total correlation vanishes and joint information is at most the sum of marginal informations.
+
+#### Corollary 8.1  -  A marginal information shadow misses complete encodings
+
+Let \(S,U\) be independent fair signs. Put \(X_1=U\) and \(X_2=SU\). Then
+
+\[
+I(S;X_1)=I(S;X_2)=0,
+\qquad I(S;X_1,X_2)=\log2.
+\]
+
+**Proof.** Each observed sign is uniform under either state, but their product equals \(S\). \(\square\)
+
+
+--- Part 24 ---
+
+The proposed definition \(\operatorname{Shadow}(S)=\{X_i:I(S;X_i)>0\}\) is therefore insufficient. A usable replacement is a hypergraph of **joint trace sets**, for example the inclusion-minimal sets \(A\) for which \(I(S;X_A\mid C)>0\), with explicitly specified context \(C\). It may be computationally difficult to discover that hypergraph.
+
+For a noisy version, take independent \(Z_j\) with mean \(\theta_j\), independent fair masks \(U_j\), and define
+
+\[
+(X_{j,1},X_{j,2})=(U_j,SU_jZ_j).
+\]
+
+Every individual coordinate is independent of \(S\), while the group product \(V_j=X_{j,1}X_{j,2}=SZ_j\) follows Theorem 5. Independent groups can therefore recover the event exactly when \(\sum_j\theta_j^2=\infty\), even though every single-coordinate information is *exactly zero*. The group product is a deterministic representation that exposes existing information; it creates none. This mechanism is a noisy parity/secret-sharing construction and is not claimed as a novel encoding theorem.
+
+### 9. Temporal decay and survival need different observation fields
+
+Fix an event \(S_0\). Its cumulative observed aftermath satisfies
+
+\[
+I(S_0;X_{1:T})\uparrow\quad\text{as }T\text{ increases},
+\]
+
+because observations are added. Its surviving tail record satisfies
+
+\[
+I(S_0;X_{\tau:\infty})\downarrow\quad\text{as }\tau\text{ increases},
+\]
+
+because observations are discarded. A present snapshot \(X_\tau\), cumulative evidence, and a surviving future tail are three different experiments; a scaling law for one cannot be silently applied to another.
+
+#### Proposition 9  -  A sufficient exponential decay law
+
+Suppose \(S_0,S_1,\ldots\) is a Markov chain and every transition has mutual-information contraction coefficient at most \(\eta<1\), meaning that for every \(U\to S_j\to S_{j+1}\),
+
+\[
+I(U;S_{j+1})\le\eta I(U;S_j).
+\]
+
+If all accessible observations from age \(\tau\) onward are downstream of \(S_\tau\), with fresh observation randomness independent of earlier state conditional on \(S_\tau\), then
+
+\[
+I(S_0;X_{\tau:\infty})\le\eta^\tau H(S_0).
+\]
+
+**Proof.** Iterate the assumed contraction inequality with \(U=S_0\), then use the causal cut \(S_0\to S_\tau\to X_{\tau:\infty}\). \(\square\)
+
+**Status:** an immediate strong data-processing corollary. A uniform \(\eta<1\) is an additional hypothesis, not a law of every dynamical system. A reversible noiseless bijection preserves exact finite-state information indefinitely. An absorbing erasure process with per-step survival probability \(r\) instead has \(I(S_0;S_\tau)=r^\tau H(S_0)\), and its future cannot restore the erased symbol unless another accessible memory channel bypasses the erasure cut.
+
+These cases rule out a single universal information-decay law based solely on time, chaos, or entropy production.
+
+### 10. Confidence sets do not automatically form a shrinking multiverse
+
+Posterior credible sets can expand, shift, or change membership when new evidence arrives. Fixed positive density thresholds also depend on measurement units, and fixed raw likelihood thresholds in discrete models can eventually exclude every history. Only exact noiseless support constraints are automatically nested under added constraints.
+
+A rigorous alternative is to construct a confidence sequence by sequential tests.
+
+#### Theorem 10  -  Nested history sets with time-uniform coverage
+
+
+--- Part 25 ---
+
+For each candidate history \(h\), suppose \(M_n^h\) is a nonnegative supermartingale under its observation law \(P_h\), with \(M_0^h\le1\). Define
+
+\[
+\mathcal C_n(\alpha)
+=\{h:\max_{0\le k\le n}M_k^h<1/\alpha\},\qquad 0<\alpha<1.
+\]
+
+Then \(\mathcal C_{n+1}\subseteq\mathcal C_n\), and for every true candidate \(h\),
+
+\[
+P_h(h\in\mathcal C_n\text{ for all }n)\ge1-\alpha.
+\]
+
+**Proof.** Set inclusion follows directly from the running maximum. For a finite horizon \(N\), stop the supermartingale at its first crossing of \(1/\alpha\) or at \(N\). Optional stopping for this bounded stopping time gives expectation at most 1, whereas on a crossing the stopped value is at least \(1/\alpha\). Thus the crossing probability is at most \(\alpha\). Let \(N\to\infty\). \(\square\)
+
+A valid construction uses the likelihood ratio of a predictable alternative distribution to the candidate's conditional likelihood. The coverage claim depends on the candidate model being correctly specified. It is not an automatic guarantee for neural posterior scores or for a model selected and assessed on the same adaptively reused data.
+
+**Status:** the standard nonnegative-supermartingale maximal inequality (Ville's inequality), included as a direct proof rather than asserted as a new chronoscopic result.
+
+### 11. What the theorems support - and what remains unproved
+
+The strongest justified principle is:
+
+> A finite hidden state is exactly recoverable from an increasing accessible record if and only if its alternative conditional record laws become mutually singular. Weak or synergistic traces can drive that separation, but redundant descendants, finite total discrimination, unknown gauges, and causal bottlenecks can prevent it.
+
+The exact Gaussian model yields a measurable error-horizon law, including an explicit penalty for correlated aftermath. The parity construction demonstrates a real capability gap between coordinatewise sensing and joint relational sensing. These are strong foundations for a benchmark and an architecture; they are not evidence that current AI generally leaves an enormous recoverable physical record unused.
+
+The following must remain research questions:
+
+- Efficient discovery of unknown synergistic trace groups without target leakage.
+- Estimation of channel laws and observation operators under sparse calibration.
+- Robust guarantees when the temporal generative model is misspecified.
+- A computationally bounded gap over powerful sequence and smoothing baselines.
+- Real-world prevalence and magnitude of the proposed unused information.
+- Improvement from uncertainty-aware self-training on fixed observations.
+
+No architecture can outperform the Bayes optimum under the same correct model and observations. A defensible empirical gain must come from access to previously omitted variables or relationships, improved model learning, improved computation, or better experimental acquisition - and must be compared to baselines receiving the same information.
+
+### References used for provenance
+
+
+--- Part 26 ---
+
+1. Shizuo Kakutani. “On Equivalence of Infinite Product Measures.” *Annals of Mathematics* 49(1), 214-224 (1948). [Original publisher record](https://www.jstor.org/stable/1969123).
+2. Frank Nielsen. “Generalized Bhattacharyya and Chernoff upper bounds on Bayes error using quasi-arithmetic means.” *Pattern Recognition Letters* 42, 25-34 (2014). [Author manuscript](https://arxiv.org/abs/1401.4788).
+3. William Evans, Claire Kenyon, Yuval Peres, and Leonard J. Schulman. “Broadcasting on Trees and the Ising Model.” *Annals of Applied Probability* 10(2), 410-433 (2000). [Author-hosted paper](https://users.cms.caltech.edu/~schulman/Papers/evansKPS00Ising.pdf), [publisher record](https://projecteuclid.org/journals/annals-of-applied-probability/volume-10/issue-2/Broadcasting-on-trees-and-the-Ising-model/10.1214/aoap/1019487349.full).
+
+The displayed proofs were developed directly in this supplement. References identify prior theory and the one explicitly cited converse; they do not establish novelty for this package.

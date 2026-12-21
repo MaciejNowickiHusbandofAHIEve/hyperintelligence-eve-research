@@ -1,0 +1,71 @@
+Text from EVE_Transformer_VII/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24629818
+https://maciejnowicki-hyperintelligence-eve.com/paper/24629818-eve-transformer-vii-airune-exact-preservation-of-autoregressive-token-class/
+
+
+--- Part 1 ---
+
+# EVE-Transformer VII · Aïrūne
+
+**Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+An adaptive Transformer may change the fine token it emits while retaining an immutable model's distribution over a chosen sequence of classes. A separate operating mode spends an explicit KL allowance for a controlled change in that distribution.
+
+## Run the package
+
+Use Python 3.12. Extract the ZIP first and run these commands in its top-level folder. The three pinned packages match the verification environment. The experiments run on a CPU. The handwritten images ship with scikit-learn.
+
+~~~sh
+python -m pip install -r requirements.txt
+python integration.py
+python verify.py
+python budget_check.py
+python recursive_rules.py
+python digits.py
+~~~
+
+The integration check takes a pair of probability callbacks through the normal decoding interface. The remaining scripts regenerate the four JSON results included in the archive. Small numerical variations can occur with different BLAS libraries. Integer seeds, dataset splits, learning rates and tolerances are in the scripts.
+
+## Use an existing model
+
+Convert its final sampling scores to a probability vector after applying the desired masks and temperature. Both callbacks use the same vocabulary. Supply one immutable class ID per token. The live callback receives a read-only copy of the current reference row. The standard example below uses four tokens grouped into two message types.
+
+~~~python
+from eve_transformer import ProtectedDecoder, TinyTransformer, softmax
+
+seed = TinyTransformer(41)
+live = TinyTransformer(82)
+decoder = ProtectedDecoder(
+    lambda ids: softmax(seed.context(ids).logits),
+    lambda ids, seed_row: softmax(live.context(ids).logits),
+    groups=[0, 0, 1, 1],
+    rng_seed=123,
+)
+token, record = decoder.step()
+print(token, record["protected_class"])
+~~~
+
+Keep the decoder object throughout a generation. It owns separate driver and emitted histories as well as independent random streams. A trusted host supplies the callbacks and controls the final emitted token. In the public example the callbacks receive complete prefix tuples. A serving implementation can maintain incremental KV caches keyed to each corresponding prefix. If the application exposes end of sequence, put it in a singleton class to conserve termination timing.
+
+For budgeted sampling, instantiate with a positive lifetime budget, such as **0.125** nat. Pass a step allowance, such as **0.03125**, when calling the step method. These example values have exact binary representations. The host reserves each entire allowance, reports the actual KL spent, and refuses an allocation that exceeds the remaining balance. Steps with zero allowance can continue after the balance reaches zero. Relaxed mode requires positive class mass under both models. Exact mode uses the seed conditional if an otherwise reachable class is absent from the proposal. That fallback appears in the returned record.
+
+## Contents
+
+
+--- Part 2 ---
+
+| File | Purpose |
+|---|---|
+| EVE_Transformer_VII.pdf and manuscript.md | Typeset and editable versions of the corrected research |
+| eve_transformer.py | General-purpose probability callback interface, causal attention model and continuously updated forecasters |
+| integration.py | End-to-end reference-history and allowance checks |
+| verify.py | Rational path enumeration, bicausal linear programs, KL dual checks, paired-value attention tests and online learning |
+| recursive_rules.py | Three generations of supervised update-rule mutation, a finite-difference check of the hypergradient, and a preset five-rule comparator |
+| budget_check.py | Independent numerical enumeration of the joint and projected sequence divergences |
+| digits.py | Handwritten-digit transfer with frozen, exact, budgeted and unrestricted predictors |
+| verification.json, budget_results.json, recursive_results.json, digits_results.json | Per-run outcomes and aggregate checks produced by the scripts |
+| adaptation_curve.svg | Vector plot derived from the prequential losses |
+| requirements.txt | Tested dependency versions |
+
+The synthetic protocol tests learning with feedback and free generation. The digit experiment tests the output projection on real images with a controlled shift. The manuscript states the assumptions for continuous-time trajectories, the mathematical limits of each guarantee and the relevant prior work.

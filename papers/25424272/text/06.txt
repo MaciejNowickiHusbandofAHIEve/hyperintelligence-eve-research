@@ -1,0 +1,75 @@
+Text from Volumes/VI/verification/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25424272
+https://maciejnowicki-hyperintelligence-eve.com/paper/25424272-neul-siora-i-vi-advances-toward-the-hadamard-conjecture-improved-symmetric-exponen/
+
+
+--- Part 1 ---
+
+# Ŋeul ∿ Siora VI | Reproducing the results
+
+Author — Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+19 December 2026 · AI-generated mathematical research draft
+
+The paper proves identities for an explicit construction. Software certifies particular inputs and the enumerations specified in the text. No code here establishes the general Hadamard conjecture or produces an order-3,452 Hadamard matrix.
+
+## Quick start
+
+Work in this directory with Bash, g++ supporting C++17 and OpenMP, and Python 3.12. Runs used CPython 3.12.16 on 64-bit Linux. A clean Python environment is recommended. The pinned packages below are needed for Python tests only. If installed already, the tests run offline. Use normal Python without disabling assertions. Allow a few GB of free RAM for regeneration.
+
+~~~sh
+python3 -m pip install -r requirements.txt
+bash run.sh
+~~~
+
+The script builds executables in a temporary directory, runs the checks, compares deterministic logs, and checks tolerances for the real-valued examples. CPU-specific options can be removed for portability. Exact witness checks alone need no Python packages.
+
+~~~sh
+g++ -O3 -march=native -std=c++17 -fopenmp exact.cpp -o exact
+OMP_NUM_THREADS=5 ./exact
+g++ -O3 -march=native -std=c++17 -fopenmp check_dense.cpp -o check_dense
+OMP_NUM_THREADS=5 ./check_dense 9984 symmetric9984.bits
+~~~
+
+## What each test establishes
+
+| Files | Scope |
+|---|---|
+| dp.py, packets.py, transfer.py | Generate the chosen packets using just the Walsh seed and the two operations in the text. Recheck the packed witnesses byte for byte or regenerate absent files. Check representative cyclic block products. The dynamic program optimizes over its recurrence, with no global minimality claim. |
+| exact.cpp | Read the binary packets independently. Verify row and column colours and every nonnegative lag of V*V by integer accumulation. Apply the implicit symmetric transform twice to one reproducible integer vector at both orders. At 9,984 also check symmetry and compare against dense multiplication. |
+| check_dense.cpp | Compare every unordered pair of rows in the packed square sign matrix by integer XOR and bit count. |
+| corners.py | Classify all 1,024 symmetric corners and all 65,536 sign blocks per representative. Check orders 12 and 28 and the failing order-28 switch. |
+| screen.py | Use the arithmetic tests of Theorem C, then enumerate the remaining coset possibilities. The endpoint for odd group sizes is strict. |
+| target.py | Reproduce the complete quotient lists at 7 and 863, the binary group-ring encoding and dense checks of two different order-28 examples. At 863 the random generator is seeded and only tests the encoding in twelve cases. |
+| seven.cpp | Enumerate all rank-two square-zero maps for 7 and test both fixed quotients. The output shows each example as sixteen integers in row-major order. Bit g of integer (i,j) records a minus sign at F_g(i,j). |
+| direct7.cpp | Count the same solutions directly using fixed-weight binary words and independent cyclic translations. The code uses neither the field representation nor trace pruning. |
+| rotation.py | Numerically test the Schur complement, trace and flatness estimates at real dimensions 445, 700 and 1,595. Last digits may vary by numerical library. |
+
+
+--- Part 2 ---
+
+For the finite block products in transfer.py the signs are stored as binary64 for matrix multiplication. Partial sums have magnitude below 22,000, so these integer dot products are exact. The C++ certificate, Hamming-distance checks and finite exclusion counts use integers. The field representation in target.py stores binary polynomials as integer bitsets with low powers first.
+
+## Certificate formats
+
+Each packet file is a row-major array of shape (a,k,2) of signed little-endian 16-bit integers. The final index runs over the two column colours in order. Entry u encodes sign(u) in zero-based column |u|−1. All other entries are zero.
+
+| File | Shape or order | Size in bytes | Verification |
+|---|---:|---:|---|
+| packet19.bin | 19 × 32 × 2 | 2,432 | 19,456 nonnegative-lag entries |
+| packet431.bin | 431 × 512 × 2 | 882,688 | 112,984,064 nonnegative-lag entries |
+| symmetric9984.bits | 9,984 | 12,460,032 | 49,835,136 unordered row pairs |
+
+Each row of the dense witness has 1,248 bytes, least significant bit first. A set bit encodes −1. The larger matrix of order 3,534,848 is specified implicitly by the second packet and Theorem A. The packet identities together with the proof certify the large construction. The extra vector test checks the implementation on that input alone.
+
+## Rebuilding the manuscript
+
+The PDF is ready to read. Rebuilding is optional. The source directory contains pre.tex, paper.tex and compose.py. Use XeLaTeX with the fontspec, hyperref, amsmath, amssymb, booktabs, geometry, array and xcolor packages. Install Noto Serif, Inter, Space Grotesk, DM Mono and DejaVu Sans. Adapt the typeface paths at the top of compose.py to the local font directory. The layout uses PyMuPDF 1.26.6, ReportLab 4.4.10 and NumPy.
+
+~~~sh
+cd source
+xelatex -halt-on-error -interaction=nonstopmode paper.tex
+python3 compose.py
+~~~
+
+This creates rebuilt.pdf and review images, using the packed order-9,984 matrix for the cover. PDF timestamps, font versions and object numbering can affect binary equality.

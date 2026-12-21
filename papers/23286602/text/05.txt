@@ -1,0 +1,61 @@
+Text from YEORIN_X_v4.0.0/docs/REPRODUCING.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23286602
+https://maciejnowicki-hyperintelligence-eve.com/paper/23286602-yeorin-x-v4-native-relative-correction-leases-bounded-image-transport/
+
+
+--- Part 1 ---
+
+# Reproducing the release
+
+All commands are run from the archive root. Tested dependencies are recorded in `requirements-tested.txt`; this is an environment record, not a guarantee that every platform accepts identical binary packages.
+
+## Build and tests
+
+```sh
+python -m pip install -e '.[test]'
+cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --config Release
+cmake -S native4 -B native4/build -DCMAKE_BUILD_TYPE=Release
+cmake --build native4/build --config Release
+export YEORIN_NATIVE="$PWD/native/build/libyeorinx3.so"
+python -m pytest -q
+ctest --test-dir native4/build --output-on-failure
+python tools/stress_leases.py
+```
+
+The built Linux libraries are under `native/build` and `native4/build`. Set `YEORIN_NATIVE` to the inherited rational shared library explicitly, as above; otherwise the replay uses its Python selector. Equivalent floating-point calculations can differ at the last bit across those backends. Portable C++ source is included; Linux binaries are not distributed as Windows substitutes. Some tests verify explicit archival v3 files in `results/inherited_v3/`. New tests are separate.
+
+## RGB replay without scoring truth
+
+```sh
+PYTHONPATH=src python tools/replay_v4.py data/primary results/fresh_primary_replay.json
+```
+
+The program opens `config.json` and `observable.npz`, plus the static geometric cache. It does not open `scoring_truth.npz`. The stored camera truth is used only by `experiments/score.py`. To prove separation, copy just the two input files into another directory and run the same command there.
+
+A fresh run measures fresh CPU durations and may select different actions. For exact recorded-duration decisions:
+
+```sh
+PYTHONPATH=src python tools/replay_v4.py data/primary results/recorded_replay.json --timing-record results/v4_rotation_replay.json
+PYTHONPATH=src python experiments/score.py data/primary results/recorded_replay.json results/rescored_primary.json
+```
+
+The scorer is principally a Python API: `score(folder, replay_path, summary_path)`. `tools/run_case_v4.py` uses it after the observable-only replay. Runtime durations affect completion and admission, while geometric truth is evaluated at the causal input cutoff, not the later hypothetical photon time. The image-pass duration remains a declared model input.
+
+## Regenerate other traces
+
+Final seeds are in `config/FROZEN_EVALUATION.json`. `tools/run_case_v4.py SCENARIO SEED` generates a 144-frame case, measures a new replay and scores it. It overwrites the named result for that case; use a copied tree when preserving the original evidence. All non-primary images are omitted from the archive and regenerated deterministically; their config/scoring truth and original per-frame decisions are retained.
+
+`tools/aggregate_v4.py` refreshes the summary. Development and pre-latch results are retained under their original names and must not be mixed with final cases.
+
+## Browser and shader
+
+Open `web/YEORIN_X_Live_Lab.html` directly. Automated validation uses Playwright and a locally installed Chromium (`tools/test_live_lab.py`). Browser WebGL was unavailable; the tested path was Canvas2D. The EGL raster check (`tools/test_gl_shader.py`) requires a suitable local OpenGL/EGL stack and exercised Mesa software rasterization. Neither test measures NVIDIA performance.
+
+## Inventory and provenance
+
+
+--- Part 2 ---
+
+`python tools/verify_inventory.py .` verifies the SHA-256 inventory. Hashes detect accidental payload change; they are not signatures or a proof of authorship. The package does not include private keys, account credentials, font files, remote fetchers or automatic game modification. Building tests does not authorize a game integration.

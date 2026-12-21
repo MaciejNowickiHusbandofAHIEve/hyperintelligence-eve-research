@@ -1,0 +1,450 @@
+Text from Xeqorin_M17_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24355346
+https://maciejnowicki-hyperintelligence-eve.com/paper/24355346-xeqorin-m17-exactly-gc-balanced-dna-codes-correcting-one-edit/
+
+
+--- Page 84 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+The program records its wall-clock elapsed time as reproducibility metadata. That
+observation is not presented as a benchmark against another code, a prediction of
+large-block performance, or evidence for the asymptotic operation count. The operation count is justified by the algorithmic structure: a bounded number of whole-word
+scans, constant-size local formulas, and construction of one output word. Python’s interpreter, exact-integer representation, and machine environment affect elapsed time
+without changing the mathematics.
+The results file also records a parameter-admissibility check at n= 5,987,810, where
+the prescribed values are
+B= 2447,
+W= 24483,
+W+ 2 = 24485.
+This is a check of the displayed sufficient parameter inequality. The validation driver
+does not construct a dynamic-programming table, encode a message, or exhaustively
+test the channel at that blocklength. No such large-scale computation is claimed in this
+release.
+16.10
+Complexity of the reference decoding procedure
+The decoder first scans the received word to compute its scalar and signature summaries.
+Suffix sums take another linear pass and linear storage. Candidate checksum values are
+then produced in one forward scan. Canonical run representatives and final membership
+are likewise computed with a bounded number of linear passes. The substitution branch
+is no more expensive: after the initial summaries it changes a single symbol and verifies
+the resulting word.
+Every decoder integer is bounded in magnitude by a polynomial in n. For example,
+an unreduced weighted symbol sum is at most 3n(n+1)/2, and an unreduced weighted
+binary-signature sum is at most n(n−1)/2. These quantities occupy O(log n) bits. Thus
+the scans use O(n) operations on O(log n)-bit words and O(n) such words of auxiliary
+storage. With elementary bit-by-bit addition and comparison, the same implementation
+has an O(nlog n) upper bound for the arithmetic work. This distinction prevents the
+phrase “linear time” from silently asserting that arbitrarily large integers have unit-cost
+operations in a bit model.
+The enumerators have a different resource profile. Completion counts can be as large
+as 4nand therefore require O(n) bits. Their exactness is essential: rounding a branch
+count could map two ranks to one word or skip a word. Python’s arbitrary-precision
+integers preserve these counts. The memoized recursive implementation is intended for
+small verification instances; a production realization at a very large nwould need an
+iterative or otherwise controlled storage strategy and would still face the mathematical
+preprocessing bound.
+In particular, polynomial-time encodability is not a claim that the full enumerative
+encoder is suitable for present laboratory strand lengths or for the conservative threshold
+76
+
+
+--- Page 85 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+of the high-density theorem. It rules out an exponential existence search and supplies
+a finite uniform algorithm.
+Practical encoding is a separate optimization problem.
+The reference implementation makes that distinction visible by exposing exact state
+counting, rather than concealing preprocessing behind an encoder call.
+16.11
+What a successful finite check establishes
+The checks give concrete evidence that the implementation uses the intended alphabet,
+weak-ascent convention, weights, residues, and endpoint rules.
+They also establish
+the listed finite cardinalities and the exact behavior of the released program on the
+listed finite test domains. They are particularly useful for detecting off-by-one mistakes,
+confusion between ranking and unranking, accidental replacement of a sum modulo four
+by a parity, and mishandling of multiple positions representing the same word.
+They do not establish a new theorem solely by the number of successful calls. The
+high-density estimate, the asymptotic redundancy calculation, and the proof for every
+admissible blocklength remain mathematical arguments. The release does not include
+a proof-assistant formalization, an independently maintained second codebase, or a
+biological experiment. Those descriptions are boundaries of the supplied artifacts, not
+reasons to replace an exact finite observation with a vague assessment.
+The implementation also has a well-defined scientific role when a future revision
+changes a constant or a syndrome. A revised proof can be paired with revised code,
+and the present tests can identify whether the change breaks a previously covered case.
+Additional finite checks are useful when they target a new failure mode, but increasing
+a test count alone does not repair a missing universal argument. The most informative
+extension would state a precise property, produce a counterexample if it fails, and
+connect its success or failure to a specific lemma.
+16.12
+Reproduction and independent audit procedure
+From the release directory, the complete bounded validation can be run as follows:
+python3 code/validate.py --output validation/results.json
+No package installation, credential, network connection, or proprietary data is required
+by these scripts.
+A minimal demonstration of indel encoding and decoding is also
+available by running python3 code/gc_codes.py. It creates a small exact enumerator,
+unranks a chosen message, deletes a symbol, restores the word, and verifies the recovered
+rank.
+An independent reviewer can audit the implementation in four stages. First, check
+the two local signature-update identities against the mathematical definition. Second,
+check that symbol recovery and drift targets use the correct direction of subtraction for
+deletion and insertion. Third, check that the candidate-selection logic identifies words
+rather than locations. Fourth, compare the forward and backward state recurrences
+77
+
+
+--- Page 86 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+with the code definition. These stages can be performed without trusting the existing
+validation report.
+For a genuinely independent computational check, a reviewer can write a slow exhaustive decoder for short words that constructs all candidates explicitly. Comparing
+that decoder with the linear local-update scan would trade speed for a different implementation structure. Similarly, an independent exact histogram obtained by direct
+enumeration can be compared with the dynamic program. The supplied driver already
+makes these direct comparisons for the reported domains, and its source reveals the
+limits of each comparison.
+16.13
+Supplementary checks for arbitrary partitions
+The arbitrary-partition refinement has a separate API and a separate validation record,
+validation/partition_results.json. Its decoder uses the supplied block lengths, writes
+Lfor their maximum and U= L−1, and uses signature modulus 10U+15. The original
+baseline functions retain their original modulus 10B+ 15. Consequently a reader can
+reproduce the baseline and the refinement independently; neither a change of partition
+nor a change of modulus is hidden inside the original experiment.
+The supplementary driver exhaustively checks every valid word for the four partitions
+shown below. It supplies each word’s own syndrome to the decoder, tests all single edits
+and the unchanged transmission, and checks the refined candidate-diameter bounds
+10Ufor deletion and 10U+ 1 for insertion. The test of the deletion bound uses the
+improvement that the removed contribution c−wp∗is exactly zero, not merely bounded
+by three.
+Partition
+Words
+Modulus
+Max. deletion span
+Max. insertion span
+(2, 4)
+336
+45
+4
+6
+(3, 5)
+3,600
+55
+5
+7
+(2, 2, 4)
+1,344
+45
+5
+7
+(2, 3, 3)
+1,152
+35
+5
+7
+The complete finite domains contain 6,432 words. To exercise a wrapped checksum
+under the refined parameter, the supplementary driver also tests eight length-128 words
+partitioned into thirty-two length-four blocks. The block alphabet is the same eightyfour-element alphabet described above, the seed is 20261119, and the refined signature
+modulus is now 45. All errors for each of these eight selected words are checked. The
+maximum observed deletion and insertion spans in this group are eleven and fourteen.
+These observations again do not replace the universal diameter proof.
+The balanced-allocation rule used in the refinement is also checked separately. For
+every integer 2 ≤n≤400 and every 1 ≤B≤n, the driver forms m= ⌊n/B⌋,
+r= n−mB, d= ⌊r/m⌋, and s= r−md. It verifies that the resulting lengths sum
+to n, differ by at most one, and lie between Band 2B−1. There are 80,199 such
+parameter pairs. Odd nis included in this allocation-only check because the partition
+78
+
+
+--- Page 87 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+identity itself does not require an even total. The coding experiments continue to use
+even blocklengths.
+All supplementary checks passed.
+They contribute 446,664 additional positionlabelled decoder events. This count is reported separately from the 1,436,380 baseline
+events so that the exact domains behind each number remain visible. The improved
+density argument is not evaluated by these small-word tests: it is proved through the
+centered exponential moment bound for the two channels in the main text.
+The release therefore supplies a complete, inspectable route from the finite definitions
+to executable objects. Its proofs, code, and recorded checks have distinct responsibilities:
+the proofs establish the stated families, the code realizes the finite constructions, and
+the observations document the actual bounded verification performed for this version.
+17
+Conclusions and remaining questions
+17.1
+The logical chain of the release
+The manuscript proves a family of concrete finite statements from which its asymptotic
+claims follow. It is useful to identify this chain explicitly, because a disagreement about
+one part need not invalidate an unrelated part.
+The ambient count and the deletion converse concern all exactly GC-balanced codes
+in the stated model. They do not depend on the checksum construction. The count is
+the exact identity An= 2n( n
+n/2). The converse combines the exact size of the deletionoutput ambient set with a bound on the number of atypically low-run words.
+Its
+asymptotic constant is not inferred by simply adding two unrelated lower bounds.
+The indel construction is a partition of that exact ambient set into 2nsyndrome
+fibers. The correction proof recovers the missing or extra symbol using the class count
+and within-class parity, then uses a classical signature mechanism. The size bound
+follows by averaging the fibers. The exact dynamic program chooses a largest fiber
+without an existential oracle.
+The single-edit construction first restricts to a high-density subset with disjointblock numerical regularity. Its deterministic proof then establishes a bounded candidate
+interval, a unique restored binary signature, and a unique quaternary word. A separate
+substitution argument uses the sign of the weighted difference and the symbol-sum
+residue. The enumeration state retains precisely the information needed to evaluate all
+future acceptance tests.
+The refinements change the block allocation and the concentration constants while
+preserving this architecture. They do not retrospectively change the original theorem’s
+parameters.
+The generic-partition software tests are identified separately from the
+baseline validation.
+79
+
+
+--- Page 88 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+17.2
+A compact claim map
+Claim
+Mathematical basis and scope
+Exact balance cost
+Exact counting and Stirling expansion. Applies to the
+full ambient set, before selecting a correcting code.
+Deletion converse
+Distinct descendants equal the number of runs; deletion
+balls of different codewords are disjoint; atypically small
+run counts are exponentially rare.
+Indel correction
+Class recovery, within-class parity, binary VT decoding,
+and unique signature lifting. Applies to every nonempty
+indel fiber.
+Indel constant gap
+Difference of the proved achievable and converse bounds.
+It is an asymptotic upper bound on the optimality gap,
+not an exact finite-length optimum.
+Single-edit correction
+Lemmas 11.3 to 11.5 and 12.2 to 12.4 and proposition 12.1. Applies under the fixed one-edit promise.
+Largest-fiber size
+Conditional density inside the exact-GC slice and the
+number of syndrome tuples. No uniformity assumption
+about fiber sizes is made.
+Polynomial explicitness
+Exact finite-state forward counts, deterministic syndrome choice, and backward completion counts.
+Linear correction
+A constant number of scans on O(log n)-bit arithmetic
+quantities. Payload ranking is a separate step.
+Refined regime
+Remainder allocation with maximum block length 2B−1,
+plus the joint exponential-moment estimate.
+Computational evidence
+Finite, reported identities and channel events in the validation files. Supports implementation checks; does not
+replace universal proofs.
+17.3
+The remaining redundancy gap
+To formulate the unresolved quantitative issue precisely, let
+Aindel(n) = max{|C| ∶C⊆BGC(n) corrects one indel}
+and define Aedit(n) analogously for one edit. The indel results imply
+An
+2n≤Aindel(n) ≤
+An
+(3/2 −o(1))n.
+The first inequality does not identify the largest possible fiber exactly, and the second
+need not be an attainable packing constant. Closing the factor 4/3 between these two
+asymptotic bounds would require either a larger construction, a sharper converse, or
+80
+
+
+--- Page 89 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+both.
+For one edit, this manuscript proves, for some constant c> 0 and all sufficiently
+large even n,
+cAn
+nlog n≤Aedit(n) ≤
+An
+(3/2 −o(1))n.
+The logarithmic factor in the denominator of the lower bound is the source of the
+additive log2 log2 nterm. It arises from the number of residues of the short signature
+checksum. The proof does not establish that this factor is necessary.
+Question 17.1 (Constant additional cost for one edit). Can one construct exactly GCbalanced quaternary single-edit codes of size An/(Cn), for a constant Cindependent
+of n, together with specified efficient encoding and correction algorithms?
+This is a question left unanswered by the present method. Its formulation deliberately separates code size from algorithmic requirements. A nonconstructive packing
+result, a large-exponent enumerator, and a nearly linear practical encoder would be different advances. The literature section provides the verified context available for this
+release; the question is not presented as a newly discovered problem.
+17.4
+Can the largest fiber be counted more economically
+The current state graph has O(n2 log2 n) possible states per layer in the dense bound.
+One factor of nrecords exact GC count, another comes from the weighted symbol
+residue, and the two logarithmic factors come from the block sum and short signature
+residue. Some of these coordinates may have correlations or symmetries that a more
+compressed count could exploit.
+A valid improvement must preserve exact accepted completion counts. Approximate
+probabilities are insufficient for ordinary exact rank/unrank, because a one-unit error
+near a branch boundary can map a message to the wrong word. One possibility is a
+proved interval-arithmetic procedure that refines counts only when a branch decision
+is ambiguous. Another is a structural factorization that computes exact branch totals
+without retaining every joint state. Neither is established here.
+The available exact sum identity
+∑
+a
+|Ea(n)| = |G(n)|
+does not imply that all fibers are approximately equal. Proving equidistribution could
+allow a fixed, simple syndrome choice and avoid maximum-fiber selection.
+Such a
+theorem would need to control the joint residues under the balance and block conditions,
+including possible periodic effects at particular lengths. The present construction uses
+exact selection so that no equidistribution assumption is hidden in its rate.
+81
+
+
+--- Page 90 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+17.5
+What would improve practical relevance
+The finite bounds in the appendix are arithmetic guarantees. They are not measured
+payloads from a deployed encoder. For a practical implementation, the largest open
+engineering issue is the counting table. A useful follow-up would provide an encoder
+whose total work and memory remain manageable at desired strand lengths, including
+preprocessing.
+Another useful direction is exact optimization for short lengths. The conservative
+density estimates are designed to make an asymptotic proof transparent. At a fixed
+small length, one can choose a partition, compute the actual set size, and examine its
+syndrome histogram. Such a calculation could identify much better finite constants. Its
+conclusions would be length-specific unless accompanied by a uniform proof.
+The small-word experiments in this release already illustrate this distinction. They
+use deterministic block conditions at lengths below the sufficient high-density regimes.
+Their success establishes the reported finite behavior of those chosen code fibers. It
+does not justify substituting their favorable cardinalities into the asymptotic theorem.
+17.6
+Reproducibility and provenance
+The source proof is included unchanged in the release for provenance.
+The final
+manuscript supplies the definitions, missing arguments, and corrected scope needed for
+a standalone reading. A separate release note records substantive changes. When the
+source outline and this manuscript differ in a claim’s wording, the theorem statements
+in this manuscript are the authoritative claims of this version.
+The bibliography contains primary mathematical sources and clearly identified accessible records. A source with only an inspected abstract is not used as evidence for
+an unstated exact-GC guarantee. The comparison baselines are derived in the text and
+marked as deductions, rather than attributed verbatim to earlier authors.
+The code and observed validation files are included alongside the typesetting source.
+A reader can rerun the fixed tests, inspect the arithmetic conventions, or substitute
+an independently written decoder.
+No formal proof-assistant certificate is supplied.
+The elementary arguments are presented in full so that a reviewer can evaluate the
+mathematical claims directly, regardless of whether they run the software.
+17.7
+Final statement
+The release establishes exactly GC-balanced indel and single-edit code families with
+explicit deterministic enumeration, linear word-operation codeword correction, and the
+stated redundancy bounds. It identifies the classical architecture on which they build
+and the specific state reduction supplied by disjoint blocks. The strongest rate conclusion is optimality of the leading 3
+2 log2 ncoefficient. The constant indel gap, the
+logarithmic single-edit factor, and the cost of large exact counting tables remain sepa
+82
+
+
+--- Page 91 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+rate quantitative issues.
+83
+
+
+--- Page 92 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+References
+[1] Kui Cai, Yeow Meng Chee, Ryan Gabrys, Han Mao Kiah, and Tuan Thanh
+Nguyen. Correcting a single indel/edit for DNA-based data storage: Linear-time
+encoders and order-optimality. IEEE Transactions on Information Theory, 67(6):
+3438–3451, 2021. doi: 10.1109/TIT.2021.3049627. URL
+https://ymchee66.github.io/home/PDF/singleindeldnajournal.pdf.
+[2] Yeow Meng Chee, Han Mao Kiah, and Tuan Thanh Nguyen. Linear-time
+encoders for codes correcting a single edit for DNA-based data storage. In 2019
+IEEE International Symposium on Information Theory (ISIT), pages 772–776,
+2019. doi: 10.1109/ISIT.2019.8849643. URL
+https://ieeexplore.ieee.org/document/8849643/.
+[3] Thomas M. Cover. Enumerative source encoding. IEEE Transactions on
+Information Theory, 19(1):73–77, 1973. doi: 10.1109/TIT.1973.1054929. URL
+https://isl.stanford.edu/~cover/papers/transIT/0073cove.pdf.
+[4] Ebenezer Esenogho, Elie Ngomseu Mambou, Theo G. Swart, and
+Hendrick Christoffel Ferreira. Binary balanced codes approaching capacity.
+Journal of Communications, 14(11):1104–1109, 2019. doi:
+10.12720/jcm.14.11.1104-1109. URL https://pure.uj.ac.za/en/publications/
+binary-balanced-codes-approaching-capacity/.
+[5] Wassily Hoeffding. Probability inequalities for sums of bounded random variables.
+Journal of the American Statistical Association, 58(301):13–30, 1963. doi:
+10.1080/01621459.1963.10500830. URL
+https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf.
+[6] Donald E. Knuth. Efficient balanced codes. IEEE Transactions on Information
+Theory, 32(1):51–53, 1986. doi: 10.1109/TIT.1986.1057136. URL
+https://doi.org/10.1109/TIT.1986.1057136.
+[7] Ankur A. Kulkarni and Negar Kiyavash. Nonasymptotic upper bounds for
+deletion correcting codes. IEEE Transactions on Information Theory, 59(8):
+5115–5130, 2013. doi: 10.1109/TIT.2013.2257917. URL
+https://experts.illinois.edu/en/publications/
+nonasymptotic-upper-bounds-for-deletion-correcting-codes/.
+[8] Vladimir I. Levenshtein. Binary codes capable of correcting deletions, insertions,
+and reversals. Soviet Physics Doklady, 10(8):707–710, 1966. URL
+https://www.mathnet.ru/eng/dan31411. English translation of Doklady Akademii
+Nauk SSSR 163(4), 845–848 (1965).
+[9] Tuan Thanh Nguyen, Kui Cai, Kees A. Schouhamer Immink, and Han Mao Kiah.
+Capacity-approaching constrained codes with error correction for DNA-based
+84
+
+
+--- Page 93 ---
+
+Exactly GC balanced single edit codes
+Xeqorin M17
+data storage. IEEE Transactions on Information Theory, 67(8):5602–5613, 2021.
+doi: 10.1109/TIT.2021.3066430. URL https://arxiv.org/abs/2001.02839.
+[10] Tuan Thanh Nguyen, Kui Cai, and Paul H. Siegel. A new version of q-ary
+Varshamov–Tenengolts codes with more efficient encoders: The differential VT
+codes and the differential shifted VT codes. IEEE Transactions on Information
+Theory, 70(10):6989–7004, 2024. doi: 10.1109/TIT.2024.3417894. URL
+https://doi.org/10.1109/TIT.2024.3417894.
+[11] Tuan Thanh Nguyen, Paul H. Siegel, Kui Cai, and Yeow Meng Chee. Nonbinary
+single-edit correcting codes using balanced unary transformation. In 2026 IEEE
+International Symposium on Information Theory (ISIT), 2026. doi:
+10.1109/ISIT62367.2026.11653634. URL
+https://ieeexplore.ieee.org/abstract/document/11653634/.
+[12] Clayton Schoeny, Antonia Wachter-Zeh, Ryan Gabrys, and Eitan Yaakobi. Codes
+correcting a burst of deletions or insertions. IEEE Transactions on Information
+Theory, 63(4):1971–1985, 2017. doi: 10.1109/TIT.2017.2661747. URL https:
+//yaakobi.net.technion.ac.il/files/2017/04/28_Burst_Deletions_IT17.pdf.
+[13] G. Tenengolts. Nonbinary codes, correcting single deletion or insertion. IEEE
+Transactions on Information Theory, 30(5):766–769, 1984. doi:
+10.1109/TIT.1984.1056962. URL https://doi.org/10.1109/TIT.1984.1056962.
+[14] R. R. Varshamov and G. M. Tenengol’ts. Code correcting single asymmetric
+errors. Avtomatika i Telemekhanika, 26(2):288–292, 1965. URL
+https://www.mathnet.ru/eng/at11293. Original article in Russian.
+[15] Jos H. Weber and Kees A. Schouhamer Immink. Knuth’s balanced codes
+revisited. IEEE Transactions on Information Theory, 56(4):1673–1679, 2010. doi:
+10.1109/TIT.2010.2040868. URL https:
+//research.tudelft.nl/en/publications/knuths-balanced-codes-revisited.
+[16] Kenan Wu and Shu Liu. Constructions and decoding of GC-balanced codes for
+edit errors. Finite Fields and Their Applications, 95:102391, 2024. doi:
+10.1016/j.ffa.2024.102391. URL
+https://www.sciencedirect.com/science/article/pii/S1071579724000303.
+[17] Rongsheng Wu and Xiande Zhang. Balanced reconstruction codes for single edits.
+Designs, Codes and Cryptography, 92(7):2011–2029, 2024. doi:
+10.1007/s10623-024-01377-y. URL https://arxiv.org/abs/2207.00832. An earlier
+author preprint is available as arXiv:2207.00832.
+85

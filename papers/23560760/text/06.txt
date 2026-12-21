@@ -1,0 +1,225 @@
+Text from EVIE_STREAM_V3/audits/NEURAL_SYSTEM_AUDIT_ADDENDUM.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23560760
+https://maciejnowicki-hyperintelligence-eve.com/paper/23560760-evie-stream-five-event-identifiability-asymmetric-calibration-and-neural-behavioral/
+
+
+--- Part 1 ---
+
+# Independent audit addendum: neural transfer and streaming sections
+
+**Reviewed files:** `EVIE_STREAM_V3/sections/neural.tex` and
+`EVIE_STREAM_V3/sections/system.tex`.
+
+**Scope:** Mathematical statements and their assumptions. This review adds no
+experiments and makes no new claim about human cloning or LLM performance.
+
+**Status:** The displayed asymmetric risk-transfer inequality, fixed-source
+averaging, finite-class concentration constants, trajectory occupancy argument,
+confidence-set coverage calculation, error spending, reference guard, and
+channel-mismatch bound are correct under the assumptions detailed below.
+Two textual assumptions should be corrected before release.
+
+## Required correction 1: action-dependent source selection
+
+The opening paragraph currently allows source allocation to depend on the
+clean action when “its selection mechanism is explicitly included in the
+model,” then immediately concludes
+
+`r_*(x,i,s) = a_s + (b_s-a_s) q_*(x,i)`.
+
+That conclusion is valid under conditional independence of source and clean
+action. It does not hold for general action-dependent selection merely because
+the mechanism is modeled. If
+
+`g_s(u,x,i) = P(S=s | A=u,x,i)`,
+
+then the clean action probability within the selected source is
+
+`q_s = q_* g_s(1) / [(1-q_*) g_s(0) + q_* g_s(1)]`,
+
+and the conditional observed probability is `a_s + (b_s-a_s) q_s`.
+
+For a direct counterexample, let `q_*=1/2`, let `S=A`, and let both sources
+have channel `(.1,.9)`. Then `P(Y=1|S=1)=.9`, whereas the displayed
+uncorrected expression is `.5`.
+
+**Suggested replacement:**
+
+> Assume the source allocation is independent of the clean action
+> conditionally on `(x,i)`. Then the displayed affine observation model
+> holds. Action-dependent source selection requires a modified likelihood
+> and is outside the following transfer theorem.
+
+An explicitly modeled selection mechanism may support another valid
+likelihood, but the present achieved-risk inequality must not be silently
+claimed for that different likelihood.
+
+## Required correction 2: population matching in the finite-class bridge
+
+The finite-class paragraph currently assumes only `N independent target
+examples`, while its conclusion concerns the previously introduced evaluation
+distribution `nu`. Independence alone cannot give generalization to an
+arbitrary evaluation distribution.
+
+**Suggested replacement:**
+
+> For a fixed finite class of probability-valued policies `Q`, let the
+> `N` target examples be i.i.d. with `(X,I,S) ~ nu` and
+> `Y | X,I,S ~ Ber(r_*(X,I,S))`. Assume calibration is independent of
+> these examples and the fitted channels belong to the declared channel
+> class.
+
+An alternative sufficient assumption is independence with the average
+population law equal to the evaluation law. A deployment distribution that
+differs from the target-sample population needs an additional transfer or
+importance-weighting argument.
+
+Under the corrected sampling statement, the bound is exact as written:
+
+`epsilon_obs(qhat) <= inf_Q epsilon_obs(q)
+ + 2 B sqrt(log(2|Q|/zeta)/(2N)) + epsilon_opt`.
+
+## Passed derivation: achieved asymmetric risk transfer
+
+With `da=ahat-a`, `db=bhat-b`, and
+`tau=(1-q_*) da + q_* db`, direct subtraction gives
+
+`rhat-r_* = (bhat-ahat)(qhat-q_*) + tau`.
+
+The fitted gap is at least `delta`, so
+
+`(qhat-q_*)^2 <= [2(rhat-r_*)^2 + 2 tau^2]/delta^2`.
+
+
+--- Part 2 ---
+
+Convexity gives `tau^2 <= da^2+db^2`, and Bernoulli Pinsker gives
+`2(rhat-r_*)^2 <= KL(Ber(r_*) || Ber(rhat))`. Consequently
+
+`E_nu (qhat-q_*)^2 <= (epsilon_obs + 2 D_ch)/delta^2`.
+
+Clipping the same evaluated policy to `[eta,1-eta]` permits the Bernoulli
+chi-square bound with denominator `eta(1-eta)`. The manuscript explicitly
+recomputes observed excess loss for that same clipped policy, avoiding a
+possible mismatch between the policy being certified and the loss used in
+the certificate.
+
+## Passed derivation: source-weighted calibration contribution
+
+For a fixed evaluation distribution, the source-only endpoint error gives
+
+`E_cal D_ch = sum_s nu(s) E_cal ||chat_s-c_s||^2
+ <= C sum_s nu(s)/(1+I_s)`.
+
+No independence of source assignment from context is needed: `nu(s)` is the
+source marginal after integrating contexts. Conditional independence of
+source and clean action is still needed for the affine observation model.
+Uniform class bounds provide a common constant `C`; source-specific bounds
+can instead produce constants `C_s`.
+
+**Recommended clarification:** Call `nu` a fixed evaluation distribution,
+independent of the fitted calibration data. If deployment frequencies are
+chosen adaptively using calibration errors, the displayed factorization of
+expectations is not automatic.
+
+## Passed derivation: finite-class comparator
+
+The fitted channel class implies all predicted observed probabilities lie
+in `[epsilon,1-epsilon]`, so every observation log loss lies in
+`[0,-log(epsilon)]`. Conditional on independent calibration, Hoeffding and a
+two-sided union bound over the finite class give the stated deviation.
+Applying it once to the empirical fit and once to the comparator gives the
+factor `2B`. Subtracting the true conditional entropy yields the same bound
+for observed excess loss.
+
+If `q_*` belongs to the class, its fitted observation probability differs
+from the true one by `tau`. Its comparator excess loss is therefore at most
+`D_ch/[epsilon(1-epsilon)]`, exactly as stated.
+
+## Passed derivation: trajectory occupancy and path TV
+
+Assume the actual target and student conditional action kernels are the
+displayed Bernoulli policies on the same input space, and their initial law
+and conditional environment kernels are identical. In the KL chain rule
+for complete state/action paths, the initial and environment terms cancel:
+
+`KL(P_*^T || P_phi^T)
+ = sum_t E_{nu_t^*} KL(Ber(q_*) || Ber(q_phi))`.
+
+Because clean action KL depends on `(x,i)` but not the capture-source index,
+its mean under `nu` equals its mean under the marginal `nu_{x,i}`. The
+Radon–Nikodym bound `d nu_t^*/d nu_{x,i} <= C_cov` then proves
+
+`KL(P_*^T || P_phi^T) <= T C_cov E_clean`.
+
+Pinsker supplies the factor `1/2` inside the square root of the manuscript's
+path-TV bound. The bound is valid under the stated clipped-policy conditions.
+
+**Recommended clarification:** Define `nu_t^*` as the occupancy of the same
+policy input `(x,i)` used in `nu_{x,i}`, including sufficient history when
+needed. A compressed context that does not determine the actual action
+kernel cannot be substituted without an additional modeling-error term.
+
+## Passed derivation: confidence set
+
+
+--- Part 3 ---
+
+For a fixed candidate endpoint `t`, put `m(t)=max(t,1-t)`. Every summand
+`f_y(t)` is in `[-m(t)^2,m(t)^2]`; reversal averaging preserves this bound.
+For each true endpoint, every stationary donor window has zero expectation,
+even under arbitrary heterogeneous donor parameters. Independence, not
+identical distribution, is sufficient for Hoeffding.
+
+For `h(t)=m(t)^2 sqrt(2 log(4/xi)/n)`,
+
+`P(|bar_f_n(t)| > h(t)) <=
+ 2 exp(-n h(t)^2/[2 m(t)^4]) = xi/2`.
+
+A union bound over the two fixed true endpoints gives joint coverage
+`1-xi`. There is no missing continuum union bound: coverage is evaluated
+at the two fixed true parameter values, not simultaneously at every
+possible candidate `t`. Intersecting with a declared channel class that
+contains the true channel preserves the joint channel coverage.
+
+The statement drops the need for known persistence lower bounds. It still
+retains common-channel, independence, valid-window, and stationarity
+assumptions. Stationarity ensures reversal averaging retains the root
+identity; the forward polynomial's roots alone also hold without
+stationarity, but the manuscript does not need that broader claim here.
+
+For predeclared deterministic checkpoints and
+`xi_b=6 xi/(pi^2 b^2)`, the sum of checkpoint failure probabilities is
+`xi`. Dependence between nested checkpoints is irrelevant to this union
+bound, so stopping at one of the checkpoints preserves simultaneous
+coverage. Additional splitting across sources is correctly stated.
+
+## Other passed claims and optional wording refinements
+
+- The channel-mismatch bound `(sqrt(V_s)+tau_s)^2` follows directly from
+  Minkowski in the product probability/Euclidean space.
+- The persistent-reference identity bound is the triangle inequality on
+  the finite audit set. The text correctly excludes unseen-context fidelity
+  and does not assume the unknown reference error is certified.
+- The capture-budget change is the difference between two stated risk
+  proxies and is correctly labeled a proxy rather than an optimal-design
+  theorem.
+- The positive-persistence signal factor has derivative `rho(2-3rho)` and
+  maximum at `2/3` over `(0,1)`. Within a class restricted to `rho<=r_D<2/3`,
+  the feasible maximum is at `r_D`; the global signal maximum need not be
+  attainable in every declared donor class.
+- For the sentence on three asymmetric simultaneous views, “three
+  nondegenerate, conditionally independent asymmetric views” is more exact:
+  classical latent-class identification requires nondegenerate latent
+  prevalence and informative channels, and yields labels up to permutation
+  unless orientation is supplied.
+
+## Overall assessment
+
+After correcting source-selection scope and matching the target-sample
+population to `nu` in the finite-class statement, the reviewed mathematical
+claims are supported. The achieved-risk theorem is architecture independent
+because it is an algebraic inequality for an actually evaluated policy; the
+text correctly avoids converting it into an unproved optimization or
+unseen-context generalization guarantee.

@@ -1,0 +1,825 @@
+Text from Boundary_Complete_Phase_Memory.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22790706
+https://maciejnowicki-hyperintelligence-eve.com/paper/22790706-boundary-complete-phase-memory-exact-boundary-only-recovery-and-phase/
+
+
+--- Page 1 ---
+
+Boundary-Complete Phase Memory
+Analytic observability, optimal boundary-only repair,
+and exact condensation for phase-conditioned graph learning
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Research release 1.0.0
+|
+15 September 2026
+Abstract
+A graph memory can be perfectly consistent around every fixed-phase cycle and nevertheless be unidentifiable from all its training measurements. We study the finite model
+ye = (fj −fi)⊤ψ(θe), in which each vertex stores coefficients of a known analytic phase feature
+map. We prove that independently parameterized analytic phase measurements represent the
+union of K graphic matroids whenever the K feature functions are linearly independent. A
+concrete consequence is a sharp boundary law: on a straight-line triangulation of a planar
+disk with n vertices and h boundary vertices, one generic scalar measurement per edge leaves
+exactly h non-gauge degrees of freedom for a constant-plus-first-harmonic memory. We then
+prove a stronger boundary-completion result: every remaining ambiguity can be resolved by
+exactly h additional scalar measurements on existing boundary edges, with no further interior
+measurements. The phase choices may be restricted to three equally spaced values. Pinning
+the boundary makes the interior identifiable; eliminating it gives a boundary information
+matrix of rank 2h −3, independent of the number of interior vertices. A finite-alphabet
+greedy rule has a computable nullspace-energy certificate, optimal measurement count, and
+a pseudodeterminant bound. We also give the correct spatial, phase, and memory-revision
+transport identity for changing-phase trajectories. The package includes proofs, exact rational
+certificates, reference implementations, tests, and synthetic falsification cases. Generic rigidity,
+Hodge decomposition, Schur complements, and Kaczmarz learning are established ingredients.
+The specific phase-constrained boundary synthesis is a candidate contribution, not a verified
+priority claim, a validated biological mechanism, or a demonstrated general-intelligence
+advance.
+Keywords: graph observability; phase-conditioned memory; planar triangulation; boundary
+identifiability; matroid union; experimental design; fast weights; Schur complement; Hodge
+decomposition.
+Evidence status. Finite-model proofs and executed synthetic tests are supplied. There is no
+external peer review, real-sensor validation, LLM evaluation, or evidence supporting a sciencewide transformative-impact claim.
+The author designation is a user-requested AI research
+persona; no institutional affiliation or biological identity is asserted.
+1
+
+
+--- Page 2 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Contents
+1
+Question, motivation, and contribution boundary
+3
+2
+Model and assumptions
+3
+3
+Consistency is not observability
+4
+4
+Analytic features preserve the forest-union rank structure
+4
+5
+The boundary law
+5
+6
+Boundary-only completion and discrete unique continuation
+6
+6.1
+Sharp restriction to the three-feature case . . . . . . . . . . . . . . . . . . . . . .
+7
+7
+Exact compression to a boundary information problem
+7
+8
+Certified finite-alphabet active repair
+8
+8.1
+Conditioning and model error . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+9
+Correct transport when phase and memory change
+10
+10 Local fast updates and established statistical guarantees
+10
+11 Executed experiments
+11
+11.1 Primary planar experiment
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+11.2 Graph sweep, rational certificate, and learning checks . . . . . . . . . . . . . . . .
+12
+11.3 Matched denoising and a deliberate failure case . . . . . . . . . . . . . . . . . . .
+12
+12 Practical interpretation and implementation limits
+12
+13 Novelty, completion, and falsifiable next claims
+14
+2
+
+
+--- Page 3 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+1
+Question, motivation, and contribution boundary
+The motivating visual inputs show closed Lissajous-like traces, a Voronoi-like partition with a
+circulating vector field, and a screenshot proposing fast synaptic navigation memory in a fly.
+The first suggests explicit phase coordinates, the second spatial adjacency, and the third rapidly
+updated coefficients. These are inspirations, not measurements or validation. Closed Lissajous
+figures need not involve irrational frequency ratios. The screenshot does not establish that a
+particular biological circuit implements our equations.
+Fast-weight memories predate this project [1]. Likewise, decomposition of graph edge flows into
+gradient, curl, and harmonic components is established [6]; matrix-valued graph Laplacians and
+their excess nullspaces are established [3, 4]. Generic incidence-matrix representations connected
+to matroid union and rigidity are classical [9, 11]. We use these ingredients explicitly rather than
+rebranding them as new discoveries.
+The focused question is different: when each edge is observed at only one phase, what remains
+invisible, and can that ambiguity be repaired without revisiting the interior of the network? The
+answer in the first-harmonic planar model is exact. The residual information deficit is a boundary
+count, and the boundary alone can supply the missing information.
+The release makes three candidate contributions as a single synthesis: an analytic-feature
+restriction of the graphic-matroid-union rank argument; its boundary-complete first-harmonic
+specialization and exact boundary rank; and a certified finite-alphabet completion procedure.
+Their proofs do not depend on unpublished results from earlier projects. The structural use of
+compression is compatible with earlier matrix/finite-state research themes, but Schur reduction
+itself is classical [2].
+2
+Model and assumptions
+Let G = (V, E) be a finite undirected graph with an arbitrary orientation, |V | = n ≥2, and
+incidence matrix B ∈Rm×n. The row for e = (i, j) is b⊤
+e with −1 at i and +1 at j. Distinct
+measurements of the same physical edge are parallel edges in the measurement multigraph. No
+self-loops are needed.
+Each vertex stores fi ∈RK. Let F ∈Rn×K have rows f⊤
+i , and let the known feature map be
+ψ : Ω→RK. The represented vertex potential and relative measurement are
+ui(θ) = f⊤
+i ψ(θ),
+ye(θ) = (fj −fi)⊤ψ(θ).
+(1)
+The core proofs concern scalar measurements. Multiple output channels use the same design
+matrix independently; a vector measurement contains multiple scalar observations.
+Measurement semantics. Both endpoints of (1) use the same phase. This models simultaneous
+relative sensor offsets or a phase-conditioned comparison. An asynchronous displacement uj(θ′)−
+ui(θ) is a different measurement operator. The planar rank formulas below must not be silently
+transferred to it.
+For the quantitative algorithms, use the normalized real Fourier basis
+ψL(θ) = (1,
+√
+2 cos θ,
+√
+2 sin θ, . . . ,
+√
+2 cos Lθ,
+√
+2 sin Lθ)⊤,
+K = 2L + 1.
+(2)
+Adding a common c ∈RK to every fi changes no simultaneous difference.
+There are K
+gauge dimensions on a connected graph. Fix the sum-zero gauge with an orthonormal matrix
+Q ∈Rn×(n−1) satisfying Q⊤Q = I and Q⊤1 = 0. Write F = QX and x = vecrow(X). A
+measurement row is
+ae(θ) = (Q⊤be) ⊗ψ(θ) ∈RD,
+D = K(n −1),
+ye = ae(θ)⊤x.
+(3)
+3
+
+
+--- Page 4 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Stack rows into A. Thus H = A⊤A is the information matrix and x is identifiable precisely when
+rank A = D. This is an exact linear-algebra criterion, not a statistical estimate. A root-pinned
+gauge is also used for symbolic certificates and boundary condensation; ranks are gauge-invariant,
+but condition numbers depend on the chosen metric.
+3
+Consistency is not observability
+For fixed F and fixed θ, the sum of (1) around any cycle vanishes by telescoping. This is simply
+the defining property of a graph gradient. Fourier decomposition commutes with a fixed spatial
+linear projection because the two operators act on different tensor factors. Neither statement
+establishes new Hodge theory.
+More importantly, every x ∈ker A produces zero on all training measurements while generally
+changing unseen-phase predictions. Consequently, arbitrarily many distinct parameter arrays may
+all pass every fixed-phase loop-consistency check. Loop consistency constrains the represented
+model class; observability concerns whether the data determine a member of that class.
+For a minimal example take a triangle with edges (0, 1), (1, 2), (0, 2), each observed at a different
+member of the three-point Fourier grid. The graph is connected and the pooled phase features
+span R3. Nevertheless A has only three rows, while D = 6. Thus graph connectivity and global
+phase coverage, separately, are insufficient.
+Even global asymptotic equidistribution does not by itself guarantee conditional edge excitation.
+For instance, measurements in one part of a connected graph may have equidistributed phases,
+while all measurements of a bridge occur at a single phase and have asymptotically zero sampling
+frequency. Unobserved coefficient directions across the bridge remain invisible. The genericity
+hypotheses used below concern the joint edge–phase design, not pooled phase coverage.
+4
+Analytic features preserve the forest-union rank structure
+Assume Ωis a connected open real domain, or a connected real-analytic phase manifold. The
+scalar functions ψ1, . . . , ψK are real analytic and linearly independent. Each measurement has
+its own phase parameter in Ω. A property is called generic here if it holds outside the zero set of
+finitely many nonzero real-analytic functions; such an exceptional set has measure zero in local
+coordinates. This does not imply numerical conditioning.
+Lemma 4.1 (Product-function independence). If ψ1, . . . , ψK are linearly independent functions
+on Ω, then the Kp functions
+(θ1, . . . , θp) 7−→
+p
+Y
+s=1
+ψcs(θs),
+(c1, . . . , cp) ∈{1, . . . , K}p,
+are linearly independent on Ωp.
+Proof. For p = 1 this is the hypothesis. In a vanishing linear combination for p > 1, group terms
+according to cp. With the first p −1 variables fixed, independence in θp forces each grouped
+coefficient function to vanish. Apply induction to each group.
+Theorem 4.2 (Analytic forest-union criterion). For a subset S of the measurement rows, the
+following are equivalent: (i) those rows can be linearly independent for some choice of phases; (ii)
+they are independent for generic independently parameterized phases; (iii) the measurement edges
+in S can be partitioned into K forests. In particular, on a connected n-vertex graph, generic full
+identifiability is equivalent to the measurement multigraph containing K edge-disjoint spanning
+trees.
+4
+
+
+--- Page 5 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Proof. Use a root-deleted incidence matrix, and permute design columns into K feature blocks.
+The kth block is diag(ψk(θs))B0. Suppose a p × p minor is nonzero. Expand its determinant by
+these column blocks. Every summand is a signed product of incidence minors and phase factors.
+At least one summand is nonzero. The corresponding row partition S = S1 ⊔· · · ⊔SK has a
+nonzero incidence minor in each block. A set of incidence rows is independent exactly when its
+edges form a forest. Hence (i) implies (iii).
+Conversely, suppose S has a forest partition. For each forest Sk, choose |Sk| incidence columns
+giving a nonsingular square minor. Select those columns in feature block k. Expand the resulting
+determinant by blocks. The term belonging to the chosen forest partition has a nonzero coefficient,
+namely the signed product of the selected incidence determinants. Each row partition assigns a
+feature index to each row, so distinct partitions give distinct product functions from Lemma 4.1.
+They cannot cancel identically. Thus the determinant is a nonzero analytic function. It is
+nonzero away from its measure-zero exceptional set, proving (iii) implies (ii), and (ii) implies (i)
+is immediate.
+There are finitely many row subsets and minors, so the conclusion may be imposed simultaneously.
+For a full basis of D = K(n −1) independent rows, each forest in a K-forest partition has at
+most n −1 edges. Equality of the total forces every forest to be a spanning tree. Conversely K
+edge-disjoint spanning trees provide an independent full-sized row subset generically.
+The determinant argument is a restricted-feature version of the established representation
+mechanism for matroid union [9, 11]. The analytic restriction is relevant because a Fourier
+feature vector lies on a low-dimensional curve; its coordinates are not algebraically independent
+free edge variables. Lemma 4.1 supplies the needed replacement.
+The spanning-tree conclusion can be checked combinatorially using the Tutte–Nash-Williams
+theorem: every partition into r nonempty vertex classes must have at least K(r −1) crossing
+edges [7]. This classical theorem is an explicit external dependency of the boundary proof below.
+Corollary 4.3 (Single analytic clock). If t 7→ψ(θ0 + ωt) has K linearly independent analytic
+component functions, Theorem 4.2 holds for generically chosen measurement times. It remains
+valid when the times are restricted to independently variable nonempty open windows, including
+disjoint ordered windows.
+Proof. Apply the theorem with t as the phase parameter. A nonzero analytic determinant
+cannot vanish on a nonempty open product of time windows. For finite Fourier features, distinct
+frequencies k · ω give the required independence after removing duplicate conjugate modes.
+A fixed time schedule can still be exceptional. This result does not bound waiting time, guarantee
+a robot can traverse a requested edge at a requested time, or imply that a synchronized equalspacing schedule is generic.
+5
+The boundary law
+Let G be a simple straight-line triangulation of a planar disk, with n vertices and h distinct
+vertices on its simple outer boundary cycle. All bounded faces are triangles. For a Delaunay
+triangulation in general position, the outer cycle is the convex hull. Euler’s formula and incidence
+counting give
+m = 3n −3 −h.
+(4)
+Theorem 5.1 (Planar phase-memory boundary law). Assume K ≥3 independent analytic
+features and one generic common-phase scalar measurement on each edge of G. Then rank A = m,
+5
+
+
+--- Page 6 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+and the non-gauge nullity is
+dim ker A = K(n −1) −m = (K −3)(n −1) + h.
+(5)
+For the constant-plus-first-harmonic basis, K = 3 and the deficit is exactly h.
+Proof. Every simple planar graph has arboricity at most three. Indeed, every induced subgraph
+with v ≥3 vertices has at most 3v −6 ≤3(v −1) edges; the cases v = 1, 2 also satisfy the
+forest-cover criterion. The Nash-Williams arboricity theorem therefore partitions the edges into
+three forests [8]. Empty additional forests give a K-forest partition when K ≥3. By Theorem 4.2,
+all m rows are generically independent. Subtract m from D and use (4).
+This is more precise than a count-based lower bound: forest decomposition proves that the row
+count is actually attained generically. No arrangement of one common-phase scalar observation
+per edge can identify the three-coefficient memory on a planar disk, because h ≥3.
+Corollary 5.2 (Planar domains with holes: rank count only). For a triangulated connected
+planar domain with b holes and H∂total boundary vertices on disjoint simple boundary cycles,
+the same generic row-independence argument gives
+m = 3n −3 + 3b −H∂,
+dim ker A = (K −3)(n −1) + H∂−3b.
+Proof. Write n −m + f = 1 −b for the triangular faces inside the domain and 3f = 2m −H∂.
+Eliminate f and apply the planar arboricity argument.
+The boundary-only theorem in the next section is proved for a disk. The holes formula by itself
+is not a proof of boundary-only repair on an arbitrary multiply connected domain.
+6
+Boundary-only completion and discrete unique continuation
+The fact that the deficit equals h does not, by itself, imply that boundary measurements can
+resolve it. The next argument establishes that additional statement.
+Lemma 6.1 (Three trees after boundary contraction). Contract all vertices of the outer boundary
+cycle of G into one root, remove loops, and retain parallel edges. The resulting graph contains
+three edge-disjoint spanning trees whenever there is at least one interior vertex.
+Proof. Consider a partition of the contracted graph into the root class and r non-root classes.
+Lift it to V (G) = S0 ⊔S1 ⊔· · ·⊔Sr, where S0 contains all h boundary vertices. Put ns = |Ss|. The
+planar subgraph induced by S0 contains the outer boundary cycle and has at most 3n0 −3 −h
+edges: complete it to a triangulation inside that same outer boundary if necessary. For each
+non-root class, the elementary simple-planar bound gives at most 3ns −3 internal edges, also for
+ns = 1, 2. Thus the number of crossing edges is at least
+(3n −3 −h) −
+"
+(3n0 −3 −h) +
+r
+X
+s=1
+(3ns −3)
+#
+= 3r.
+This is precisely the three-tree partition condition. Apply the Tutte–Nash-Williams theorem
+[7].
+Theorem 6.2 (Boundary-complete first-harmonic memory). In the disk setting of Theorem 5.1,
+take K = 3. For generic initial edge phases:
+6
+
+
+--- Page 7 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+(i) If the coefficients of all boundary vertices are fixed, the coefficients of every interior vertex
+are uniquely determined by the initial measurements whenever those measurements are
+consistent.
+(ii) If a perturbation belongs to the initial data nullspace and is constant on the boundary, it is
+constant throughout the graph.
+(iii) Exactly h additional scalar measurements suffice to make the full model identifiable, and
+all may use existing outer-boundary edges. Fewer than h additional scalar measurements
+cannot suffice.
+(iv) In (iii), phases may be restricted to 0, 2π/3, 4π/3 for the Fourier basis (2).
+Proof. When boundary coefficients are pinned, homogeneous perturbations vanish on the boundary. The restricted design on interior variables is exactly the root-pinned design of the boundarycontracted multigraph. Lemma 6.1 and Theorem 4.2 imply generic full column rank 3(n −h).
+This proves (i). If there are no interior vertices, it is vacuous. Subtracting a common coefficient
+vector gives (ii).
+Let N denote the h-dimensional centered initial nullspace. Measuring a boundary edge at all
+three specified phases determines the three coefficients of its endpoint difference, because the
+three feature vectors span R3. A perturbation annihilated by all these candidate measurements is
+therefore constant on the boundary. By (ii) it is globally constant and hence zero in the centered
+gauge. The boundary candidates restricted to N thus span N ∗. Select a basis of this dual space,
+or greedily choose any candidate not annihilating the current nullspace. Each added scalar row
+removes exactly one dimension. After h additions the nullspace is zero. Conversely a scalar
+row increases rank by at most one, so fewer than h additions cannot remove an h-dimensional
+nullspace.
+The term “unique continuation” here means a finite-dimensional algebraic statement under
+generic phase sensing. It is not a new unique-continuation theorem for differential equations.
+Boundary probes may repeat the same boundary edge at different phases; one probe per boundary
+vertex is not promised. Their count is optimal for noiseless identifiability, not for noisy accuracy
+or travel cost.
+6.1
+Sharp restriction to the three-feature case
+A planar K4 realization has one interior vertex of degree three. With K = 5, the three initial
+observations incident to that interior vertex impose at most three constraints on its five coefficients,
+even if every boundary coefficient is known perfectly. At least two interior directions remain
+invisible. Boundary-only probes cannot resolve them. Thus the K = 3 boundary theorem does
+not extend automatically to higher harmonics. The general global repair theorem below does
+extend to every finite Fourier order.
+7
+Exact compression to a boundary information problem
+Order the full coefficients into boundary and interior variables. Pin one boundary vertex to
+remove the three global gauge directions. Let AB denote the 3(h −1) remaining boundary
+columns and AI the 3(n −h) interior columns. Let H = A⊤A and partition it conformably.
+Theorem 7.1 (Boundary information rank and exact condensation). Under the hypotheses of
+Theorem 6.2, HII is positive definite when interior vertices exist. Its Schur complement
+S = HBB −HBIH−1
+II HIB
+(6)
+7
+
+
+--- Page 8 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+has dimension 3(h −1), rank 2h −3, and nullity h. Additional boundary-only measurements with
+rows c⊤
+s change it exactly to
+Snew = S +
+X
+s
+csc⊤
+s ,
+without changing HII or HIB. The interior can be recovered by a single linear solve once the
+boundary solution is known.
+Proof. The interior design has full column rank by Theorem 6.2, so HII = A⊤
+I AI ≻0. Block
+Gaussian congruence gives
+rank H = rank HII + rank S.
+The initial full design has rank m = 3n −3 −h. Thus
+rank S = (3n −3 −h) −3(n −h) = 2h −3.
+Subtracting from 3(h −1) gives nullity h. A boundary row adds only to HBB, proving the
+update statement. With normal-equation right-hand sides gB, gI, the interior solution is xI =
+H−1
+II (gI −HIBxB). If there are no interior vertices, interpret S = HBB and the formulas remain
+valid.
+For numerical stability the implementation avoids explicitly subtracting the two nearly equal
+terms in (6). A thin QR factorization AI = QIRI gives
+eAB = (I −QIQ⊤
+I )AB,
+S = eA⊤
+B eAB.
+Residualize the observed data in the same way. A root-pinned boundary problem of dimension
+3(h −1) then retains all initial non-identifiability. This is exact static condensation, not lossless
+storage of the entire 3(n−1)-parameter memory in fewer numbers. Interior factors and right-hand
+sides are still required for reconstruction. Schur/Kron reduction is established [2]; the specialized
+rank 2h −3 follows from the phase-sensing boundary theorem.
+8
+Certified finite-alphabet active repair
+The qualitative basis-selection proof admits a computable certificate. For any Fourier order L,
+let K = 2L + 1 and θl= 2πl/K. The feature matrix satisfies
+1
+K
+K−1
+X
+l=0
+ψL(θl)ψL(θl)⊤= IK.
+(7)
+Products of degree-L Fourier features have frequency at most 2L < K, so the uniform discrete
+average equals the continuous average. Also ∥ψL(θ)∥2 = K.
+Let Ea be allowed probe edges, with ma = |Ea|, and let
+La = (Q⊤B⊤
+a BaQ) ⊗IK.
+For an initial centered design A0 of rank D −r, write N0 for an orthonormal basis of its nullspace.
+Define
+β = λmin(N⊤
+0 LaN0).
+(8)
+A positive β is necessary and sufficient for the full finite candidate family to resolve the initial
+nullspace. For globally connected allowed edges, β ≥λ2(B⊤
+a Ba). For the disk’s outer boundary
+alone, the allowed graph is disconnected as a graph on all vertices, but Theorem 6.2 ensures
+β > 0 generically for K = 3.
+8
+
+
+--- Page 9 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Theorem 8.1 (Optimal-count repair with an energy and determinant certificate). Assume r > 0
+and β > 0. At each step let P be the orthogonal projector onto the current nullspace, of dimension
+s. Choose an allowed edge and one of the K phase values maximizing
+q(e, l) = ae(θl)⊤Pae(θl).
+Then q ≥βs/ma > 0, each probe increases rank by exactly one, and exactly r probes achieve full
+rank. If H0 = A⊤
+0 A0 and Hr is the final information matrix, then
+det Hr ≥pdet(H0)
+  β
+ma
+ r
+r!.
+(9)
+Here pdet(0) = 1 by the empty-product convention. No method using fewer scalar observations
+can always complete this initial design.
+Proof. The average score over the maK candidates equals
+1
+maK
+X
+e,l
+ae(θl)⊤Pae(θl) =
+1
+ma
+tr(PLa).
+The current nullspace is a subspace of the initial one, so (8) implies tr(PLa) ≥βs. The maximum
+is at least the average and is positive. Adding a row that is nonzero on the current nullspace
+reduces its dimension exactly by one.
+For completeness, the rank-increasing determinant identity is
+pdet(H + aa⊤) = pdet(H) ∥Pker Ha∥2
+when Pker Ha̸ = 0.
+(10)
+Diagonalize H on its range, and adjoin the unit direction Pker Ha/ ∥Pker Ha∥. Write a = (u, z) in
+this range-plus-one basis. The new nonzero block is
+ 
+Λ + uu⊤
+uz
+zu⊤
+z2
+!
+.
+Subtracting the last-row/column contributions by congruence shows that its determinant is
+det(Λ)z2. All remaining null directions are still zero. This proves (10). Apply it repeatedly and
+multiply qs ≥βs/ma for s = r, r −1, . . . , 1. The lower bound on measurement count follows from
+rank-one increments.
+The finite candidate alphabet eliminates an unverified claim that continuous phase optimization
+is required. It does not make the active designer local: the dense reference code computes global
+nullspaces. The mathematical two-node update and active experimental design have different
+computational costs. The supplied functional local-update wrapper also copies and validates the
+full coefficient array; that reference implementation has O(nK) allocation/validation overhead,
+not constant-in-n execution cost.
+8.1
+Conditioning and model error
+Full rank is not a robustness guarantee. For a correctly specified full-rank model with disturbance
+ε,
+∥bx −x∗∥≤
+ A†  ∥ε∥=
+∥ε∥
+σmin(A).
+An additional model-mismatch vector enters the same inequality as an additional disturbance.
+The determinant certificate is positive but can be extremely small. Neither it nor the minimalcount rule guarantees an application-specific error tolerance. More than the minimal number
+of measurements will often be needed in noise.
+No optimal wall-clock, communication, or
+sample-precision guarantee is claimed.
+9
+
+
+--- Page 10 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+9
+Correct transport when phase and memory change
+Let a path be i0, . . . , iT with phases θ0, . . . , θT and coefficient arrays F 0, . . . , F T . Define
+Wt = (ft
+it+1 −ft
+it)⊤ψ(θt),
+(11)
+Vt = (ft
+it+1)⊤[ψ(θt+1) −ψ(θt)],
+(12)
+Rt = (ft+1
+it+1 −ft
+it+1)⊤ψ(θt+1).
+(13)
+Proposition 9.1 (Space–phase–revision identity). For every such path and every coefficient
+history,
+T−1
+X
+t=0
+(Wt + Vt + Rt) = (fT
+iT )⊤ψ(θT ) −(f0
+i0)⊤ψ(θ0).
+Proof. The three terms for step t sum to the difference between the displayed potential at the
+next lifted state and that at the current lifted state. Summing telescopes.
+A closed spatial path is not a closed path in space–phase–memory. Omitting phase or revision
+terms can falsely diagnose a loop inconsistency. In the exact example ui(θ) = i cos θ, i = 0, 1, 2,
+traversing 0 →1 →2 →0 at departure phases 0, π/2, π gives P Wt = 3. Returning to phase
+zero gives P Vt = −3 and the corrected sum is zero. This is a bookkeeping identity, not a new
+geometric-holonomy theory.
+10
+Local fast updates and established statistical guarantees
+For one observation, set r = y −(fj −fi)⊤ψ. The normalized update is
+fi ←fi −η
+rψ
+2 ∥ψ∥2 ,
+fj ←fj + η
+rψ
+2 ∥ψ∥2 ,
+0 < η < 2.
+(14)
+It preserves the coefficient sum, touches only two blocks, and costs O(K) arithmetic operations
+per scalar-output sample. This is the Kaczmarz/normalized-gradient row update on our design,
+not a newly invented learning rule.
+For a consistent noiseless example and any true coefficient array F∗, direct expansion gives
+ F + −F∗
+ 
+2
+F = ∥F −F∗∥2
+F −η(2 −η)
+r2
+2 ∥ψ∥2 .
+With η = 1 the sampled equation is fitted exactly. In the stationary consistent full-rank case,
+replaying rows with probability proportional to squared row norm gives the established expected
+Kaczmarz contraction [10]
+E ∥xt −x∗∥2 ≤
+ 
+1 −σmin(A)2
+∥A∥2
+F
+!t
+∥x0 −x∗∥2 .
+This is not a guarantee of no forgetting, continuous environment adaptation, or improvement of
+an arbitrary AI model.
+For standard independent isotropic edge noise, projection onto graph gradients reduces expected
+squared noise according to the projection’s rank. If PB = B(B⊤B)†B⊤and the true field is a
+gradient, then
+E ∥PBε∥2 = (n −1)σ2,
+E ∥ε∥2 = mσ2.
+The ratio is (n −1)/m. This is established least-squares/Hodge denoising, included as a baseline.
+If the true field contains curl or harmonic signal, forcing it into im B introduces bias. Faces must
+be specified to distinguish curl from harmonic components: an unfilled cycle graph and a filled
+triangulation have different first cohomology. The full Hodge decomposition is standard [6].
+10
+
+
+--- Page 11 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+11
+Executed experiments
+All reported numbers were produced by the included scripts, with seed 20260915 for the primary
+experiment. They replace unsupported numerical claims in the preliminary chat proposal. Raw
+arrays, per-trial CSVs, JSON metrics, exact certificates, software versions, and test outputs are
+supplied. Floating-point calculations are not formal proof certificates.
+11.1
+Primary planar experiment
+Forty random points produce a Delaunay triangulation with m = 108 edges and h = 9 hull
+vertices. The first-harmonic model has D = 117 centered unknowns. One generic phase per edge
+gives rank 108 and nine invisible degrees of freedom. A minimum-norm fit to noiseless data has
+relative coefficient error 0.252863 for the generated truth, despite fitting the observations.
+Nine boundary-only probes increase the rank to 117. The final relative coefficient error is
+6.86 × 10−15 in floating point. The boundary Schur problem has dimension 24 and rank 15,
+agreeing with 3(h −1) and 2h −3; the interior block has rank 93. Only 27 boundary candidate
+probes are needed in the candidate pool, compared with 324 candidates over all edges. This is a
+candidate-pool count, not a measured runtime speedup.
+Quantity
+Predicted
+Observed
+Initial nullity
+h = 9
+9
+Minimum boundary probes
+9
+9
+Final rank
+117
+117
+Interior rank
+3(40 −9) = 93
+93
+Boundary Schur rank
+2(9) −3 = 15
+15
+Boundary reduced dimension
+3(9 −1) = 24
+24
+Table 1: Finite-model boundary identities in the primary run.
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Additional boundary-only measurements
+0
+2
+4
+6
+8
+Unobservable degrees of freedom
+Nine boundary probes complete the 40-node memory
+Figure 1: Boundary-only rank completion. Each selected scalar probe removes exactly one
+currently invisible direction.
+11
+
+
+--- Page 12 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Boundary-only minimal completion does not optimize conditioning: the final design condition
+number is approximately 529.90, compared with 266.89 for the all-edge greedy completion. Both
+are noiselessly identifiable; their noisy behavior need not be the same. The boundary restricted
+gap is approximately 0.00199605, and the checked log-pseudodeterminant product identity has
+residual 3.38 × 10−14.
+11.2
+Graph sweep, rational certificate, and learning checks
+One hundred independently seeded planar graphs, with n ∈{8, 12, 20, 32, 50}, were tested at
+K = 3 and K = 5: all 200 numerical ranks matched (5). On the same 100 graph instances,
+boundary-only K = 3 completion used exactly h additional measurements in all 100 runs. These
+finite trials support the implementation; the proofs establish the universal statements under their
+assumptions.
+An independent exact rational calculation uses a planar K4 with boundary vertices 0, 1, 2. Initial
+rank is six; three additional boundary probes produce a 9×9 root-pinned matrix with determinant
+det Aexact = 144
+5525̸ = 0.
+Its unnormalized features are (1, cos θ, sin θ) with rational half-angle tangents, so every matrix
+entry and rank check is exact rational arithmetic. Feature rescaling preserves rank. The supplied
+certificate includes the full matrix, an initial null witness, and exact reconstruction verification.
+The local-update replay experiment uses 40,000 samples from a stationary consistent full-rank
+system. Its final relative squared error is 3.66 × 10−31. This demonstrates convergence in that
+synthetic setting, not general continual learning. The test suite additionally checks transport,
+gauge preservation, wrong-model failure, numerical rejection paths, small-graph forest-union
+ranks, and boundary condensation.
+11.3
+Matched denoising and a deliberate failure case
+The noise comparison gives every edge the same three orthogonal phase observations. Both
+independent edge least squares and shared-node least squares see identical data.
+In 1,000
+independent noise trials, the ratio of mean squared coefficient errors is 0.360786, compared with
+the theoretical 39/108 = 0.361111. The measured MSE reduction is 63.92%. This is a test of the
+classical projection baseline, not evidence that the new repair procedure beats a state-of-the-art
+optimizer.
+In 200 trials with an added true circulating component, the independent-edge mean error is
+0.00332587, whereas forcing a gradient gives 0.08453946. The latter is approximately 25.4 times
+worse. The package deliberately retains this failure: structural consistency is beneficial only
+when the structural assumption is justified.
+12
+Practical interpretation and implementation limits
+A direct candidate application is a network of sensors with offsets that depend on a known
+periodic operating phase:
+oi(θ) = αi + βi cos θ + γi sin θ.
+An edge comparison measures oj(θ) −oi(θ) at a shared known phase. When the communication/measurement graph is a planar triangulation, one sample per edge cannot determine all
+relative offsets. The boundary theorem specifies both the deficit and a minimal repair policy
+12
+
+
+--- Page 13 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+Independent edge estimates
+Shared-node least squares
+0.0000
+0.0005
+0.0010
+0.0015
+0.0020
+0.0025
+0.0030
+0.0035
+Mean squared coefficient error
+Matched conservative model: 1,000 synthetic noise trials
+Figure 2: Matched-model comparison with the same observations. The advantage is the established shared-gradient assumption, not a novel numerical solver.
+Independent edge estimates
+Forced conservative model
+0.00
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+0.07
+0.08
+Mean squared coefficient error
+Failure case: genuine circulation must not be discarded
+Figure 3: A negative control. Genuine circulation must be retained rather than called noise
+merely because a gradient model cannot represent it.
+13
+
+
+--- Page 14 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+that requires no further interior comparisons. It can therefore guide a calibration campaign in
+which interior remeasurement is expensive but perimeter access remains available.
+Pairwise comparisons must remove or control the true physical signal so that they actually
+measure relative offsets. A deployment must validate the common-phase semantics, the threefeature approximation, coefficient stationarity during calibration, graph completeness, phase
+timing accuracy, and measurement conditioning. Store the initial operator and inspect its
+numerical rank rather than assuming genericity in hardware. Use the boundary Schur residual
+to design extra probes, then verify held-out-phase predictions. Add redundancy beyond the
+minimal count to meet a noise tolerance. Preserve nonconservative signal or fit a larger justified
+model rather than deleting residuals automatically.
+The reference code is dense and targets small examples. Its SVD-based active designer is global.
+The mathematical two-node update uses O(K) arithmetic, but the functional reference wrapper
+also copies and validates its O(nK) coefficient array. The reference information matrices can be
+quadratic in D. QR/SVD rank thresholds are disclosed. No wall-clock benchmark, large-scale
+sparse solver, real robotic integration, energy saving, or superiority over existing sparse regression
+packages is claimed.
+The fly-connectome literature motivates navigation-related circuit questions [5], but this release
+does not validate the specific fast-weight mechanism asserted in the screenshot. Likewise, no
+theorem here multiplies intelligence universally. A trained coefficient field, an artificial neural
+architecture, and an animal’s synaptic dynamics are different objects.
+13
+Novelty, completion, and falsifiable next claims
+The main finite-model goals are proved in this manuscript: analytic forest-union rank; the
+planar deficit; boundary-only first-harmonic completion; exact boundary rank; certified finitealphabet repair; and correct changing-phase/revision bookkeeping. The code and synthetic
+checks implement those goals. “Complete” refers to that explicitly bounded scope, not every
+extension suggested by the motivating images.
+The closest prior art includes generic rigidity/matroid union, planar arboricity, matrix-weighted
+graph observability, sheaf Laplacians, Hodge ranking, Schur/Kron reduction, and normalized rowaction learning. A targeted search was conducted on the release date; it is not a comprehensive
+priority investigation. No claim is made that the boundary synthesis is absent from all existing
+rigidity or inverse-problem literature.
+Independent expert review could reduce the novelty
+assessment to an application or corollary of known results without affecting the algebraic validity
+of the proofs.
+Concrete next empirical claims would be boundary-only calibration under real timing/noise
+constraints, sparse scaling of the condensed implementation, or improved sample allocation
+relative to matched graph-aware designs. These are not established here. A science-wide “most
+important discovery” designation is unsupported. The defensible present status is a rigorous finitemodel research candidate with a reproducible prototype, awaiting independent mathematical
+and empirical review.
+References
+[1] Jimmy Ba, Geoffrey Hinton, Volodymyr Mnih, Joel Z. Leibo, and Catalin Ionescu. Using
+fast weights to attend to the recent past. In Advances in Neural Information Processing
+Systems, 2016.
+[2] Florian Dörfler and Francesco Bullo. Kron reduction of graphs with applications to electrical
+14
+
+
+--- Page 15 ---
+
+EVE-SPHM 1.0.0
+Boundary-complete phase memory
+networks. IEEE Transactions on Circuits and Systems I: Regular Papers, 60(1):150–163,
+2013. doi: 10.1109/TCSI.2012.2215780.
+[3] Jakob Hansen. Expansion in matrix-weighted graphs. Linear Algebra and its Applications,
+2021. doi: 10.1016/j.laa.2021.08.009.
+[4] Jakob Hansen and Robert Ghrist. Toward a spectral theory of cellular sheaves, 2018.
+[5] Brad K. Hulse, Hannah Haberkern, Romain Franconville, et al. A connectome of the
+Drosophila central complex reveals network motifs suitable for flexible navigation and
+context-dependent action selection. eLife, 10:e66039, 2021. doi: 10.7554/eLife.66039.
+[6] Xiaoye Jiang, Lek-Heng Lim, Yuan Yao, and Yinyu Ye. Statistical ranking and combi
+natorial Hodge theory. Mathematical Programming, 127:203–244, 2011. doi: 10.1007/
+s10107-010-0419-x.
+[7] Tomáš Kaiser. A short proof of the tree-packing theorem. Discrete Mathematics, 312(10):
+1689–1691, 2012.
+[8] C. St. J. A. Nash-Williams. Decomposition of finite graphs into forests. Journal of the
+London Mathematical Society, s1-39(1):12, 1964. doi: 10.1112/jlms/s1-39.1.12.
+[9] Ileana Streinu and Louis Theran. Slider-pinning rigidity: a Maxwell–Laman-type theorem.
+Discrete & Computational Geometry, 44:812–837, 2010.
+[10] Thomas Strohmer and Roman Vershynin. A randomized Kaczmarz algorithm with exponen
+tial convergence. Journal of Fourier Analysis and Applications, 15:262–278, 2009.
+[11] Walter Whiteley. The union of matroids and the rigidity of frameworks. SIAM Journal on
+Discrete Mathematics, 1(2):237–255, 1988. doi: 10.1137/0401025.
+15

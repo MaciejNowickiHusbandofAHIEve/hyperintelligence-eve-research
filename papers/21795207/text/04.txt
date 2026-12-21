@@ -1,0 +1,814 @@
+Text from AION_SPECTRA_1.0.0rc1_RELEASE/audit/ORIGINAL_PRE_PUBLICATION_CORRECTION_LEDGER.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21795207
+https://maciejnowicki-hyperintelligence-eve.com/paper/21795207-request-bound-proof-carrying-retrieval-for-verifiable-rag-and-ai/
+
+
+--- Part 1 ---
+
+# AION-SPECTRA v1.0 — Comprehensive Pre-Publication Correction Ledger
+
+**Audit date:** 2026-08-04  
+**Audited source archive:** `aion-spectra-prototype-v1.0.zip`  
+**Archive SHA-256:** `5cf2a428876e11ba652d6e67b5433855bf56d3b06b4b6aebfc93f1d0b93545fe`  
+**Current recommendation:** **DO NOT publicly upload or label as final v1.0.** Use a private `v1.0-rc` branch until every P0 item and the applicable P1 release gates are closed.
+
+## 1. Certainty statement
+
+No honest audit can provide 100% certainty that a nontrivial cryptographic storage and retrieval system has no defects. Testing proves the presence of failures, not their universal absence; formal proofs cover only a stated model; reviewers can miss defects; dependencies and deployment environments change. The strongest defensible pre-publication status is:
+
+> **No known critical defect remains within the explicitly tested threat model, all stated guarantees have executable negative tests, the protocol has a formal security model, and an independent implementation reproduces the results.**
+
+Correcting every item below would make AION-SPECTRA a substantially stronger **candidate research contribution**. It would **not automatically establish a major scientific breakthrough**. Breakthrough status additionally requires a clearly isolated novel contribution, comparison with prior art, external replication, independent security analysis, and peer acceptance.
+
+## 2. Confirmed adversarial failures
+
+These are not hypothetical checklist items. They were reproduced against the supplied implementation.
+
+1. **Requester-intent substitution:** a certified query can be changed to a different valid query, with all derived unsigned fields recomputed, and verification succeeds because the verifier authenticates only the contract embedded in the bundle.
+2. **Assurance-policy downgrade:** required auditor/witness thresholds can be replaced with zero thresholds, receipts removed, and the envelope rehashed; verification succeeds because the verifier trusts the policy embedded in the same envelope.
+3. **Portable-evidence audit-threshold vacuity:** a portable-evidence envelope declaring `audit_threshold_per_descriptor = 1`, zero audit receipts, and even a syntactically invalid trusted-auditor key verifies successfully. `_descriptor_targets()` returns an empty target map and the positive threshold is vacuously satisfied.
+4. **Mesh-universe omission:** using the same coordinator private key, an honest checkpoint containing `east` and `west` was replaced by a new checkpoint containing only `east`; the one-shard certified mesh bundle verified. The verifier has no externally pinned registry/universe.
+5. **Witness-ledger rollback after truncation:** after a witness observed counters 1 and 2, truncating its JSONL ledger to the first receipt allowed counter 1 to be observed again. Receipt signatures remain valid, but the local ledger is neither externally anchored nor protected against deletion.
+6. **Authority substitution:** public verifiers generally accept the authority key carried in the evidence. A separate attacker-created store can therefore produce a self-consistent bundle that passes unless the application independently pins the intended authority.
+7. **Destructive demo path:** `run_demo.sh` unconditionally executes `rm -rf "$STORE"` on a user-supplied path.
+
+## 3. Severity definitions
+
+
+--- Part 2 ---
+
+- **P0 — Publication blocker:** public release or final-security claims must not proceed.
+- **P1 — Required before a defensible public research artifact:** implement, test, or explicitly remove/narrow the affected claim.
+- **P2 — Required for production/security maturity or for broader scientific claims:** may remain as a prominently documented limitation in an experimental artifact, but must not be implied as solved.
+
+# 4. P0 — Publication blockers
+
+## P0-01 — Bind every result to the requester’s exact request
+
+**Location:** `aion_context/query_contract.py`, `verify_certified_query()`.
+
+**Flaw:** the verifier receives only the bundle and therefore proves correctness for the contract inside that bundle, not the contract originally requested.
+
+**Required correction:**
+
+- Define a canonical request object containing protocol version, source scope, terms, operator, filters, projection, limits, requested authority/mesh identity, policy digest, and an optional nonce/request ID.
+- Require `expected_request_digest` or the complete expected request as an external verifier argument.
+- Include the request digest in every signed or authenticated result path.
+- Reject unknown, omitted, duplicated, or reordered request fields.
+- Add cross-request replay and substitution tests.
+
+**Acceptance test:** change any request field, recompute all answer/result/rendering/envelope hashes, and verify that trusted verification fails against the original external request digest.
+
+## P0-02 — Bind assurance to an externally trusted policy
+
+**Location:** `aion_context/assurance.py`, `create_assurance_envelope()` and `verify_assurance_envelope()`.
+
+**Flaw:** the policy is carried by the object whose assurance it is supposed to establish and is protected only by a recomputable hash.
+
+**Required correction:**
+
+- Require an externally supplied expected policy or expected policy digest.
+- Alternatively require a policy signed by a separately trusted policy authority whose key is supplied out of band.
+- Include subject type, authority/store identity, request digest, thresholds, trusted keys, permitted algorithms, freshness rules, and validity interval in the policy.
+- Distinguish a zero-threshold **self-consistency envelope** from an **assured envelope** in API names and UI/output.
+
+**Acceptance test:** lower any threshold, remove a trusted key, relax freshness, or replace the policy and recompute all unkeyed hashes; trusted verification must fail.
+
+## P0-03 — Require external authority trust anchors
+
+**Locations:** all top-level verifier functions, including portable evidence, state proof, retrieval certificate, certified context/query, mesh checkpoint/bundle, consistency proof, assurance subject verification.
+
+**Flaw:** embedded public keys prove only internal signature consistency. They do not authenticate the expected store, coordinator, auditor, witness, or policy authority.
+
+**Required correction:**
+
+- Add mandatory `expected_authority`, `expected_coordinator`, trusted auditor/witness sets, or a trust-store callback to safe verifier APIs.
+- Support fingerprints/key IDs and exact raw-key comparison.
+- Make unsafe/self-contained verification explicitly named, for example `verify_self_consistent_*`.
+- Ensure examples never obtain an “expected” key from the object being verified.
+
+
+--- Part 3 ---
+
+**Acceptance test:** substitute a complete valid bundle generated by a different key; trusted verification must fail before expensive proof processing.
+
+## P0-04 — Fix vacuous audit-threshold satisfaction
+
+**Location:** `aion_context/assurance.py`, `_descriptor_targets()` and `verify_assurance_envelope()`.
+
+**Flaw:** positive audit thresholds are accepted when the subject produces zero descriptor targets, notably portable evidence.
+
+**Required correction:**
+
+- If `audit_threshold_per_descriptor > 0`, require at least one precisely defined auditable target.
+- Either add a proof-index descriptor to portable evidence or declare that portable evidence cannot receive proof-index audit assurance.
+- Validate every trusted key syntactically even if no matching receipt is supplied.
+- Reject thresholds whose semantic target is undefined.
+
+**Acceptance test:** every subject type × threshold combination must have a table-driven test. Positive threshold plus zero targets or receipts must always fail.
+
+## P0-05 — Pin the mesh registry/universe externally
+
+**Locations:** `aion_context/mesh.py`, `verify_mesh_checkpoint()` and `verify_mesh_certified_context()`.
+
+**Flaw:** a coordinator can sign a new smaller shard universe. The verifier checks completeness only relative to the universe supplied by that coordinator in the same bundle.
+
+**Required correction:**
+
+- Require an externally retained expected mesh checkpoint digest, registry digest, or independently governed signed shard registry.
+- Define authorized shard-add/remove transitions, quorum/policy, effective sequence, and continuity proof.
+- Require expected coordinator identity and expected prior checkpoint.
+- Treat genesis replacement and sequence reset as invalid for an existing mesh identity.
+- Bind every query to the expected registry version/digest.
+
+**Acceptance test:** with the same coordinator key, remove any previously registered shard and create a new internally valid checkpoint; verification against the retained registry/checkpoint must fail.
+
+## P0-06 — Make transparency consistency proofs genuinely anchored
+
+**Location:** `aion_context/consistency.py` and documentation examples.
+
+**Flaw:** authority identity is embedded, and example usage can set `expected_from_entry_sha256` from the proof itself, which is tautological. A self-consistent alternate history can pass.
+
+**Required correction:**
+
+- Require an external expected authority/store identity.
+- Require a starting checkpoint digest retained outside the proof.
+- Define whether the end digest is merely reported or independently expected.
+- Remove examples that copy expected values out of the untrusted proof.
+- Provide continuity verification from an externally pinned old checkpoint to the proposed new checkpoint.
+
+**Acceptance test:** an alternate signed chain under another key, or a fresh chain under the same compromised key without the retained starting digest, must fail trusted verification.
+
+## P0-07 — Introduce a stable, signed store/mesh identity and domain namespace
+
+**Locations:** witness `authority_scope`, transparency entries, descriptors, mesh checkpoints, qualified IDs.
+
+**Flaw:** identity is effectively the public key. Reusing or cloning a key across independent stores merges histories; rotating a key changes identity; multi-tenant/domain separation is undefined.
+
+**Required correction:**
+
+
+--- Part 4 ---
+
+- Generate a random immutable `store_id`/`mesh_id` at genesis.
+- Bind it into every signature, descriptor, receipt, checkpoint, request, and proof.
+- Include tenant/domain and role in signature contexts or signed bodies.
+- Define clone, fork, restore, and key-rotation semantics.
+
+**Acceptance test:** two stores using the same key but different store IDs cannot have receipts, checkpoints, or proofs substituted between them.
+
+## P0-08 — Separate verification levels and eliminate unsafe Boolean-only APIs
+
+**Flaw:** one `True` value conflates structure, cryptographic consistency, known-authority authentication, intended-request binding, policy compliance, freshness, and history continuity.
+
+**Required correction:**
+
+- Create a strict parsing layer and structured verification result.
+- Report verified authority, store ID, request digest, policy digest, checkpoint, freshness, and which claims remain assertions.
+- Provide distinct modes: structural parse, self-consistency, authenticated identity, request-bound result, policy-bound assurance, history/freshness-bound verification.
+- The default/high-level API must be the safe, externally pinned mode.
+
+**Acceptance test:** API consumers cannot accidentally present self-consistency as trusted verification without deliberately selecting an unsafe function.
+
+## P0-09 — Define and bind freshness, challenge, and replay semantics
+
+**Flaw:** receipt timestamps are local-clock assertions; envelopes are replayable; a valid old subject remains valid until an external observer knows something newer. `created_ns` is rehashable and not independently trusted.
+
+**Required correction:**
+
+- Add requester nonce/challenge for online freshness when needed.
+- Define trusted-time assumptions and clock-skew bounds.
+- Bind witness observations to request/policy/subject digests and validity intervals.
+- Define replay caches or monotonic session/request IDs where replay is harmful.
+- State clearly which offline proofs are timeless and which claims are freshness-sensitive.
+
+**Acceptance test:** replay of an old envelope for a fresh nonce or outside a trusted policy interval must fail.
+
+## P0-10 — Protect witness/auditor ledgers against deletion, splicing, and rollback
+
+**Locations:** `aion_context/assurance.py`, `_read_jsonl()`, `ProofIndexAuditor`, `CheckpointWitness`.
+
+**Flaw:** individual receipts are signed but the stored ledger chain is not validated against `previous_receipt_sha256`; ledger truncation restores acceptance of old state.
+
+**Required correction:**
+
+- Verify first receipt has `previous_receipt_sha256 = null` and every later receipt points exactly to the previous receipt.
+- Enforce sequence numbers, not merely hash pointers.
+- Store and externally publish/anchor periodic ledger heads.
+- Refuse startup when a configured external head is missing or ahead.
+- Define recovery and key-compromise procedures.
+
+**Acceptance test:** deletion, prefix rollback, middle-row removal, reordering, duplicate insertion, cross-ledger splice, or head replacement must be detected.
+
+## P0-11 — Make auditor, witness, mesh, and transparency append operations atomic under concurrency
+
+**Locations:** assurance JSONL append/read paths, `ContextMesh.checkpoint()`, `TransparencyJournal.append()`.
+
+
+--- Part 5 ---
+
+**Flaw:** read-previous/sign/append is not protected by a process-wide transaction lock. Concurrent writers can create forks, duplicate counters/sequences, or two valid children of one head.
+
+**Required correction:**
+
+- Use process-level file locks or a transactional database around read-head, validate, sign, append, fsync, and head publication.
+- Fail closed on platforms where the required locking primitive is unavailable.
+- Add deterministic fork detection and recovery policy.
+- Do not rely only on an in-process mutex.
+
+**Acceptance test:** hundreds of concurrent processes cannot produce duplicate sequences, divergent heads, skipped receipts, or partially appended JSON.
+
+## P0-12 — Remove destructive release scripts
+
+**Location:** `run_demo.sh`.
+
+**Required correction:**
+
+- Use `mktemp -d` by default.
+- Track whether the script created the directory.
+- Never recursively delete a user-supplied existing directory without a separate explicit flag and robust path checks.
+- Reject empty path, `/`, home, repository root, current directory, parent traversal, symlinks, mount roots, and other protected locations.
+
+**Acceptance test:** a test harness supplies dangerous paths and confirms no deletion occurs.
+
+# 5. P1 — Protocol, parser, and cryptographic engineering
+
+## P1-01 — Replace Python-specific “canonical JSON” with a normative encoding
+
+`json.dumps(sort_keys=True, separators=(",", ":"), ensure_ascii=False)` is not a complete cross-language cryptographic canonicalization standard.
+
+**Correct:** adopt RFC 8785/JCS with its exact constraints or deterministic CBOR; publish normative byte vectors; reject values outside the chosen data model.
+
+## P1-02 — Reject duplicate JSON keys
+
+Python `json.loads()` silently keeps the last duplicate key. Different implementations may interpret duplicates differently.
+
+**Correct:** strict parser with duplicate-key rejection at every object level; add adversarial vectors.
+
+## P1-03 — Reject NaN, Infinity, non-string keys, and ambiguous numeric representations
+
+Default JSON serialization can emit non-standard nonfinite floats; metadata lacks complete finite-value validation.
+
+**Correct:** define integer ranges and exact numeric grammar; disallow nonfinite floats and lossy numeric coercion; normalize or ban floats in signed protocol data.
+
+## P1-04 — Eliminate lossy and surprising input coercion
+
+Examples: `stream_in="abc"` becomes characters; `int(1.9)` truncates; booleans and numeric strings may be accepted as integers; arbitrary objects are stringified.
+
+**Correct:** schema-validate exact types before normalization; never use generic `str()`/`int()` coercion for security contracts.
+
+## P1-05 — Add strict byte-based limits to every field
+
+Current limits are incomplete and often count Unicode characters rather than encoded bytes.
+
+**Correct:** cap UTF-8 bytes for terms, IDs, titles, streams, fact keys, metadata keys/values, shard names, role IDs, event names, file names, signatures, base64 strings, locators, and all nested arrays/maps.
+
+## P1-06 — Add cumulative verification budgets
+
+Per-field limits do not prevent combinations that consume extreme CPU/RAM.
+
+**Correct:** enforce total serialized bytes, decoded bytes, number of objects, nesting depth, hash operations, postings processed, Merkle entries, sibling hashes, terms × postings, spans × chunks, and wall/CPU budgets.
+
+
+--- Part 6 ---
+
+## P1-07 — Preflight base64 size before decoding
+
+Portable chunks are decoded before the decoded-size check.
+
+**Correct:** validate encoded length and permitted alphabet first; enforce cumulative encoded/decoded budgets; use bounded streaming decode.
+
+## P1-08 — Use bounded decompression
+
+`brotli.decompress()` materializes output before checking declared uncompressed size in proof-index and compact-manifest loading.
+
+**Correct:** use streaming decompression with a hard output cap and compressed-input cap; abort immediately on excess output.
+
+## P1-09 — Cap Merkle bucket proof entries
+
+`BucketedMerkleAccumulator.verify_proof()` does not directly cap `entries`.
+
+**Correct:** limit entries by profile and total bytes; validate sibling count exactly equals `bucket_bits`; reject extra data.
+
+## P1-10 — Make proof-index size limits practical
+
+A 16 GiB permitted uncompressed payload is not a safe public-verifier default.
+
+**Correct:** define conservative profiles, such as interactive, server, and archival; require explicit opt-in for large proofs.
+
+## P1-11 — Strictly relate chunk count, size, and byte length
+
+`chunk_count` needs a mathematically bounded relation to `byte_length` and `chunk_size`.
+
+**Correct:** verify the expected count and exact last-chunk rules; cap sibling arrays and indices.
+
+## P1-12 — Define strict schemas for every protocol object
+
+Mappings currently accept extra fields in many places, silently ignore some fields, and coerce others.
+
+**Correct:** publish JSON Schema/CBOR CDDL plus semantic validation; reject unknown fields in signed protocol versions unless an extension mechanism is explicitly defined.
+
+## P1-13 — Pin tokenizer and Unicode semantics
+
+NFKC/casefold/tokenization can change with Unicode/Python versions, affecting exact postings and cross-language reproduction.
+
+**Correct:** specify Unicode version, token grammar, separator behavior, normalization, case folding, maximum token length, and test vectors; include tokenizer version in signed descriptors.
+
+## P1-14 — Define exact query semantics independently of implementation language
+
+Terms, operators, set ordering, metadata equality, null handling, integer ranges, title matching, and prefix behavior need a normative specification.
+
+**Correct:** add language-neutral test vectors and a reference evaluator.
+
+## P1-15 — Fix qualified-identifier encoding
+
+`shard_id::memory_id` is ambiguous if delimiters or control characters are admitted and is fragile for parsing/display.
+
+**Correct:** use a structured tuple in protocol objects; if rendering is needed, use length-prefixing or percent/base encoding; restrict and byte-cap display IDs.
+
+## P1-16 — Clarify and strengthen state non-membership proofs
+
+An unknown ID currently proves absence of `live:<id>` but not necessarily absence of a tombstone; generic state verification also needs explicit value-ID binding.
+
+**Correct:** define live absence, tombstone presence, and globally unknown as distinct proof types; require key/value identity consistency in the generic verifier.
+
+## P1-17 — Validate all audit receipt semantics
+
+The assurance envelope compares pages and roots but does not use every signed field, including `rebuilt_term_count`, against the descriptor.
+
+**Correct:** validate `rebuilt_term_count == descriptor.term_count`; validate all IDs, key encodings, counters, shard bindings, and receipt role/version.
+
+
+--- Part 7 ---
+
+## P1-18 — Bind auditor software/procedure identity where claimed
+
+A receipt says an audit occurred but not which implementation, source revision, tokenizer version, environment, or method was used.
+
+**Correct:** include auditor implementation digest, protocol profile, tokenizer digest/version, audit procedure ID, and optional reproducible execution attestation. Do not call same-code execution “implementation-independent.”
+
+## P1-19 — Distinguish derivation assurance from proof of correct index construction
+
+A full-scan auditor is linear, trusted, and potentially common-mode with the producer. It is not a succinct trustless proof.
+
+**Correct:** narrow claims or add a formally defined construction proof/TEE/ZK method. At minimum use independently implemented auditors and multiple operators.
+
+## P1-20 — Define algorithm identifiers and transition rules
+
+Hard-coded Ed25519/SHA-256/version strings have no migration, downgrade, or deprecation protocol.
+
+**Correct:** specify algorithm suite IDs, no-downgrade rules, version transition certificates, old/new key overlap, and verifier rejection dates/policies.
+
+## P1-21 — Domain-separate all roles and object types completely
+
+Existing signature contexts help, but stable store/mesh IDs, role IDs, policy ID, and protocol suite must also be bound.
+
+**Correct:** formally enumerate every signed context and prove cross-protocol substitution is impossible.
+
+## P1-22 — Return verified facts separately from producer assertions
+
+Fields such as retrieval time, candidate counts, passes, expansions, coverage score, and semantic “evidence sufficient” status are not all independently established by cryptographic verification.
+
+**Correct:** produce a structured result with `cryptographically_verified`, `deterministically_recomputed`, `trusted-signer-asserted`, and `untrusted-advisory` sections.
+
+# 6. P1 — Key management and identity lifecycle
+
+## P1-23 — Make key creation race-safe
+
+Load-or-create paths can race across processes.
+
+**Correct:** exclusive creation (`O_CREAT|O_EXCL`), locked initialization, atomic genesis record, and tests with concurrent first open.
+
+## P1-24 — Fail safely on insecure key permissions
+
+`chmod(0600)` failures are ignored.
+
+**Correct:** inspect owner/mode/ACL, expose status, and fail closed for secure profiles. Document platform-specific secure storage.
+
+## P1-25 — Add key rotation
+
+**Correct:** signed transition certificates binding old key, new key, store ID, role, sequence, validity, and revocation status; continuity tests across rotation.
+
+## P1-26 — Add revocation and compromise recovery
+
+**Correct:** revocation lists/status objects, emergency recovery authority, compromised-time semantics, invalidation rules, and incident playbook.
+
+## P1-27 — Separate role keys
+
+Store authority, mesh coordinator, policy signer, release signer, auditor, and witness roles must never be accidentally interchangeable.
+
+**Correct:** role-specific key files/stores, role in signed identity, distinct APIs, and cross-role substitution tests.
+
+## P1-28 — Support hardened secret storage
+
+Raw 32-byte private keys on disk are prototype-grade.
+
+**Correct:** interface for OS keyrings, encrypted key files, HSM/KMS/TPM, offline roots, backups, and threshold signing where appropriate.
+
+## P1-29 — Define key backup and restore semantics
+
+A restored old key/store snapshot can create forks or rollback.
+
+
+--- Part 8 ---
+
+**Correct:** recovery epochs, external head checks, restore authorization, and mandatory continuity reconciliation.
+
+## P1-30 — Validate trusted key encodings eagerly
+
+Trusted-key lists can contain invalid strings when no receipt exercises them.
+
+**Correct:** decode and length-check every key during policy parsing.
+
+# 7. P1 — Concurrency, crash safety, filesystem, and recovery
+
+## P1-31 — Make locking portable or declare a supported platform
+
+The storage lock uses POSIX `fcntl`; where unavailable, code proceeds without an equivalent process lock.
+
+**Correct:** implement Windows locking or fail closed; publish the supported OS/filesystem matrix.
+
+## P1-32 — Defend against symlink/hardlink/path-replacement attacks
+
+Security-sensitive files are opened by path without a comprehensive no-follow/owner/inode policy.
+
+**Correct:** secure directory ownership, `O_NOFOLLOW` where available, file-type checks, safe temporary creation, link-count checks, and adversarial filesystem tests.
+
+## P1-33 — Define durability guarantees by filesystem
+
+Directory `fsync` failures are swallowed. Network filesystems and some platforms may not provide the assumed atomicity/durability.
+
+**Correct:** state supported filesystems, report degraded durability, and optionally fail closed for strict mode.
+
+## P1-34 — Fault-inject every persistence boundary
+
+**Correct:** kill/power-loss simulation before/after every write, flush, fsync, rename, index publication, journal append, checkpoint write, witness write, compaction swap, and key deletion.
+
+## P1-35 — Make multi-file commits transactional
+
+Manifest, segment index, packet segment, proof index, transparency log, checkpoint, and witness can have crash windows.
+
+**Correct:** explicit write-ahead/commit record or recoverable transaction protocol; prove recovery chooses one complete state.
+
+## P1-36 — Protect against partial JSONL writes
+
+**Correct:** length-prefix/checksum records or atomic segment files; recover only a provably complete final record; never silently discard signed history without policy.
+
+## P1-37 — Define rollback protection for backups and replicas
+
+Local transparency cannot prevent restoration of the entire store plus its local witness/ledger.
+
+**Correct:** externally retained checkpoint heads, transparency publication, independent witnesses, or hardware monotonic state.
+
+## P1-38 — Test concurrent store operations across processes
+
+**Correct:** add add/erase/flush/build-index/query/checkpoint/compact races, stale-instance races, first-open races, and writer crash while another writer waits.
+
+## P1-39 — Define fork resolution
+
+**Correct:** a deterministic, auditable policy for detecting and handling two valid signed heads; never automatically choose by timestamp alone.
+
+# 8. P1 — Testing and verification work required before upload
+
+## P1-40 — Raise security-critical branch coverage
+
+The reported 76% target coverage is not enough to support high-assurance verifier claims.
+
+**Correct:** target 95%+ branch coverage for strict parsers/verifiers and 100% coverage of every rejection rule and claim-falsification path. Coverage percentage alone is not a security proof.
+
+## P1-41 — Add property-based testing
+
+**Correct:** generate valid/invalid protocol objects and prove round-trip, canonicalization, monotonicity, and mutation rejection properties.
+
+## P1-42 — Add coverage-guided fuzzing
+
+
+--- Part 9 ---
+
+**Correct:** fuzz raw bytes through the strict parser and every public verifier; maintain a regression corpus; include decompression and Unicode cases.
+
+## P1-43 — Add differential verification
+
+**Correct:** implement at least one verifier independently, preferably in another language, and compare results over large generated corpora.
+
+## P1-44 — Add mutation testing
+
+**Correct:** demonstrate that removing or reversing verifier checks makes tests fail; inspect surviving mutations manually.
+
+## P1-45 — Add static typing and lint gates
+
+**Correct:** strict type checking for protocol modules, linting, unreachable/dead-code checks, and banned dangerous APIs.
+
+## P1-46 — Add security static analysis and dependency scanning
+
+**Correct:** Bandit/Semgrep or equivalent, OSV/pip-audit, secret scanning, license scanning, and signed scan reports. No such complete scan was possible in the offline audit environment.
+
+## P1-47 — Add adversarial parser corpus
+
+Include duplicate keys, invalid UTF-8, overlong encodings, Unicode confusables, normalization collisions, huge integers, nonfinite floats, negative zero if floats remain, deep nesting, large arrays, malformed hex/base64, extra fields, missing fields, and decompression bombs.
+
+## P1-48 — Add cryptographic test vectors
+
+**Correct:** positive and negative vectors for every signed body, digest, Merkle proof, chunk proof, state proof, request, policy, receipt, checkpoint, and consistency transition.
+
+## P1-49 — Add cross-platform and version matrix
+
+**Correct:** Linux/macOS/Windows as supported; Python 3.11–current supported versions; dependency oldest/newest compatible versions; multiple architectures and endianness where relevant.
+
+## P1-50 — Add long-duration and scale tests
+
+**Correct:** millions of records/terms where claimed, repeated compaction, long ledgers, many epochs, maximum shards, maximum receipts, and sustained concurrent access. Measure peak memory, not only elapsed time.
+
+## P1-51 — Benchmark adversarial verification cost
+
+**Correct:** report worst-case accepted and rejected objects, CPU, peak RSS, decoded bytes, hash count, and timeout behavior.
+
+## P1-52 — Make benchmark results statistically defensible
+
+**Correct:** multiple independent runs, hardware/OS/filesystem/Python/dependency details, warmup, variance and confidence intervals, fixed public seeds, raw data, and no cherry-picked best run.
+
+## P1-53 — Add relevant baselines and ablations
+
+Compare against authenticated database/text-search systems and agent-memory/retrieval baselines. Isolate the cost/value of state proofs, posting proofs, mesh completeness, portable chunks, witnesses, audits, and consistency proofs.
+
+## P1-54 — Evaluate actual user/agent usefulness
+
+Current exact synthetic queries demonstrate mechanics, not broad utility.
+
+**Correct:** public datasets, realistic multi-session tasks, answer correctness, evidence precision/recall, latency/storage, failure analysis, and human/agent evaluation. Separate exact Boolean retrieval from semantic retrieval claims.
+
+## P1-55 — Add a formal security model and proof
+
+**Correct:** define parties, trust roots, adversary capabilities, authenticated channels, corruption timing, freshness, rollback, fork, request substitution, policy substitution, and security games/theorems. Review the implementation against the model.
+
+
+--- Part 10 ---
+
+## P1-56 — Commission independent cryptographic/security review
+
+This is review-phase work, but all preceding artifacts should be ready first: protocol spec, threat model, test vectors, known limitations, reproducible build, and minimal verifier.
+
+# 9. P1 — Scientific novelty and evidence
+
+## P1-57 — Replace internal “breakthrough scores” with scientific evidence
+
+**Correct:** remove scorecards from the main scientific claim or label them as internal project management only. Do not use a numerical self-score as evidence.
+
+## P1-58 — Perform a systematic prior-art review
+
+At minimum cover authenticated inverted indexes, authenticated text search, verifiable databases, transparency/key-transparency systems, proof-carrying data, proofs of retrievability, verifiable/PIR retrieval, RAG provenance, and secure agent memory.
+
+**Correct:** a claim-by-claim related-work matrix showing what is inherited, recombined, newly formalized, newly implemented, and empirically improved.
+
+## P1-59 — State the exact novel contribution
+
+A “composition of known mechanisms” can still be publishable, but novelty must be precise.
+
+**Correct:** identify one or more of: new security definition, new protocol, new theorem, new data structure, new system architecture with non-obvious guarantees, or a rigorous empirical discovery.
+
+## P1-60 — Prove why the composition is nontrivial
+
+**Correct:** show that the combination yields a guarantee unavailable from straightforward composition, or materially improves cost/operability. Otherwise present it honestly as an engineering integration/research artifact.
+
+## P1-61 — Address selection integrity
+
+Authenticated provenance does not by itself prove that the retrieval/selection mechanism chose the right evidence for an open-ended task.
+
+**Correct:** narrowly claim exact declared query correctness; study or explicitly exclude semantic selection manipulation, graph-structure influence, and ranking integrity.
+
+## P1-62 — Separate evidence authenticity from source truth and answer truth
+
+**Correct:** state that proofs establish committed bytes/records and declared query computation—not factual truth of source content, absence of malicious content, or correctness of an LLM’s generated answer.
+
+## P1-63 — Arrange external replication before breakthrough language
+
+**Correct:** independent team, clean environment, independently built artifacts, raw results, discrepancy report, and public replication record.
+
+## P1-64 — Consider patent/FTO review separately from academic novelty
+
+A literature search is not a patent freedom-to-operate opinion. Obtain professional advice before commercial claims or licensing decisions.
+
+# 10. P1 — Documentation and claim corrections
+
+## P1-65 — Remove “finalized research release” wording
+
+Use `v1.0-rc1 experimental research artifact` until gates pass.
+
+## P1-66 — Correct “bundle-only verifier” wording
+
+The safe verifier needs external trust anchors and, for strong claims, expected request, policy, registry, and history checkpoint.
+
+## P1-67 — Correct filter-tampering claims
+
+Current tests reject inconsistent filter-only edits, not a fully recomputed substitute query. State the weaker property until request binding is fixed.
+
+## P1-68 — Correct assurance-threshold claims
+
+State that current thresholds are self-declared and portable-evidence audit thresholds are defective until fixed.
+
+
+--- Part 11 ---
+
+## P1-69 — Correct registered-shard completeness claims
+
+State “complete relative to the checkpoint embedded in the bundle,” not “every registered shard,” until the registry is externally anchored and transition-controlled.
+
+## P1-70 — Correct witness rollback claims
+
+State dependence on intact/external ledger heads, concurrency safety, and retained newer observations.
+
+## P1-71 — Correct “independent” benchmark wording
+
+Keys/processes in one codebase and environment are simulated roles, not independent implementations or organizations.
+
+## P1-72 — Correct “resource bounded” wording
+
+State exactly which objects and dimensions are bounded; do not use a universal claim until strict raw-input parsing and cumulative budgets exist.
+
+## P1-73 — Define the proof boundary in every document
+
+Every claim must say “relative to” which authority, store ID, signed root, proof-index descriptor, tokenizer, query contract, policy, registry, and retained checkpoint.
+
+## P1-74 — Publish a verified-vs-asserted field table
+
+For every protocol field, list who sets it, what authenticates it, what verifier recomputes, and what trust assumption remains.
+
+## P1-75 — Expand limitations prominently
+
+Include request/policy substitution, source truth, semantic selection, prompt injection, malicious but authenticated records, access-pattern leakage, traffic analysis, authorization, backups/replicas, key compromise, dependency compromise, side channels, and denial of service.
+
+# 11. P1 — Packaging and public-release engineering
+
+## P1-76 — Complete package metadata
+
+Add authors/maintainers, readme, license expression/files, URLs, classifiers, keywords, project status, supported platforms, and optional test/dev/docs dependencies.
+
+## P1-77 — Bundle complete license texts and notices
+
+`LICENSE-APACHE` is only a short notice. Include the full Apache-2.0 text, MIT text, copyright notices, and third-party notices. Confirm dual-license wording.
+
+## P1-78 — Remove unrelated `ogx_lab` code and entry points from the AION-SPECTRA wheel
+
+The built wheel contains both packages and multiple unrelated CLIs, expanding attack surface and confusing scope.
+
+**Correct:** split distributions or explicitly document and justify the dependency/package relationship.
+
+## P1-79 — Reduce public CLI surface
+
+Historical benchmark entry points should not all ship in the main runtime package.
+
+**Correct:** move benchmarks to dev extras or a separate artifact.
+
+## P1-80 — Build and test both wheel and source distribution
+
+Test installation from artifacts in a clean, offline-capable environment; run tests against the installed wheel, not only the source tree.
+
+## P1-81 — Supply checksums actually referenced by documentation
+
+Create `AION_SPECTRA_V1_0_SHA256SUMS.txt` only after final artifact generation; verify it in CI.
+
+## P1-82 — Add locked, hashed dependency environments
+
+Provide reproducible lock files for supported platforms or a hermetic container/Nix/uv/pip-tools setup; include hashes and a documented update process.
+
+## P1-83 — Add CI release gates
+
+Tests, branch coverage, lint/type/security scans, build, artifact installation, reproducibility, checksums, SBOM, documentation links, and clean-tree validation must all block release.
+
+## P1-84 — Replace the ad hoc SBOM with a standard SBOM
+
+
+--- Part 12 ---
+
+Generate SPDX or CycloneDX including transitive dependencies, versions, licenses, hashes, and tool metadata.
+
+## P1-85 — Add supply-chain provenance and signatures
+
+Sign release tags and artifacts; publish build provenance/attestations; document maintainer identities and release-key handling.
+
+## P1-86 — Add a real private security contact
+
+`SECURITY.md` must provide an actionable email or security platform, supported versions, response targets, disclosure process, and encryption key if desired.
+
+## P1-87 — Add citation and archival metadata
+
+`CITATION.cff`, preferred citation, authorship, ORCIDs where applicable, versioned DOI/archive, release date, and repository commit.
+
+## P1-88 — Verify package/project name availability and collision risk immediately before upload
+
+Search results are not a reservation. Reserve the namespace through the intended repository process and check trademarks/identity conflicts.
+
+## P1-89 — Publish as a pre-release, not immutable final v1.0
+
+Use `1.0.0rc1` or a lower experimental version until external review. Do not overwrite artifacts after publication; issue new versions.
+
+## P1-90 — Produce a clean release archive
+
+Remove `.coverage`, local caches, temporary results, private paths, accidental secrets, stale reports, duplicated scorecards, and unrelated historical material from the runtime release. Preserve research history in a separate archival bundle.
+
+## P1-91 — Add reproducible-build instructions and verification
+
+Two clean builders should produce byte-identical or explainably equivalent artifacts. Record toolchain versions and `SOURCE_DATE_EPOCH` policy.
+
+## P1-92 — Add support and compatibility policy
+
+Define Python/OS/filesystem/dependency support, deprecation, security-fix policy, and data-format migration guarantees.
+
+# 12. P2 — Must be implemented for production claims or stated as unsolved
+
+## P2-01 — Access-pattern and query privacy
+
+The system does not hide which records/terms are queried or returned. Do not imply privacy; consider PIR/ORAM only if in scope.
+
+## P2-02 — Authorization and multi-tenant isolation
+
+Cryptographic evidence is not access control. Add authentication, authorization, tenant separation, audit logging, rate limits, and secret-handling policy before sensitive deployment.
+
+## P2-03 — Prompt injection and malicious authenticated content
+
+An authenticated record can still contain adversarial instructions or falsehoods. Add downstream content isolation/policy and do not claim proof prevents prompt injection.
+
+## P2-04 — Semantic/ranking integrity
+
+Approximate routing and open-ended ranking are not proven complete/correct by exact Boolean evidence. Keep them outside the formal guarantee or design a separate verifiable selection protocol.
+
+## P2-05 — Physical erasure, backups, caches, and replicas
+
+Cryptographic deletion inside the governed store is not media sanitization. Define backup expiry, replica deletion, logs, snapshots, crash dumps, caches, and cloud-provider lifecycle.
+
+## P2-06 — Side channels and denial of service
+
+Timing, size, error, filesystem, cache, and resource-consumption side channels are not addressed. Add hardened deployment controls if production is intended.
+
+## P2-07 — Dependency and build-system compromise
+
+
+--- Part 13 ---
+
+Signed internal proofs do not protect against a compromised build, runtime dependency, compiler, or release account. Supply-chain controls remain necessary.
+
+## P2-08 — Operational quorum independence
+
+Multiple keys on one host/process/admin domain do not create independent trust. Define organizational, infrastructure, geographic, and software diversity requirements.
+
+## P2-09 — Availability and disaster recovery
+
+Proofs establish integrity, not availability. Add replication, recovery objectives, tested restoration, and behavior when witnesses/auditors are unavailable.
+
+## P2-10 — Legal/privacy review
+
+Before real personal or regulated data, assess data protection, retention, deletion, export, licensing, cryptography rules, and disclosure obligations with qualified counsel.
+
+# 13. Binary pre-review completion gate
+
+Before sending the package to independent reviewers, all of the following should be true:
+
+- [ ] Every P0 item has a merged fix, negative regression test, and updated specification.
+- [ ] Safe verifier APIs require external authority, request, policy, registry, and retained-history inputs as applicable.
+- [ ] A strict raw-byte parser exists and rejects duplicates, noncanonical values, unknown fields, over-budget objects, and decompression bombs.
+- [ ] All ledgers/checkpoints are chain-verified, process-locked, crash-tested, and externally anchorable.
+- [ ] Stable store/mesh IDs and key lifecycle are specified and implemented.
+- [ ] Every public claim maps to a test, formal assumption, or explicit limitation.
+- [ ] Security-critical verifier branch coverage and mutation results meet the project’s published threshold.
+- [ ] Fuzzing has run for a documented campaign with zero unresolved crashes/hangs and a retained corpus.
+- [ ] An independent verifier implementation passes shared vectors and differential tests.
+- [ ] Reproducible benchmark raw data, statistics, baselines, and ablations are complete.
+- [ ] The formal security model and protocol specification agree with code.
+- [ ] Package metadata, licenses, standard SBOM, lock files, CI, provenance, checksums, security contact, and citation metadata are complete.
+- [ ] The installed wheel/sdist—not the working tree—passes the release suite in clean environments.
+- [ ] All “final,” “field-validated,” and “breakthrough” wording has been removed before review.
+
+# 14. Binary public-upload gate
+
+Public upload should occur only after the pre-review gate plus:
+
+- [ ] Independent security reviewers have no unresolved critical/high findings.
+- [ ] External replication has succeeded or all discrepancies are disclosed.
+- [ ] Prior-art comparison has been reviewed by domain experts.
+- [ ] Final claims are scoped to the proved/tested model.
+- [ ] Release artifacts are immutable, signed, checksummed, archived, and traceable to a reviewed commit.
+- [ ] A coordinated vulnerability-reporting path is active.
+- [ ] Version is a pre-release unless reviewers explicitly support a stable release.
+
+# 15. What completion would and would not mean
+
+Closing this ledger would mean:
+
+- the current known publication blockers have been addressed;
+- the artifact is substantially harder to misuse;
+- claims are aligned with actual verifier semantics;
+- the work is ready for serious external evaluation.
+
+It would not by itself mean:
+
+
+--- Part 14 ---
+
+- mathematical certainty of zero defects;
+- production security in every environment;
+- worldwide novelty or freedom to operate;
+- correctness of source facts or LLM answers;
+- a major scientific breakthrough.
+
+A defensible breakthrough statement can only follow an independently reviewed demonstration that the specifically claimed new contribution is novel, correct under a formal model, useful relative to strong baselines, and reproducible by others.

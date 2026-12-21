@@ -1,0 +1,127 @@
+Text from BPSW_Fibonacci_Finite_Closure_v1.0.0/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22048127
+https://maciejnowicki-hyperintelligence-eve.com/paper/22048127-exhaustive-elimination-of-a-fibonacci-derived-baillie-psw-candidate-family/
+
+
+--- Part 1 ---
+
+# Exhaustive elimination of a Fibonacci-derived Baillie-PSW candidate family for composite indices m < 10^8
+
+**Version:** 1.0.0  
+**Release date:** 2026-08-21  
+**Creator:** Maciej Nowicki  
+**Primary research object:** reproducibility package / certificate dataset
+
+## What this release proves
+
+Let \(F_m\) denote the \(m\)-th Fibonacci number, and let \(\left(\frac{5}{m}\right)\) denote the Jacobi symbol. Define
+
+\[
+\mathcal S=\{m<10^8:\ m\text{ is odd and composite},\ \gcd(m,15)=1,\ \left(\frac{5}{m}\right)=-1,\ F_m\equiv-1\pmod m\}.
+\]
+
+The supplied exhaustive program enumerates exactly **106** indices in \(\mathcal S\). For every one of those 106 indices, the certificate dataset proves
+
+\[
+2^{F_m-1}\not\equiv 1\pmod{F_m}.
+\]
+
+Therefore every corresponding \(N=F_m\) fails the ordinary base-2 Fermat probable-prime condition and consequently fails the strong Miller-Rabin test to base 2. None of these 106 structured candidates can pass the standard Baillie-PSW test.
+
+The certificates are distributed as follows:
+
+- 100 exact multiplicative-order certificates;
+- 4 direct modular-exponentiation certificates modulo a known divisor \(q\mid F_d\);
+- 2 direct modular-exponentiation certificates modulo the entire Fibonacci divisor \(F_d\).
+
+This is a **finite exclusion theorem for this structured Fibonacci family with index bound \(m<10^8\)**. It is **not a proof that Baillie-PSW has no counterexamples**, and it does not produce a Baillie-PSW pseudoprime.
+
+## Why this family is relevant to Baillie-PSW
+
+For the Fibonacci Lucas sequence \(U(1,-1)\), Somer and Křížek (2025, Theorems 6.2 and 6.3) show that a suitable Lucas pseudoprime of the second kind \(m\) gives \(N=F_m\) that is a strong Lucas pseudoprime and a Frobenius pseudoprime. In the negative-character case used here, \((5/F_m)=(5/m)=-1\), so Selfridge Method A selects \(D=5\). Thus the remaining Baillie-PSW hurdle for these \(N\) is strong Miller-Rabin to base 2. This release proves that hurdle fails for every candidate in the stated finite range.
+
+## Reproduce the result
+
+On a recent Debian/Ubuntu-like system, install a C++ compiler and GMP development headers, then run:
+
+```bash
+./reproduce.sh
+```
+
+The script:
+
+1. compiles the independent index enumerator;
+2. regenerates all 106 indices below \(10^8\);
+3. byte-compares the regenerated index list with the archived list;
+4. compiles the certificate verifier;
+5. verifies all 106 certificates from scratch.
+
+A successful run ends with:
+
+```text
+VERIFIED: 106/106 certificates (order=100, direct_q=4, direct_Fd=2).
+CONCLUSION: every listed F_m fails ordinary base-2 Fermat,
+hence fails strong MR base 2 and cannot pass BPSW.
+```
+
+See `REPRODUCIBILITY.md` for dependencies, commands, optional OpenSSL cross-checks, and Docker instructions.
+
+## Independent audit performed for this public release
+
+The release audit on 2026-08-21 independently reran both core stages from the archived source:
+
+- exhaustive enumeration: 106 hits, with a byte-identical regenerated index list;
+- full GMP certificate verifier: 106/106 certificates verified; elapsed time 97.62 s on the release-audit machine;
+- the archived GMP and separately implemented OpenSSL outputs for the two hardest `direct_Fd` cases were compared numerically and agree in modulus, residue, and gcd.
+
+Machine timings are illustrative only; the mathematical result does not depend on them.
+
+
+--- Part 2 ---
+
+## Repository layout
+
+```text
+README.md                         overview and main result
+MANUSCRIPT.pdf                    standalone computational note
+paper/main.tex                    LaTeX source for the note
+paper/references.bib              bibliography
+CITATION.cff                      machine-readable citation metadata
+CITATION.bib                      BibTeX citation template
+DATA_DICTIONARY.md                certificate-table field definitions
+REPRODUCIBILITY.md                build and verification instructions
+PUBLICATION_GUIDE.md               Figshare/GitHub/Zenodo/OSF release workflow
+CLAIMS_AND_LIMITATIONS.md         exact scope and non-claims
+PROVENANCE.md                     provenance and audit trail
+AI_ASSISTANCE.md                  disclosure of AI-assisted work
+LICENSES.md                       file-level licensing map
+LICENSE                            CC BY 4.0 text for the overall artifact
+LICENSE-CODE                       additional MIT license for code/build files
+src/                              C++ enumerator and verifiers
+data/                             106-row certificate table and index list
+results/                          archived and fresh verification outputs
+metadata/                         paste-ready repository metadata
+.github/workflows/verify.yml      CI workflow for a public GitHub mirror
+Dockerfile                        reproducible Linux build environment
+reproduce.sh                      one-command reproduction
+SHA256SUMS                        file checksums
+MANIFEST.tsv                      file roles, sizes, and hashes
+```
+
+## Primary files
+
+- `data/bpsw_fibonacci_106_certificates.csv` - one exact elimination certificate for each index.
+- `src/verify_bpsw_fibonacci_106.cpp` - the main verifier; recomputes all certificate conditions.
+- `src/enumerate_negative_second_kind.cpp` - exhaustive enumerator for the complete index range.
+- `MANUSCRIPT.pdf` - a standalone explanation suitable for repository preview and preprint circulation.
+
+## Citation
+
+Use `CITATION.cff` or `CITATION.bib`. After a DOI is minted, add the version DOI to those files in the next tagged release or repository metadata; do not invent a DOI in the archived v1.0.0 files.
+
+## References
+
+1. Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25 (2025), Article A107. DOI: 10.5281/zenodo.17711594.
+2. Robert Baillie, Andrew Fiori, and Samuel S. Wagstaff Jr., *Strengthening the Baillie-PSW primality test*, Mathematics of Computation 90 (2021), 1931-1955. DOI: 10.1090/mcom/3616.
+3. OEIS A094395, “Odd composite n such that n divides Fibonacci(n) + 1.” The OEIS sequence was used only as an external cross-check; no OEIS data dump is redistributed in this release.

@@ -1,0 +1,67 @@
+Text from LHF_v3/docs/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23351129
+https://maciejnowicki-hyperintelligence-eve.com/paper/23351129-the-luminous-hypercontinuum-foundation-of-post-quantum-information-states-neural/
+
+
+--- Part 1 ---
+
+# Reproducibility and numerical scope
+
+## Recorded environment
+
+Python 3.13.5; NumPy 2.3.5; SciPy 1.17.0; SymPy 1.14.0; Matplotlib 3.10.8; scikit-learn 1.8.0; pytest 9.0.2. The code uses CPU matrix routines, not a GPU. Single-thread BLAS/OpenMP variables are set by the reproduction scripts. No dataset download, account access, or remote solver is needed once dependencies are installed: the neural experiment uses scikit-learn's bundled digits data.
+
+## Commands and outputs
+
+From the release root:
+
+```bash
+python experiments/exact_certificates.py
+python experiments/verify_mathematics.py
+python -m pytest -q tests
+python experiments/neural_digits.py
+python experiments/create_figures.py
+python experiments/create_tables.py
+```
+
+The first command writes `data/exact_certificates.json`: 20 exact finite identities. The second writes `data/mathematical_verification.json`: 14 groups, 1,692 seeded cases, residuals, analytic samples, and target-bracketing traces. The neural command writes `data/neural_digits_results.json` and the NPZ model/protocol arrays. Figures and manuscript tables are generated from those records.
+
+`reproduce.sh` additionally captures logs and stops if a command fails. `reproduce.bat` provides the corresponding Windows command sequence. Reproduction changes file timestamps and elapsed-time fields; the release manifest is not expected to match regenerated files byte for byte.
+
+## Build the manuscript
+
+The distributed PDF can be read without any build tools. For editing and rebuilding:
+
+```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build manuscript/main.tex
+```
+
+Run from the release root so the figure, source-listing, and chapter paths resolve. `build_manuscript.sh` copies the resulting PDF to the public manuscript filename. The source uses standard LaTeX packages including Latin Modern, AMS mathematics, mathtools, mathrsfs, graphicx, booktabs, longtable, tabularx, hyperref, cleveref, fancyhdr, listings, and titlesec. Font binaries are not distributed separately.
+
+## Reproduce the inherited audit separately
+
+```bash
+python provenance/inherited_v2/src/verify_final.py
+```
+
+The two inherited source files are preserved separately from v3 code. This writes its outputs under `provenance/inherited_v2/data/`. The archived inherited rerun passed all twelve groups. It does not count as a new v3 discovery.
+
+## Neural experiment details
+
+Fixed stratified split seed: 2701. Train/test sizes: 1,257 / 540. Training seeds: 7, 23, 61. Geometry seed: 94123. Noise generator seed for each model: 100000 plus its training seed. Hidden feature dimension: eight. Scenario count: eight. Budget: B=8.
+
+The three NPZ model files contain W1, b1, W2, b2. The protocol NPZ contains train/test indices, training-fitted scaler parameters, matrices, envelope, and contractions. Loading these arrays reproduces evaluation with the already trained models without relying on bit-identical retraining. The data loader supplies class labels and original examples.
+
+Accuracy aggregates average scenario accuracies within each model and then average three model seeds. RMSE is the root mean square Euclidean vector error, subsequently averaged over scenarios and seeds. Certificate stability refers to retaining the clean predicted class, not to correctness of that class.
+
+## Floating-point limitations
+
+
+--- Part 2 ---
+
+`common_envelope` is a small dense Newton log-barrier reference. `solve_frontier` also uses SciPy SLSQP for intermediate budgets; its success flag is not a proof. Returned primal performance is recomputed from a conservatively scaled common matrix. Weak-duality values provide mathematical upper-bound formulas, evaluated numerically.
+
+`bracket_frontier` accepts a target only from a primal capacity inequality or rejects it from a dual capacity inequality. It may stop unresolved at floating precision. These are not outward-rounded interval certificates. Ill-conditioned matrices, extreme budgets causing underflow, and very large unstructured dimensions require more robust or specialized implementations.
+
+The SymPy script uses exact arithmetic for the named low-dimensional identities, including an actual Choi matrix eigenvalue computation. It does not formally verify the general theorem proofs. The noncommuting-prior SDP theorem is proved in the manuscript but has no generic executed SDP implementation in this package.

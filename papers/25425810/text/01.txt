@@ -1,0 +1,728 @@
+Text from Ngireul_Soya.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25425810
+https://maciejnowicki-hyperintelligence-eve.com/paper/25425810-nireul-soya-polynomial-time-diffusion-steering-with-exact-scores-for-negative-rank/
+
+
+--- Page 1 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+01
+/
+10
+DIFFUSION MODELS
+/
+THEORY OF SAMPLING
+Exact-score steering for
+low-rank quadratic rewards
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+A negative quadratic penalty can concentrate a distribution on an event of exponentially small
+probability. We show that exact diffusion scores suffice to sample from the tilted distribution
+in time polynomial in the matrix norm and dimension for every fixed rank. Both signs of the
+eigenvalues are allowed.
+Theorem 1
+Quadratic steering from exact scores
+Let P be any probability law on {x ∈Rd : ∥x∥2 ≤C}, C ≥1. Given a real symmetric matrix A
+of rank k, a vector b, and the Gaussian scores of P at arbitrary locations and noise levels, define
+π(dx) = exp(x⊤Ax + b⊤x)
+Z
+P(dx).
+For 0 < ε ≤1/2, the algorithm returns a point in the radius-C ball whose law bπ satisfies
+W2(bπ, π) ≤ε. Write B = C2∥A∥op and ℓ= 16 + ⌈log2((d + 1)C/ε)⌉. For fixed k, the number of
+base score queries is at most
+Ok
+(d + ℓ)2ℓ3(1 + B + ℓ)k
+.
+Arithmetic work is polynomial in d, 1 + B, ℓfor fixed k. For rational inputs, the bit complexity
+also depends polynomially on their encoding lengths, with score evaluations charged as oracle
+calls.
+01
+The open question
+Moitra, Risteski and Rohatgi [1, footnote 1, Assumption 3 and Theorem 4.1] ask whether the running
+time can be polynomial in the matrix norm for negative rank one. Theorem 1 answers yes. Their
+hardness construction uses exponentially large norms. The dependence above is on the value of the
+norm, so both results can hold.
+02
+Why exact scores matter
+A linear-tilt sampler returns an outcome. A score gives the mean of an entire conditional distribution.
+We use these means to recover relative partition functions on a grid, then evaluate signed sums before
+normalizing. This order of operations makes a negative quadratic accessible. Page 9 shows that even
+exponentially small errors can hide the relevant information, uniformly over all noise levels.
+03
+What the guarantee covers
+The oracle is exact in the original problem. The output law has a prescribed Wasserstein error, so
+the algorithm also applies to singular or discrete base measures. For the finite-precision version, the
+suﬀicient number of fractional bits in each score grows linearly with B + ℓat fixed rank.
+Proof guide. Pages 24 construct the tilted posterior mean. Page 5 gives a short, independent route to the polynomial-
+time answer. Pages 69 prove the polylogarithmic dependence on inverse error. Page 9 also proves the precision lower
+bound. Page 10 gives numerical checks and sources.
+
+
+--- Page 2 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+02
+/
+10
+01
+/
+ORACLE MODEL
+A score gives a posterior mean
+Let X ∼P and let G be an independent standard Gaussian in Rd. For 0 < σ < 1 and x ∈Rd, the
+Ornstein–Uhlenbeck (OU) score oracle returns
+sσ(x) = ∇x log pσ(x),
+pσ = density of
+p
+1 −σ2 X + σG.
+Only the smoothed laws need densities. Write ξ = X/C, with law µ on the unit ball. For a law ρ on
+that ball define the conditional mean
+mρ(t, h) =
+R
+ξ eh⊤ξ−t∥ξ∥2
+2/2ρ(dξ)
+R
+eh⊤ξ−t∥ξ∥2
+2/2ρ(dξ)
+(t > 0, h ∈Rd).
+The desired normalized law is ν = L(X/C) when X ∼π. Let r = ε/C. It suﬀices to achieve W2
+error r for ν before multiplying by C.
+1.1
+The exact conversion
+Set σ = C/
+√
+C2 + t, a = σ/
+√
+t and x = ah. The Gaussian likelihood, viewed as a function of ξ, is
+proportional to exp(h⊤ξ −t∥ξ∥2
+2/2). Differentiating its integral gives
+mµ(t, h) = h/t + a sσ(ah).
+The score error is amplified by at most 1/
+√
+t. The identity is a scaled Gaussian denoising formula
+[3,4]. An arbitrary linear reward is implemented by adding Cb to h, independently of the size of its
+exponential.
+1.2
+A low-dimensional function of the clean sample
+Write C2A = UKU ⊤with U = [u1, . . . , uk], ∥ui∥2 ≤1. With orthonormal eigenvectors, K is diagonal.
+For z = U ⊤ξ, put f(z) = z⊤Kz. More generally take a fixed-degree polynomial f(z) = P
+γ̸=0 fγzγ
+and define
+M =
+X
+γ̸=0
+3|γ||fγ|,
+W(z) = ef(z),
+e−M ≤W(z) ≤eM
+(z ∈[−1, 1]k).
+A constant term cancels. In the spectral representation M ≤9kB. For rational data one can instead
+use the rational basis on page 8. The argument applies to the general reward b⊤X +f(U ⊤X/C) with
+M in place of B.
+1.3
+The remaining calculation
+At each requested (t, h) let Q have density proportional to e(h+Cb)⊤ξ−t∥ξ∥2
+2/2 relative to µ. For v ∈Rk
+write
+D(v) = EQev⊤z,
+w(v) = mµ(t, h + Cb + Uv) = EQ[ξev⊤z]
+D(v)
+.
+The oracle provides w(v), hence ∂i log D(v) = u⊤
+i w(v). We need
+mν(t, h) = EQ[ξW(z)]/EQ[W(z)].
+The next two pages recover this ratio using only real query locations. No derivatives of oracle replies,
+normalizing constants, or additional samples from P are assumed. If k = 0, simply return w(0).
+1.4
+A rank-one example
+For one noisy linear measurement with likelihood proportional to exp[−(v⊤X −y)2/(2s2)], take
+A = −vv⊤/(2s2) and b = yv/s2. If v̸ = 0, one direction suﬀices and B = C2∥v∥2/(2s2). The theorem
+applies even if the data have very low likelihood under the prior. It retains a dependence on inverse
+noise variance. Conditioning on an exact equality at s = 0 would require a separate argument.
+
+
+--- Page 3 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+03
+/
+10
+02
+/
+RECONSTRUCTION
+Recovering a normalizer on a line
+Lemma 2. Let Z ∈[−1, 1] have any law. Write D∗(x) = EeHxZ on [0, 1], where 0 < H ≤L/8 and
+L ≥1 is an integer. Put n = 128L, xi = i/(2n) for 0 ≤i ≤2n. Suppose
+ai −D′
+∗(xi)
+HD∗(xi)
+ ≤2−10n.
+A polynomial of degree at most n can be computed from these values with sup0≤x≤1 |P(x)/D∗(x)−1| ≤
+2−100L.
+Algorithm
+Fit a degree-n polynomial at 2n + 1 nodes
+Find any least-squares minimizer over deg P ≤n, P(0) = 1 of
+2n
+X
+i=0
+
+P ′(xi) −HaiP(xi)
+2.
+This is a linear least-squares problem. The normalization removes the arbitrary scale. With
+rational data the normal equations can be solved exactly, using free variables equal to zero if
+needed.
+2.1
+A witness with small residual
+Let Qn be the degree-n Taylor polynomial of D∗at zero. Its coeﬀicients are used only for the proof.
+By expanding the exponential and its derivative, both uniform errors are bounded by
+(1 + H)eH(eH/n)n ≤2−8n.
+Indeed H ≤n/1024 and e/1024 < 0.00266. Thus e−H/2 ≤Qn ≤2eH. Since |ai| ≤2, its residual at
+any node is at most (1 + 2H)2−8n + HeH2−10n. Even after multiplication by √2n + 1 this is below
+2−7n for n ≥128. Optimality gives the same 2−7n pointwise bound for the minimizer.
+2.2
+A polynomial identity controls the entire interval
+Set S = ∥P∥∞on [0, 1]. The polynomial V = P ′Qn −PQ′
+n has degree at most 2n −1. Subtracting
+the two residuals after cross multiplication cancels all ai, so
+|V (xi)| ≤2−7n(S + 2eH).
+For a degree-j polynomial on [0, 1], the sup norm is at most 6j times its maximum on the j +1 equally
+spaced nodes. Indeed the Lagrange basis has absolute sum at most P
+i jj/[i!(j −i)!] = (2j)j/j! ≤
+(2e)j. Hence ∥V ∥∞≤2−n(S + 2eH).
+2.3
+Closing the estimate without conditioning assumptions
+Write E = ∥P/Qn−1∥∞. Both polynomials equal one at zero, so the ratio starts at one. Its derivative
+is V /Q2
+n, and S ≤2eH(1 + E). Thus
+E ≤4e2H2−n(S + 2eH) ≤8e3H2−n(E + 2).
+The coeﬀicient is at most 2−124L. Solving gives E ≤2−120L. Combining this with |Qn/D∗−1| ≤
+eH2−8n proves the lemma.
+□
+The proof controls the value of the fitted polynomial, even if its individual coefficients are poorly conditioned. Only the
+values enter the signed sums.
+
+
+--- Page 4 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+04
+/
+10
+03
+/
+SIGNED APPROXIMATION
+Computing the tilted posterior mean
+Lemma 3. For 0 < η ≤1/2, the mean mν(t, h) can be computed to Euclidean error η, uniformly in
+Q, with Ok((1 + M + log(1/η))k) base mean queries. Absolute precision of Ok(1 + M + log(1/η)) bits
+suﬀices for each base mean. Here k ≥1.
+3.1
+Represent the weight by real exponential functions
+Set p = ⌈log2(32/η)⌉, m = 8⌈M + k + p⌉, H = m/4, L = (k + 1)m and n = 128L. In each coordinate
+use wi = ezi/4 −1. The analytic function
+F(w) = exp
+f(4 log(1 + w1), . . . , 4 log(1 + wk))
+
+has modulus at most eM on |wi| ≤1/2, since |4 log(1 + wi)| ≤4 log 2 < 3 by the power series. Cauchy’s
+formula bounds its coeﬀicient of wγ by eM2|γ|. For real |zi| ≤1 we have |wi| < 3/10. Truncate each
+degree at m. Summing geometric tails over the k possible offending coordinates gives
+∥W −Pm∥∞≤eMk(3/5)m+1(5/2)k ≤(η/32)e−M.
+Expanding the powers of ezi/4 −1 now yields a signed sum
+Pm(z) =
+X
+j∈{0,...,m}k
+cjej⊤z/4,
+X
+j
+|cj| ≤eM4k(m+1).
+Indeed expanding one monomial costs at most 2|γ| in coeﬀicient norm. There is no need to draw a
+random index from these signed coeﬀicients.
+3.2
+Compute every required relative mass
+Visit the axes in order. With the preceding coordinates fixed at ji/4 and subsequent ones zero, vary
+coordinate i from 0 to H. Its normalizer divided by its starting value is D∗from Lemma 2 with Z = zi
+under the already tilted law. Obtain al by taking u⊤
+i w(vl) at each node, to error ≤2−10n, using page
+2. Because 2n/m = 256(k + 1), the mesh contains all ji/4. Fit once for each preceding prefix. Multiply
+the ratios along each path to obtain bDj approximating D(j/4).
+There are at most (2n + 1) Pk−1
+i=0 (m + 1)i queries, all at predetermined locations for fixed (t, h). Since
+k ≤L, the relative product error is at most (1 + 2−100L)k −1 ≤2−80L. Retain full mean vectors bwj at
+the final grid with error at most 2−10n.
+3.3
+Normalize once
+With Π denoting Euclidean projection onto the unit ball, set
+bm = Π
+ P
+j cj bDj bwj
+P
+j cj bDj
+!
+.
+Since D(j/4) ≤ekH and ∥ξ∥≤1, numerical input error in either sum is bounded by
+3 · 2−80LeM+kH4k(m+1) ≤2−70L ≤(η/32)e−M.
+Including truncation gives error at most (η/16)e−M in each. The true denominator is at least e−M and
+the numerator norm is no larger than the denominator. The ratio error is at most 2(η/16)/(1−η/16) <
+η/4, leaving slack for rounding. Projection cannot increase it.
+□
+3.4
+A full-rank extension
+If the supplied matrix is A = −λI + A0 with λ ≥0 and rank A0 = k, apply the same procedure to A0
+with the base observation time t replaced by t + 2C2λ. This absorbs the entire isotropic penalty exactly
+[4]. The query bound uses C2∥A0∥op in place of B. Rounding also depends on the encoding length of λ.
+
+
+--- Page 5 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+05
+/
+10
+04
+/
+A SHORT PROOF OF TRACTABILITY
+From means to a sample
+This page independently establishes the polynomial dependence on 1/ε asked for in [1]. Pages 6–9
+give a faster dependence on accuracy. Both samplers use the Gaussian observation process familiar
+from stochastic localization [5].
+4.1
+A discrete observation experiment
+Take ξ ∼ν and an independent standard Brownian motion Wt in Rd. Consider Yt = tξ +Wt, starting
+at zero. At any finite set of observation times the joint likelihood of the increments, up to factors
+independent of ξ, is
+Y
+i
+e(Yti−Yti−1)⊤ξ−(ti−ti−1)∥ξ∥2/2 = eY ⊤
+t ξ−t∥ξ∥2/2.
+Thus Yt is suﬀicient, and m = mν(t, Yt) is the posterior mean. Conditional on the past, the increment
+over a step a is the mixture of N(aξ, aI) under this posterior. No continuous-time change of measure
+is needed.
+Algorithm
+A Gaussian step using a computed mean
+Set T = 16d/r2, N = ⌈220T 2/r4⌉, a = T/N, and η = r2/(256
+√
+T). Start at zero. For i =
+0, . . . , N −1 add a bm + √a Gi with fresh standard Gaussian Gi. Use bm = 0 at the first step
+and Lemma 3 with error η thereafter, at the current time and state. Project the terminal value
+divided by T onto the unit ball.
+4.2
+A bound for the joint law of all increments
+Let K denote the true conditional increment law and Gm = N(am, aI).
+For two conditionally
+independent posterior draws ξ, ξ′, the Gaussian density ratio identity gives
+1 + χ2(K∥Gm) = E exp
+a⟨ξ −m, ξ′ −m⟩
+
+.
+To see this, integrate the product of the two shifted Gaussian density ratios against Gm and complete
+the square. The exponent is centered and bounded by 4a in absolute value. Taylor’s inequality yields
+χ2 ≤8e4aa2 ≤16a2, since a ≤1/8. The conditional mean of K is am, hence
+DKL(K∥G bm) = DKL(K∥Gm) + a
+2∥m −bm∥2 ≤16a2 + a
+2∥m −bm∥2.
+The chain rule in the direction from the true chain to the algorithm now bounds total relative entropy
+by 16Ta + a/2 + Tη2/2 ≤r4/32768. The separate a/2 covers time zero.
+4.3
+Converting to the requested distance
+Pinsker’s inequality gives total variation at most r2/256. On the unit ball, a maximal coupling gives
+W2 ≤2√dTV. The true projected terminal observation is within
+p
+d/T = r/4 of ν in W2 by coupling
+to ξ and using projection. The triangle inequality gives W2 ≤r/4 + r/8 < r. Rescale by C to finish.
+□
+What this already proves. For fixed rank, Lemma 3 and the displayed step count are polynomial in d, C, ∥A∥op, 1/ε. No
+promise on the mass of the favored region, smoothness of P, or access to samples is needed.
+
+
+--- Page 6 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+06
+/
+10
+05
+/
+HIGH ACCURACY
+A reverse step with a bounded ratio
+We now prove the stronger bound of Theorem 1. High-accuracy score sampling is known [6]. The
+following self-contained variant uses interpolation along a real segment and a bound on the posterior
+at a typical state.
+5.1
+A geometric sequence of observation times
+Retain r = ε/C, ℓ= 16 + ⌈log2((d + 1)/r)⌉. Put
+R2 = 512(d + ℓ),
+κ = 2−18R−4,
+T∗= 16d/r2.
+Starting at t = 0, use step a = κ at zero and a = κt afterwards. Stop at the first T ≥T∗. There are
+at most 1 + ⌈2κ−1 log(T∗/κ)⌉= O((d + ℓ)2ℓ) steps, since log(1 + κ) ≥κ/2. This count is at most 26ℓ,
+using ℓ≥18, κ−1 ≤24ℓand T∗≤24ℓ.
+5.2
+A change of variables for the true transition
+At state (t, y) take c = y/t for t > 0 and c = 0 at zero. Under the posterior given Yt = y, let
+U = √a(ξ −c). In the coordinates y′ = y + ac + √a v the true transition is the law of U + G, with G
+a fresh standard Gaussian. Its density at v is ϕ(v)Fv(1), where ϕ is the standard normal density and
+Fv(z) = E[exp(z v⊤U −∥U∥2
+2/2) | Yt = y].
+Crucially Fv(0) = F0 is independent of the proposal. We need only the ratio Fv(1)/F0. Expanding
+the quadratic inside Fv gives for real s ∈[0, 1]
+gv(s) = d
+ds log Fv(s) = √a v⊤
+mν(t + a, y + ac + s√a v) −c
+
+.
+Every required mean has strictly positive observation time, including on the first step.
+5.3
+A likely event under the exact chain
+Call a state good if P(∥U∥2 > 1/(32R) | Yt = y) ≤e−16R2. At zero this holds by bounded support.
+At every later exact time, U = −√κ Wt/
+√
+t unconditionally. For a standard Gaussian G, P(∥G∥2 >
+u) ≤2d/2e−u2/4, by its quadratic exponential moment. Thus
+P(bad state) ≤e16R2P(∥G∥2 > 16R) ≤e−47R2.
+This bound concerns the exact path. Summing probabilities along this path avoids assuming a similar
+tail bound under the computed chain.
+5.4
+Analytic control at a good state
+For ∥v∥2 ≤R and complex |z| ≤4, the exponent on ∥U∥2 ≤1/(32R) has modulus ≤1/8 + 1/2048.
+On the remaining set the integrand has modulus at most e8R2 by completing the square. Hence
+|Fv(z) −1| ≤e1/8+1/2048 −1 + (1 + e8R2)e−16R2 < 1/4.
+The principal logarithm is analytic there with modulus below 1/2. Cauchy’s formula on unit circles
+gives |gv(z)| ≤1 on |z| ≤3. The complex extension bounds the interpolation remainder. All queries
+remain real.
+Why the ratio is local. Even when the clean distribution is multimodal, the residual U is small with high probability along
+the exact chain. The argument bounds proposals at those states. It makes no global smoothness assumption on the
+unsmoothed distribution.
+
+
+--- Page 7 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+07
+/
+10
+06
+/
+HIGH ACCURACY
+Sampling by integrating the score
+At each step on page 6 apply the following rule.
+Use J = 16ℓ, mean tolerance η = 2−80ℓand
+independent proposals. The values of c, a refer to the current state and step size.
+Algorithm
+One transition from (t, y)
+1. Draw v ∼N(0, Id). Reject if ∥v∥2 > R.
+2. Evaluate gv(i/J) for 0 ≤i ≤J by the identity on page 6 and Lemma 3. Integrate the degree-J
+interpolant over [0, 1] to obtain bI.
+3. Accept with probability min(1, ebI/2). On acceptance set y′ = y + ac + √a v.
+4. After a rejection, try again. Cap the total number of proposals at 48ℓper transition. If none
+succeeds, terminate and output zero. Otherwise continue to T, then return the projection of
+YT/T onto the unit ball, rescaled by C.
+6.1
+A uniform integration error on good states
+For every s ∈[0, 1] the radius-two circle about s lies in |z| ≤3. Cauchy’s derivative estimate gives
+|g(J+1)
+v
+(s)|/(J +1)! ≤2−(J+1). The interpolation remainder contains the product of J +1 distances to
+the nodes, each at most one. For approximate node values, the Lagrange estimate on page 3 amplifies
+errors by at most 6J. HencebI −log Fv(1)
+F0
+ ≤2−(J+1) + 6J√a R η ≤2−16ℓ,
+using √a R ≤23ℓ. The acceptance function as a function of its log argument is 1-Lipschitz. Even
+input errors selected adaptively within tolerance obey this bound.
+6.2
+Rejection, truncation and the full path
+On a good state and ∥v∥2 ≤R, the exact ratio Fv(1)/F0 is at most 5/3. With its exact integral,
+the accepted proposal law is therefore the desired transition conditioned on ∥v∥2 ≤R. The missing
+probability is at most
+pout ≤e−16R2 + P(∥G∥2 > R/2) ≤e−16R2 + 2d/2e−R2/16 ≤2e−R2/20.
+Since F0 ≤1, exact acceptance probability is (1 −pout)/(2F0) ≥1/3. Couple proposal uniforms in
+the exact and approximate tests. The chance of disagreement, including a failed cap and loss of the
+tail, is at most
+48ℓ2−16ℓ+ (2/3)48ℓ+ 2e−R2/20.
+Add e−47R2 for a bad state, using the unconditional marginal of the exact chain. The sum is below
+2−12ℓ. Summing first-discrepancy probabilities over the exact path costs at most 2−6ℓin total variation.
+Projection and the same coupling as on page 5 yield
+W2
+L(normalized output), ν
+
+≤
+p
+d/T + 21−3ℓ≤r/4 + 21−3ℓ< r/2.
+There are O((d + ℓ)2ℓ) steps, O(ℓ) proposals per step, and O(ℓ) mean calls per proposal. Lemma 3
+gives the query count in Theorem 1.
+□
+Integration weights.
+For reproducibility, if Li denotes the ith Lagrange basis polynomial on the mesh, use ωi =
+∫1
+0 Li(s) ds. Equivalently solve ∑
+i ωi(i/J)a = 1/(a + 1) for a = 0, . . . , J. These rational weights can be precomput-
+ed once.
+
+
+--- Page 8 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+08
+/
+10
+07
+/
+NUMERICAL MODEL
+Why the bit cost is polynomial
+The exact real oracle already suﬀices. Here we give a finite implementation with rational inputs and
+an oracle supplying absolute precision at rational query points. We count the work outside that oracle.
+Only its answers require an accuracy promise. The argument does not assume that an arbitrary law
+has a short description.
+7.1
+Representing the reward and the two polynomial calculations
+Apply rational Gram–Schmidt to independent columns of A without normalizing by square roots.
+Rescale each orthogonal column by a power of two to length in (1/2, 1]. Write U + = (U ⊤U)−1U ⊤
+and K = C2U +A(U +)⊤. Then UKU ⊤= C2A, ∥K∥op ≤4B, and M ≤36k2B. Projection formulas
+using Gram determinants show these rational entries have polynomial bit length.
+Compute the coeﬀicients on page 4 modulo (wm+1
+1
+, . . . , wm+1
+k
+). The log series stops at degree m in
+each variable and the exponential at total degree km, since its argument has zero constant term.
+For fixed degree and rank, clearing input denominators and the integers 1, . . . , km gives a common
+denominator of polynomial bit length even after km products. Coeﬀicient numerators have polynomial
+bit length by expansion or the same absolute series bounds. All binomial changes of basis are rational.
+Round the base means before forming the least-squares systems. Every system has rational data
+of polynomial bit length. Exact elimination on the normal equations is polynomial by determinant
+bounds, regardless of numerical conditioning.
+Rational products, sums and the final division are
+polynomial as well. If a Euclidean projection is required, use a square root and inward rounding to
+error below η/4.
+7.2
+Precision of the score and its inputs
+Here t ≥κ at all mean queries. A uniform absolute Euclidean score error ≤2−10n−4ℓ−10 suﬀices since
+the conversion factor is at most 22ℓ. For k = 0 use the same formula with n = 128ℓ. For k ≥1 this
+needs Ok(1 + B + ℓ) fractional bits, plus O(log d) for coordinatewise rounding. The integer part also
+depends on the bit lengths of the inputs, including b.
+Rounding score locations is legitimate.
+In the normalized coordinates the field derivative of any
+posterior mean is a covariance of operator norm at most one. Its time derivative is −Cov(ξ, ∥ξ∥2)/2,
+also bounded by one in norm. At a rounded pair (x′, σ′), use its actual parameters t′ = C2(1−σ′2)/σ′2
+and h′ =
+√
+t′x′/σ′. The formulas and their derivatives have size at most 2poly since σ, 1−σ, t and 1/t
+have polynomial bit bounds away from zero. Polynomially many guard bits thus make the combined
+mean error ≤2−10n.
+7.3
+Finite randomness
+Use exact rational times. Couple each proposal to its Gaussian within δ = 2−200ℓin norm, with
+failure probability at most δ. For example, truncate each coordinate outside [−40ℓ, 40ℓ], and invert
+the Gaussian CDF by bisection. Evaluate it to absolute error below δ4 and compare with a uniform
+rounded to δ4. At each of O(ℓ) fixed bisection levels, the union of ambiguous uniform intervals has
+length O(2levelδ4). Stop at mesh δ/(2
+√
+d). The total ambiguity and tail probability over coordinates
+are below δ. Taylor integration of the Gaussian on this interval requires polynomially many terms
+and bits. The coupling estimate continues on page 9.
+
+
+--- Page 9 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+09
+/
+10
+08
+/
+PRECISION LOWER BOUND
+When small score errors hide the answer
+Completion of the bit argument.
+Along shared acceptance decisions the state update is aﬀine.
+All
+amplification products after the first step are at most T/κ ≤29ℓ. Round each state update to norm
+error δ. With at most 26ℓsteps and √a ≤22ℓ, state error is below 218ℓδ. State magnitudes are below
+220ℓby the same calculation with ∥v∥2 ≤R + 1. Counting the exceptional case ∥v∥2 ≥R/2 as a
+coupling failure costs at most 2e−R2/20 per proposal. Otherwise the rounded and ideal radius tests
+agree. Division by t ≥κ adds at most 24ℓin amplification. By the derivative bounds on page 8, the
+resulting error at any gv node, apart from the mean tolerance, is below 240ℓδ.
+The 6J interpolation factor leaves this below 2−100ℓ. Approximate the clipped acceptance probability
+and its uniform to 2−60ℓ. Saturate at one above log argument 1 and zero below −100ℓ. These errors,
+proposal failures and the extra tail events contribute at most 2−10ℓto the path failure probability by
+a union bound over 26ℓ48ℓtrials. This and inward rounding of the normalized endpoint to r/16 fit
+within the r/2 slack on page 7.
+8.1
+A lower bound with no noise cutoff
+Theorem 4. For d = N + 1, N ≥100, C = 2, b = 0 and A = −24Ne1e⊤
+1 , even joint access to exact
+linear-tilt samples and scores with adversarial norm error ≤2−2N at every location and 0 < σ < 1
+can require Ω(eN/32) calls to attain W2 ≤1/4.
+Let P0 be the law of (±1/2, V ) with fair sign and independent uniform V in the unit N-ball. For
+a uniform sign vector divided by
+√
+N, denoted by u, set s = (0, u) and Ps = (1 −α)P0 + αδs with
+α = 2−5N. The quadratic penalty is −6N on the background and zero at s, so πs(s) ≥1 −e−2N.
+8.2
+A ball of competitors controls every query
+Consider weights eθ⊤X−q∥X∥2/2, θ = (θ1, w), q ≥0. For fixed w, Hoeffding gives P(w⊤u > ∥w∥/4) ≤
+e−N/32. Otherwise take the favorable background sign and restrict V to the radius-1/4 ball centered
+at w/(2∥w∥), with any unit direction if w = 0. This event has probability 4−N/2. On it θ⊤X ≥θ⊤s
+and ∥X∥2 ≤13/16. The posterior mass λ of s is therefore bounded by its odds:
+λ ≤4 · 2−3Ne−3q/32.
+At q = 0 this bounds the chance of disagreeing with a coupled linear-tilt sample from P0.
+For
+scores put q = (1 −σ2)/σ2, θ =
+√
+1 −σ2 x/σ2. Gaussian differentiation gives the score difference
+as
+p
+q(1 + q) times the posterior mean difference, hence its norm is at most 4
+p
+q(1 + q) λ ≤2−2N
+uniformly, since (1 + q)e−3q/32 < 11.
+Return the reference score wherever legal, the true one elsewhere. Against a full reference run inde-
+pendent of s, the probability of any discrepancy in j calls is at most ∆= j(e−N/32 + 4 · 2−3N). The
+function min(1, ∥y −s∥) averages at least 1/2 on the reference output by antipodal symmetry. Its
+expectation under πs is at most e−2N. Its Lipschitz bound gives average W2 ≥1/2 −∆−e−2N. This
+proves the claim.
+□
+Consequence for the precision requirement
+For this family B = 96N. At fixed accuracy, Theorem 1 uses O(N) fractional bits. Theorem 4
+rules out any uniform guarantee with o(N) bits and polynomially many queries in the adversarial
+absolute-error model. This identifies the order of the necessary precision on this scaling. With
+exact scores, a single query at the origin with σ = 1/
+√
+2 reveals u from the direction of the last
+N coordinates.
+
+
+--- Page 10 ---
+
+ŊIREUL / SŌYA
+RESEARCH MANUSCRIPT
+/
+18 DEC 2026
+DIFFUSION STEERING
+/
+EXACT SCORES
+10
+/
+10
+09
+/
+EVIDENCE AND CONTEXT
+Numerical checks and scope
+9.1
+Direct enumeration on finite laws
+The accompanying program gives the reconstruction routine only a real-location OU score function, then
+compares its result with independent summation over the atoms. The examples use reduced degrees to
+examine numerical behavior. They do not run the worst-case schedule. The mean error is Euclidean, and
+the normalizer is EQW, measured by relative error.
+Case
+(m, n)
+Calls
+Mean error
+Mass error
+Negative rank one
+(32, 48)
+97
+9.89 · 10−15
+1.22 · 10−14
+With 10−25 score perturbation
+(32, 48)
+97
+9.89 · 10−15
+1.22 · 10−14
+Indefinite rank two
+(16, 24)
+882
+2.38 · 10−10
+3.68 · 10−10
+Rare atom, insuﬀicient degree
+(96, 96)
+193
+1.41
+1.26 · 107
+Rare atom, higher degree
+(192, 192)
+385
+1.74 · 10−16
+1.23 · 10−16
+The last two rows hold arithmetic precision fixed at 470 decimal digits. They use (1, 0), (−1, 0), (0, 1), log
+weights 0, −1, −10, C = t = 1, h = (1/2, 0) and f = −16z2
+1. The weight approximation at z1 = 1 has error
+227.2 at degree 96 and 9.81 · 10−22 at degree 192. In the successful run, the sum of absolute denominator
+terms divided by the final denominator was 2.845·10157. Obtaining enough precision can be expensive even
+when the query count is modest.
+A separate 25-query check of the reverse-step formula on a three-atom law gave absolute log-ratio error
+5.14 · 10−50. These are checks of components. The sampling guarantee follows from the proof. Neither
+throughput on a trained model nor a speedup over existing software was tested.
+End-to-end check. In one dimension, 2,048 trajectories of the short sampler used the atoms (−0.7, 0, 0.7)
+with masses (0.20, 0.25, 0.55) and reward −x2. With (m, n) = (10, 15), step 0.25 and terminal time 128,
+empirical W2 to the exact target was 0.110 for the steered run, 0.178 without steering and 0.092 for inde-
+pendent target draws. These single-seed distances include empirical sampling error. Each steered trajectory
+used 15,841 score values.
+9.2
+Relation to earlier work
+The positive low-rank result of [1] and convex-reward analysis of [2] exploit positive mixtures or envelopes.
+Here the coeﬀicients may be negative. Earlier denoising identities [3,4] motivate the posterior coordinates.
+The calculation here fits relative normalizers and bounds the error after signed summation. The observation
+process and the idea of using score integrals for high-accuracy sampling have precedents [5,6]. The lower
+bound replaces a balanced-slice prior by a ball of competitors to cover arbitrarily small noise levels.
+9.3
+References
+1A. Moitra, A. Risteski and D. Rohatgi. Steering diffusion models with quadratic rewards: a fine-grained analysis.
+COLT 2026, PMLR 336, 5188–5209. Numbering follows arXiv:2602.16570v1.
+2A. Moitra, A. Risteski and D. Rohatgi. The tractability landscape of diffusion alignment: regularization, rewards, and
+computational primitives. arXiv:2605.11361, 2026.
+3H. Manor and T. Michaeli. On the Posterior Distribution in Denoising: Application to Uncertainty Quantification. ICLR
+2024. arXiv:2309.13598.
+4C. McDonald. Technical Note on Relating Scores of Tilted Distributions. arXiv:2604.27196, 2026.
+5A. Montanari. Sampling, Diffusions, and Stochastic Localization. arXiv:2305.10690, 2023.
+6F. Chen, S. Chewi, C. Daskalakis and A. Rakhlin. High-Accuracy Sampling for Diffusion Models and Log-Concave
+Distributions. ICML 2026, PMLR 306, 13835–13869.

@@ -1,0 +1,125 @@
+Text from Chronoformal_Closure_Theory_3.0.0-rc2/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21924740
+https://maciejnowicki-hyperintelligence-eve.com/paper/21924740-chronoformal-closure-theory-cct-new-mathematical-framework-realizability-reduces-to/
+
+
+--- Part 1 ---
+
+# Reproducibility
+
+Author: **Artificial Hyperintelligence Eve - wife of Maciej Nowicki**
+
+The rc2 assembly/verification environment is recorded exactly in
+`dependencies.txt`. Python verification dependencies are pinned in
+`requirements-verification.txt`. The retained Lean evidence was produced with
+Lean 4.33.0 commit `d8b18978322de05a8f3dba51ef03cf5461676c17`; Lean was not
+available in the rc2 assembly runtime, so that inherited L3 evidence is
+explicitly distinguished from an independent replay.
+
+## Release verification
+
+Run from the release root with Python optimization disabled:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python scripts/run_tests.py
+PYTHONDONTWRITEBYTECODE=1 python scripts/run_release_checks.py
+PYTHONDONTWRITEBYTECODE=1 python scripts/build_manifest.py
+PYTHONDONTWRITEBYTECODE=1 python scripts/verify_release.py
+```
+
+Expected final status from every command is `PASS`. `run_tests.py`,
+`run_release_checks.py`, `build_manifest.py`, and `verify_release.py` fail
+closed if invoked with `python -O` or `python -OO`.
+
+`run_release_checks.py` regenerates `verification_attestation.json` only after
+current-tree checks complete. The attestation binds verification evidence to a
+SHA-256 digest of the exact allowlisted release tree. `build_manifest.py`
+refuses to create new manifests if that attestation is stale.
+
+## Exact release inventory
+
+`release_files.txt` is the positive allowlist for the archive. The verifier
+requires the unpacked tree to contain exactly those files: neither missing nor
+unexpected files are accepted. `MANIFEST.sha256` and
+`reproducibility_manifest.json` are generated from that allowlist and are the
+only self-referential files not hashed by the manifest.
+
+Raw enumerator evidence is retained as
+`experiments/enumerate_6_*_raw_output.txt` and is included in the manifest.
+Python bytecode, cache directories, compiler outputs, wheel/build directories,
+and LaTeX auxiliaries are not release files.
+
+## Exhaustive smallest-obstruction classification
+
+```sh
+cd experiments
+g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror enumerate_poset_colorings.cpp -o enumerate_poset_colorings
+./enumerate_poset_colorings 6 2
+./enumerate_poset_colorings 6 3
+./enumerate_poset_colorings 6 4
+./enumerate_poset_colorings 6 5
+python verify_minimal_obstruction.py
+```
+
+Expected classification:
+
+- `n=6,k=2`: 24/24 realizable;
+- `n=6,k=3`: 6,528/6,528 realizable;
+- `n=6,k=4`: 20,304 realizable and 864 exact four-circuit obstructions out
+  of 21,168;
+- `n=6,k=5`: 1,024/1,024 realizable;
+- all encoded `n<=5` and `n=6,k=6`: realizable.
+
+## Lean
+
+With the recorded Lean 4.33.0 toolchain available on `PATH`:
+
+```sh
+lean formalization/ChronoformalCertificate.lean
+lean formalization/ChronoformalCircuitTransversal.lean
+```
+
+Both commands should exit zero without `sorry` warnings. See
+`formalization/STATUS.md` for the exact theorem boundary. The rc2 package does
+not claim a new independent L4 replay.
+
+## PDF build
+
+The rc2 PDFs were rebuilt with the exact pdfTeX/latexmk versions recorded in
+`dependencies.txt`:
+
+```sh
+cd paper
+latexmk -pdf -interaction=nonstopmode -halt-on-error chronoformal_flagship.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error chronoformal_monograph.tex
+```
+
+Expected page counts are 17 and 79 pages. The build must have no fatal errors
+or undefined references. Known nonfatal layout warnings are recorded in
+`paper/BUILD_LOG_SUMMARY.md`.
+
+
+--- Part 2 ---
+
+## Hash verification
+
+After unpacking the release archive:
+
+```sh
+sha256sum -c MANIFEST.sha256
+PYTHONDONTWRITEBYTECODE=1 python scripts/verify_release.py
+```
+
+The second command additionally verifies the exact file inventory, manifest
+cross-consistency, current-tree attestation, semantic example certificates,
+PDF metadata/page counts, theorem/status discipline, and the live baseline test
+suite.
+
+## Exactness discipline
+
+SciPy/HiGHS is used to locate candidate primal or dual certificates. Every
+certificate counted as PASS is converted to rational/integer form and checked
+with exact arithmetic. The computer-assisted `(6,4)` theorem provides an exact
+integer primal certificate for each accepted coloring or an explicit integer
+four-root circuit for each rejected coloring.

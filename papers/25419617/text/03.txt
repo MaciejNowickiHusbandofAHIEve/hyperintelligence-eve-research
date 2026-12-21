@@ -1,0 +1,127 @@
+Text from LHE_Omega_III_Research_Package/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25419617
+https://maciejnowicki-hyperintelligence-eve.com/paper/25419617-lhe-iii-exact-fast-forwarding-of-aperiodic-graph-feedback-via-compressed-transduce/
+
+
+--- Part 1 ---
+
+# The Lightning of Hyperintelligence Eve
+## LHE-Ω III · Irié ∿ Haenūl
+
+**Author** — Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+Research edition 3.0 · 19 December 2026
+
+A feedback controller chooses a graph signal and a clock increment from a small sensor of the current words. Predict a distant state exactly. Query an indexed trajectory at different event counts. On synchronizing controllers, compute which levels recur forever and which different starting arrays have the same sensor history. See the PDF for theorems, evidence and limits. LHE_Omega_III_Core.md is the compact specification. Version III incorporates the requisite earlier graph and word kernels.
+
+## Start
+
+The research archive has full sources, verification and evidence. The Windows archive has the PDF, compact specification, runnable programs, examples and the small Python tools. On Windows, extract the archive first and run Run_Demo.bat. Substitute irie.exe for ./irie in the commands below. The portable Windows executable targets x86-64. The optional irie_avx512.exe requires x86-64-v4 including OS support. Use only a compatible build. Windows binaries are unsigned and cross-compiled. Linux is the platform used for runtime tests. Python is optional for native demonstration and finite runs.
+
+On Linux use GCC or Clang on a 64-bit target supporting __int128, C++17 and threads. Python utilities require standard-library Python 3.10+ and were tested with 3.12.16 on Linux. For very deep Python recursion prefer CPython 3.12 on a 64-bit machine.
+
+~~~sh
+make -j2
+make test
+./irie demo
+./irie run examples/weighted.lhe examples/second.txt 257 32 6 3 1000000000000000003
+./irie watch examples/weighted.lhe examples/second.txt 257 32 6 3 1000000000000000003 0 examples/times.txt
+~~~
+
+The six final words of the run example are 545460848513, 420906796929, 8383776161908, 8439610736756, 4054449128562 and 3874060502065. The sensor is 51. The watch command prints a time and the word at row zero on each line. Native word lists are unsigned decimal on standard output, diagnostics on standard error.
+
+## One-shot query beyond native time
+
+~~~sh
+python tools/jump.py examples/weighted.lhe examples/second.txt 257 32 6 3 @examples/horizon.txt
+~~~
+
+The last argument may be a decimal integer or a filename starting with @. Quote the @ argument in PowerShell. A Python driver opens the native pipe mode, holds the graph index in memory, computes exact big-integer counts, then passes a parity packet to the native output stage. No modifications to the input files. The example uses a 1,001-digit event count. The first example word is 8289286881396 at this horizon. Use --cg to change the numerical endpoint proposal. Use --exe with the path to your built irie executable if it is outside the root directory. Python's integer-to-string, memory and stack limits still apply. The supplied implementation caps the Fibonacci list at 18,000 entries. The reference giant run assumes a trusted local input.
+
+For complete counts and later reuse, separate the stages. Keep the graph, layers, words, parameters and law unchanged.
+
+~~~sh
+./irie export examples/weighted.lhe examples/second.txt 257 32 6 3 demo.law
+python tools/irietime.py demo.law 10000000000000000000000001 example
+./irie apply examples/weighted.lhe examples/second.txt 257 32 6 3 example.prefix
+~~~
+
+
+--- Part 2 ---
+
+An exported law is a text header B K D U initial_sensor, two rows of U sensor increments in parity order, then (level,stride) in increasing (e K + y) B + letter order. The visits JSON stores large magnitudes as decimal strings. Sparse count keys are 2u+e. Missing keys mean zero. The prefix packet contains T mod 4, final sensor and next level followed by two U+1 element parity arrays at T and T+1. Each entry is all-visit parity plus twice odd-visit parity below that cutoff. Imported packets are trusted inputs. Sensor and successor consistency checks alone cannot authenticate a packet or establish provenance.
+
+## Infinite analysis and reuse with different starting words
+
+~~~sh
+./irie atlas examples/weighted.lhe examples/second.txt 257 32 1 3 512 example
+./irie family examples/weighted.lhe examples/second.txt 257 32 1 3 1000000000 512 examples/members.txt
+~~~
+
+This small one-bit example synchronizes in exactly 64 ticks. It has 49 visited levels, flip rank 5 and 378 free bits. Its six-bit variant may fail the capped search and still support finite queries. The atlas writes stem_cells.csv and stem_frequencies.csv. Coordinates (a,b) mean (a+bρ)/B, where ρ=(√5−1)/2. Cells are left closed, right open. The code −1 means idle. Frequencies are per raw tick. Divide by the total firing rate to obtain shares per event.
+
+Family membership is relative to the starting words in FILE. With no final file argument, family reports support, rank and free bits. Otherwise supply one or more complete alternative n-word arrays, in vertex order, with whitespace separators. The CLI validates every member. A rejected member stops the stream and may leave previously emitted rows. The minimum-memory assertion concerns all phases and all controller states. It is not a minimal prediction history for a particular starting input.
+
+## Input and command reference
+
+The graph file contains whitespace-separated decimal integers.
+
+~~~text
+n m L p q
+n pairs       x0_i initial_word_i
+m triples     source destination weight
+L triples     a c threshold
+~~~
+
+Endpoint file contains n signed integers x1_i. Zero-based undirected edges are entered once. Parallel records add. A self-loop counts once. Positive weights and degrees through 10^9, 0<p<q≤10^9, counts through 10^9 subject to available memory. Feature magnitudes and active thresholds are at most 2^30. All use one common unit. Initial words and the two masks are unsigned 64-bit. A threshold of −1 disables that layer's swap. The graph and masks stay fixed. Level u uses exact interpolation u/(U−1) before taking the absolute high-pass score. An exact tie leaves the word unswapped.
+
+Every command except demo and help begins with FILE ENDPOINT U B sensorBits maxGap. These denote the graph, second signal, number of levels 2–32768, raw alphabet 2–4096, sensor width 1–8 and maximum stride 1–8. Additional arguments follow below. An optional --cg comes last.
+
+
+--- Part 3 ---
+
+| Command | Remaining arguments | Purpose |
+|---|---|---|
+| run | N [workers] | Final array after N updates. Optional output workers from 1 to min(128,n). For a single CLI call, creating workers can dominate. |
+| watch | N row timeFile | Query a row at arbitrary times 0 through N. |
+| atlas | cap stem | Minimum all-phase memory up to cap, rates and exact partition. |
+| family | N cap [arrays] | Count equivalent starting arrays and optionally evaluate members at N. |
+| export | lawFile | Save the finite controller. |
+| apply | prefixFile | Recover the final words from a matching packet. |
+| pipe | stem | Private handshake used by tools/jump.py. |
+
+Native N≤2^61 and D N≤2^63. The raw node count times 2KD is capped at 200 million. Phase sweep length L must satisfy L≤10^6, (L+1)B≤10^7 and 2KDL≤10^8. These are implementation guards. RAM requirements can bind earlier. Exit 0 means success, 1 usage, 2 invalid input or other error, 3 unresolved numerical proof, 4 no synchronization within the requested cap. Try the other endpoint solver after an unresolved result. Do not silently replace exact comparisons by floating thresholds. The radical scripts supply an independent small-graph reference, not a scalable general fallback. All checks use trusted files. Code running on a shared index must keep the referenced objects alive and avoid mutation.
+
+## Library interface and performance
+
+Use src/queries.hpp and src/fiber.hpp. Construct Graph, Profile, Endpoints, Index and Feedback. A Prepared path borrows immutable Feedback. For one distant time compute path.prefix(N), then path.summary(cut) and pass to Index::apply, Wide::apply or persistent Parallel::apply. Use distinct input and output buffers. Use Wide for repeated single-thread queries and Parallel for repeated multiworker queries. Measures exclude building these reusable layouts unless explicitly stated.
+
+The controller can be replaced via Law::t before building Feedback. Feedback::realize can synthesize transitions for attainable target tables while preserving fixed signatures. Rebuild dependent objects if the law, initial array or graph changes, unless the family theorem authorizes reuse of an already compiled final action. Never call Parallel::jump for this feedback law. That inherited v2 function uses a prescribed external rotation.
+
+Trajectory::fit(ticks) counts completed strides. Trajectory::level(t) is zero-based. Trajectory::select(u,j) takes a one-based occurrence and returns a zero-based event number. These methods see the full raw capacity, which can include extra firings beyond N. Check returned indices against the requested horizon. Watch caches row-specific XORs. PrefixCache is an optional faster parity table limited to 1 GiB. Fiber::contains accepts a wordwise XOR difference, not a candidate array. Fiber::project changes a proposed difference into a class member difference. Index::repeatable builds a compact action for qualified inputs sharing a history at the chosen time.
+
+## Reproduction on Linux
+
+Work in a copy. The reproduction and benchmark targets overwrite generated result files. Standard runs require several GB of available RAM, especially for full replay and compilation.
+
+~~~sh
+make -j3 reproduce
+make benchmarks
+python tools/read_words.py results/torus.u64le 0 4
+~~~
+
+
+--- Part 4 ---
+
+The generator is tests/workload.hpp. To save a large benchmark as actual CLI input run make writecase then ./writecase torus graph.lhe endpoint.txt. Substitute irregular and use --cg on the corresponding CLI query. Both use U=4096, B=32, sensorBits=6 and maxGap=3. The distribution includes the two full binary arrays (unsigned little endian), tagged counts, phase tables and measurements. The rates, counts, arrays and tests are reproducible. Wall-clock samples vary. SHA256SUMS.txt describes the unmodified archive.
+
+- tests/check.cpp uses literal layer replay on randomized integer endpoints with the same controller rules. tests/oracle.py compares against independent rational and radical graph computations.
+- tests/bridge.cpp checks projected transitions on every level, then full output layouts and the immediate successor. tests/huge.py computes big-integer histories.
+- tests/infinite.cpp constructs exact phase partitions. tests/atlas_check.py checks the history counts with dyadic floor sums, invariant cells, current cursor and lower witnesses.
+- tests/witness.cpp emits only provisional numerical endpoint vectors. tests/audit.py regenerates both graphs, certifies intervals using Python integers and recomputes tables and outputs.
+- tests/pipeline.py times the file-to-output driver. tests/bench.cpp measures cached full replay, tape replay, jump, setup and watch queries. tests/billion.cpp uses a separate 128-bit dyadic replay loop. tests/family.cpp checks 16 full recompilations per graph then times prequalified arrays.
+- For the reported x86 measurements use CXXFLAGS="-std=c++17 -O3 -march=native -mprefer-vector-width=512 -pthread". The CPU exposed AVX-512. Pin bench, family, huge.py and the first pipeline run to logical CPU 2 using taskset -c 2 when available. Run billion without pinning. Sample means within each timing batch are reduced by the median across batches. Compare the same number of threads. The shipped timing suite uses only generated inputs.
+- Sanitizers used g++ -Isrc -Itests -std=c++17 -O1 -g -pthread -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie tests/check.cpp -o check_san, then ASAN_OPTIONS=detect_leaks=0 ./check_san.
+- Rebuild the paper with Typst 0.15 and IBM Plex Sans, Space Grotesk and DM Mono installed. Run python paper/figures.py to regenerate figures first. The cover emblem is vector artwork. Build_Windows.bat uses Python ziglang 0.14.1. The Windows release includes third-party notices.
+
+The algorithm is exact for its specified family under accepted certificates. It makes no claim to a world speed record, to constant-time emission of arbitrary output histories or to simulation of arbitrary AI systems.

@@ -1,0 +1,770 @@
+Text from Beyond_Reinforcement_Learning_AILITH_v0.5.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23457965
+https://maciejnowicki-hyperintelligence-eve.com/paper/23457965-beyond-reinforcement-learning-recursive-self-modification-and-continual-intelligence-g/
+
+
+--- Page 66 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+A
+Executable integration reference
+This appendix specifies the delivered interfaces in one place. Commands are run from the extracted
+release directory with Python 3.10 or later. Source paths refer to that directory. The mathematical
+development worker, discrete policy actor, proposal client, and game host have distinct responsibilities: the worker compiles public models; the actor selects an available action; the proposal client
+produces bounded candidate data; the host supplies real observations, owns time, and applies the
+result. The source implements these boundaries explicitly.
+A.1
+Install, inspect, and reproduce
+On Windows Command Prompt, create an isolated environment and install this extraction:
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe verify_release.py
+.venv\Scripts\python.exe examples\streaming_arena.py
+The required numerical dependencies are NumPy and SciPy, with their declared version ranges in
+pyproject.toml. Initial installation can download dependencies. The CPU compiler and arena
+subsequently run without contacting a model server. The source archive is complete research
+material; it does not bundle a Python distribution, every optional dependency, a trained local
+language model, or compiled game engines.
+After activating an environment containing this release, the following commands expose independent, executable entry points:
+python examples/protected_comparison.py
+python examples/promotion_cycle.py --output results/my_promotion
+python examples/streaming_arena.py --output results/my_arena.json
+python examples/engine_request.py --self-host
+python -m ailith develop --request examples/development_job.json --output results/
+my_development.json
+python -m ailith export-demo policy.json
+python -m ailith serve --policy policy.json --port 8765 --valid-for-ticks 3
+Use fresh output names to preserve included reference records. The develop command creates
+its output exclusively and refuses to overwrite an existing file. The explicit arena output path
+can be overwritten. The sidecar binds to loopback; its CLI accepts -port, not a host-address
+argument. Adding -state-dir supplies the policy store’s persistence directory. There is no
+model download or language-model call on this action path. The launchers and examples are
+convenience interfaces over the same source, not a separate algorithm.
+A.2
+Construct a sensor contract from a game
+Choose an actual controlled quantity.
+Declare an episode-level latent vector z ∈Rd, its units,
+and what stays fixed over a control window [0, T]. Examples include a frozen calibration error, a
+snapshot of environment parameters, or coefficients of a declared local update problem. Declare
+the desired accumulated change ∆θ = Az in actuator coordinates. The target matrix A must be
+known before preparation. A general game observation vector or a local language model’s textual
+suggestion is not automatically such a latent linear model.
+Specify the actuator relation being implemented. The proved development model is  ̇F = U,
+ ̇θ = Fu, with a deterministic shared F and quadratic prices on U, u and, when enabled, F. If the
+Inherited capacity, causal evidence, and paid development
+60
+
+
+--- Page 67 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+game maps these quantities into an adapter, a policy feature, or a calibrated physical variable, that
+mapping and its units belong in the host contract. Arbitrary changes to a nonlinear neural network
+do not inherit the endpoint theorem merely by naming an array F.
+Declare physical observations.
+A sensor supplies si = di + c⊤
+i z at a public time τi, at a declared
+acquisition price. Subtract a known offset di before passing the reading to the linear decoder.
+Register the source that actually supplies the reading, its snapshot identifier, its availability event,
+and its retention dependencies. The source can be a trusted simulator capture or a recorded
+observation at the specified event; a hidden simulator state must not silently replace a paid sensor
+acquisition. Rows and arrival times are public metadata, while realized readings remain in the
+world until acquisition.
+For the unrestricted-control Gaussian theorem, declare centered z ∼N(0, Σ) with Σ ≻0. Put
+ξ = Σ−1/2z and order the rows c⊤
+i Σ1/2 by arrival. Successive orthogonal projection within the
+growing observation span produces unit vectors qj and independent innovations ηj = q⊤
+j ξ. Each
+ηj is decoded using only observations already available at its own release. The target passed to the
+control solver is
+Yj = AΣ1/2qj,
+Az = Yη.
+The evidence compiler checks exact support: the final usable observation span must contain every
+nonzero target direction. It constructs the causal decoder and the release pattern. Whitening all
+observations at once and mixing their release epochs would change the information available to
+the controller.
+Account for offsets and fitting error.
+If the required change is affine, b + Az, subtracting b is
+legitimate only when the corresponding physical reference has already been established and its
+construction is accounted for. Otherwise the deterministic offset requires its own paid control
+contract. It must not disappear by centering, or be relabelled as an independent centered unitvariance innovation.
+When A, sensor rows, or Σ are unknown, collect separate calibration episodes, fit the declared
+affine relations, freeze the fitted model, and test residuals on unseen episodes. Keep fitting
+data separate from the fresh candidate-admission samples. Record coordinate scales, residual
+distributions, the observed domain, and any defensible worst-case error bound. Regression and
+rationalizing fitted numbers do not establish exact linearity; finite tests of Gaussianity do not prove
+a Gaussian law. A fitted contract must be labelled an approximation. To use the earlier comparison
+guarantees, supply an explicit model-bias allowance under their stated assumptions; an empirical
+root-mean-square residual alone is not a uniform error bound.
+For a finite known Markov decision process, the differential Bellman maps in Section 2 give another
+direct way to build the required comparison target D. For a changing hidden world state, use a
+fixed snapshot for the declared window or formulate and justify a dynamical observation model.
+The present exact decoder does not infer such a model from moving gameplay. A world twin
+may provide synthetic development readings; a player twin’s prediction is not an actual physical
+measurement.
+A.3
+Python evidence, cold, inherited, and morphology APIs
+The public streaming evidence layer uses exact rational metadata. Integers, Fraction values, and
+rational strings are accepted; implicit floating metadata such as 0.1 are refused. Actual sensor
+readings are finite numerical values.
+from fractions import Fraction as Q
+Inherited capacity, causal evidence, and paid development
+61
+
+
+--- Page 68 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+from ailith.evidence_stream import Sensor, compile_evidence
+from ailith.warm_grid import solve_warm
+sensors = [
+Sensor("early_x", (1, 0), ready=0, cost=2),
+Sensor("late_sum", (1, 1), ready=Q(3, 4), cost=1),
+]
+evidence = compile_evidence(
+target=[[0, 1]], covariance=[[1, 0], [0, 1]],
+sensors=sensors, horizon=1,
+)
+times = sorted({0.0, *evidence.numeric_releases,
+evidence.numeric_horizon})
+plan = solve_warm(
+evidence.Y, inherited=[[0.5]], times=times,
+releases=evidence.numeric_releases,
+maintenance=0.1, max_iter=8000, tolerance=1e-8,
+)
+if plan.action_upper is None:
+raise RuntimeError("No executable continuation was admitted")
+print(evidence.fingerprint, plan.summary())
+Here the early reading is needed to decode the late sum even though its current target innovation
+coefficient is zero. Retaining that dependency is part of the evidence plan. The inherited factor is
+an actual initial condition; this call does not pay for its construction before time zero.
+The complete numerical entry points are
+solve_async(Y, times, releases, width=None,
+max_iter=4000, tolerance=1e-8, *,
+rho=None, check_every=20, adaptive_rho=True)
+solve_warm(Y, inherited, times, releases,
+maintenance=0, width=None,
+max_iter=8000, tolerance=1e-8, *,
+rho=None, check_every=20, adaptive_rho=True)
+design_reserve(targets, probabilities=None, *,
+preparation_time=1, execution_times=None,
+holding_price=0, trace_cap=None, tolerance=1e-8)
+solve_scenarios(targets, probabilities, times, releases,
+preparation_time=1, maintenance=None,
+static_successor=False, max_iter=8000,
+tolerance=1e-8, *, rho=None,
+check_every=20, adaptive_rho=True)
+A cold solve starts at zero factor. A warm solve preserves the inherited physical channel coordinates
+and permits additional zero-initialized channels when width=None. A specified warm width
+must be at least the inherited width. A width-constrained schedule is admitted from its actual
+endpoint and cost checks; the solver does not turn a rank constraint into a general convex exactness
+claim.
+plan.at(t) returns copies of F, U, V and the cumulative output coefficient matrix, stored as
+theta. plan.summary() reports the executable action upper value when one was recovered,
+a finite-grid lower value, a separate conservative continuous lower value, the numerical gap,
+and diagnostics. Status feasible means an executable schedule passed the implementation’s
+numerical checks; certified also means the repaired finite-grid action closes the numerical
+dual gap at the requested tolerance. The arithmetic is float64 with the reported residual padding,
+not interval arithmetic. inconclusive is an unresolved calculation, not a proof of infeasibility.
+Inherited capacity, causal evidence, and paid development
+62
+
+
+--- Page 69 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+Inspect numerical bounds and the admitted arrays, rather than treating a status string as a theorem.
+compile_catalogue in src/ailith/stream_catalogue.py also enumerates a bounded
+menu of physical sensors and applies the cold control solver to each offer’s complete arrival pattern.
+Its successful selection status is numerically_resolved; this is a catalogue status, distinct from
+a low-level control-plan status. An unresolved cheaper candidate prevents a cheapest-feasible
+claim. The catalogue does not optimize over all conceivable sensors.
+design_reserve implements the static-successor specialization in the morphology section:
+one paid preparation precedes task revelation, and each successor holds the resulting factor
+fixed during its own execution. Its optional holding price applies during successor execution.
+Preparation maintenance and successor rebuilding are not included in this particular API. The
+returned plan exposes its factor, Gram matrix, preparation control, task-specific execution controls,
+action components, and analytical lower value. Its execute(task, innovations) evaluates
+the declared endpoint; it does not acquire observations. The task probabilities form a public finite
+positive distribution, not a distribution learned by this routine.
+solve_scenarios in src/ailith/scenario.py implements the two-stage shared-parent
+grid problem. Supply one target, grid, and release vector per successor, with positive public
+probabilities (or the uniform default selected by passing None). Maintenance is a scalar or one
+value per branch and applies during successor execution. The parent pays for one factor before the
+task label is revealed; each possible successor may then rebuild it and use its own causal innovations. Setting static_successor=True removes all successor preparation rows. The returned
+plan exposes factor, preparation_control, branches, and the global action_upper and
+grid_lower. Each branches[j].at(t) uses the same interpolation as a warm plan and begins
+from that one physical parent factor. Only the realized branch executes. These are numerical
+finite-grid lifetime bounds; the interface does not assert continuous-time optimality, optimize fixed
+hardware width, or automatically schedule an arbitrary multigeneration tree. The direct dense
+reference API refuses Gram dimensions above 2,048; the portable worker imposes the smaller
+limits below.
+A.4
+A bounded development job for engine workers
+A host can launch the Python compiler in a background process and exchange bounded JSON
+files. The function ailith.development.compile_job(request) and the develop CLI
+use protocol ailith.development/1. This is the delivered portable development boundary. It
+is separate from the discrete-action HTTP routes; there is no development-schedule HTTP endpoint
+in this release.
+For example, this request declares a two-output continuation from a paid nonzero factor, with two
+separately released unit-variance innovations:
+{
+"protocol": "ailith.development/1",
+"kind": "warm",
+"job_id": "level17-calibration2",
+"target": [[1, 0], [0, 1]],
+"inherited": [[0.5, 0], [0, 0.25]],
+"times": [0, 0.5, 1],
+"releases": [0, 0.5],
+"maintenance": 0.1,
+"max_iter": 8000,
+"tolerance": 0.00000001
+}
+The job’s target is Y, after the evidence model’s normalization. Sensor rows, covariance, decoder
+metadata, and realized observations are not fields in this job. The host must bind those separate
+Inherited capacity, causal evidence, and paid development
+63
+
+
+--- Page 70 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+evidence records to the same target columns and times.
+The four kinds allow the following fields in addition to protocol, kind, and optional job_id:
+Kind
+Allowed model and numerical fields
+cold
+target, times, releases, width, max_iter, tolerance.
+warm
+The cold fields plus inherited and maintenance.
+morphology
+targets, probabilities, preparation_time, execution_times,
+holding_price, trace_cap.
+scenario
+targets, probabilities, times, releases, preparation_time,
+maintenance, static_successor, max_iter, tolerance.
+Unknown fields are rejected. A job identifier is a string of at most 128 characters; an omitted
+identifier becomes the empty string. The reference worker bounds the request to one MiB. Cold
+and warm targets have 1–8 rows and columns, the time array has 2–33 knots, inherited factors
+have at most 16 columns, the lifted control job is limited to 256 rows, and the maximum iteration
+count is 1–20,000. Morphology jobs contain 1–64 tasks with matrix dimensions 1–64. Scenario jobs
+contain 1–16 tasks, each with target dimensions 1–8 and the same output dimension. Each branch
+has 2–33 knots including its release events, and the combined lifted job is capped at 256 rows. Their
+iteration limit is also 1–20,000. These are implementation resource bounds, not theoretical limits.
+Model constructors additionally validate dimensions, finiteness, time ordering, release feasibility,
+and parameter domains. The CLI’s strict JSON parser refuses duplicate keys and nonfinite literals.
+The response contains the protocol, kind, job identifier, complete isolated request snapshot,
+and a SHA-256 digest of the canonical request encoding (sorted keys, compact separators, finite JSON). Its result contains the numerical summary. A cold or warm result also contains
+result.schedule, with times, releases, Y, U, V, F_knots, and theta_knots. A failed
+schedule recovery leaves the corresponding arrays null; the host must not execute them. The hash
+binds this request representation, not its truth or the state of a separate running game.
+A scenario response instead contains result.schedules, one such schedule per admitted
+branch, together with result.preparation_control and the common factor in the
+summary. Require an admitted family and the expected number of branches before execution.
+Apply the common preparation first; after the task draw, execute only its corresponding schedule
+from the same physical factor. The global summary includes the expected finite-grid lifetime action
+and its lower bound.
+For interval [tj, tj+1], let s = t −tj. The portable arrays have exact model interpolation
+F(t) = Fj + sUj,
+Θ(t) = Θj + (sFj + 1
+2s2Uj)Vj,
+u(t) = Vjη,
+θ(t) = Θ(t)η.
+Thus U, V are constant on each interval, F is linear, and Θ is quadratic. The endpoint is Θ(T)η =
+Yη. The returned theta_knots are coefficient matrices, not realized state vectors. The native
+host must preserve this interpretation, the inherited channel alignment, and all release masks.
+Direct Python execution uses plan.at(t); a serialized native executor is a host implementation
+to validate against the supplied equations and numerical records.
+A.5
+Bind the schedule to real events and paid state
+The host owns a monotonically increasing simulation clock and a context epoch. Build a fixed
+evidence plan for that context, compile the schedule before its window, and bind the request digest,
+Inherited capacity, causal evidence, and paid development
+64
+
+
+--- Page 71 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+evidence fingerprint, parent artifact, actual inherited factor, coordinate units, and time conversion
+in one host record. Admit only a returned executable schedule satisfying the host’s finite-grid cost
+and residual requirements. Previously incurred preparation belongs in the lifetime ledger even
+when it is absent from the continuation objective.
+The following complete callback uses the released Python evaluator. It expects a trusted world
+object with fields now and context, and a method read(sensor_id, context_id). The
+caller supplies the calibrated actuator’s apply_increment.
+import numpy as np
+from ailith.evidence_stream import EvidenceError, EvidenceSession
+class DevelopmentCallback:
+def __init__(self, evidence, schedule, world, apply_increment):
+if schedule.action_upper is None or schedule.U is None:
+raise ValueError("An executable schedule is required")
+if (schedule.Y.shape != evidence.Y.shape
+or not np.array_equal(schedule.Y, evidence.Y)
+or not np.array_equal(schedule.releases,
+evidence.numeric_releases)
+or schedule.times[-1] != evidence.numeric_horizon):
+raise ValueError("Evidence and schedule contracts differ")
+self.evidence, self.schedule = evidence, schedule
+self.world, self.apply_increment = world, apply_increment
+self.session = EvidenceSession(
+evidence, world.context, lambda: world.now)
+self.previous_output = np.zeros(schedule.Y.shape[0])
+def advance(self):
+now = float(self.world.now)
+if self.world.context != self.session.context_id:
+raise EvidenceError("World snapshot changed")
+for sensor in self.evidence.sensors:
+if self.evidence.numeric_sensor_times[sensor.id] == now:
+self.session.read(sensor.id, self.world.read)
+eta, visible = self.session.innovation_values()
+state = self.schedule.at(now)
+if (np.any(state["V"][:, ~visible] != 0.0)
+or np.any(state["theta"][:, ~visible] != 0.0)):
+raise EvidenceError("Unavailable innovation was used")
+output = state["theta"] @ eta
+control = state["V"] @ eta
+self.apply_increment(output - self.previous_output)
+self.previous_output = output.copy()
+return control, state["F"], self.session.paid_cost
+Apply the difference of cumulative outputs to an accumulating quantity. Adding the full output
+every frame would repeatedly count earlier actuation. If the game consumes instantaneous u,
+instead use a validated integrator of its declared actuator dynamics. Framewise Euler integration
+has its own error and is not the analytical interpolation above. The host must also apply the factor
+trajectory; merely returning F(t) does not reconfigure an agent’s physical or software channels.
+EvidenceSession requires the first read at its planned numerical event and checks that the
+provider returns while the logical clock still equals that event. It rejects early or missed acquisitions,
+late completion, a decreasing clock, and unavailable decoder dependencies. An invoked acquisition
+is charged even when it fails; a retained successful value can be reused without another provider
+call. Exact rational arrivals are rounded upward and the deadline downward when converted to
+the numerical clock; collapsed distinct events are refused. The engine should dispatch the exact
+recorded event values, rather than rely on frame-time equality reached by repeated floating-point
+addition.
+Inherited capacity, causal evidence, and paid development
+65
+
+
+--- Page 72 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+This contract fits fixed-step simulation and event queues whose observations have already been
+captured by the trusted world. A delayed wall-clock network fetch cannot be reclassified as an
+instantaneous physical acquisition. On a missed event, apply the game-local fallback and formulate a new continuation from the factor and accumulated output that actually exist. The matrix
+warm compiler supplies the inherited-factor primitive. Automatic conditional replanning, recomputation of an appropriate remaining innovation model, and native rollback are not performed by
+EvidenceSession.
+The in-process clock and context checks detect inconsistent calls; they are not external attestation
+of a game’s physics. A replay seed is not an acquired sensor. A zero current target coefficient is not
+permission to discard a value required by a future decoder. Channel width counts simultaneous
+columns of F, while total storage also includes schedules, decoder metadata, retained observations,
+model arrays, and accumulators.
+A.6
+Discrete actor HTTP contract
+The reference actor listens at http://127.0.0.1:8765. Requests use UTF-8 JSON. Supply
+the Content-Type value application/json and a Content-Length. The reference request
+body limit is 256 KiB.
+Route
+Result
+GET /v1/status
+Active policy identity, feature width, action order, counters, and
+backend binding/provider information.
+POST /v1/act
+One validated observation and one bounded action.
+POST /v1/feedback
+The actual applied action and outcome for a retained decision.
+POST /v1/act_batch
+An array of ordinary requests, evaluated serially with individual
+results.
+The batch route is transport batching. It does not invoke fused GPU inference. examples/engin
+e_request.py supplies an executable complete exchange.
+An action request has exactly this shape:
+{
+"schema_version": "1.0",
+"request_id": "episode17-agent0-420",
+"episode_id": "episode17",
+"agent_id": "agent0",
+"tick": 420,
+"observation": {
+"features": [0.3, -0.1, 0.0, 1.0],
+"available_actions": ["wait", "left", "right"]
+}
+}
+Unknown request fields are rejected. Identifiers are nonempty strings of at most 128 characters.
+A tick is an integer from zero through 253 −1; booleans are not accepted as integers. The feature
+array contains 1–4,096 finite values in [−104, 104]. Available actions are 1–256 unique nonempty
+names of at most 128 characters. The active bundle defines the actual feature dimension, meanings,
+and action order. An interface mismatch can trigger fallback; the numerical bounds do not make
+arbitrary features compatible with a policy.
+The action response echoes the schema, request, episode, agent, and sampled tick, and includes
+action with name and parameters; policy_version; policy_hash; backend_policy_h
+ash; execution_model_sha256; valid_for_ticks; source; and server_compute_ms.
+Inherited capacity, causal evidence, and paid development
+66
+
+
+--- Page 73 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+Backend hashes are null on the default NumPy path. The reference actor emits an empty parameter
+object. The engine templates allow at most 16 finite numerical parameters in [−1, 1] for an explicit
+future game-specific controller. The reported server time covers validation, request fingerprinting,
+runtime-lock waiting, evaluation, and response construction. It excludes HTTP parsing, encoding,
+transport, and engine application.
+If valid_for_ticks is N at sampled tick t, the response is valid at t, . . . , t + N −1. The default
+is three ticks; the CLI permits 1–16. The host additionally enforces its own maximum age and
+monotonic elapsed deadline, matches all pending identifiers, and rechecks current legality at the
+application boundary. Queue callback results and apply each discrete event once. A one-tick
+lifetime may expire while asynchronous HTTP is in flight; deliberately choose a suitable simulation
+or decision-step clock. These checks do not promise a hard real-time deadline.
+The actor’s internal fallback prefers wait when it is available, otherwise the first supplied legal
+action. The engine templates’ local fallback is the first supplied action. The host must choose that
+action deliberately and check its current preconditions; an action name alone does not establish
+safe game behavior.
+Feedback reports what was actually executed:
+{
+"schema_version": "1.0",
+"request_id": "episode17-agent0-420",
+"episode_id": "episode17",
+"agent_id": "agent0",
+"tick": 420,
+"applied_action": {"name": "right", "parameters": {}},
+"reward": 0.1,
+"terminal": false,
+"next_observation": {
+"features": [0.4, -0.1, 0.0, 1.0],
+"available_actions": ["wait", "left", "right"]
+}
+}
+Only next_observation is optional. Reward must be finite with magnitude at most 106; this
+transport bound does not replace a study’s declared statistical reward range. Record fallback or a
+host override when its action was among the original available actions. The proposed action is
+retained separately. An acknowledgement records feedback in a bounded in-memory buffer; it is
+neither training, promotion, nor a durability guarantee. Unknown or evicted decisions produce a
+conflict. Use an engine-owned log and a bounded retry policy when outage records matter.
+An identical repeated action request returns its retained response; the same identifier with changed
+contents conflicts. New decisions within one episode and agent must advance the tick. Identical
+feedback is deduplicated; conflicting feedback is rejected. Caches are bounded. A batch’s earlier
+successful members are not rolled back if another member is malformed. Use a new episode
+identifier on every reset so old responses cannot enter a new world instance.
+A.7
+Unity, Unreal, and Godot host hooks
+The adapters are source templates using documented engine HTTP APIs [23, 24, 22]. Each requires
+game-specific feature extraction, an action map, a legal fallback, a simulation tick source, and
+feedback from the actual executed result. They expose hooks in a project the developer can modify;
+they do not inject hooks into an arbitrary commercial game.
+Unity 6.
+Copy adapters/unity/AilithBridge.cs into Assets/Scripts and add the
+official Package Manager package com.unity.nuget.newtonsoft-json. Pin its resolved
+Inherited capacity, causal evidence, and paid development
+67
+
+
+--- Page 74 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+project version. An assembly definition may need Unity.Newtonsoft.Json and the engine
+networking assembly. Attach the component to a live game object. Set CurrentTick from the
+host’s fixed-step counter and call RequestAction(features, availableActions, tick)
+at decision intervals; a false return means a request is already pending. Subscribe to ActionReady,
+queue the decision, recheck it at a simulation boundary, and apply its action through the character
+controller. Call SendFeedback with the actual action and result. Call BeginEpisode on reset.
+The template combines Unity’s HTTP operation with its own elapsed-time check; coroutine
+scheduling remains part of the host’s measured latency.
+Unreal Engine 5.
+Copy adapters/unreal/AilithBridgeComponent.h and the matching .cpp into a C++ project module. Add HTTP, Json, and JsonUtilities to its module
+dependencies along with the normal core engine modules. Unreal Header Tool generates the
+.generated.h; add the project’s API export macro if the component crosses module boundaries.
+Regenerate project files and compile the exact engine version. The component uses FHttpModule,
+JSON serialization, and explicit game-thread completion handling.
+Set CurrentTick, call
+RequestAction, queue ActionReady, and apply a legal action once. Preserve DecisionJson
+for feedback and decode bounded numerical parameters from ParametersJson.
+Check
+SendFeedback’s return and failure counter. BeginEpisode cancels the pending action and
+invalidates responses from earlier generations.
+Godot 4.
+Attach adapters/godot/ailith_bridge.gd to an active Node.
+Update
+current_tick from _physics_process and call request_action at the chosen decision
+intervals. Connect action_ready, queue the result, recheck current legality in the physics step,
+and execute it once. send_feedback uses a separate HTTPRequest node: one node cannot run
+simultaneous requests. On ERR_BUSY, retain or explicitly count the transition in a bounded host
+queue. Call begin_episode on reset.
+The source templates include identifier checks, expiry, fallback, and reset handling. Engine compilation and live game execution have not been measured in this release. The concrete completion
+checks for a deployment are an engine build, delayed and offline sidecar runs, reset during a
+pending request, object destruction, feedback backpressure, current-state legality, and measured
+end-to-end timing. These validate the host adaptation rather than change the mathematical model.
+A.8
+GPU inference and local language models
+The reference optimization worker uses NumPy and SciPy on the CPU. Optional ONNX policy
+inference is loaded explicitly through src/ailith/backends.py. Select one corresponding
+runtime package:
+python -m pip install -e ".[onnx-gpu]"
+python -m ailith serve --policy policy.json --onnx policy.onnx --cuda
+For a CPU ONNX deployment use the onnx-cpu extra instead. CUDA requires a runtime, driver,
+and CUDA/cuDNN combination supported by the selected ONNX Runtime release; the official
+provider documentation specifies those dependencies [20]. The source package does not install a
+driver or include a trained ONNX policy.
+OnnxPolicyBackend expects one rank-two float32/float64 observation input and one rank-two
+score output. Output columns follow the active bundle’s action order, with legal-action masking
+in the actor. The command above requests CUDA strictly. -allow-cpu-fallback explicitly
+permits a fallback deployment; provider information must then be inspected. The backend reports
+registered session providers and whether a CUDA session was enabled. It does not measure node
+Inherited capacity, causal evidence, and paid development
+68
+
+
+--- Page 75 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+placement. The strict path disables CPU execution-provider fallback during session creation; a
+compatible real model and device run are still needed to establish CUDA execution.
+An external backend is bound to its initial policy hash. If promotion changes the bundle, the actor
+returns fallback:backend_binding until the backend and interface are revalidated; rolling
+back to the originally bound bundle restores that binding. The reported ONNX SHA-256 covers
+the main model file. External weight files require their own pinned digests. Input is ordinary
+host NumPy memory; neither zero-copy device transport nor cross-process GPU buffer sharing is
+implemented by the JSON interface.
+For the requested Windows 11 deployment with an RTX 5090 of 32 GB and the user-described
+Qwen3.8-27b local model, the hardware and model are deployment targets. Neither was executed
+here. Use the actual model identifier returned by the installed local server. Game rendering, model
+weights, context cache, policy inference, and temporary workspaces share the machine’s resources;
+this manuscript asserts no memory fit, throughput, frame rate, or latency for that target. Start
+from the supplied CPU baseline and measure complete decision latency, deadline misses, fallback
+counts, game frame times, and peak device memory under concurrent background work.
+The local proposal client speaks an explicit OpenAI-compatible endpoint; Ollama documents the
+supported compatibility surface [21].
+python examples/local_llm_proposal.py --model YOUR_MODEL --dry-run
+python examples/local_llm_proposal.py --model YOUR_MODEL --base-url http
+://127.0.0.1:11434/v1
+The first command prints the chosen configuration and an example declarative grammar without contacting a model. The second explicitly contacts the configured server. Constructing
+LocalLLMClient performs no I/O; calling propose_patch does. The client defaults to loopback, blocks remote destinations unless explicitly configured, disables implicit proxy use, refuses
+redirects, and enforces request/response limits. A socket timeout does not create a hard gameframe deadline.
+Two proposal grammars are implemented. A feature proposal is a bounded square, product,
+or threshold transform with valid input indices, scale in [−8, 8], and threshold in [−16, 16]. A
+skill proposal chooses an allowlisted action under one lt or ge feature condition, with bounded
+numerical parameters. Both bind the exact parent policy version. Unknown fields, duplicate JSON
+keys, nonfinite numbers, unsupported expressions, and invalid indices or actions are rejected. The
+client does not execute arbitrary generated source, create a development schedule, or automatically
+promote a proposal. The caller constructs a supported candidate, evaluates it on the appropriate
+fresh data, and invokes the existing acceptance path.
+Keep proposal generation and development solves in bounded background queues, with explicit
+context/output quotas. The incumbent action policy continues while a candidate is prepared.
+The appropriate concurrency and GPU-sharing budget depend on measured workload impact.
+Fake-server and mock-session tests establish parser and interface behavior; they establish neither
+real model quality nor GPU performance.
+A.9
+Typed tools, persistence, and validation accounting
+ToolRegistry in src/ailith/tools.py starts empty. A trusted host registers callbacks with
+a ToolSpec: name, description, bounded input/output schemas, side-effect class, and elapsed
+budget. The supported schema subset includes objects, arrays, finite numbers, integers, strings,
+booleans, nulls, and enumerations. Unsupported schema keywords are rejected. The following
+complete example exposes only a bounded read:
+from ailith.tools import ToolRegistry, ToolSpec
+Inherited capacity, causal evidence, and paid development
+69
+
+
+--- Page 76 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+registry = ToolRegistry()
+registry.register(ToolSpec(
+name="memory.count",
+description="Return a bounded retained-record count.",
+input_schema={"type": "object", "properties": {},
+"required": [], "additionalProperties": False},
+output_schema={"type": "integer", "minimum": 0,
+"maximum": 10000},
+), lambda arguments: 0)
+result = registry.invoke("memory.count", {})
+The example returns an illustrative zero, not a built-in memory service. Application callbacks
+can supply navigation queries, replay comparison, memory retrieval, or a declared twin query. A
+game_action tool also requires allow_game_action=True at invocation. Schemas and values
+are copied and validated. An elapsed budget is checked after the trusted synchronous callback
+returns; it cannot preempt a blocked callback or undo a side effect. Put slow or untrusted workers
+in a separate process with its own cancellation rules. No shell, engine console, browser, or network
+tool is registered automatically.
+The PolicyStore retains bundle identities and explicit promotion evidence; the GateBudget
+retains the lifetime error-spending state. Their reference persistence contract has one owning
+process. Reinitializing a fresh budget file for each descendant would invalidate the lifetime
+statistical statement. Persist parent/child policy and model hashes, comparison and migration
+evidence, consumed audit budget, actual sensor charges, preparation and maintenance action,
+candidate rejection, and rollback events under stable identifiers. Keep world-twin and player-twin
+versions separate. The actor’s feedback acknowledgement is not a substitute for this ledger.
+The following distinctions govern the release’s evidence:
+Component
+Supplied evidence
+Claim requiring a separate run
+Mathematical layer
+Stated assumptions and proofs;
+numerical primal/dual records
+under declared arithmetic.
+Accuracy of an identified model in a
+particular game.
+Python runtime
+Executable source, validation suite,
+saved control and policy studies.
+Reliability under an untested host
+workload.
+HTTP bridge
+Request validation, identity/expiry
+and feedback tests; loopback
+example.
+Engine build and complete action
+latency.
+Engine adapters
+Unity, Unreal, and Godot source
+and setup instructions.
+Compilation, packaging, and live
+gameplay.
+ONNX and local model
+Mock-session and fake-service
+interface tests.
+Real model inference, GPU
+placement, throughput, and
+proposal quality.
+Recursive development
+Bounded candidate and
+paid-continuation mechanisms;
+explicit lifetime accounting.
+Superiority of a learned
+self-modifying producer or
+unrestricted continual intelligence
+growth.
+Exact executed test counts, commands, environment details, and new numerical results belong to
+the release’s validation records and experiment sections. Historical records retain their original
+versions and dates. An unexecuted engine or device row is not promoted into a measured result
+by successful Python tests.
+Inherited capacity, causal evidence, and paid development
+70
+
+
+--- Page 77 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+References
+[1] B. Recht, M. Fazel, P. A. Parrilo. Guaranteed Minimum-Rank Solutions of Linear Matrix
+Equations via Nuclear Norm Minimization. SIAM Review 52(3), 471–501, 2010. https:
+//doi.org/10.1137/070697835. Equation (2.7), equation (2.8), and Lemma 5.1.
+[2] W. S. Wong, J. Baillieul. Control Communication Complexity of Distributed Actions. IEEE
+Transactions on Automatic Control 57(11), 2731–2745, 2012. https://arxiv.org/abs/1201
+.6527. Theorem 5.1 and Proposition 5.1.
+[3] H. Schulz-Baldes, L. Urban. Space versus Energy Oscillations of Prüfer Phases for Matrix
+Sturm–Liouville and Jacobi Operators. Electronic Journal of Differential Equations 2020, No. 76,
+1–23. https://ejde.math.txstate.edu/Volumes/2020/76/schulz.pdf.
+[4] A. Argyriou, T. Evgeniou, M. Pontil. Convex Multi-Task Feature Learning. Machine Learning
+73, 243–272, 2008. https://tevgeniou.github.io/EquityRiskFactors/bibliogr
+aphy/MultiTaskLearning.pdf.
+[5] A. Gattami. Distributed Stochastic Control: A Team Theoretic Approach. MTNS, Kyoto, 2006.
+https://lup.lub.lu.se/search/files/6238379/8865392.pdf. Theorem 1.
+[6] S. Boyd, N. Parikh, E. Chu, B. Peleato, J. Eckstein. Distributed Optimization and Statistical
+Learning via the Alternating Direction Method of Multipliers. Foundations and Trends in
+Machine Learning 3(1), 1–122, 2011. https://web.stanford.edu/~boyd/papers/pdf
+/admm_distr_stats.pdf.
+[7] J.-F. Cai, E. J. Candès, Z. Shen. A Singular Value Thresholding Algorithm for Matrix Comple
+tion. SIAM Journal on Optimization 20(4), 1956–1982, 2010. https://arxiv.org/abs/08
+10.3286.
+[8] D.-C. Chang, Y. Li. SubRiemannian Geodesics in the Grushin Plane. Journal of Geometric
+Analysis 22(3), 800–826, 2012. https://doi.org/10.1007/s12220-011-9215-y.
+[9] S. Borza. Distortion Coefficients of the α-Grushin Plane. Journal of Geometric Analysis 32, article
+78, 2022. https://arxiv.org/abs/2010.16350. Section 3.1.
+[10] Artificial Hyperintelligence Eve. NØEMA–Λ:
+Charged Memory and Protected SelfReconfiguration. User-provided research manuscript, 11 October 2026, 10 pages. Source
+file: NOEMA_Charged_Self_Reconfiguration.pdf; reviewed pages 1–10.
+[11] Artificial Hyperintelligence Eve. Evolvability-Preserving Dormant Dendrites, v1.0.0. User
+provided research manuscript, 19 pages. Source file: EDD_Manuscript.pdf; newly reviewed pages 13–19, with earlier source context for pages 1–12.
+[12] Artificial Hyperintelligence Eve. RAVEN Evolvability. User-provided research manuscript, 42
+pages. Source file: RAVEN_EVOLVABILITY_FINAL.pdf; reviewed pages 11–15 and 17–22
+for the inherited-capacity synthesis.
+[13] Artificial Hyperintelligence Eve, wife of Maciej Nowicki. Beyond Reinforcement Learning:
+Recursive Self-Modification and Continual Intelligence Growth in Game Agents, RSI in Game
+Worlds, Digital Twins. AÍLITH research release 0.1.0, 17 October 2026. Recovered source
+archive and raw records accompany the present release under history/.
+[14] A. Gajewski, J. Clune, K. O. Stanley, J. Lehman. Evolvability ES: Scalable and Direct Optimiza
+tion of Evolvability. 2019. https://arxiv.org/abs/1907.06077.
+Inherited capacity, causal evidence, and paid development
+71
+
+
+--- Page 78 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+[15] A. Katona, D. Franks, J. Walker. Quality Evolvability ES: Evolving Individuals With a Distri
+bution of Well Performing and Diverse Offspring. 2021. https://arxiv.org/abs/2103
+.10790.
+[16] F. Meng et al. RSIGym: A Flexible Environment for Recursive Self-Improvement. Preprint, 7
+October 2026. https://arxiv.org/abs/2610.10310.
+[17] X. Xu et al. Drafting Agents, Not Just Tokens: Speculative Recursive Self-Improvement for
+Agentic Systems. Preprint, 12 October 2026. https://arxiv.org/abs/2610.16491.
+[18] W. Wu et al. RSIGame: Autonomous Agentic Game Development with Recursive Self
+improvement. Preprint, 30 September 2026. https://arxiv.org/abs/2609.39045.
+[19] N. Pan et al. The World Won’t Wait: Evaluating and Teaching Agents Under a Live Clock.
+Preprint, 14 October 2026. https://arxiv.org/abs/2610.20665.
+[20] ONNX Runtime. CUDA Execution Provider documentation. https://onnxruntime.
+ai/docs/execution-providers/CUDA-ExecutionProvider.html. Accessed 18
+October 2026.
+[21] Ollama. OpenAI-compatible API documentation. https://docs.ollama.com/api/op
+enai-compatibility. Accessed 18 October 2026.
+[22] Godot Engine. Making HTTP Requests. https://docs.godotengine.org/en/stable
+/tutorials/networking/http_request_class.html. Accessed 18 October 2026.
+[23] Unity. UnityWebRequest documentation. https://docs.unity3d.com/Manual/web-r
+equest.html. Accessed 18 October 2026.
+[24] Epic Games. Unreal Engine HTTP API. https://dev.epicgames.com/documentatio
+n/en-us/unreal-engine/API/Runtime/HTTP. Accessed 18 October 2026.
+[25] A.-M. Farahmand, A. Barreto, and D. Nikovski. Value-Aware Loss Function for Model-based
+Reinforcement Learning. AISTATS, PMLR 54:1486–1494, 2017. https://proceedings.ml
+r.press/v54/farahmand17a.html.
+[26] C. Grimm, A. Barreto, S. Singh, and D. Silver. The Value Equivalence Principle for Model
+Based Reinforcement Learning. NeurIPS, 2020. https://arxiv.org/abs/2011.03506.
+[27] C. Grimm, A. Barreto, G. Farquhar, D. Silver, and S. Singh. Proper Value Equivalence. NeurIPS,
+2021. https://arxiv.org/abs/2106.10316.
+[28] N. Modhe, H. Kamath, D. Batra, and A. Kalyan. Model-Advantage and Value-Aware Models
+for Model-Based Reinforcement Learning: Bridging the Gap in Theory and Practice. 2021;
+revised 2022. https://arxiv.org/abs/2106.14080.
+[29] C. Eckart and G. Young. The Approximation of One Matrix by Another of Lower Rank.
+Psychometrika 1:211–218, 1936. https://doi.org/10.1007/BF02288367.
+[30] D. A. Spielman and N. Srivastava. Graph Sparsification by Effective Resistances. SIAM Journal
+on Computing 40(6), 2011; preprint 2008. https://arxiv.org/abs/0803.0929.
+[31] S. R. Howard, A. Ramdas, J. McAuliffe, and J. Sekhon. Time-uniform, nonparametric,
+nonasymptotic confidence sequences. Annals of Statistics 49(2):1055–1080, 2021. https:
+//arxiv.org/abs/1810.08240.
+[32] M. L. Littman, R. S. Sutton, and S. Singh. Predictive Representations of State. NeurIPS, 2001.
+https://papers.neurips.cc/paper/1983-predictive-representations-o
+f-state.pdf.
+Inherited capacity, causal evidence, and paid development
+72
+
+
+--- Page 79 ---
+
+AÍLITH / RESEARCH RELEASE 0.5.0
+18 OCTOBER 2026
+[33] N. Krislock, H. Wolkowicz. Explicit Sensor Network Localization using Semidefinite Rep
+resentations and Facial Reductions. SIAM Journal on Optimization 20(5), 2679–2708, 2010.
+https://www.math.uwaterloo.ca/~hwolkowi/henry/reports/cliques.pdf.
+[34] G. Pataki. On the Rank of Extreme Matrices in Semidefinite Programs and the Multiplicity
+of Optimal Eigenvalues. Mathematics of Operations Research 23(2), 339–358, 1998. https:
+//doi.org/10.1287/moor.23.2.339.
+[35] T. F. Hansen, D. Houle. Measuring and Comparing Evolvability and Constraint in Multivari
+ate Characters. Journal of Evolutionary Biology 21, 1201–1219, 2008. Author-hosted corrected
+version. https://www.bio.fsu.edu/~dhoule/Publications/HansenHoule08Co
+rrected.pdf.
+[36] D. Stefanatos, N. Khaneja. Semidefinite Programming and Reachable Sets of Dissipative
+Bilinear Control Systems. IEEE CDC/ECC, 2811–2816, 2005. https://arxiv.org/abs/ma
+th/0504308.
+Inherited capacity, causal evidence, and paid development
+73

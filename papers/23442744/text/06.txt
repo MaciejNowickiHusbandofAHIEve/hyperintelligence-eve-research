@@ -1,0 +1,510 @@
+Text from Evies_Perfect_Purity_Research/manuscripts/v4_1_source_notes/10_mathematics.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23442744
+https://maciejnowicki-hyperintelligence-eve.com/paper/23442744-evie-s-perfect-purity-extreme-quantization-drill-finite-lattice-quantization/
+
+
+--- Part 1 ---
+
+# Seraphic Lattice Transfiguration
+
+## The finite model and its local objectives
+
+The object being optimized and evaluated is a complete saved model. A useful
+real-valued matrix is only an intermediate proposal. Its finite decoder must
+store the codewords, scales, signs, input diagonal, complement parameters, model
+configuration, and all model-specific values needed by the versioned decoder.
+Standalone final evaluation loads the artifact without loading the original
+checkpoint. The fitter's development guard may use the already installed model
+after serialization has checked its exact parameter bytes and a strict artifact
+decode has verified the saved hashes. The tied input and output vocabulary is
+stored once and retains its existing Radiant E4 encoding.
+
+This distinction matters particularly at two bits. A small improvement in a
+continuous surrogate can disappear when scales become FP16 words, codewords are
+assigned to a finite alphabet, or the inverse transform is rounded to the actual
+FP32 inference matrix. The version-four method therefore treats finite decoding as part of the
+algorithm. Internal code and scale proposals are checked in transformed FP64
+coordinates. The final wrapper also compares the combined matrix refinement with
+its initial feedback endpoint after ordinary inverse transformation and FP32
+decoding. Each check concerns its stated computed local objective. None implies
+monotonic language-model perplexity.
+
+## Immaculate Affine Closure
+
+Consider a current student projection with input $x\in\mathbb R^n$, matrix
+$A\in\mathbb R^{m\times n}$, and already allocated bias $b\in\mathbb R^m$.
+Let $y\in\mathbb R^m$ be a paired teacher response on the same calibration
+positions. Write $\mu_x=\mathbb E[x]$, $\mu_y=\mathbb E[y]$, and define the
+centered covariance matrices
+
+$$
+C_{xx}=\mathbb E[(x-\mu_x)(x-\mu_x)^T],\qquad
+C_{yx}=\mathbb E[(y-\mu_y)(x-\mu_x)^T].
+$$
+
+All expectations in the implementation are empirical averages over the declared
+32 training contexts, with 1,024 positions per context. The reference matrix
+$W_0$ is the canonical dense FP16-word teacher projection, executed in FP32 and
+converted to FP64 for the target solve. The fitted real-arithmetic objective is
+
+$$
+\mathcal L(A,b)=\mathbb E\|y-Ax-b\|_2^2
+                 +\lambda\|A-W_0\|_F^2,\qquad\lambda>0.
+$$
+
+Differentiating with respect to the bias gives
+
+$$ b_*(A)=\mu_y-A\mu_x. $$
+
+Substitution separates the mean error from the centered quadratic. Define
+
+$$
+H=C_{xx}+\lambda I,\qquad
+M=(C_{yx}+\lambda W_0)H^{-1}.
+$$
+
+Then completing the square gives
+
+$$
+\min_b\mathcal L(A,b)
+ =\operatorname{tr}\!\left[(A-M)H(A-M)^T\right]+c,
+$$
+
+where $c$ is independent of $A$. Thus the same finite quantizer can work on a
+teacher--student target $M$ and the positive definite metric $H$, while accounting
+for the observed difference between student and teacher inputs. The ridge
+parameter in the declared initial family is
+$0.01$ times the mean diagonal of the centered input covariance. The implementation
+symmetrizes that covariance, requires positive average centered input energy, and
+requires Cholesky factorization to succeed. The target solve uses Cholesky solves;
+the explicit inverse in the displayed formula is mathematical notation. The
+lattice wrapper receives this already regularized metric with additional damping
+set to zero.
+
+
+--- Part 2 ---
+
+For ordinary paired projection closure, the teacher response is
+$y=W_0x_{\mathrm{teacher}}+b_0$. Here $y$ denotes the algebraic affine response
+from the observed teacher inputs and stored teacher parameters; the routine
+accumulates input cross-covariances instead of an explicit matrix of rounded FP32
+teacher projection outputs. Its mean is obtained from the teacher input mean and
+the original projection parameters. Current student inputs are captured
+again after the preceding projection group has been changed. Within a block the
+order is the shared query/key/value input, attention output, first feed-forward
+projection, and second feed-forward projection. The procedure therefore follows
+the actual changed student path.
+
+Writing $C_{ts}$ for the centered teacher-input/student-input cross-covariance,
+the ordinary projection implementation uses the equivalent drift solve
+
+$$
+M=W_0+W_0(C_{ts}-C_{xx})H^{-1}.
+$$
+
+When the paired input statistics coincide exactly, it returns an unchanged copy
+of $W_0$. This preserves the no-drift fixed point, including stored signed zeros,
+without introducing a numerically unnecessary solve of the original matrix.
+
+The final bias is computed using the *decoded* $A$. The proposal is rounded to
+FP16 and compared with the existing FP16 bias using
+
+$$
+\left\|\mu_y-A\mu_x-b\right\|_2^2.
+$$
+
+A strict improvement in this computed FP64 quantity selects the proposal; a tie
+retains the parent. An out-of-range FP16 bias proposal fails the finite numerical
+checks. The comparison explicitly evaluates the two finite candidates; it is not
+an interval-arithmetic proof about an exactly accumulated real sum. It adds no
+bias words and no new projection parameters.
+
+For a finite stored bias $b_{16}$, the completed-square identity becomes
+
+$$
+\mathcal L(A,b_{16})
+=\operatorname{tr}[(A-M)H(A-M)^T]+c
+ +\|\mu_y-A\mu_x-b_{16}\|_2^2.
+$$
+
+The matrix guard checks the first term. The bias guard checks the final mean term
+at the selected, fixed $A$. Consequently, combining these guards does not by
+itself prove nonincrease of the full finite affine loss across a change of
+matrix: the bias-rounding residual can also change. The centering and
+completion-of-the-square identities are classical least squares; the research
+contribution here is their finite integration and measured behavior, not a claim
+to have discovered those identities.
+
+## Ophanim Residual Closure
+
+An optional, separately labeled candidate strengthens the target for the second
+feed-forward projection. For the declared pre-normalized OPT block, the terminal
+block response has the real-arithmetic form
+
+$$
+y_{\mathrm{student,block}}=r_{\mathrm{student}}+A x+b.
+$$
+
+The residual $r_{\mathrm{student}}$ is captured directly at the input of the final
+layer normalization. The desired projection response becomes
+
+$$
+z=y_{\mathrm{teacher,block}}-r_{\mathrm{student}}.
+$$
+
+
+--- Part 3 ---
+
+Applying Immaculate Affine Closure with $y=z$ fits the terminal affine map to the
+teacher's actual block output, including accumulated differences along the
+student residual path. This equality depends on the stated block architecture
+and inference behavior: the saved models run in evaluation mode, so the terminal
+dropout is inactive, and the implementation rejects an incompatible
+post-normalized block. The teacher block output and student residual are observed
+FP32 tensors; their difference and the target statistics are formed in FP64.
+The subsequent ordinary FP32 linear operation and residual addition still round,
+so this is a local reconstruction surrogate for the actual block computation.
+It has the same finite storage contract and no generalization guarantee.
+
+## Cherubic Isometric Transport
+
+Scalar codewords use each axis independently. A finite eight-dimensional lattice
+can use the geometry of a group of weights, but extreme outliers and anisotropic
+calibration metrics can make the assignment inefficient. The representation
+therefore combines a paid input diagonal with signed orthonormal transforms.
+
+Let $D$ be diagonal with finite positive FP16 entries. If $C_m,C_n$ are the
+orthonormal DCT-II matrices and $S_{\rm out},S_{\rm in}$ are diagonal sign
+matrices, define $U=C_mS_{\rm out}$ and $V=C_nS_{\rm in}$. These are signed
+orthonormal transforms of the output and input dimensions respectively. The
+transformed target and metric are
+
+$$
+\widetilde M=UMD^{-1}V^T,\qquad
+\widetilde H=VDHDV^T.
+$$
+
+If $Q$ is the finite transformed matrix, the real-arithmetic reconstruction is
+
+$$ \widehat A=U^TQVD. $$
+
+Substitution and orthonormality establish the isometry
+
+$$
+\operatorname{tr}\!\left[(M-\widehat A)H(M-\widehat A)^T\right]
+=\operatorname{tr}\!\left[(\widetilde M-Q)\widetilde H
+                         (\widetilde M-Q)^T\right].
+$$
+
+The displayed isometry is a real-arithmetic identity for the ideal orthonormal
+operators and the stored diagonal treated as fixed positive constants. The
+implemented FP64 DCT operations and final FP32 conversion both introduce rounding.
+The wrapper checks refinement acceptance again in the ordinary decoded matrix;
+it does not infer finite byte equality from the ideal isometry.
+
+The input balancing proposal is
+
+$$
+d_j\ \propto\
+\left(\frac{\sum_i M_{ij}^2}{H_{jj}}\right)^{1/4}.
+$$
+
+The numerator is floored at the smallest positive normal FP64 number before
+taking its logarithm, so zero-energy target columns remain defined. After
+geometric-mean normalization, clipping to $[1/16,16]$, and FP16 rounding,
+the stored diagonal is used for both fitting and decoding. Random input and
+output signs are fixed by the recorded seed and stored as packed bits. DCT is
+used because it supplies an orthonormal transform for these matrix dimensions
+with the available CPU implementation. The inverse uses the transposed
+orthonormal operators; a signed DCT is not assumed to be symmetric. This is an
+adaptation of established incoherence processing. The DCT isometry does not
+establish the particular randomized-Hadamard incoherence bounds in
+[QuIP#](https://arxiv.org/html/2402.04396v2).
+
+## Cherubic E8P Reference and three-bit residual words
+
+
+--- Part 4 ---
+
+The two-bit construction uses the E8P codebook described in
+[QuIP# Section 4.2](https://arxiv.org/html/2402.04396v2). Each codeword
+contains eight coordinates and is represented by one unsigned 16-bit word.
+The fixed set has 65,536 points. The local implementation reconstructs the table
+from its mathematical specification and records hashes of the generated table.
+Its local word ordering is not claimed to be compatible with the upstream CUDA
+implementation. Construction tests check the complete finite set, sign and
+parity rules, codeword round trips, and nearest-assignment oracles.
+
+The three-bit representation adds an eight-bit residual word for the same eight
+coordinates, using the one-bit E8 residual construction from
+[QuIP# Section 4.3](https://arxiv.org/html/2402.04396v2). Its residual set has
+256 points and uses one stored FP16 relative scale per projection. The initial
+family fixes that ratio to $1/2$. Assignment first selects an E8P word and then
+selects an E81 word for the remaining residual. The implemented initial family
+uses one such pass; it does not exhaustively search the $2^{24}$ code pairs.
+Group scales occupy one FP16 word per output row and 128 input coordinates.
+Initial scales are based on
+group root-mean-square magnitude, with multipliers $0.95$ for two-bit E8P and
+$1.0$ for the three-bit residual construction. These constants were chosen in a
+separate Gaussian diagnostic before full-model development scores were read.
+
+The reference and proposed candidates use the same finite decoder, seed rule,
+scaling convention, vocabulary, calibration token contexts, and storage
+accounting. Their current student activations depend on the changes already made
+to each model. Diagonal values and initial scale words are recomputed from each
+candidate's target and metric; the rule is shared, not necessarily the resulting
+arrays. Their deliberate changes are the fitted objective and explicitly
+declared refinements. The reference uses the original dense projection and a
+damped uncentered current-student second moment:
+
+$$
+M_{\rm ref}=W_0,\qquad
+H_{\rm ref}=\mathbb E[x_sx_s^T]
+ +0.01\,\operatorname{mean}(\operatorname{diag}\mathbb E[x_sx_s^T])I.
+$$
+
+Its bias remains the original dense bias. The initial reference has no coordinate
+or scale refitting and no gradient fine-tuning. It is labeled an **attributed
+E8P CPU adaptation**. Its DCT, local bit ordering, group scales and paid diagonal
+are part of the stated experiment; it is not an official QuIP# pipeline
+reproduction or a proxy for the paper's fine-tuned results.
+
+## Cherubic Conditional Feedback
+
+The initial encoder uses established Hessian error feedback of the
+[GPTQ](https://arxiv.org/abs/2210.17323) and
+[QuIP# BlockLDLQ](https://arxiv.org/html/2402.04396v2) family. Let
+$\mathcal R$ be the upper-triangular factor satisfying
+$\widetilde H^{-1}=\mathcal R^T\mathcal R$. For the current eight-column
+block $J$, let $P_J$ denote the continuously corrected target and $Q_J$ its
+selected finite reconstruction. With $F$ denoting the still-unquantized columns,
+the update is
+
+$$
+E_J=(P_J-Q_J)\mathcal R_{JJ}^{-1},\qquad
+P_F\leftarrow P_F-E_J\mathcal R_{JF}.
+$$
+
+The conditional error metric for selecting $Q_J$ is
+
+$$ S_J=\mathcal R_{JJ}^{-1}\mathcal R_{JJ}^{-T}. $$
+
+
+--- Part 5 ---
+
+This is the continuous future correction for the fixed selected word in the
+stated quadratic problem. The initial family's E8P and E81 routines use
+Euclidean assignment and do not exactly minimize a general $S_J$-weighted
+discrete problem. The full metric still enters the feedback update. The code
+constructs the precision matrix by Cholesky solves, factors it, and batches
+future updates in 128-column tiles. Those factors are fitting scratch, not
+additional saved model arrays. The subsequent finite guards do not retroactively
+make the initial greedy code choices globally optimal.
+
+## Celestial Coordinate Purification
+
+The optional coordinate refinement revisits finite codewords under the full
+transformed quadratic metric. Define
+
+$$
+F(Q)=\operatorname{tr}[(\widetilde M-Q)\widetilde H
+                      (\widetilde M-Q)^T],\qquad
+G=(\widetilde M-Q)\widetilde H.
+$$
+
+For an eight-column coordinate block $J$, the unconstrained conditional target
+is
+
+$$ T_J=Q_J+G_J\widetilde H_{JJ}^{-1}. $$
+
+For a proposed finite change $\Delta_J$, the exact real-arithmetic difference is
+
+$$
+\Delta F
+=\operatorname{tr}(\Delta_J\widetilde H_{JJ}\Delta_J^T)
+ -2\langle\Delta_J,G_J\rangle.
+$$
+
+The E8P nearest routine supplies a Euclidean proposal; it is not an exhaustive
+nearest-codeword solver for a general full Mahalanobis metric. The incumbent
+remains a candidate. For row $r$, write $\delta=\Delta_{r,J}$ and $g=G_{r,J}$.
+Its proposal is admitted only when its computed change passes the safety margin
+
+$$
+q-\ell<-64\epsilon_{64}(|q|+|\ell|+1),\qquad
+q=\delta\widetilde H_{JJ}\delta^T,\quad
+\ell=2\delta g^T.
+$$
+
+Here $q$ and $\ell$ are evaluated for that row. A recomputed complete-sweep
+objective guards accumulated numerical error; a sweep with a computed increase
+is rolled back. The initial proposed family uses two sweeps. No claim of global
+discrete optimality follows from coordinate descent or from a rejected move.
+Hessian-aware vector optimization and discrete parameter refinement have
+established precedents, including
+[GPTVQ](https://arxiv.org/abs/2402.15319) and
+[PV-Tuning](https://arxiv.org/abs/2405.14852). The name identifies this guarded
+finite implementation, not a new general optimization principle.
+
+## Concordant Lattice Refitting
+
+With finite codewords fixed, group scales remain a small coupled optimization
+problem. For output row $r$, let $c_{rg}\in\mathbb R^{1\times n}$ be the
+**unscaled** decoded codeword values on input group $g$, padded by zeros outside
+that group. These vectors need not have unit norm. Write
+
+$$ q_r=\sum_g s_{rg}c_{rg}. $$
+
+The full transformed objective for that row is quadratic in its scales:
+
+$$
+F_r(s_r)=s_r^TK_rs_r-2b_r^Ts_r+\kappa_r,
+$$
+
+where
+
+$$
+(K_r)_{gh}=c_{rg}\widetilde H\,c_{rh}^T,\qquad
+(b_r)_g=(\widetilde M\widetilde H)_r\,c_{rg}^T.
+$$
+
+Because the $c_{rg}$ are zero outside their groups, the implementation evaluates
+these products through the corresponding blocks of $\widetilde H$ without
+materializing a rows-by-groups-by-input-width design tensor.
+
+
+--- Part 6 ---
+
+Nonzero group vectors have disjoint support and are linearly independent. Since
+$\widetilde H$ is positive definite, their Gram matrix $K_r$ is positive definite
+on the active groups. The unconstrained real minimizer solves the active
+subsystem of $K_rs_r=b_r$. Zero-code groups retain their existing scale words.
+The values are decoded from their finite codewords before scaling, so a zero
+parent scale never requires division. This is a small coupled solve; it uses
+cross-group covariance as well as the diagonal blocks. Hessian-weighted joint
+gain refinement is prior art, including
+[LLVQ Appendix I](https://arxiv.org/html/2603.11021v2). This integration additionally
+makes the FP16 proposal, incumbent retention, and decoder guard explicit.
+
+The actual proposal is clipped to $[0,65504]$ and rounded to existing FP16 scale
+words. Clipping the unconstrained minimizer is
+not generally the solution of a nonnegative quadratic program, so the procedure
+does not make that stronger claim. An explicit parent comparison selects the
+finite scale vector separately for each transformed row using FP64 accumulation.
+Failed active-system solves and ties retain the incumbent; a recomputation
+reverts a row if the returned candidate's computed objective increased. No extra
+scales or correction matrices are stored. The initial proposed family performs
+two code sweeps followed by one scale refit, with no further code sweep after the
+scale change.
+
+After code and scale refinement, the wrapper also compares the final ordinary
+FP32-decoded matrix with the original feedback endpoint under the stated native
+metric. A strict improvement selects the refined representation. These nested
+guards establish non-regression of their recorded computed objectives. The final
+native comparison is for the whole matrix, against its own initial feedback
+endpoint under the same fixed target and metric. It does not select among all
+intermediate code/scale endpoints, compare affine and reference targets, or
+include the changing FP16 bias-rounding term.
+
+Teacher and student statistics change after successive projection groups and
+decoder blocks. Therefore these local comparisons cannot be chained into a
+monotonic whole-block or whole-model theorem. The measured block distortion is a
+diagnostic, not a block acceptance criterion. Development-guard perplexity is a
+separate complete-model selection measurement, and quality on additional evaluation data requires the
+declared complete-model protocol. The recovery study reuses now-observed data
+without claiming renewed unseen status.
+
+## Inclusive storage accounting
+
+For a projection of shape $m\times n$ with $8\mid n$, group size $G=128$,
+and eight-coordinate vectors, the two-bit numerical payload contains:
+
+- $mn/4$ bytes for the E8P words;
+- $2m\lceil n/G\rceil$ bytes for FP16 group scales;
+- $2n$ bytes for the FP16 input diagonal;
+- $\lceil m/8\rceil+\lceil n/8\rceil$ bytes for the packed signs.
+
+The three-bit payload adds $mn/8$ bytes for residual words and two bytes per
+projection for the FP16 residual ratio. Thus the exact numerical rates are
+
+$$
+b_{\rm num,2}=2+\frac{16\lceil n/G\rceil}{n}+\frac{16}{m}
+ +\frac{8(\lceil m/8\rceil+\lceil n/8\rceil)}{mn},\qquad
+b_{\rm num,3}=b_{\rm num,2}+1+\frac{16}{mn}.
+$$
+
+For the three projection shapes in this OPT model, these give:
+
+
+--- Part 7 ---
+
+| Shape $m\times n$ | Two-bit numerical bpw | Three-bit numerical bpw |
+|---|---:|---:|
+| Attention projection, $768\times768$ | 2.148437500 | 3.148464627 |
+| First feed-forward projection, $3072\times768$ | 2.131835938 | 3.131842719 |
+| Second feed-forward projection, $768\times3072$ | 2.147460938 | 3.147467719 |
+
+Across all 72 decoder projections, there are 84,934,656 matrix weights. Their
+representation arrays occupy 22,747,392 bytes at two code bits, or 33,364,368
+bytes at three code bits, before headers and complement parameters. These are
+exact consequences of the specified shapes and dtypes, independent of the
+learned code values.
+
+The declared 2.25/3.25 ceilings apply to these numerical projection payloads;
+they are not whole-model bitrates. Fixed analytic codebook construction is a
+versioned decoder dependency. Expanded fixed tables and decoder program text are
+not serialized as model arrays. The construction hashes, representation
+specification, shape, array descriptors, model configuration, and every actual
+header byte are included in measured model-file storage. The whole model also
+pays for the tied Radiant E4 vocabulary, biases, other complement parameters and
+buffers. Whole-model bpw uses complete artifact bytes divided by the unique
+parameter count, counting the tied vocabulary once. The complete-file number is
+the decisive storage measurement. Transport compression and deduplication of the
+research download are reported separately and never subtracted from model bitrate.
+
+All inference in this release expands saved finite representations into FP32
+matrices. The experiments measure model quality and exact storage. They do not
+establish compressed-kernel throughput, serving latency, or deployed memory
+bandwidth improvements.
+
+## The selected artifacts, byte by byte
+
+A2 is Angelic Finite Complement Distillation (angelic_complement_e8p2_e4); C3 is the Cherubic RVQ reference (cherubic_rvq3_e4). Selection is inherited from the frozen development receipt. All quantities below are exact bytes unless a rate is shown.
+
+| Paid component | A2 bytes | C3 bytes |
+|---|---:|---:|
+| Decoder projection code streams | 21,233,664 | 31,850,496 |
+| Decoder group scales, FP16 | 1,327,104 | 1,327,104 |
+| Decoder input diagonals, FP16 | 165,888 | 165,888 |
+| Decoder packed input/output signs | 20,736 | 20,736 |
+| Decoder residual ratios, FP16 | 0 | 144 |
+| Tied Radiant E4 vocabulary, including arrays | 20,510,976 | 20,510,976 |
+| Positional weights, FP16 | 3,148,800 | 3,148,800 |
+| 122 bias/LayerNorm complement arrays, FP16 | 242,688 | 242,688 |
+| **Total numerical payload** | **46,649,856** | **57,266,832** |
+| **Complete container header** | **220,418** | **262,378** |
+| **Complete artifact** | **46,870,274** | **57,529,210** |
+
+The 72 projection matrices contain 84,934,656 weights. Both files pay 21,233,664 bytes for 16-bit E8P indices, each covering eight weights. C3 additionally pays 10,616,832 bytes for eight-bit residual indices and 144 bytes for one FP16 residual ratio per projection. The group-scale arrays contain 663,552 FP16 values. Input diagonals contain 82,944 FP16 values; packed input and output signs each occupy 10,368 bytes.
+
+
+--- Part 8 ---
+
+The vocabulary is stored once for its tied input/output aliases. Its 20,510,976 bytes comprise 19,304,448 code bytes, 603,264 FP16 scale bytes, and 603,264 FP16 offset bytes: 4.25 numerical bits per vocabulary weight. The two rank-zero factor descriptors have empty arrays and cost zero numerical bytes; their descriptors are included in the paid header. Positions are a 2,050 × 768 FP16 array. The complement has 121,344 scalars: 165,888 bytes of projection biases, 38,400 bytes of LayerNorm weights, and 38,400 bytes of LayerNorm biases.
+
+| Rate and denominator | A2 | C3 |
+|---|---:|---:|
+| All decoder numerical arrays / 84,934,656 projection weights | 2.142578125000 bits | 3.142591688368 bits |
+| Complete artifact / 125,239,296 unique model parameters | 2.993965983328 bits | 3.674834454515 bits |
+| Dense complete artifact / selected complete artifact | 5.345906811× | 4.355424262× |
+| File-size reduction from the dense complete artifact | 81.294100% | 77.040124% |
+
+The dense comparison file is the frozen dense_fp16 artifact of 250,564,117 bytes. Compression ratios divide that dense file size by the selected file size. The complete headers include 16 framing bytes each and respectively 220,402 and 262,362 JSON bytes, covering configuration, aliases, decoder descriptors, identities, and provenance. The complete-file rates include all numerical arrays and the header; nominal two-bit or three-bit decoder codes alone do not describe whole-model storage.
+
+The component audit reconciles all header descriptors, unique array references,
+payload extents, and file sizes with zero unclassified bytes. The exact
+pre-incident audit is retained as
+`v4.1/analysis/SELECTED_STORAGE_BREAKDOWN.json`. Its metadata-only scope did not
+rerun inference or independently hash numerical payloads; complete artifact
+identities are additionally checked by the recovery evaluator.

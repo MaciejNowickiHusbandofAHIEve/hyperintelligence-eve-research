@@ -1,0 +1,108 @@
+Text from Aeyhun_G12/THEORY_PRIORITY_REVIEW.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23792926
+https://maciejnowicki-hyperintelligence-eve.com/paper/23792926-aeyhun-g12-exact-symbolic-visual-evidence-reuse-under-bounded-scene/
+
+
+--- Part 1 ---
+
+# Aeyhun G12: independent priority-selector review
+
+**Author:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+**Scope:** `src/priority_engine.py`, `src/sparse_engine.py`, and their focused tests.  
+**Status:** Reviewed implementation with explicit assumptions and counterexamples; no universal novelty or T9 claim.
+
+## Finding
+
+**Statement:** The priority selector preserves the original G10 observation policy for the same indexed DFA, scene length, error budget, evidence counts, and priors. This is stronger than merely returning some useful distinguishing pixel. It does not promise logarithmic work for every priority policy. A machine that confuses those claims deserves its own regression test.
+
+**Qualification:** The guarantee requires the same state numbering and deterministic tie rules. A language-equivalent DFA quotient can change its canonical witnesses, so semantic equivalence alone does not imply identical sensing-policy transcripts.
+
+## Exact-policy theorem
+
+Fix one deterministic automaton and one evidence state. At every tree node and feasible state pair `(start, end)`, define its canonical witness recursively: choose the lowest-index midpoint minimizing the sum of child costs; at a real leaf, choose the lowest-valued minimum-cost symbol with the requested transition. Choose the lowest-index minimum-cost accepting and rejecting root endpoints.
+
+The G11/G12 scalar engine uses exactly those rules, as does G10. Capping costs at `t+1` does not change a feasible minimizer: the requested path costs at most `t`, while a sum containing a saturated operand cannot improve it.
+
+**Lemma 1: identical endpoint pairs may be pruned.** If both requested witnesses enter and leave a node in the same states, their canonical substring is identical. The recurrence is a deterministic function of the node's current evidence and its two endpoint states; outside context is irrelevant. Their substring therefore contains no disagreement.
+
+**Lemma 2: the priority index supplies admissible bounds.** For each interval, its stored value is the minimum full priority key over all eligible pixels in that interval, including pixels where the two witnesses agree. Eligibility means at most `2t` observations. A pair of globally feasible opposite-answer witnesses cannot disagree at a pixel with more than `2t` observations, because every observation there disagrees with at least one witness and their combined discrepancy budget is at most `2t`. Therefore the indexed minimum is no greater than any actual disagreement key in the interval.
+
+**Lemma 3: heap termination is sound.** Expansion partitions a witness-pair interval into its two canonical child pairs. Unexpanded heap intervals cover all disagreements not already examined or soundly pruned. After obtaining a candidate key `best`, if the smallest remaining bound is at least `best`, Lemma 2 excludes every strictly better unexamined disagreement. Final coordinate fields make tie breaking explicit.
+
+**Theorem:** The returned coordinate is exactly the minimum disagreement under the selected original G10 policy. The implementation's full keys reproduce G10's stable column-major candidate order:
+
+
+--- Part 2 ---
+
+| Policy | Ordering, including stable ties |
+|---|---|
+| `first` | observation count, column, row |
+| `last` | observation count, negative column, row |
+| `center` | observation count, doubled center distance, row, column |
+| `prior` | observation count, absolute prior deviation from 0.5, doubled center distance, column, row |
+| `risk` | observation count, prior probability, doubled center distance, column, row |
+
+**Numerical boundary:** The implementation rejects `center`, `prior`, and `risk` for lengths exceeding `2**53`, preserving agreement with G10's floating-point center calculation. Integer `first`/`last` ordering supports larger virtual extents. This guard is an implementation-equivalence boundary, not a limit on mathematical center distance.
+
+## Explicit linear counterexample
+
+Use width one, initial state zero, accepting state `{2}`, and transition table:
+
+```python
+((1, 2), (1, 1), (2, 2))
+```
+
+Only the first symbol determines the answer. The two canonical witnesses are `000...0` and `100...0`. Throughout their common suffix, the symbols agree but the state-pair requests remain `(1,1)` and `(2,2)`, so identical-pair pruning cannot eliminate these intervals.
+
+Under `last`, all later eligible pixels have better priority than the sole true disagreement at column zero. Under `first`, the same effect occurs after one observation of column zero with `t=1`: irrelevant suffix pixels have observation count zero, while the sole disagreement has count one.
+
+**Verification:** At length 256, both variants examine 256 leaves and expand 255 internal nodes before returning `(0,0)`. A regression test asserts those exact counts. Consequently, no universal logarithmic-selection claim is valid for the exact priority adapter. The looser one-branch endpoint selector remains available for predictable logarithmic descent when exact G10 priority preservation is unnecessary.
+
+## Complexity and sparse boundaries
+
+Let `v` be the number of expanded witness-pair nodes and `h=ceil(log2 L)`. With scalar matrix access, midpoint recovery costs `O(S)` per expanded internal node. Heap work is at most `O(v log v)`; leaf symbol recovery adds the declared alphabet/width factor. Worst-case search can inspect the full extent, with at most linear-many heap entries. Typical shallow search is an empirical property, not an unconditional theorem.
+
+For spatial priorities, an empty sparse index needs no extent scan. Updating one column costs `O(h)` index operations, and live changed index nodes lie in the union of touched root paths. Wrapping an already-populated sparse engine visits its `k` stored count columns, with worst-case `O(k h)` setup. Explicit priors require reading `L*width` supplied values and constructing a dense minimum index.
+
+**Important separation:** SparseProof's certificate batch repair evaluates the union of affected ancestor paths once, giving the usual `O(k log(L/k)+k)` node bound for `k` changed columns. PriorityProof currently refreshes the priority index one changed column at a time, so its priority-maintenance component still has worst-case `O(k log L)` batch time. The certificate-only bound must not be advertised as the total wrapped-batch bound.
+
+## Stale-index review and repair
+
+
+--- Part 3 ---
+
+**Finding:** Direct mutation of the wrapped engine can make cached priority bounds stale. A concrete unsupported external-reset case previously selected column five when the correct `center` policy selected column four. This did not invalidate the base certificate, but it violated policy correspondence.
+
+**Repair implemented:** PriorityProof records `(engine.readings, engine._stats['resets'])`. Selection, `run`, and wrapper mutation methods reject a changed revision with a clear RuntimeError. Successful wrapper mutations refresh the revision after updating the index. Rewrapping the current engine restores a current index.
+
+The concrete eight-column reset counterexample is included in `test_priority_engine.py`, together with an external-observation case. The adapter explicitly does not detect direct edits to exposed mutable count lists, manual counter changes, or concurrent unsynchronized mutation. Such edits remain outside the supported API.
+
+Batch mutation methods require a backend implementing those batch methods; SparseProof does. The scalar DenseLazyProof backend does not acquire batch support merely by being wrapped.
+
+## Sparse-engine proof audit
+
+The virtual default at an untouched real interval is a power of the common zero-evidence leaf relation `B`. Identity relations represent padding beyond the physical length. Precomputed powers `B^(2^j)` and boundary prefixes `B^(L mod 2^j)` give the correct default at every node, including non-power-of-two image lengths. A stored override is necessary only when the exact current summary differs from that default.
+
+Thus constructor work is `O(log L)` matrix products, rather than `O(L)`, for the fixed homogeneous grammar and unobserved default. For `k` touched columns, each stored override lies on one of their root paths. Summing `min(2^d,k)` over depths gives `O(k log(L/k)+k)` live overrides, plus `O(log L)` default references and the evidence counters. Matrix dimensions, counter bit lengths, and node-index bit lengths remain additional cost factors.
+
+The batch repair is sound because all changed leaves are installed first and each frontier contains one tree depth. Parents are composed after their children are current, at most once per affected depth. Exact summary equality permits early termination, and restoring zero evidence removes redundant overrides. DenseBulkProof is a genuine linear-in-length bottom-up constructor, computing exactly `N-1` internal products for padded capacity `N`.
+
+## Benchmark-assumption audit
+
+**Verified:** Sparse stream benchmarks compare the same fixed evidence updates and exact cost queries, with cold initialization included. They do not include active camera scheduling. The single-query comparison uses already-supplied dense counts equally for forward DP, true bottom-up bulk loading, and sparse ingestion. Dense input still requires linear scanning even if only a few columns contain evidence.
+
+The huge-extent cases are virtual symbolic sequences with a small number of observed features. They allocate no huge image and demonstrate neither camera throughput nor comprehension of a trillion pixels. Forward-DP expansion is intentionally absent at those lengths; small-world and arbitrary-grammar tests establish the recurrence correspondence instead.
+
+
+--- Part 4 ---
+
+Separate memory measurements use Python tracemalloc, not total process RSS. Timing batches are small and single-process; host scheduling remains uncontrolled. Losses against forward DP on dense one-off inputs, and against bulk rebuilding in a dense-churn regime, are retained.
+
+## Verification outcome
+
+- 13 sparse-engine tests pass, including brute-force evidence costs, arbitrary grammar defaults, non-power-of-two padding, G11-equivalent active transcripts, batch atomicity, and restoration to zero materialized nodes.
+- 9 priority-engine tests pass after the stale-revision and length-bound patches. They include 5,625 randomized policy correspondences, real acquisition schedules within the encoded test model, explicit worst-case work, and external-mutation rejection.
+- No proof of general visual RSI, neural superiority, robotic deployment safety, or field-wide novelty follows from these results.
+
+**Final assessment:** The algorithmic claims are supportable within the stated model. Mandatory efficiency requires choosing among exact algorithms according to the workload; it does not justify erasing the regimes in which a simpler method wins.

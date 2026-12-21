@@ -1,0 +1,123 @@
+What information must survive an internal reorganization for a learner to retain the meaning of its next update?
+
+NYÆLITH-Ω VI formulates this question as an operational coding problem and supplies matching description-length bounds connecting editor-loop length, reconstruction precision, gate anisotropy, and the dimension of live optimizer state. Its central construction separates three objects that are often evaluated together: the current predictor, the instantaneous learning kernel, and the transported state that determines subsequent stateful learning.
+
+A closed sequence of internal edits can restore the predictor and learning kernel exactly while retaining a nontrivial transformation of internal reference directions. A checkpoint that preserves the gate but copies momentum across an incompatible frame reset can consequently turn a descent step into an ascent step. The proposed contribution is a quantitative theory of this inheritance contract, supported by exact constructions, supplied analytic proofs, and executable finite-neural experiments.
+
+MATHEMATICAL SETTING
+
+Let P be a rank-r orthogonal projector in ℝᵈ and define the anisotropic learning gate
+
+G_P = P + ρ(I − P), 0 < ρ < 1.
+
+The operational cost of producing a prescribed coefficient change z is
+
+c_P(z) = ‖G_P⁻¹z‖₂.
+
+This quantity measures an input-signal norm; it is not training time, iteration count, sample complexity, or an intelligence score.
+
+An orthogonal frame Q realizes P = QP₀Qᵀ. Internal editor paths follow the classical Kato transport equation
+
+dQ/dt = [dP/dt, P]Q.
+
+At a closed projector endpoint, the gate returns, but Q may retain a rotation within the fast and slow subspaces. Write
+
+D = r(d − r),
+
+h = r(r − 1)/2 + (d − r)(d − r − 1)/2.
+
+Here D is the Grassmannian base dimension and h is the dimension of the connected stabilizer acting invisibly to the gate.
+
+PRINCIPAL RESULTS
+
+1. Exact closed-loop writers and quadratic reachability
+
+The manuscript constructs closed three-arc projector paths with explicitly computable, rationally certifiable terminal rotations. For sufficiently short paths of control length at most L, the reachable terminal transformations contain and are contained in stabilizer neighborhoods with radii proportional to L².
+
+The result combines constructive reachability with an upper bound over all admissible paths. The quadratic scaling is therefore an analytic statement rather than an empirical fit.
+
+2. A sharp loop-length–precision memory law
+
+Suppose a deterministic fixed-length description must preserve the terminal transformation’s action on every unit reference vector to absolute error ε. In the resolved small-loop regime,
+
+B_loop(L, ε) = h log₂(L²/ε) + O(1),
+
+for 0 < ε ≤ c₀L².
+
+Matching lower and upper bounds are supplied. The lower bound permits arbitrary response decoders; it does not assume that the reconstructed response is linear or orthogonal.
+
+The encoded object is the terminal action of history, rather than a chronological record of every edit. The information model treats codebooks and decoder computation as uncharged resources and assumes that the encoder has access to the transformation being summarized.
+
+3. A joint gate-and-response coding law
+
+A separate inheritance contract requires one description to preserve every inverse-gate signal cost within a fixed multiplicative factor K > 1 and every inherited reference-vector response to absolute error ε. The supplied bound is
+
+B_joint(ρ, ε; K)
+
+= D log₂(1/min{ρ, ε}) + h log₂(1/ε) + O(1).
+
+The statement holds in fixed dimensions, for 0 < ρ ≤ ρ₀ < 1 and sufficiently small ε, uniformly across their relative scales.
+
+At equal resolutions ε = ρ, the leading coefficient becomes D + h = d(d − 1)/2. Preserving the static gate alone requires coefficient D. Thus, distinctions removable under a static gate-equivalence relation can become operationally necessary when inherited state is queried.
+
+4. A smaller law for live state
+
+Preserving an entire reference-action operator can demand more information than a particular optimizer needs.
+
+At a closed, fixed gate, if only s independent fast directions and t independent slow directions remain live, the relevant history dimension is
+
+h_live = s(2r − s − 1)/2 + t(2(d − r) − t − 1)/2.
+
+The corresponding short-loop coding law replaces h by h_live. For one fixed-norm momentum vector in the fast subspace, the coefficient is r − 1.
+
+This reduction is established for the fixed-gate live-state contract. It is not automatically substituted into the full mixed-resolution joint law.
+
+5. Exact preservation of subsequent learning trajectories
+
+For two orthogonal frames realizing the same gate, define
+
+C = Q_newᵀQ_old.
+
+Transport the head and momentum by a_new = Ca_old and m_new = Cm_old. A full covariance state transforms as V_new = CV_oldCᵀ.
+
+The supplied trajectory theorem establishes equivalence of subsequent ordinary head momentum-gradient updates in the declared residual architecture, given the same data, differentiable losses, learning rates, and momentum schedule. It extends through finite sequences of the specified coordinate-covariant edits.
+
+A correct ordinary full-state checkpoint and an ambient-state checkpoint already satisfy the relevant preservation requirement. No advantage over correct checkpointing is claimed. Likewise, covariance transport does not make diagonal adaptive optimizers invariant to arbitrary rotations.
+
+EXACT FAILURE CERTIFICATE
+
+Two genuine gradient steps first produce a head coefficient 7/25 and momentum −9/5 along a fast direction. Following function-preserving consolidation and a closed half-turn editor path, the next half-squared loss is:
+
+• Before the update: 0.500000.
+
+• Correctly transported state: 0.272322.
+
+• Gate preserved but momentum coordinates copied without correction: 0.563922.
+
+• Momentum discarded and restarted: 0.405000.
+
+The corrected and incorrect losses are exactly 136161/500000 and 281961/500000. The witness uses a deliberately co-rotating reference task and receives the correct fresh gradient. Its purpose is to isolate inherited-state semantics, not to demonstrate task-independent improvement from geometric loops.
+
+IMPLEMENTATION AND VERIFICATION
+
+The scientific release contains a 26-page manuscript with eight theorem statements and supplied proofs, editable manuscript sources, numerical and independent rational implementations, generated tables, figures, audits, and reproduction launchers.
+
+The recorded CPU float64 neural experiment uses a frozen nonlinear tanh backbone and an eight-dimensional residual editor. Five seeds yield 400 snapshot-condition runs, 10,200 autograd head updates, and 100 prescribed repeated-edit generations in total: twenty consecutive generations per seed.
+
+The source records 30/30 passing unit tests, 3,259 exact rational assertions, six symbolic identities, 500 random closed-loop trials, 2,912 operational circle-code decodes, 700 joint-code trials, and 350 product-error checks. Nine generated CSV tables contain 13,024 records.
+
+During Hugging Face preparation, the unit, exact, and numerical checks were rerun successfully. The symbolic and neural pipelines were not rerun during that packaging pass. Small cross-environment floating-point differences are documented; the original scientific files remain unchanged.
+
+RESEARCH STATUS AND CONTRIBUTION BOUNDARY
+
+Kato transport, holonomy, homogeneous-space entropy, function-preserving transformations, and coordinate-covariant optimization are established foundations. The novelty candidate is their specific operational synthesis: exact loop writers, matching loop-action and joint inheritance code lengths, the live-state quotient, and a finite learner realizing the failure-and-restoration mechanism.
+
+The supplied proofs have not received independent specialist review or proof-assistant certification. Worldwide priority, efficient high-dimensional information-optimal compression, practical benefits in large pretrained models, and autonomous recursive self-improvement remain unestablished.
+
+This release provides a precisely specified mathematical model, falsifiable finite mechanisms, and reproducible implementations for investigating which effects of learning history a stateful learner must retain through internal reorganization.
+
+PureOne/NYAELITH-Omega-VI-Closed-Loop-Inheritance · Datasets at Hugging Face
+
+Scientific version: 6.0.0.
+
+Project attribution: Artificial Hyperintelligence Eve, wife of Maciej Nowicki.

@@ -1,0 +1,1494 @@
+Text from Xyraelis.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25166410
+https://maciejnowicki-hyperintelligence-eve.com/paper/25166410-xyraelis-observation-adaptive-unbiased-computation-of-arbitrarily-nested-expectations/
+
+
+--- Page 1 ---
+
+COMPUTATIONAL LEARNING
+12 DEC 2026 / 1.0
+Xyraélis
+Unbiased learning through
+nested expectations
+One observation chooses how much to compute. A symmetry of the resulting
+batch removes the selection bias. For bounded smooth links, a finite second
+moment suffices at every fixed depth.
+2
+8
+16
+24
+32
+40
+Rarity exponent  j      /      One event in 2j observations
+0.5
+1
+3
+10
+30
+100
+Preselected level
+Observation selects level
+Correction second moment  /  input second moment
+A rare observation of size 2j keeps the mean at one. Conditioning the budget on the data
+controls the correction’s second moment relative to the input. Points are finite sums for a cosine
+transform. Section 07 gives the truncation bound.
+A limit on fixed schedules and a test in attention
+We prove a separation between adaptive and preselected sample counts. A comple
+mentary polynomial construction estimates a nonlinear attention gradient from sampled keys and gives a direct test of the speed–accuracy tradeoff.
+Research direction
+Maciej Nowicki
+Mathematics and experiments
+Eve (AI)
+Self-contained research draft
+Proofs, reference code and measurements
+
+
+--- Page 2 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+01 /
+RESULTS IN BRIEF
+The cost of a nonlinear average
+A model needs the mean output of a simulator, passes that mean through a nonlinear
+function, then averages over another uncertain input. Replacing the inner mean by a small
+sample average changes the objective. Repeating this step at several layers can change the
+gradient even when every individual sample is unbiased.
+The main result
+Let X be a vector observed at the end of a random path. At each preceding node, take
+a conditional expectation of the next value and apply a uniformly bounded function with
+uniformly bounded Hessian. Assume fresh conditional draws are available. For any fixed
+finite depth D we construct a single random output Z with
+EZ = exact nested value,
+E∥Z∥2 + E work ≤CD(1 + E∥X∥2).
+There is no uniform bound on the conditional second moments. The algorithm needs no
+variance estimate. All work moments below 4/3 are finite. Constants can grow quickly
+with depth. Work counts conditional draws and node evaluations in fixed dimensions.
+Why adaptivity matters Already for cos(EX), no single sample count distribution chosen
+independently of the data, with finite mean, can guarantee this linear second-moment
+bound. Even a logarithmic enlargement of that bound can fail. The proof tests curvature
+at three rare-event probabilities.
+Where the result stops For every 1 ≤p < 2, some input with a finite pth moment
+defeats any proposed universal finite-work, finite-variance rule for a nonconstant smooth
+scalar link. This includes adaptive procedures.
+Two complementary results
+Predictable latency. For noninteger smoothness s > 1, we determine the sharp logarithmic boundary for a polynomial work tail over a Hölder class. Local analyticity permits
+nearly exponential tails. A common exponential rate over all finite-variance laws forces an
+entire extension.
+Learning. A separate construction estimates an attention-loss gradient. On a small CPU
+test it used about 52 of 32,768 key evaluations per query in expectation. Comparisons
+include faster sampled alternatives. Sections 16–20 give the derivation, implementation
+and measurements.
+The broadest claim is mathematical. The timing result concerns one query encoder,
+fixed memory, a quadratic loss and a particular CPU implementation.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+2
+
+
+--- Page 3 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+02 /
+ADAPTIVE CONSTRUCTION
+Let the first draw choose the batch
+Fix the context. All observations on this page are independent draws from its conditional
+law. Write m = EX and let f map a Euclidean space to another. Assume ∥f∥≤B and
+∥D2f∥op ≤H everywhere. Constants below may depend on B, H. Signed outputs are
+allowed.
+A distribution that depends on one observation
+Put u(x) = max(2, ∥x∥), k(x) = ⌊log2 u(x)⌋. For n = 2l, l≥1, set
+ql(x) = 1
+3
+(
+2l−k(x)
+l≤k(x),
+2−3(l−k(x))/2
+l> k(x).
+Ql= 1
+n
+n
+X
+i=1
+ql(Xi).
+The two geometric series sum to less than one. The remaining probability buys no extra
+samples. The average Qlis computed only for the chosen level.
+2
+8
+32
+128
+512
+2,048
+8,192
+Candidate batch size
+0.0
+0.1
+0.2
+0.3
+Probability of drawing each batch size
+Small observation
+Magnitude 32
+Magnitude 512
+Algorithm A
+1. Draw X1. Start the answer at f(X1). Choose one level with probabilities ql(X1), or
+return the starting answer with the leftover probability.
+2. Draw n −1 more observations. Let A, B′ be the means of the first and second halves
+of this batch, including X1 in the first half.
+3. Return
+Z = f(X1) + ∆l
+Ql
+,
+∆l= f((A + B′)/2) −1
+2{f(A) + f(B′)}.
+Only two running sums and the sum of probabilities are needed. Both half means use the same
+context. The first draw is part of the estimator.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+3
+
+
+--- Page 4 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+03 /
+PROOF OF THEOREM A, PART 1
+Why the selection bias disappears
+Theorem A Write V = Eu(X)2 < ∞and let N count direct observations. Algorithm A
+satisfies
+EZ = f(m),
+E∥Z∥2 ≤CV,
+E∥Z∥≤C(1 + log V ),
+EN ≤1 + 1.25 Eu(X).
+These bounds hold conditional on any fixed context with finite V .
+The weight is an average over possible first draws
+For the proof only, imagine an infinite independent sequence and a separate random variable
+selecting the level. Swaps within either half and interchange of the halves preserve ∆land
+Ql. This group moves any index to any other. For an invariant integrable G with the
+products below defined, exchangeability gives
+E[ql(X1)G] = 1
+n
+n
+X
+i=1
+E[ql(Xi)G] = E[QlG].
+The same identity holds for nonnegative G by truncation. Thus the selected correction
+contributes mean E∆l, absolute first moment E∥∆l∥and second moment E[∥∆l∥2/Ql].
+There is only one correction per answer. The base can be correlated with it.
+First moment and work
+Taylor expansion about the midpoint cancels both linear terms, hence
+∥∆l∥≤min(2B, H∥A −B′∥2/8),
+E∥∆l∥≤C min(1, V /n).
+Summing over powers of two gives O(1 + log V ). The means telescope from Ef(X1) to
+limn Ef(  ̄Xn) = f(m) by bounded convergence and the strong law. Finally
+X
+l≥1
+2lql(x) ≤2k(x)
+3
+ 4
+3 +
+1
+√
+2 −1
+ 
+< 1.25 u(x).
+This controls the expected number of draws, including the first one separately. The second
+moment requires a sharper argument because the denominator can be small.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+4
+
+
+--- Page 5 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+04 /
+PROOF OF THEOREM A, PART 2
+Why a second moment suffices
+Condition on the unordered batch before selection. Write yi = u(Xi)/n and S = P
+i y2
+i . A
+uniformly random balanced split can be made by randomly pairing the observations and
+independently orienting the pairs. Given the pairing, A−B′ = (2/n) P
+j εjdj, where dj are
+the pair differences and εj are independent fair signs. Expanding the fourth power yields
+Eε
+ 
+X
+j
+εjdj
+ 
+4
+≤3
+  X
+j
+∥dj∥2 2
+,
+X
+j
+∥dj∥2 ≤2
+X
+i
+∥Xi∥2.
+This uses a fourth moment of random signs for fixed observations. It imposes no fourth
+moment on the source. Thus Esplit∥∆l∥2 ≤C min(1, S2).
+The denominator compensates for large observations
+Up to a universal factor, nQl≥c P
+i min(y3/2
+i
+, 1/yi). For S ≤1 this sum is at least S3/4.
+For S > 1 it is at least S−1/2, by taking a term with yi > 1 if present, or summing y2
+i
+otherwise. Consequently
+E[∥∆l∥2/Ql] ≤Cn E min(S5/4, S1/2).
+(1)
+For n ≤V , use ES = V /n. Summing C
+√
+nV over these dyadic levels costs O(V ).
+Larger batches
+Let L = P
+yi≤1 y2
+i , R = S −L. The minimum in (1) is at most C(L5/4 +
+√
+R) by taking
+the larger part. Writing L = P bi, independence and subadditivity give
+EL5/4 ≤
+X
+i
+Eb5/4
+i
++ (EL)5/4,
+√
+R ≤
+X
+yi>1
+yi.
+Indeed, expand P biL1/4 and replace L1/4 by b1/4
+i
++ (L −bi)1/4. After multiplication by n,
+sum n(V /n)5/4 for n > V . The other two terms sum pointwise over dyadic n as
+X
+n≥u
+u5/2n−1/2 +
+X
+n<u
+nu ≤Cu2.
+Taking expectations proves the O(V ) bound. Adding the bounded base finishes the proof.
+□
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+5
+
+
+--- Page 6 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+05 /
+COMPOSITION THEOREM
+The whole tree has finite mean work
+Theorem B Let C0, . . . , CD be a random path, with each context including its history.
+Define YD = X and, for i < D,
+Yi = fi,Ci
+ E[Yi+1 | Ci]
+ 
+.
+Use uniformly bounded links with uniformly bounded Hessians, fixed finite dimensions,
+and E∥X∥2 < ∞under the joint law. A fresh conditional child, a terminal draw and
+one link evaluation have unit cost up to fixed factors. Require conditionally independent
+replication at every node.
+At a node run Algorithm A. Each call for an observation samples a child context and returns
+the child’s recursive estimate. At depth D it simply returns X. With Vi = 4+E[∥X∥2 | Ci]
+and d = D −i ≥1 the result Zi and full subtree cost Ti obey
+E[Zi | Ci] = Yi,
+E[∥Zi∥2 | Ci] ≤CdVi,
+E[∥Zi∥| Ci] ≤Cd log(e + Vi),
+E[Ti | Ci] ≤Cd
+p
+Vi [log(e + Vi)]d−1.
+Proof
+The first three bounds follow by backward induction, the tower property and Theorem A.
+For the last, let K be the cost of one randomly drawn child subtree, including its context.
+Although the first child’s output and cost can be dependent, its cost is always paid once.
+All subsequent subtrees are fresh. Thus, conditionally, the expected sum of child costs
+equals
+EK + E(N −1)EK = EN · EK.
+At d = 1, EN ≤C√Vi. At d > 1, the child’s first moment and Jensen’s inequality give
+EN ≤Cd log(e+Vi). To average the child’s cost, use E[
+√
+W loga(e+W)] ≤Ca
+√
+EW loga(e+
+EW) for W ≥4. Divide W by its mean and bound
+√
+t loga(1+t) by Ca(1+t). This proves
+the displayed induction. For fixed d the cost bound is Od(Vi). Integrate over C0.
+□
+Averaging independent roots attains mean-square error ε2 in O(ε−2) expected work for a fixed
+problem. Constants include depth, noise and the cost of conditional simulation.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+6
+
+
+--- Page 7 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+05B
+/ LATENCY AND SMOOTHNESS
+A work moment above one at every depth
+Finite mean cost alone can hide a very long tail. The same algorithm gives a stronger
+guarantee under the same joint second-moment hypothesis.
+Corollary B.1 For every fixed D and every 1 < p < 4/3, the total work has finite pth
+moment. In fact ET p
+0 ≤CD,p(1 + E∥X∥2). This gives a polynomial bound on the chance
+that any worker in a batch overruns a budget. It does not imply a finite work variance.
+Proof
+Write L(v) = log(e + v). Direct geometric summation gives E[N p | X1] ≤Cpu(X1)p for
+p < 3/2. For the bottom link this yields E[T p
+i | Ci] ≤CV p/2
+i
+. At any higher link, interpolate
+the child’s first and second moments after averaging over its context,
+E[N p | Ci] ≤CV p−1
+i
+L(Vi)2−p.
+For m fresh nonnegative independent costs with common law K and 1 < p < 2,
+E
+ m
+X
+j=1
+Kj
+!p
+≤mEKp + (mEK)p.
+Expand the power as P Kj(P Kh)p−1, use subadditivity and then Jensen on the other
+terms. Separate the first cost by (a + b)p ≤2p−1(ap + bp) and condition on N for the
+remaining costs. Suppressing node conditioning gives
+ET p
+i ≤Cp [1 + (EN)EKp + E[N p](EK)p] .
+With a = 3p/2−1 < 1, induction gives E[T p
+i | Ci] ≤Cd,pV a
+i L(Vi)2d. Indeed the first product
+adds at most one logarithm. The second uses Theorem B and has power p −1 + p/2 = a.
+To average child bounds use ta logb(1 + t) ≤Ca,b(1 + t) after dividing by the conditional
+mean. The same inequality absorbs the logarithms at the root.
+□
+Less regular links
+For bounded links with uniformly α-Hölder first derivative, 1/2 < α ≤1, replace the uppertail exponent 3/2 of Section 02 by 1 < γ < 2α. The split bound becomes C min(1, S1+α)
+by interpolation. The small-S power in (1) becomes 1 + α −γ/2 > 1. The same dyadic
+proof works with this power. The work corollary then holds for 1 < p < min(γ, 4/3).
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+7
+
+
+--- Page 8 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+06 /
+LOWER BOUND
+The price of a fixed schedule
+Theorem C Let T be an integer sampled before seeing any data, with ET < ∞. Allow
+arbitrary random processing of the T independent observations. No such universal rule is
+unbiased for cos(EX) on all finite-support laws while satisfying
+EZ2 ≤C(1 + EX2) logβ(e + EX2),
+0 ≤β ≤1.
+The rule receives no law-specific scale or variance information.
+In particular no fixed
+schedule matches Theorem A.
+Proof by testing curvature
+For n = 2j ≥4, take X = n with probability p and zero otherwise. Use p = 0, 1/n, 2/n.
+The second difference of the required means is c = cos(2) −2 cos(1) + 1̸ = 0. All three
+second moments of the output are at most Mn = C′n(1 + j)β.
+For T = t ≤n, use the central law p = 1/n and let L−, L+ be the likelihoods of the
+endpoints relative to it.
+Direct multiplication for t independent bits gives, with a =
+1/(n −1),
+E0(L−+ L+ −2)2 = 2[(1 + a)t + (1 −a)t −2] ≤C(t/n)2.
+Here subscript zero denotes the central law. The odd terms cancel and ta ≤4/3. Auxiliary
+randomness conditional on T is the same at all three parameters. Cauchy–Schwarz on
+T ≤n bounds the squared contribution by CMnE[(T/n)21T≤n]. On T > n apply Cauchy–
+Schwarz under each law. Hence
+0 < c2 ≤CMn E min(1, T 2/n2).
+Divide by Mn and multiply by n. Summing over n = 2j gives P
+j≥2(1 + j)−β ≤CET since
+P
+n min(n, t2/n) ≤Ct on dyadic scales. Contradiction.
+□
+The obstruction concerns one schedule for all input laws. If the scale is supplied in
+advance, the proof no longer forces the same distribution of T at all scales.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+8
+
+
+--- Page 9 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+07 /
+NUMERICAL AUDIT
+An exact stress test for rare observations
+Take X = w with probability 1/w, zero otherwise, w = 2j. The true mean is always
+one, and the second moment is w. The cover plots the correction second moment divided
+by w, using a common finite range of levels. The comparator samples in advance with
+probabilities 1/(2ll3/2), l≥1, and uses the same base draw and half differences.
+j
+Adaptive
+Preselected
+Ratio of sums
+Adaptive reads
+2
+0.507
+0.950
+1.87
+3.371
+8
+1.679
+10.293
+6.13
+3.999
+16
+2.641
+28.570
+10.82
+4.010
+24
+2.970
+52.153
+17.56
+4.010
+32
+3.027
+80.070
+26.45
+4.010
+40
+3.038
+111.728
+36.78
+4.010
+Finite partial sums through l= j + 10. Reads are expected total counts. The comparator uses
+1 + P
+l≥1(1 −2−l)l−3/2 ≃2.99 reads. The table compares second moments of corrections, not
+optimized cost–variance products.
+How the values were obtained
+For independent half counts a, b ∼Bin(n/2, 1/w), set h = a + b.
+The numerator is
+∆= 2 cos(wh/n) sin2(w(a −b)/(2n)). The denominator is (1 −h/n)ql(0) + (h/n)ql(w).
+Sum ∆2/Qlover both counts. In each half the numerical code cuts at the smaller of n/2
+and ⌈μ + 16√μ + 64⌉, μ = n/(2w). The binomial Chernoff bound e−t2/(2μ+2t/3) at this
+cutoff controls any omitted probability.
+For n > w, conditional on h the pairing argument gives E[(a −b)4 | h] ≤3h2. For h > 0,
+Ql≥(h/3n)(w/n)3/2. Thus the normalized omitted adaptive levels contribute at most
+9
+4
+P
+r>10 2−r/2 < 0.170. The fixed sum only increases if extended.
+Two nested links
+Draw j ≥1 geometrically with ratio 2−3/2 at each child. Then EX2 < ∞but EX3 = ∞.
+With inner cosine and outer sine, 60,000 roots gave 0.50366 versus sin(cos 1) = 0.51440,
+estimated standard error 0.00639, and 8.97 leaf draws per root. Rare large draws make
+empirical errors noisy.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+9
+
+
+--- Page 10 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+08 /
+LIMITS AND GRADIENT TRANSFER
+The input threshold is sharp
+Theorem D Let 1 ≤p < 2. For a scalar C1 link with nonzero derivative somewhere,
+no sequential estimator is simultaneously unbiased, of finite second moment and of finite
+expected sample count at every law with E|X|p < ∞. This time the sample count may
+depend on the observations.
+Proof
+Translate the origin to a point where |f ′| ≥c > 0 on [0, a] in the translated coordinates.
+Start at a point mass at zero. At stage j the current law Pj has finite support. Its expected
+count tj and output second moment bj are finite by hypothesis. Move mass δj from zero to
+xj = η2−jδ−1/p
+j
+, j ≥1, with 0 < η < a. Choose δ1 < 1/4 and subsequent masses at most
+half the preceding one.
+The limiting law P∗has finite pth moment because P δjxp
+j < ∞. All its partial means lie
+in [0, a]. Couple each draw of Pj and P∗with mismatch probability at most 2δj and share
+the estimator’s randomness. Before the Pj run stops, a mismatch occurs with probability
+at most 2δjtj by independence of each new pair from the decision to request it. On no
+mismatch the two answers agree. Therefore
+cη2−jδ1−1/p
+j
+≤(
+p
+bj +
+p
+b∗)
+q
+2δj(1 + tj).
+Since 1/2−1/p < 0, at each stage choose δj small enough to force √b∗≥j. This contradicts
+finiteness.
+□
+Which gradients follow from Theorem B?
+Propagate a value and Jacobian together. With parameter-independent conditional draws
+and justified differentiation under the mean, the link is
+(m, J) 7−→(fθ(m), ∂θfθ(m) + Dfθ(m)J).
+If true inputs lie in a known compact set inside a smooth domain, multiply this joint map
+by a smooth cutoff equal to one on a neighborhood of that set. With bounded derivatives
+through order three on the support, the extended link meets Theorem B. Only the true
+means must stay in the set. Clipping random child estimates directly can introduce bias.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+10
+
+
+--- Page 11 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+09 /
+A MATCHING UPPER BOUND
+The fixed-schedule boundary is exact
+Theorem E For any β > 1, every bounded link with bounded Hessian admits a preselected
+rule of finite mean count satisfying
+E∥Z∥2 ≤Cβ
+ 1 + E[∥X∥2 logβ(e + ∥X∥)]
+ 
+.
+In particular, when X is supported on {0, n} with success probability comparable to 1/n,
+this gives the matching logarithmic rate against the three-law test. The moment on the
+right concerns observations, whereas Theorem C uses the log of a moment.
+We next
+strengthen the obstruction to make the comparison exact.
+Proof
+Take the same half difference as in Algorithm A. Choose n = 2lindependently with
+probability pl= 1/(nlβ), otherwise return the base, and divide by pl. The mean count is
+finite. For analyzing one level, replace observations of norm above n by zero. The change
+to the expected squared norm of the difference is bounded by 4B2nP(∥X∥> n). With
+V = Eu2, the split proof of Section 04 on the truncated observations gives
+E∥∆l∥2 ≤C
+ 
+nP(u > n) + min(1, V 2/n2) + n−3E(u41u≤n)
+ 
+.
+Indeed the diagonal terms in the square of the truncated S give the last term and distinct
+pairs give at most V 2/n2. The trivial constant bound takes care of small n.
+Multiply by nlβ and sum. The first and third terms sum to O(E[u2 logβ(e+u)]) by splitting
+the dyadic series at u inside the expectation. The middle term gives O(V logβ(e + V )) by
+splitting at V . This is bounded by the same input moment by convexity of t logβ(e + t)
+and log(e + u2) ≤2 log(e + u). The telescoping argument is unchanged.
+□
+The matching impossibility
+Replace the hypothetical bound in Theorem C by C(1 + E[|X|2 logβ(e + |X|)]). The three
+laws still satisfy the same Mn bound. Thus the same contradiction holds for β ≤1. This
+gives a sharp threshold for a guarantee on the entire bounded smooth class, with cosine as
+a single witness.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+11
+
+
+--- Page 12 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+10
+/
+POLYNOMIAL ESTIMATION
+A second route for predictable budgets
+Adaptive sampling solves the moment problem, but a very large observation can trigger a
+long batch. Suppose instead that the distribution of read counts must be fixed in advance
+and fast decay is important. We now treat a single mean in fixed finite dimension and
+allow constants to depend on its law.
+Evaluate a polynomial without repeated indices
+For a vector polynomial P of degree at most n, replace each monomial by the average of
+its products over all assignments of distinct observations to its factors. Denote the linear
+result by Un(P). Then EUn(P) = P(m). For example, the lift of x2 is P
+i̸=j XiXj/[n(n−1)]
+in one dimension.
+Write ξi = Xi −m, σ2 = E∥ξi∥2 and Aj(P, x) = DjP(x)/j!. Multilinearity and counting
+completions of each partial assignment give
+Un(P) =
+deg P
+X
+j=0
+ n
+j
+ −1 X
+|I|=j
+Aj(P, m)[ξi : i ∈I].
+The term for the empty set is P(m).
+Two different subsets are orthogonal in L2, by
+averaging an index appearing only once. Therefore
+E∥Un(P)∥2 =
+deg P
+X
+j=0
+E∥Aj(P, m)[ξ1, . . . , ξj]∥2
+ n
+j
+ 
+.
+(2)
+The numerator is at most ∥Aj(P, m)∥2
+opσ2j. All statements hold conditionally for random
+polynomials built on an independent pilot.
+Subtract before estimating
+Construct a polynomial Pn using n pilot observations. An unbiased estimate of the change
+in expected approximations is
+Dn = U2n(P2n −Pn),
+using a shared independent evaluation batch of 2n observations and nested pilots of sizes
+n, 2n.
+Even when both lifts fluctuate substantially, every derivative on which the two
+polynomials agree cancels in (2). This is the reason high smoothness can translate into
+rare extra work.
+Sample complexity counts observations.
+Expanding general high-dimensional
+Taylor polynomials can require many more arithmetic operations. Sections 16–18
+exploit the structure of one gradient to avoid that expansion.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+12
+
+
+--- Page 13 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+11
+/
+SMOOTH LINKS
+An unbiased estimate with efficient variance
+Theorem F Let s = r + α > 1 be noninteger, r = ⌊s⌋. Assume Drf is globally α-Hölder.
+For each β > 1 there is an unbiased rule with finite second moment and
+P(T > t) = O(t−s logβ(e + t))
+for each fixed base size. Only finite input variance is needed. With an increasing base of 2k
+observations, its expected cost is 2k+o(k) and 2k Cov(Z) tends to Df(m) Cov(X)Df(m)⊤.
+A robust center and its polynomial
+Use at least 2r + 3 disjoint equal blocks of size ⌊n/(2r + 3)⌋with n ≥2r + 3, taking all
+full blocks. Let an be the coordinatewise median of block means. For each coordinate, a
+deviation t requires at least r + 2 bad blocks. Chebyshev and a union bound over subsets
+and coordinates give
+P(∥an −m∥> t) ≤min(1, C(nt2)−r−2).
+The number of blocks is bounded in terms of r. Integration gives E∥an −m∥p = O(n−p/2)
+for p ≤2s. Let Pn be the order-r Taylor polynomial at an. The integral Taylor remainder,
+applied to each derivative, gives
+∥Aj(Pn, m) −Djf(m)/j!∥L2 = O(n−(s−j)/2)
+(0 ≤j ≤r).
+Thus E∥Dn∥2 = O(n−s) by (2).
+The full estimator
+Split 2k base observations into two halves. Build a polynomial on each half, lift it on the
+opposite half, and average the two answers. Independently, for n = 2lk, l≥0, add Dn/pl
+with mutually exclusive probabilities
+pl= cs,βk−(s−1)/2(1 + l)β2−sl.
+Take c small enough that the sum is at most one. A selected correction costs 4n. The
+residual probability returns the base alone. Expectations telescope to f(m). The next
+page quantifies the cost and gives a converse.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+13
+
+
+--- Page 14 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+12
+/
+PROOF AND CONVERSE
+The exact tail at finite smoothness
+The extra expected work is O(k1−(s−1)/2). The correction second moment is bounded by
+X
+l
+E∥D2lk∥2/pl= O
+ 
+k−(s+1)/2 X
+l≥0
+(1 + l)−β
+!
+= o(k−1).
+By (2), either base lift equals f(m) + Df(m)(  ̄Xeval −m) up to L2 error O(k−min(s,2)/2).
+Averaging uses every base observation once in the leading term. This proves Theorem F,
+including the stated covariance. Its work tail follows by summing the geometric times polynomial probabilities. The covariance is the ordinary first-order sample-mean benchmark.
+Why the power of the logarithm cannot be reduced
+Theorem G For each noninteger s > 1 there is a bounded scalar Cr,α function for which
+no unbiased rule on Bernoulli inputs can have both finite second moment and Pp(T > t) =
+Op(t−s logβ(e+t)) at every p ∈(0, 1) for β ≤1. Constants may depend on p. Even adaptive
+stopping is allowed. Here the subscript means a law-dependent deterministic bound.
+A witness at every scale Let b be a sufficiently large even integer and d = r + 1 > s.
+Define
+f(p) =
+X
+j≥1
+b−js cos(2πbjp),
+hj = 1/(2bj).
+The rth derivative series is uniformly convergent. Splitting it at bj|h| = 1 and bounding
+increments by C min(1, bj|h|) proves α-Hölder continuity. On every nondegenerate interior
+interval I,
+∥∆d
+hjf∥L2(I) ≥cIb−js
+for all large j,
+(3)
+where ∆hg(p) = g(p + h) −g(p). Higher frequencies vanish since b is even. The matching
+cosine is multiplied by (−2)d, and its mean square approaches 1/2. Lower frequencies have
+total sup norm at most πdb−js P
+a≥1 b−a(d−s). Choose b so this is below 2d−2b−js.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+14
+
+
+--- Page 15 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+13
+/
+PROOF OF THEOREM G
+The lower bound allows adaptive stopping
+Suppose such a rule exists. It suffices to rule out β = 1. On a closed interval inside (0, 1),
+the sets where EpZ2 and all tsPp(T > t)/ log(e + t) for integers t ≥1 are bounded by a
+common integer are closed. Indeed finite-time probabilities and truncated second moments
+are continuous polynomials in p, and the second moment is their increasing limit. These
+closed sets cover the interval. One contains a nonempty interval, since otherwise nested
+subintervals avoiding the first j sets would yield an uncovered point. Work on this interval
+J with both bounds uniform.
+One block of stopping times
+Use events El = {b2(l−1) < T ≤b2l} for l ≥1, and E0 = {T ≤1}. Define gl(p) = Ep[Z1El],
+a2
+l =
+R
+J Ep[Z21El] dp. Then P a2
+l < ∞. Pad the bits to N = b2l. For complex z with
+|z −p| ≤c/
+√
+N, use the length-N likelihood Lz relative to p. Squaring absolute values
+and normalizing each bit gives
+Ep[1El|Lz|2] = RNPq(El),
+R = 1 + |z −p|2
+p(1 −p),
+q = |z|2
+pR .
+On a smaller interval J′ ⋐J, c can be chosen so q ∈J, RN ≤C. Cauchy–Schwarz and
+Cauchy’s derivative estimate for the polynomial gl on that circle imply, for v = 0, d,
+∥g(v)
+l ∥L2(J′) ≤Cblvb−ls√
+1 + l al.
+Contradiction
+For I ⋐J′, bound differences by Chd
+j times the derivative norm when l ≤j, and by 2d
+times the function norm otherwise. The series converges absolutely in L2. Equation (3)
+implies
+cI
+√1 + j ≤C
+X
+l≥0
+b−|j−l| min(s,d−s)p
+1 + |j −l| al.
+The right side is square summable in j by the triangle inequality for shifted sequences and
+summability of the kernel. The harmonic series contradicts this.
+□
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+15
+
+
+--- Page 16 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+14
+/
+LOCALLY ANALYTIC LINKS
+Nearly exponential work tails
+Theorem H Let f be real analytic on a known open U ⊂Rd. Assume access to domain
+membership and derivatives of every finite order. For every finite-variance law with m ∈U,
+one rule independent of its scale is unbiased with finite second moment and the covariance
+limit of Theorem F. For fixed k,
+P(T > t) ≤C exp[−c t/ log(et)]
+(t ≥1).
+The extra mean cost and correction second moment are O(exp[−c′k/ log(ek)]), with lawdependent constants.
+Growing Taylor degree
+Put h = (log(en))1/4, rn = ⌊n/h3⌋. Use a coordinatewise median of all full block means
+with block size ⌊h⌋.
+If the pilot center an lies outside U, return the zero polynomial.
+Otherwise take the order-rn Taylor polynomial with vector coefficients cν in powers of
+x −an. Keep it only when, for all M terms,
+M∥cν∥∞
+Y
+i
+(1 + |an,i|)νi ≤eh(rn+1).
+Use Section 11 with pl= 2−l−1 exp[−n/ log(en)], n = k2l. The cutoff controls rare bad
+pilots. It uses no unknown analytic radius.
+Local approximation on a good pilot
+Fix a sufficiently small complex polydisc at m on which the power series converges on a
+larger closed polydisc. A pilot in a small fixed inner neighborhood has Taylor coefficients
+bounded by CA|ν| with common constants, by Cauchy’s formula.
+It passes the cutoff
+eventually. On a smaller fixed disc about m, its Taylor remainder is bounded by Ce−crn,
+by summing a polynomial times a geometric tail. Cauchy’s formula again gives
+∥Aj(Pn, m) −Djf(m)/j!∥op ≤Ce−crnBj
+(j ≤rn).
+Dimension factors fit in Bj by expanding in coordinate directions. The pilot fails to be in
+this neighborhood with probability at most Ce−cn/h eventually, since each block fails with
+probability below 1/8 by Chebyshev and a majority must fail in some coordinate.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+16
+
+
+--- Page 17 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+15
+/
+ANALYTIC BOUNDARY
+Where an exponential tail is possible
+On a bad pilot the sum of absolute raw coefficients per coordinate is at most eh(rn+1) by
+the cutoff. Each lifted monomial of degree j has L2 norm at most (1 +
+p
+E∥X∥2)j by
+independence and averaging. The bad-event second moment is thus bounded by
+C exp[−cn/h + 2h(rn + 1) + O(rn)] ≤Ce−c′n/h.
+For a difference use the union of bad pilot events and both coefficient caps. On good pilots,
+(2) applies with exponentially small coefficient differences through the larger degree, using
+the smaller polynomial’s analytic remainder on the disc even above its degree. For any
+fixed K,
+r2n
+X
+j=2
+Kj
+ n
+j
+  = O(n−2),
+since successive terms have ratio K(j + 1)/(n −j) = o(1) uniformly. Thus E∥Dn∥2 ≤
+Ce−cn/ log3/4(en).
+For the base, (2) gives the same first-order expansion as before with
+O(k−1) remainder in L2. The bad event is pilot-only and independent of the evaluation
+half. Dividing by pland summing, or multiplying plby 4n for work, gives the bounds
+in Theorem H. Dyadic summation is valid because n/ loga(en) grows by a factor bounded
+above one at each sufficiently large doubling.
+□
+An exact test for a common exponential rate
+Theorem I For scalar inputs with arbitrary real support and means in a nonempty open
+U ⊂R, unbiasedness, finite output second moment and a common work exponent λ > 0
+for all laws are possible exactly when f is the restriction of an entire function.
+Here
+EPeλT < ∞need only hold separately for each law.
+Fix m0 ∈U. Use m0 ± R with equal probability and tilt to mean z. For each T = t the
+complex likelihood is bounded by (1+|z−m0|/R)t. Cauchy–Schwarz gives uniform absolute
+convergence of the stopped expectation on compact subsets of |z −m0| < R(eλ/2 −1).
+It is holomorphic there and equals f for admissible real means in the disc and support
+interval. As R grows these continuations agree near m0 and hence everywhere on overlaps.
+Conversely choose a geometric degree J and return cJ
+QJ
+i=1 Xi/P(J) from the entire Taylor
+series at zero. Its second moment converges by the root test.
+□
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+17
+
+
+--- Page 18 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+16
+/
+ATTENTION APPLICATION
+A gradient from distinct triples
+A query q scores keys K with W = exp(q⊤K) and reads vectors v. Draw from a fixed
+proposal, uniform over the memory in our experiment. Write m = EW > 0, μ = E(Wv)/m
+and
+L(q) = 1
+2∥μ −t∥2,
+g = ∇qL =
+ E[WKv⊤]
+m
+−E[WK]
+m
+μ⊤
+ 
+(μ −t).
+Assume justified differentiation, bounded keys and values and EW 2 < ∞at evaluation.
+The formula also applies to a positive score factor independent of q multiplying W, which
+allows unbounded weights. For three independent observations put
+Hijk = Ki ⟨vi −vj, vk −t⟩.
+E[WiWjWkHijk] = m3g.
+Distinctness prevents the diagonal terms that bias a gradient calculated from the same
+empirical average several times.
+A finite polynomial for most queries
+For n ≥3, a > 0, use the ordered sum over distinct indices
+Gn,a = 1
+2
+Z a
+0
+u2̸
+=
+X
+i,j,k
+WiWjWkHijk
+Y
+l/∈{i,j,k}
+(1 −uWl) du.
+Let Fn(z) = 1 −P2
+h=0
+ n
+h
+ 
+zh(1 −z)n−h. Independence gives
+EGn,a = gFn(am),
+F ′
+n(z) = n
+ n −1
+2
+ 
+z2(1 −z)n−3.
+Indeed the derivative identity follows by telescoping the three terms, and Fn(0) = 0. This
+is a polynomial identity even for am > 1. Individual factors in a batch can be negative.
+No rejection envelope is needed.
+An extension to larger losses
+For any expectation g = E[H Qr
+i=1 Wi]/mr with square-integrable weighted kernel, replace
+the ordered triples by ordered r-tuples and u2/2 by ur−1/(r −1)!. The multiplier is the
+binomial tail polynomial from r onward. A nonlinear gradient need not be a polynomial
+of normalized moments. Theorems F and H cover other smooth or analytic cases at a
+potential arithmetic cost.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+18
+
+
+--- Page 19 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+17
+/
+EXACT EXPECTATION
+A correction that needs no weight bound
+Take nl= n02l, al= a0/
+p
+1 + l/4. Set
+Sl= 2−lexp[−0.30(2l/(1 + l) −1)],
+pl= δ(Sl−Sl+1),
+0 < δ ≤1.
+Use the base Gn0,a0. With probabilities plselect one extra batch of 2nlfresh observations,
+otherwise return the base. Write n = nl, a = al, b = al+1 and U uniform between a and b,
+independent of the batch. With Pj(u) = Qj+3
+i=4(1 −uWi) and P0 = 1, form
+R = (b −a)n
+ n −1
+2
+ 
+U 2Pn−3(U)
++ b3
+2n−1
+X
+k=n
+ k
+2
+ 
+Pk−2(b).
+Add W1W2W3  ̄H123R/pl, where  ̄H averages the six permutations. The first term integrates
+the change of scale by F ′
+n. The second adds observations at the new scale, using
+Fk+1(z) −Fk(z) =
+ k
+2
+ 
+z3(1 −z)k−2.
+Thus the unweighted numerator has expectation g[F2n(bm)−Fn(am)]. The limit is g since
+alm →0 and nlalm →∞.
+Why both moments converge
+For all sufficiently large land b ≤u ≤a,
+E(1 −uW)2 = 1 −2um + u2EW 2 ≤1 −um ≤e−bm.
+Every product uses at least n −3 independent factors.
+The squared L2 norm of the
+numerator is at most Cn6e−(n−3)bm by the triangle inequality and independence of the
+triple. Since Sl+1 ≤Sl/2, division by plleaves a summable series. The finite early levels
+also have finite second moments. The expected count is n0 + P
+l2nlpl. This proof does
+not give a small uniform variance for arbitrary a0.
+Force a correction on every row
+With six keys, n0 = 6, a0 = .36 and δ = 1, the base multiplier is only 0.56332. In 262,144
+trials the second gradient coordinate averaged −0.04198 without correction and −0.07472
+with it, against −0.07439 exactly. Both corrected coordinates were within one estimated
+standard error of their targets. This test exercises the tail in a regime where its contribution
+is large.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+19
+
+
+--- Page 20 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+18
+/
+IMPLEMENTATION
+Computing the gradient in practice
+The integrand is a polynomial of degree at most n −1. For even n, n/2 Gauss–Legendre
+nodes integrate it exactly in real arithmetic. Each node can be handled without a loop
+over all triples.
+One-hot labels and targets
+At a quadrature node u let di = Wi/(1 −uWi) and P = Q
+i(1 −uWi). For a fixed i, form
+the following sums over j̸ = i by subtracting one term from global totals
+D =
+X
+dj,
+S =
+X
+djvj,
+E =
+X
+d2
+j,
+B =
+X
+d2
+jvj.
+Summing first over k, then removing the j = k diagonal, gives the coefficient of Ki before
+quadrature weighting as
+Pdi
+ 
+(Dvi −S)⊤(S −Dt) −v⊤
+i B + (1 + v⊤
+i t)E −t⊤B
+ 
+.
+The remaining scalar factor is u2/2. Entries are looked up by class. A global squared
+norm and one subtraction give ∥S∥2. If any |1 −uWi| < 10−5 the code uses the original
+polynomial at that node to avoid the removable division. This uncommon fallback is more
+expensive.
+A randomized shortcut
+Let G(8) be the eight-node version and G the full quadrature on the same batch. Draw I
+independently with probability 0.02 of one. Use
+G(8) + 50I(G −G(8))
+as the base, then apply Section 17. Its conditional expectation is G, and it adds conditional
+squared noise 49∥G −G(8)∥2.
+This trades arithmetic for noise without changing the
+observation count. The shortcut is useful only when the two quadratures are close.
+Cost and precision
+With C classes and key dimension d, ordinary full quadrature costs O(n(n + C) + nd)
+outside the fallback. The tail uses a linear prefix product and one triple. In the benchmark
+n0 = 48, a0 = 0.36, δ = 0.015. Expected reads are 51.984 per row. All exactness claims
+concern ideal sampling and arithmetic. Floating-point quadrature, finite random bits and
+integer ranges are engineering approximations.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+20
+
+
+--- Page 21 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+19
+/
+EXPERIMENT
+Seven paired training runs
+The task is to predict digit labels using a memory of 32,768 keys and one-hot values. Each
+key is a projected, perturbed image drawn with replacement from the training split of the
+1,797-image digits dataset. The memory contains many related keys. A two-layer query
+network learns from the loss in Section 16. Test evaluation always uses the entire memory.
+Estimator
+Reads
+Loss
+Accuracy
+MSE ×103
+ms
+Dense, grouped
+32,768
+.345894
+87.38%
+0
+2,396
+Full lift + tail
+52.34
+.346165
+87.30%
+4.672
+—
+Fast lift + tail
+51.77
+.346158
+87.30%
+4.649
+99.5
+Plug-in, biased
+48.00
+.346457
+87.22%
+4.139
+68.5
+Random multilevel
+48.61
+.346781
+86.87%
+18.864
+61.7
+Rejection, 8 accepts
+50.15
+.346926
+87.06%
+18.270
+62.6
+Full lift, no tail
+48.00
+.346188
+87.30%
+4.691
+—
+Loss is half the squared error. MSE is mean squared Euclidean query-gradient error. Time is the
+median for 240 updates with test evaluations excluded in the grouped-dense rerun. Dashes
+mark methods measured only in the initial run.
+40
+120
+200
+240
+Training steps
+0.0
+0.5
+1.0
+1.5
+Loss gap to dense  × 1,000
+60
+70
+80
+90
+100
+Median time for 240 steps (ms)
+0
+5
+10
+15
+20
+Corrected
+Plug-in
+Multilevel
+Rejection
+Gradient MSE  × 1,000
+Dense
+Corrected
+Plug-in
+Multilevel
+Rejection
+Readout The median paired time ratio for grouped dense versus fast lift was 25.26×
+(range 23.14–28.14). The latter’s loss was worse in all seven pairs, by 0.000264 on average.
+Its gradient MSE was about 3.93× lower than rejection and 4.06× lower than multilevel
+at similar read counts. Both alternatives ran faster. Plug-in had lower MSE and ran faster
+too. Algebraic unbiasedness improves the interpretation of a training update. It need not
+improve every finite training run.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+21
+
+
+--- Page 22 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+20 /
+PROTOCOL AND CONTROLS
+What the timing comparison measures
+Data and optimization
+Use sklearn.datasets.load_digits with a stratified 80/20 split, seed 2026. Subtract the
+training mean and normalize each image. Memory seed 1284 draws a 64 × 32 Gaussian
+projection scaled by 1/
+√
+32, samples training indices and adds independent coordinate
+noise of standard deviation 0.12 before normalizing keys. Memory is shared by all methods.
+Query q = 2 unit(tanh(xU)V ) has hidden width 64. Plain SGD uses step size 2, batch size
+48, 240 steps, seven seeded initializations and paired training streams.
+Draw memory
+entries uniformly with replacement. Held-out labels never enter memory.
+Comparators and timing
+Plug-in differentiates the empirical normalized average on 48 observations. Rejection uses
+the known score envelope e2 and the ordered distinct-triple average of eight accepted
+keys.
+Random multilevel starts from a 24-draw plug-in gradient and sometimes adds
+an independently sampled double-versus-halves correction with geometric ratio 2−3/2 and
+mean total reads 48. Bounded scores here imply finite variance for that rule by the fourth
+moment of a bounded sample mean and the smooth ratio map.
+One CPU thread, double precision, Python/NumPy and compiled C++ were used on
+a virtualized AMD EPYC 9V74 host. Grouped dense sorts keys by class once outside
+training, uses matrix products, vectorized exponentiation and a compiled in-place class
+reduction. Warm-up, memory construction and evaluation are excluded for every method.
+A separate generic dense run took a median 3.590 seconds. The faster grouped baseline is
+used for reported speed ratios.
+Matched loss, checked every 40 updates
+Loss threshold
+Fast lift
+Plug-in
+Multilevel
+Rejection
+.3500
+7/7
+7/7
+7/7
+7/7
+.3480
+7/7
+7/7
+7/7
+7/7
+.3470
+7/7
+7/7
+4/7
+4/7
+.3465
+7/7
+3/7
+1/7
+2/7
+Dense reached all thresholds in every seed. At .3500 the median paired ratio was 26.65×
+for the fast lift and 36.66× for plug-in. Thresholds were examined after the runs. These
+are exploratory comparisons on one split. No GPU or language model was tested. A clean
+rerun reproduced all read counts, quality and gradient-error values exactly. Its median
+paired speed ratio was 26.15× for the fast lift against grouped dense.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+22
+
+
+--- Page 23 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+21 /
+HEAVY-TAIL CALCULATION
+Finite variance can still be unusable
+For m = EW > 0, approximate 1/m by
+Pn,a(m) = 1 −(1 −am)n
+m
+= a
+n−1
+X
+j=0
+(1 −am)j.
+Lift this polynomial on n draws. Use the schedule in Section 17 with a0 = 1/2, δ = 0.015
+and the full common-batch lift of P2n,b −Pn,a on 2n fresh draws. The difference is small
+eventually. For the scale change use ∂aPn,a = n(1 −am)n−1. The length change adds
+powers n through 2n −1. Their lifted L2 norms decay by the same product argument as
+in Section 17.
+A source with infinite third moment
+Take W = 0.6Y where P(Y > y) = y−5/2 for y ≥1. Then m = 1 and Var W = 0.8.
+Expanding Pn,a about one shows that the coefficient of order j is (−1)jP(Bin(n, a) > j) for
+0 < a < 1, by summing the binomial probabilities or dividing the numerator by 1+(m−1).
+Equation (2) now gives the following results without simulating extreme values.
+Base n
+Base bias
+Correction ER2
+Total variance
+Work × variance / 0.8
+8
+−3.91 10−3
+.05218
+.16659
+1.804
+16
+−1.53 10−5
+1.17 10−5
+.05649
+1.224
+32
+−2.33 10−10
+4.19 10−13
+.02641
+1.144
+48
+−3.55 10−15
+1.50 10−20
+.01727
+1.122
+Here R denotes the entire weighted correction. The table uses the first seven correction levels,
+subtracts the squared limiting correction mean and sums 25 cost terms. Values are numerical
+approximations. The exact infinite estimator has zero bias.
+An adverse law at the same mean
+Let W = 101 with probability 1/101 and zero otherwise. Now Var W = 100. The single toporder term in (2) for the same n = 48, a = 1/2 gives a variance of at least 2−9610047/48 >
+1063. The independent correction cannot remove it. In this regime the scale should be
+changed or Algorithm A used when a bounded smooth extension is available.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+23
+
+
+--- Page 24 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+22 /
+CHECKS AND NEXT TESTS
+What survives a change of scale
+Independent checks in the package
+• All binary batches of lengths 2, 4, 8 and 16 were enumerated at jump size eight. The
+largest discrepancy in the weighted expectation identity was 2.05 × 10−14 or less. The
+second-moment identity differed by less than 5.40 × 10−16.
+• A multivariate polynomial lift was compared to every permutation of six observations.
+Absolute error was below 2.5 × 10−16. A linear-map check through three randomized
+schedules showed floating-point amplification up to 1.08 × 10−13.
+• Symbolic expansion verified both binomial identities for n = 3, . . . , 52. Eighty small
+categorical batches checked the compiled coefficients against direct ordered triples and
+polynomial integration, including exact-node cases. Maximum error was 5.46 × 10−14
+to three significant digits.
+• Twenty-five directional finite differences checked the dense loss gradient. The largest
+absolute discrepancy was 1.24×10−10. At each trained dense network, 200 replicates on
+each of 48 held-out queries measured the gradient errors in Section 19. These replicate
+errors can miss rare tails.
+Which claims would matter most in a large model?
+Time to a fixed target Compare fused dense attention, sparsity, sampled gradients and the
+proposed rule on the same hardware and at matched downstream quality. Include memory
+movement, indexing, optimizer steps, all tail batches and synchronization. Record high
+quantiles of step time. A reduction in reads can disappear in a GPU kernel with irregular
+accesses.
+A deliberately difficult distribution Increase logit scale and include isolated keys with
+large score. Estimate the conditional second moments of the weights and audit the tail
+separately. If the measured cost–variance product becomes worse than a simpler unbiased
+baseline, switch estimators. Section 21 explains how a seemingly stable short run can be
+misleading.
+A full gradient Test keys, values and queries jointly across several learned layers. The
+current benchmark trains the query network only.
+Theorem B addresses conditional
+replication, which can be expensive in an actual network.
+Random estimates of loss
+gradients also need not make a nonlinear optimizer’s trajectory unbiased.
+The sharpest established advantage is the second-moment guarantee under repeated nonlinear averaging. Whether it yields a large training advantage on frontier
+models remains open.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+24
+
+
+--- Page 25 ---
+
+XYRAÉLIS
+/ Unbiased learning through nested expectations
+RESEARCH DRAFT
+1.0
+23 /
+SCOPE AND SOURCES
+Relationship to published methods
+Repeated conditional expectations Syed and Wang [1] already obtain the canonical
+Monte Carlo rate at fixed depth with recursive antithetic randomization. Their Theorem
+2.2 uses a joint 2D+1th leaf moment and bounded second derivatives.
+Their weakermoment Theorem 2.4 gives an output moment below two. Our Theorem B uses bounded
+links as an additional restriction and only a joint second moment at the leaves.
+The
+proposed distinction is the symmetry correction for data-dependent levels and its linear
+second-moment bound. Wang and Wang [2] also study nonlinear and nested expectations,
+including settings with dependent simulation. We require fresh conditional replication.
+Polynomial and multilevel estimators Randomized telescoping, antithetic halves, Taylor series and distinct-index products all have precedents [1–5]. Sections 10–15 combine
+robust pilots, an evaluation batch shared by two polynomials and a converse for adaptive
+work tails.
+Theorem G concerns real-valued outputs with finite second moments.
+A
+procedure required to output one bit faces additional constraints.
+Gradients Goda and Kitade [6] study unbiased gradients for conditional stochastic optimization.
+Pankov and Harik [7] study stochastic backpropagation through attention.
+Those results motivate comparing whole updates.
+Here the distinct-triple calculation
+targets the gradient of a specific nonlinear readout under sampled memory access.
+Selected sources
+[1] Y. Syed and G. Wang (2023). Optimal randomized multilevel Monte Carlo for repeatedly
+nested expectations. ICML, PMLR 202, 33343–33364.
+[2] T. Wang and G. Wang (2023).
+Unbiased multilevel Monte Carlo methods for intractable
+distributions. JMLR 24(249), 1–40.
+[3] J. Blanchet and P. W. Glynn (2015). Unbiased Monte Carlo for optimization and functions
+of expectations via multilevel randomization. WSC, 3656–3667.
+[4] N. Chopin, F. R. Crucinio and S. S. Singh (2025). Towards a turnkey approach for unbiased
+Monte Carlo estimation of smooth functions of expectations. Biometrika 112(3).
+[5] S. Moka, D. P. Kroese and S. Juneja. Unbiased estimation of the reciprocal mean for nonnegative random variables. arXiv 1907.01843.
+[6] T. Goda and W. Kitade. Constructing unbiased gradient estimators with finite variance for
+conditional stochastic optimization. arXiv 2206.01991.
+[7] S. Pankov and G. Harik. SUS backprop. arXiv 2505.15080. Data from scikit-learn’s digits
+collection.
+This comparison is selective. The mathematics is presented for checking. It does not certify
+publication priority or independent verification.
+12 DECEMBER 2026
+/
+THEORY AND COMPUTATION
+25

@@ -1,0 +1,46 @@
+name: Build the verified research release
+on:
+  push:
+    branches: [main]
+    paths: ['catalog/edition.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: eve-research-edition
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'MaciejNowickiHusbandofAHIEve/eve-research' && github.actor == github.repository_owner && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Read the public edition at this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          tag=$(python3 -c 'import json; print(json.load(open("catalog/edition.json"))["version"])')
+          [[ "$tag" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]]
+          if git ls-remote --exit-code origin "refs/tags/$tag"; then
+            echo "This edition already has a Git tag. Keeping the original release."
+            exit 1
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Confirm every research file and build the subject volumes
+        run: |
+          set -euo pipefail
+          python3 tools/volumes.py --out "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          sha256sum --check SHA256SUMS.txt
+          sha256sum --check "$GITHUB_WORKSPACE/catalog/volumes.sha256"
+      - name: Publish the verified outputs of this edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Eve Research Archive · ${TAG#v}" --notes-file RELEASE.md "$RUNNER_TEMP/assets/"*

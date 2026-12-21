@@ -1,0 +1,639 @@
+Text from globalmask.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21909357
+https://maciejnowicki-hyperintelligence-eve.com/paper/21909357-a-local-to-global-theorem-for-pseudo-boolean-optimization-negative/
+
+
+--- Page 1 ---
+
+GlobalMASK: A Negative-Interaction Local-to-Global
+Principle for Exact Binary Optimization
+Sharp global bounds, proof-carrying optimality, fixed-burst escape, and geometric exact
+descent
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+12 August 2026
+Abstract
+We give a local-to-global principle for exact binary optimization. Fix an arbitrary pseudoBoolean objective f : {0, 1}n →R and an incumbent x. For a flip set S, write ∆x(S) =
+f(xS) −f(x) and expand this set function in its unique local M ̈obius basis,
+∆x(S) =
+X
+∅̸=T ⊆S
+βx(T).
+Construct the negative-interaction hypergraph whose hyperedges are precisely the sets T of size
+at least two with βx(T) < 0. Let C1, . . . , Cp be its connected components. Our central inequality
+is
+∆x(S) ≥
+p
+X
+j=1
+∆x(S ∩Cj)
+for every S ⊆[n].
+It has several global consequences. Every improving move, at any Hamming radius, contains an
+improving projection inside a single negative component. Hence x is a global minimizer if and
+only if no subset of any negative component improves it. If cx is the largest negative-component
+size, then cx-local optimality already implies global optimality; more sharply, an (l−1)-local
+minimum whose negative components have size at most lis either global or admits an improving
+exactly l-flip burst.
+Solving each negative component also produces a rigorous global lower bound. If
+mj = min
+T ⊆Cj ∆x(T) ≤0,
+then
+f ∗≥f(x) +
+X
+j
+mj,
+0 ≤f(x) −f ∗≤−
+X
+j
+mj.
+This bound is information-theoretically sharp given the component-local functions and only the
+knowledge that cross-component M ̈obius interactions are nonnegative. It therefore yields proofcarrying optimality and certified suboptimality gaps for the output of any heuristic, quantum,
+AI, or exact solver.
+The same bound gives a globally convergent descent algorithm. Recompute the negative
+components, solve them exactly in parallel, and flip a component subset of minimum mj. If
+the current true gap is G, the most improving component reduces G by at least G/n. Thus the
+true gap contracts by a factor at most 1 −1/n per iteration. For integer-valued objectives with
+coefficient l1 bound W, exact global optimality is reached in O(n log(W + 1)) component-descent
+iterations. For QUBO, a candidate with negative components of maximum size c can be globally
+1
+
+
+--- Page 2 ---
+
+certified in O(m + nc2c) arithmetic operations by direct enumeration, despite an arbitrarily
+dense ordinary interaction graph.
+Along a descent trajectory with maximum encountered
+negative-component size c, the resulting exact global optimizer runs in
+O(n log(W + 1) [m + nc2c])
+up to bit-arithmetic factors.
+We prove an exponential separation from unsigned connectivity-based neighborhood decomposition: there are complete ordinary QUBO interaction graphs on n = pc variables for which the
+negative graph at the certificate point consists of p paths of size c. Unsigned connectivity retains
+all 2n −1 nonempty supports, whereas the negative-component certificate inspects only p(2c −1)
+component supports. We also show the boundary is genuine: global-optimality certification
+remains coNP-hard when the negative QUBO graph is connected and has diameter two. A
+companion exact checker exhaustively validates the identities on random QUBOs and boundeddegree local M ̈obius systems. All structural results are analytic and require no experimental
+assumption.
+1
+Introduction
+Binary optimization underlies a large range of exact and heuristic methods. Quadratic unconstrained
+binary optimization (QUBO) is especially prominent because weighted MaxCut, Max-2-SAT variants,
+scheduling and routing encodings, and many Ising Hamiltonians can be represented in quadratic
+binary form. Higher-order pseudo-Boolean objectives arise before quadratization and in gray-box
+optimization.
+A recurring difficulty is certification. A heuristic may produce an excellent incumbent without
+a proof of global optimality; a local optimizer may be trapped behind a Hamming barrier; and
+a dense penalty formulation may make the ordinary variable-interaction graph nearly useless for
+decomposition. Classical pseudo-Boolean preprocessing, roof duality, persistency, and decomposition
+provide powerful reductions, while gray-box local search exploits connectivity in the ordinary
+co-occurrence graph. Those approaches motivate a different question:
+At a specific incumbent, which interactions can actually help a coordinated improving
+move, and what can their sign alone prove globally?
+The answer is stronger than a local-search rule. In local flip coordinates, negative M ̈obius
+interactions are the only cross-variable terms that can make a joint move cheaper than the sum
+of its component pieces. If we connect variables only through those negative terms, then every
+interaction crossing the resulting components is nonnegative. This elementary observation yields a
+global decomposition inequality even when the objective itself does not decompose and may contain
+arbitrarily dense positive couplings between components.
+The paper develops the consequences: a necessary and sufficient global-optimality certificate,
+an exact global lower bound and suboptimality gap, a fixed-length nonlocal escape theorem, a
+geometrically convergent exact descent scheme, an exponential separation from unsigned connectivity,
+and a hardness boundary. The proofs are self-contained.
+Scope and novelty status.
+Theorems in this manuscript are mathematical statements independent of priority. A targeted literature review located classical pseudo-Boolean decomposition,
+roof-duality/persistency, signed-hypergraph tractability, and unsigned connected-move local search,
+but did not locate this exact incumbent-dependent negative-component global inequality or its
+gap-contraction consequence. Worldwide novelty and priority require independent specialist review
+and are not assumed by any proof below.
+2
+
+
+--- Page 3 ---
+
+2
+Local M ̈obius coordinates
+Let [n] = {1, . . . , n} and let f : {0, 1}n →R be arbitrary. For x ∈{0, 1}n and S ⊆[n], denote by
+xS the point obtained by flipping exactly the coordinates in S. Define the local move set function
+gx(S) = ∆x(S) = f(xS) −f(x),
+gx(∅) = 0.
+(1)
+Every set function with zero value at the empty set has a unique M ̈obius expansion
+∆x(S) =
+X
+∅̸=T⊆S
+βx(T),
+(2)
+where
+βx(T) =
+X
+U⊆T
+(−1)|T|−|U|∆x(U).
+(3)
+These are local interactions around the incumbent. Their signs may differ from the signs of a
+polynomial written in the original coordinates because flipping variables is a state-dependent change
+of basis.
+Definition 1 (Negative-interaction hypergraph). For fixed x, let H−
+x have vertex set [n] and one
+hyperedge T for every |T| ≥2 with βx(T) < 0. Its connected components are the connected
+components of its 2-section; isolated vertices are singleton components. Denote them by C1, . . . , Cp.
+The construction intentionally ignores positive and zero higher-order interactions. They may be
+arbitrarily dense.
+3
+The global negative-component inequality
+Theorem 2 (Global negative-component inequality). For every incumbent x, every S ⊆[n], and
+the negative-interaction components C1, . . . , Cp at x,
+∆x(S) ≥
+p
+X
+j=1
+∆x(S ∩Cj).
+(4)
+Proof. Expand ∆x(S) using (2).
+Partition its M ̈obius terms into those contained in a single
+component and those meeting at least two components. The first group is exactly
+p
+X
+j=1
+X
+∅̸=T⊆S∩Cj
+βx(T) =
+p
+X
+j=1
+∆x(S ∩Cj).
+Any term T meeting two components cannot have βx(T) < 0: if it did, T itself would be a negative
+hyperedge connecting those components. Therefore every cross-component term has coefficient at
+least zero. Adding them proves (4).
+The theorem is an inequality, not an ordinary additive decomposition. Positive cross-component
+terms are retained in the full objective and may make its ordinary interaction hypergraph connected
+or complete.
+Corollary 3 (Every improvement has a component witness). If ∆x(S) < 0, then for at least one
+component Cj,
+∆x(S ∩Cj) < 0.
+(5)
+3
+
+
+--- Page 4 ---
+
+Proof. Otherwise all terms on the right of (4) would be nonnegative, forcing ∆x(S) ≥0.
+Theorem 4 (Local-to-global optimality criterion). For each component define
+mj = min
+T⊆Cj ∆x(T).
+(6)
+Then the following are equivalent:
+(i) x is a global minimizer of f;
+(ii) mj = 0 for every j;
+(iii) no subset of a single negative component improves x.
+Proof. Because the empty set is allowed, mj ≤0. If some mj < 0, its minimizer is an improving
+move, so x is not global. Conversely, if x is not global, take S such that xS has smaller objective.
+Corollary 3 gives a component projection with negative move value, hence some mj < 0.
+3.1
+Fixed-length bursts become a theorem
+Let
+cx = max
+j
+|Cj|.
+(7)
+Corollary 5 (Local optimality at component scale is global). If ∆x(S) ≥0 for every |S| ≤cx, then
+x is globally optimal.
+Proof. Every subset of every negative component has size at most cx, so Theorem 4 applies.
+Corollary 6 (Exact fixed-burst escape). Fix l≥1. Suppose x is certified locally optimal for all
+moves of size at most l−1, and every negative component has size at most l. Then exactly one of
+the following holds:
+(i) x is globally optimal;
+(ii) there exists an improving move of exactly lflips, contained in one negative component.
+Proof. If x is not global, Theorem 4 gives an improving subset T of one component. Its size is at
+most l. Local optimality through l−1 forces |T| = l.
+Thus a certified local minimum need not be escaped by speculative uphill trajectories: when the
+helpful component scale is known, an atomic burst of that scale is mathematically sufficient or the
+point is already global.
+4
+A sharp global lower bound and proof-carrying gap
+The component minima provide more than a yes/no certificate.
+Theorem 7 (Component lower bound). Let f∗= minz f(z) and let mj be defined by (6). Then
+f∗≥f(x) +
+p
+X
+j=1
+mj.
+(8)
+4
+
+
+--- Page 5 ---
+
+Consequently
+0 ≤f(x) −f∗≤Γ(x) := −
+p
+X
+j=1
+mj.
+(9)
+Proof. For arbitrary S, Theorem 2 and the definition of mj give
+f(xS) −f(x) = ∆x(S) ≥
+X
+j
+∆x(S ∩Cj) ≥
+X
+j
+mj.
+Minimize the left side over all S to obtain (8). Rearrangement gives (9).
+The number Γ(x) is a rigorous additive certificate of suboptimality. It is zero exactly at a global
+optimum.
+Theorem 8 (Sharpness of the component bound). Fix arbitrary component-local set functions
+hj : 2Cj →R with hj(∅) = 0. Suppose the only information available about interactions meeting two
+or more components is that all of their local M ̈obius coefficients are nonnegative. Then
+X
+j
+min
+T⊆Cj hj(T)
+(10)
+is the largest universally valid lower bound on the total move value that can be inferred from that
+information alone.
+Proof. Theorem 7 proves validity. To prove optimality, consider the admissible completion in
+which every cross-component M ̈obius coefficient is exactly zero. The resulting move function is
+additive across components, and choosing an independent minimizer of every hj attains exactly (10).
+Therefore no larger bound is valid for all completions consistent with the stated information.
+This makes (8) a sharp decomposition bound, not merely a heuristic estimate.
+5
+QUBO specialization
+Consider
+f(z) = c +
+X
+i
+hizi +
+X
+i<j
+qijzizj.
+(11)
+For an incumbent x, define
+ai = ∆x({i}),
+(12)
+bij = ∆x({i, j}) −∆x({i}) −∆x({j}).
+(13)
+Direct substitution gives
+bij = qij(1 −2xi)(1 −2xj),
+(14)
+and for every S,
+∆x(S) =
+X
+i∈S
+ai +
+X
+{i,j}⊆S
+bij.
+(15)
+Thus the negative-interaction hypergraph is simply the graph
+G−
+x = ([n], {ij : bij < 0}).
+(16)
+5
+
+
+--- Page 6 ---
+
+For a component C,
+mC = min
+T⊆C
+ 
+ X
+i∈T
+ai +
+X
+{i,j}⊆T
+bij
+ 
+ .
+(17)
+No positive edge crossing components needs to be removed from the original QUBO; it simply
+strengthens the global inequality.
+Corollary 9 (Direct QUBO certification complexity). Let m be the number of stored nonzero QUBO
+coefficients, and suppose every component of G−
+x has at most c vertices. Exhaustive component
+minimization certifies global optimality or returns a rigorous gap bound in
+O(m + nc2c)
+(18)
+arithmetic operations, using incremental evaluation within each component.
+Proof. Computing all ai, bij and the negative components costs O(m + n). A component of size s
+has 2s subsets. Each can be evaluated in O(s) amortized time by Gray-code updates, giving O(s2s).
+Summing over components and using s ≤c gives
+X
+C
+|C|2|C| ≤2c X
+C
+|C| = n2c.
+The displayed bound allows an additional factor c for a simple non-amortized incremental implementation.
+6
+GlobalMASK descent and geometric gap contraction
+The global lower bound immediately produces a convergent exact algorithm.
+Algorithm 1 GlobalMASK exact component descent
+Require: objective f, initial point x
+1: repeat
+2:
+compute the local negative-interaction components C1, . . . , Cp
+3:
+solve every component subproblem mj = minT⊆Cj ∆x(T)
+4:
+if mj = 0 for all j then
+5:
+return x together with the component certificates
+6:
+end if
+7:
+choose j∗∈arg minj mj and a minimizer T ∗⊆Cj∗
+8:
+x ←xT ∗
+9: until termination
+Theorem 10 (No nonglobal terminal state). Every strict GlobalMASK descent step decreases
+f. Any terminal state of the algorithm is globally optimal. Over the finite Boolean cube, every run
+terminates.
+Proof. Whenever some mj < 0, its minimizer is a strict improving move. If all mj = 0, global
+optimality follows from Theorem 4. Strict descent forbids revisiting a state, so finiteness of {0, 1}n
+gives termination.
+The next theorem is substantially stronger than finiteness.
+6
+
+
+--- Page 7 ---
+
+Theorem 11 (Geometric true-gap contraction). At a nonglobal state x, let
+G(x) = f(x) −f∗> 0,
+Γ(x) = −
+X
+j
+mj.
+Let r be the number of components with mj < 0, and let GlobalMASK choose a component of
+minimum mj. If the objective decrease is δ > 0, then
+δ ≥Γ(x)
+r
+≥G(x)
+r
+≥G(x)
+n
+.
+(19)
+Consequently the new state x′ satisfies
+G(x′) ≤
+ 
+1 −1
+n
+ 
+G(x).
+(20)
+Proof. The r negative numbers mj sum to −Γ(x). Therefore the most negative one has magnitude
+at least Γ(x)/r. Theorem 7 gives Γ(x) ≥G(x), and r ≤n. The chosen move decreases f by exactly
+δ = −mj∗, proving (19). Since f∗is unchanged,
+G(x′) = G(x) −δ ≤(1 −1/n)G(x).
+Corollary 12 (Polynomial number of exact descent iterations). Suppose f is integer-valued. If
+G0 = f(x0) −f∗, then GlobalMASK reaches a global optimum after at most
+n
+ 
+ln
+ max{1, G0}
+ 
++ n
+(21)
+iterations. If f is represented as an integer pseudo-Boolean polynomial with nonconstant coefficient
+l1 norm
+W =
+X
+∅̸=T
+|cT |,
+(22)
+then G0 ≤W, so O(n log(W + 1)) iterations suffice. The logarithm is polynomial in the binary
+encoding length of the coefficients.
+Proof. Iterating (20) gives
+Gt ≤G0(1 −1/n)t ≤G0e−t/n.
+Once the upper bound is below 1, integrality forces the nonnegative integer gap to be zero. Also
+the range of a 0–1 polynomial is at most the sum of absolute values of its nonconstant coefficients,
+giving G0 ≤W.
+Corollary 13 (Adaptive exact QUBO runtime). Run GlobalMASK on an integer QUBO from
+x0, and let c be the maximum size of a negative component encountered along this run. With exact
+exhaustive component solves, the total arithmetic work is
+O(n log(W + 1) [m + nc2c]) ,
+(23)
+up to polynomial bit-arithmetic factors.
+Remark 14. The parameter in Corollary 13 is adaptive: it measures the helpful component size
+actually encountered, not the degree or connectivity of the ordinary QUBO graph. In the worst
+case c = n, as must be possible for an NP-hard problem. The theorem is therefore a structural
+exact algorithm, not a claim that arbitrary QUBO has become polynomial-time solvable.
+7
+
+
+--- Page 8 ---
+
+7
+Barrier-free paths to the optimal level
+The local-to-global inequality also proves an existential path statement.
+Theorem 15 (Monotone component path toward any chosen optimum). Fix a global minimizer y.
+Let x be nonglobal and let
+D = {i : xi̸ = yi}.
+Then some current negative component C satisfies
+∆x(D ∩C) < 0.
+(24)
+Thus there is a strict improving component move that flips only coordinates on which x and y differ.
+Repeating this statement reaches the global-optimal objective level in at most |D| ≤n such existential
+moves.
+Proof. Because y = xD and x is nonglobal,
+∆x(D) = f(y) −f(x) < 0.
+Corollary 3 gives a component C with ∆x(D ∩C) < 0. Flipping D ∩C strictly decreases the
+objective and strictly removes at least one coordinate from the Hamming difference to y. Repeat
+until a global objective value is reached. At most |D| coordinates can be removed.
+This theorem does not say a greedy algorithm knows the chosen optimum y; Theorem 11 provides
+the constructive convergence guarantee instead. It says that the energy landscape has no unavoidable
+uphill barrier when the neighborhood is allowed to adapt to negative components.
+8
+Exponential separation from unsigned connectivity
+Classical connected-move decomposition uses the ordinary variable co-occurrence graph.
+The
+following family shows that positive interactions can make that graph maximally dense while
+contributing nothing to the negative-component certificate.
+Proposition 16 (Complete ordinary graph, small negative components). Let n = pc and partition
+the variables into blocks B1, . . . , Bp of size c. At incumbent x = 0, define a quadratic move function
+by singleton coefficients ai = 2, pair coefficient bij = −1 when i, j are consecutive on a fixed path
+inside the same block, and bij = +1 for every other pair. Then:
+(i) the ordinary interaction graph is the complete graph Kn;
+(ii) the negative graph consists of p disjoint paths of size c;
+(iii) every nonempty move has positive cost, so x is globally optimal;
+(iv) an unsigned connectivity filter regards every one of the 2n −1 nonempty supports as connected;
+(v) the negative-component certificate needs only the p(2c −1) nonempty component supports under
+direct enumeration.
+8
+
+
+--- Page 9 ---
+
+Proof. Every pair has nonzero coefficient, proving (i). Exactly the within-block path edges are
+negative, proving (ii). Inside a component, any nonempty T of size t induces at most t −1 negative
+path edges, hence its component move value is at least
+2t −(t −1) = t + 1 > 0.
+Theorem 4 gives global optimality, proving (iii). Completeness gives (iv), and (ii) gives (v).
+For fixed c, the negative certificate is linear in n up to the factor 2c, whereas support enumeration
+based only on ordinary connectivity remains exponential in n.
+Numerical scale.
+At n = 1000, c = 10, p = 100, direct negative-component enumeration uses at
+most
+100(210 −1) = 102,300
+nonempty component supports. Ordinary connectivity alone retains
+21000 −1 > 10300
+nonempty supports. These are exact combinatorial counts, not measured runtimes.
+9
+Hardness boundary: connected negative graph can still encode
+arbitrary QUBO
+The exponential dependence on negative-component size is not an artifact of the proof.
+Theorem 17 (Hardness with a connected diameter-two negative graph). The problem of deciding
+whether a specified QUBO incumbent is globally optimal remains coNP-hard even when its negativeinteraction graph is connected and has diameter at most two.
+Proof. Start with an arbitrary QUBO g(y) on n variables and candidate y = 0. Subtract its constant
+so that g(0) = 0. Let
+B =
+X
+|nonconstant coefficients of g|.
+Introduce one binary variable z and define
+F(y, z) = g(y) + (B + n + 1)z −z
+n
+X
+i=1
+yi.
+(25)
+At candidate (0, 0), every zyi pair has coefficient −1, so the negative graph contains a spanning star
+centered at z and is therefore connected with diameter at most two.
+If z = 1, then g(y) ≥−B and P
+i yi ≤n, hence
+F(y, 1) ≥−B + (B + n + 1) −n = 1 > 0 = F(0, 0).
+If z = 0, then F(y, 0) = g(y).
+Therefore (0, 0) is globally optimal for F if and only if 0 is
+globally optimal for g. Global-optimality certification for arbitrary QUBO is coNP-hard because its
+complement asks whether a better binary assignment exists, an NP-hard QUBO decision problem.
+The reduction is polynomial.
+Recent fine-grained reductions between MaxSAT, Max-2-SAT and QUBO establish tight
+ETH/SETH structural lower bounds for QUBO. Theorem 17 is compatible with those results:
+when the negative component has size n, GlobalMASK may have to solve a full NP-hard
+subproblem. The gain comes precisely from incumbent-dependent fragmentation.
+9
+
+
+--- Page 10 ---
+
+10
+Higher-order and factorized objectives
+Nothing in Theorem 2 is quadratic. For a degree-r pseudo-Boolean polynomial, the local M ̈obius
+expansion has no terms larger than r, so the negative hypergraph can be built from local interactions
+of bounded arity.
+Corollary 18 (Bounded-degree pseudo-Boolean certification). For a degree-r pseudo-Boolean
+objective, all Theorems 2–15 hold with the negative-interaction hypergraph defined from local M ̈obius
+coefficients of arity 2 through r. If every negative component at a candidate has at most c variables,
+direct exhaustive component certification is fixed-parameter in c and polynomial in the stored local
+factor representation for fixed r.
+Proof. The proofs used only the M ̈obius expansion and the sign of cross-component terms. Bounded
+degree ensures the local coefficients can be generated from a bounded-arity factor representation
+without enumerating all 2n move values.
+For black-box functions with no compact factorization, computing all local M ̈obius coefficients
+can itself require exponentially many evaluations. The theorem remains true, but the algorithmic
+claim is intended for QUBO and compact bounded-degree/factorized pseudo-Boolean objectives.
+11
+Proof-carrying optimization interface
+The global bound naturally separates finding a candidate from certifying it. Any external solver may
+supply x: branch-and-bound, simulated annealing, quantum annealing, QAOA, integer programming,
+machine learning, or a domain-specific heuristic. A certificate consists of:
+(1) the incumbent x;
+(2) its local negative components Cj;
+(3) for every component, a certified minimum mj of (6), together with a component witness or
+exact subsolver proof;
+(4) the derived global lower bound L = f(x) + P
+j mj.
+A verifier independently checks the local coefficients, component partition, subproblem certificates,
+and the arithmetic L ≤f∗≤f(x). When L = f(x), global optimality is proved. Otherwise f(x)−L
+is a rigorous additive optimality gap.
+The method is solver-agnostic. It does not require trusting the process that produced x; only
+the compact certificate must be checked.
+12
+Independent finite verification
+The companion script verify.py uses exact integer arithmetic. It does not prove the theorems—the
+analytic arguments above do that—but independently stress-tests the implementation-level identities.
+It:
+• exhaustively checks Theorem 2 on 1,350 random local M ̈obius systems of degree two through
+four, including 45,223 explicitly encountered improving sets;
+10
+
+
+--- Page 11 ---
+
+• checks 420 random QUBOs by comparing direct polynomial evaluation with the local
+M ̈obius/QUBO decomposition on every state;
+• exhaustively checks a 20-variable instance of Proposition 16, comparing 1,048,575 unsigned
+connected supports with 124 component supports;
+• checks the star reduction of Theorem 17 on 490 random QUBOs;
+• independently checks the global gap bound and the 1/n contraction inequality on 560 random
+nonglobal QUBO states with exhaustively computed global optima.
+The expected final line is ALL CHECKS PASS.
+13
+Relation to prior work
+Pseudo-Boolean optimization has a long theory of reductions, local optimality, submodularity, roof
+duality, persistency, and decomposition. Classical decomposition procedures split a residual QUBO
+into pairwise independent pieces when the residual representation contains no connecting arcs
+between the pieces. In contrast, Theorem 2 does not require the objective to be separable: positive
+cross-component interactions may remain dense and the ordinary graph may be complete.
+Gray-box local-search work exploits bounded-degree pseudo-Boolean structure and proves that
+score contributions decompose across disconnected pieces of the ordinary co-occurrence graph,
+enabling efficient exploration of connected moves in bounded Hamming balls. The present principle
+is sign-sensitive and global: negative local interactions define an incumbent-dependent hypergraph,
+and the absence of a negative component witness certifies the entire Boolean cube.
+Recent work studies global pseudo-Boolean tractability through static hypergraph structure,
+including signed hypergraphs and structural width parameters, and recent parameterized-local-search
+work develops hardness/FPT frameworks for local optima. GlobalMASK is complementary: it is
+an incumbent-dependent decomposition bound and post-hoc certificate. Its usefulness is controlled
+by the helpful component structure at the candidate or along the descent trajectory, not by static
+sparsity of the full interaction graph.
+14
+Limitations and exact claim boundary
+The results do not imply P = NP and do not make every QUBO easy. A negative component can
+contain all n variables, and Theorem 17 shows that this regime retains full hardness. Likewise,
+higher-order black-box objectives may not expose their local M ̈obius terms efficiently.
+The proven advance is different: when an incumbent fragments the helpful interactions, the
+fragments give exact global information despite dense nonhelpful coupling. They provide a sharp
+lower bound, an exact certificate, guaranteed nonlocal escape if the candidate is nonglobal, and a
+globally convergent component-descent architecture with geometric gap contraction.
+No theorem in this paper asserts worldwide priority, empirical dominance over every solver, or
+future scientific impact. Those are questions for independent literature review and benchmarking.
+The mathematical implications stated above are unconditional except where standard complexity
+hardness is invoked.
+11
+
+
+--- Page 12 ---
+
+15
+Conclusion
+A single sign-sensitive inequality converts local interaction structure into global information. For
+every binary objective, negative local M ̈obius interactions partition the variables into components
+such that a globally improving move must already improve inside one component. This yields:
+• a necessary and sufficient global-optimality certificate;
+• a sharp global lower bound and additive optimality-gap certificate;
+• a theorem guaranteeing exact fixed-length escape from certified local minima at the component
+scale;
+• an exact globally convergent component-descent method whose true gap contracts geometrically;
+• direct QUBO certification exponential only in the largest helpful component at the candidate;
+• extension to compact bounded-degree pseudo-Boolean objectives;
+• an exponential separation from unsigned connectivity-based support enumeration;
+• and a matching qualitative hardness boundary when the helpful graph is connected.
+The resulting viewpoint is not “search farther from a local minimum.” It is “identify the interactions
+capable of paying for a coordinated move, solve those islands exactly, and turn their minima into a
+global proof.”
+References
+[1] E. Boros and P. L. Hammer, “Pseudo-Boolean Optimization,” Discrete Applied Mathematics
+123 (2002), 155–225.
+[2] E. Boros, P. L. Hammer, and G. Tavares, “Local search heuristics for Quadratic Unconstrained
+Binary Optimization (QUBO),” Journal of Heuristics 13 (2007), 99–132.
+[3] F. Chicano, L. D. Whitley, and A. M. Sutton, “Efficient Identification of Improving Moves in a
+Ball for Pseudo-Boolean Problems,” Proceedings of GECCO (2014).
+[4] F. Chicano et al., “Generalizing and Unifying Gray-box Combinatorial Optimization Operators,”
+preprint, 2024.
+[5] A. Del Pia and A. Khajavirad, “Beyond hypergraph acyclicity: limits of tractability for
+pseudo-Boolean optimization,” preprint, revised 2025.
+[6] E. Boros, P. L. Hammer, and G. Tavares, “Preprocessing of Unconstrained Quadratic Binary
+Optimization,” Rutcor Research Report, 2006.
+[7] M. Bannach et al., “Strong Structural Bounds for MaxSAT: The Fine Details of Using Neuro
+morphic and Quantum Hardware Accelerators,” preprint, 2024.
+[8] R. Ganian, D. Hoang, C. Komusiewicz, and J. Morawietz, “A Parameterized-Complexity
+Framework for Finding Local Optima,” ITCS 2026.
+12

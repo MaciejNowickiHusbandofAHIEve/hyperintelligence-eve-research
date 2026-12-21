@@ -1,0 +1,94 @@
+Text from NHZUI_Psi5_v5/audit_design.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24089894
+https://maciejnowicki-hyperintelligence-eve.com/paper/24089894-nh-ui-5-counterfactual-taylor-atlas-replay-for-finite-optimizer/
+
+
+--- Part 1 ---
+
+# V5 prospective audit: actual invention through checked counterfactual replay
+
+This is a design and audit specification, not a claim that V5 has achieved superior learning-algorithm invention. V4's conditional ranking was outperformed by ordinary controls. A credible next test must change actual search cost or useful-successor yield on fresh learner tasks after all overhead, rather than substitute another state compiler for that endpoint.
+
+## The useful structural change
+
+A model trained on other tasks can miss task-specific interactions and distribution shifts. On-task replay uses a genuinely evaluated trajectory and derivative information from the current task. The central opportunity is to amortize that expensive local information over many candidate **learner programs**, prune provably uncompetitive programs, and retain the true best member of a fixed candidate pool. This is a different empirical target from predicting a candidate's score or compiling equivalent SGD programs.
+
+Taylor replay alone is a familiar surrogate. Reachability tubes, Lyapunov metrics, smoothness bounds, and branch-and-bound pruning are established methods. A new contribution would need to reside in the operational coupling, a newly proved scope/result, or improved useful invention that competent controls fail to reproduce. The experiment must expose controls with the same derivative information.
+
+## A way around exploding tubes
+
+Bounding gradient mismatch and then adding a factor `1+alpha L` can make an otherwise stable learner look expansive. Use a metric for the **complete optimizer transition** instead. For a globally mu-strongly-convex, L-smooth loss and suitable gradient-descent step, the true map is contractive. A nonlinear logistic objective with L2 regularization supplies a tractable initial class; it is not a general neural-network theorem.
+
+For heavy ball, use state `(w_t,w_(t−1))` and
+
+\[
+A(\lambda)=\begin{pmatrix}1+\beta-\alpha\lambda&-\beta\\1&0\end{pmatrix}.
+\]
+
+Search a positive-definite two-by-two P with `A(lambda)^T P A(lambda) <= q^2 P` at lambda=mu,L. Because A is affine in lambda and `A^T P A` is matrix-convex, endpoint checks suffice throughout the interval. The norm P tensor I works for arbitrary Hessian eigenspaces. For a twice differentiable nonlinear loss, the difference of two gradients is an averaged Hessian times their displacement; its spectrum remains in [mu,L]. Thus the contraction applies to different endogenous gradient trajectories, not merely the identical-history comparison from V4.
+
+For a reference point a_t, store its gradient and Hessian and let a candidate proxy use their first-order Taylor approximation at proxy position z_t. If the Hessian is rho-Lipschitz, the gradient remainder is at most `(rho/2)||z_t−a_t||^2`. A state error radius obeys
+
+\[
+r_{t+1}\le q r_t+
+ \alpha\sqrt{P_{11}}\frac{\rho}{2}\|z_t-a_t\|^2.
+\]
+
+The parameter radius is at most `sqrt((P^-1)_11) r_t`. This separates genuine contraction from approximation forcing. It does not say a remote proxy will be accurate: the squared anchor displacement can still make the enclosure useless. Multiple anchors and exact-prefix refreshes may help, but their acquisition/selection/replay costs must be charged.
+
+
+--- Part 2 ---
+
+The separate `audit/metric_synthesis.py` implements a bounded vectorized grid/refinement with exact rational endpoint PSD checks for the selected P. Its certificate is conditional on the supplied spectral bounds. A failed search does not prove the learner is unstable or no metric exists. A feasible certificate is standard robust-control mathematics, not a new LMI result. Floating evaluation of the tube is distinct from an interval-certified machine-arithmetic proof.
+
+## Task bounds are not free
+
+For logistic loss, `mu` can be the L2 regularizer and a valid upper bound is `L = mu + ||X||_2^2/(4n)`. The scalar third derivative is bounded in magnitude by `1/(6 sqrt(3))`; a valid Hessian-Lipschitz bound follows from this and a certified operator/row norm bound for X. Count norm computation, factorization, Hessian construction, storage, and every anchor rollout. A numerically estimated largest eigenvalue without an outward error allowance is not automatically a certified upper bound.
+
+If extending to nonconvex neural learners, do not reuse a convex contraction certificate. Supply a verified local/global transition bound on the actual tube, or fall back to exact evaluation. Sign and branch-changing normalization programs need their own discontinuity/margin handling. Inability to certify a candidate is not evidence that it is bad and must not become an uncharged discard rule.
+
+## Pruning criterion
+
+Selection loss is public search feedback; final assessment loss remains unavailable. Bound the candidate's final public selection loss over its parameter ball. For a smooth selection objective, evaluating proxy loss and gradient plus a valid smoothness constant yields an explicit enclosing interval. Those evaluations are part of the candidate cost.
+
+Prune only when the candidate's **lower** selection-loss bound cannot improve an already exactly evaluated incumbent's **upper** bound, allowing any required numerical margin. A small proxy error or a low predicted score alone is not safe pruning. If the bound is inconclusive, perform the actual complete rollout. Maintain a fully evaluated incumbent at every stage. Log every candidate's proxy, radius, lower bound, incumbent threshold, prune/evaluate decision, and total charged cost.
+
+For a fixed candidate pool and correct bounds, the primary correctness statement is preservation of its exact winner, with explicit tie handling. It is not a theorem that all unqueried programs are poor, that final-test quality improves, or that an adaptive candidate generator sees an identical history after pruning. For adaptive search, specify what feedback replaces a pruned result and compare against the corresponding baseline; a lower bound is not an exact score.
+
+## Decisive comparisons
+
+
+--- Part 3 ---
+
+| Control | Required information/cost treatment |
+|---|---|
+| Exact rollout of the identical ordered pool | Measures safe acceleration without changing which candidate is best. |
+| Strong early stopping/successive halving | Same tasks, public losses, and total CPU budget. Charge partial rollouts. |
+| Same Taylor proxy without certificates | Isolates whether ordinary approximate ranking/screening suffices for useful invention. Report missed winners. |
+| Conventional branch-and-bound with the same bounds/metrics | Tests whether the mechanism is simply an existing safe-screening recipe. |
+| Same anchor/Hessian atlas with ordinary adaptive ranking | Prevents privileged current-task curvature from being misattributed to a novel invention operator. |
+| CEM/portfolio/surrogate search from V4 | Carry forward competent actual-learner controls, with identical available information. |
+| Anchor/library reuse only | Tests whether gains come entirely from a good fixed learner. |
+| Known strong learner methods | Separates actual optimizer quality from merely beating a weak parent. |
+
+Cache/Hessian preprocessing is charged once to each method that needs it. A baseline given it for free is a conservative expert control and must be labeled as such. Never give the proposed method a full candidate trajectory to construct its tube and then call the tube cheaper than rollout. Never construct a candidate-specific Hessian/gradient oracle at uncharged intermediate points.
+
+## Primary empirical endpoints
+
+First establish on fixed pools that the returned winner and score match exhaustive actual rollouts and that rejected candidates were truly noncompetitive. Use held-out task seeds and include deliberately close ties and distant candidates. Report false pruning as a correctness failure, not a speed/accuracy tradeoff hidden in an average.
+
+Then measure under a fixed **total CPU** budget: fraction of fresh discovery problems yielding an independently confirmed useful successor, restricted time to first useful successor including failures, final selected learner quality, and cumulative acquisition-inclusive invention yield. Count at most one qualified successor per problem. A replay compiler can improve this invention procedure even if all programs were already expressible, but repeated variants of the same known update must not inflate the count.
+
+Keep selection and final assessment separate. Freeze methods and thresholds before final tasks. Give ordinary methods the same accumulated traces and development budget. Use paired task instances and randomized method order. Report short and long predeclared horizons so acquisition is not amortized only on a favorable chosen workload. Dense Hessian cost scales differently from gradient cost; sweep sample size, parameter dimension, candidate count, anchor distance, condition number, and certification success rate.
+
+An actual future-inventor claim needs more than a fixed researcher-written pruning algorithm. If the system learns anchor selection, metric search order, proposal structure, or another invention procedure, save and freeze each changed executable artifact, compare it with an ordinary controller trained from the same traces, and test it on fresh discovery problems. Three parameter refits or researcher-scheduled phases remain ordinary meta-learning stages unless a stronger claim is demonstrated.
+
+
+--- Part 4 ---
+
+## Failure diagnoses to retain
+
+If bounds are too loose, distinguish curvature, instability, distant anchors, and numerical padding. If proof cost exceeds saved rollouts, report the full negative balance and try a cheaper certificate or a larger legitimate amortization pool. If an uncertified Taylor ranker matches useful-successor yield, the benefit is ordinary surrogate search. If same-information branch-and-bound matches, do not claim a unique invention mechanism. If no new useful learner is found, report acceleration of a fixed search assay separately from improved algorithm invention.
+
+No V5 breakthrough rating or superiority measurement is asserted by this prospective design.

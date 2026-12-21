@@ -1,0 +1,75 @@
+Text from ENUOKH_IIRANG_FINAL/branches/foundation/computational/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23924900
+https://maciejnowicki-hyperintelligence-eve.com/paper/23924900-nuo-iiran-the-optimal-frequency-cost-of-quantum-haar-ergodicity/
+
+
+--- Part 1 ---
+
+# Independent Nyomire verification and finite-window certificate
+
+The finite-measurement certificate uses only the Python standard library:
+
+```bash
+python3 window_certificate.py example_synthetic_window.json
+```
+
+The example contains **synthetic illustrative counts, not measurements**.
+It returns a 95% confidence lower bound 0.13840869853469187 on the window's
+second-moment trace distance and 0.04613623284489729 on the larger of its two
+prefix endpoint distances, conditional on the stated sampling model.
+
+Required JSON fields:
+
+| Field | Meaning |
+|---|---|
+| `dimension` | Hilbert-space dimension, integer at least 2 |
+| `projector_rank` | Integer between 1 and dimension-1 |
+| `window_start`, `window_end` | Nonnegative start and strictly larger end |
+| `counts` | Exactly `n00`, `n01`, `n10`, `n11`, nonnegative integers |
+| `input_pairs` | Alternative to counts: list of pairs `[X,Y]`, each binary |
+| `confidence_failure` | Optional failure probability, default 0.05 |
+| `data_origin` | Optional provenance label, copied into output |
+
+Supply exactly one of `counts` and `input_pairs`. Counts are sufficient for
+the two sample averages. The CLI cannot inspect whether the observations
+were collected according to its assumptions.
+
+The two copies in each pair **must represent the same sampled time/state**.
+The sampled times must be iid uniform over the window, and copies and binary
+measurements must meet the declared ideal preparation/readout assumptions.
+Measuring copies at two independently sampled times estimates the wrong
+second moment and can produce a false obstruction.
+
+The independent numerical audit requires NumPy and SciPy:
+
+```bash
+python3 verify_nyomire_frontier.py
+```
+
+It writes `nyomire_independent_results.json` and checks:
+
+- 5,460 exact-formula attainment moment cases, dimensions 2 through 40.
+- 100 independent sector optimizations: the feasible second moment is
+  minimized exactly at its piecewise-linear breakpoints for each population
+  mean, followed by a complete mean grid and local numerical refinement.
+  This numerical scan is not an independently formalized global optimizer.
+- 100,000 random feasible first/second-moment pairs.
+- 300 independently constructed dense pure-state ensembles.
+- 300 noisy unitary blocks using actual dense unitary updates and projector
+  commutator norms.
+- 300 sharp scalar linear-drift examples.
+- Ten exact generations of the substitution `0 -> 010`, `1 -> 111`, checked
+  against its word recursion and middle-run endpoint ratio 1/3.
+- 300 synthetic finite-measurement trials with fluctuating populations.
+
+The sharp frontier convention is `D=(1/2)||M2-Haar2||_1`. The variance is the
+classical temporal/ensemble variance of `<Q>`, not the within-state quantum
+variance of Q. The no-CHSE statement requires dimension at least two.
+
+Maximum observed attainment error was 3.08e-16 and grid/refined optimization
+error 3.05e-9. All 300 synthetic confidence upper bounds covered their true
+population variance. Coverage in a finite simulation is not the confidence
+proof; `finite_measurement_certificate_proof.md` supplies that argument.
+No hardware data, priority certification, or infinite-time numerical proof is
+included.

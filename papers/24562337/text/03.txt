@@ -1,0 +1,147 @@
+Text from Xhelyaerune_RSI_Research_Release/checker/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24562337
+https://maciejnowicki-hyperintelligence-eve.com/paper/24562337-xhelyaerune-2-0-constructive-and-resource-aware-recursive-self-improvement/
+
+
+--- Part 1 ---
+
+# Exact certificate checker for an auditable RSI contract
+
+This reference implementation replaces an attempted GPU proof of semantic
+improvement with a small independent arithmetic checker. An accelerated proposer
+may generate code, predictions and candidate certificates. It has no authority to
+declare its own candidate accepted.
+
+## What is checked
+
+The checker uses Python's exact `Fraction` arithmetic throughout. It checks:
+
+1. A nonnegative inverse-probability audit e-process crossing its allocated
+   threshold. Paired externally scored utility differences lie in `[-1,1]`.
+2. A deterministic disagreement contract on supplied rational witness vectors:
+   `V_candidate <= q*V_current + (1-q)*radius_squared`, where
+   `V = sum_i ||x_i - mean(x)||^2`.
+3. An exact covariance-floor contract: `Sigma_candidate - floor*I` is positive
+   semidefinite. Exact Schur elimination handles positive and zero pivots and
+   rejects negative pivots, without numerical tolerances or diagonal clipping.
+
+The direct utility test is essential. Increasing `U - lambda*V` alone does not
+imply an increase in `U`: a sufficiently large reduction in disagreement can
+conceal a decrease in utility.
+
+These deterministic invariants describe the submitted finite witness vectors and
+covariance matrix. They are not claims that these quantities cover every possible
+failure mode, or that a covariance floor preserves semantic knowledge.
+
+## Statistical contract
+
+At audit event `t`, let the evaluator supply a prediction `m_t` in `[-1,1]`, and
+let the trusted audit controller set `p_t >= p_min > 0`. The audit indicator
+`A_t` is conditionally Bernoulli with probability `p_t`, independent of the
+unrevealed true paired outcome `D_t` conditional on the allowed pre-audit
+information. The externally measured `D_t` also lies in `[-1,1]`. Set
+
+```
+Z_t = m_t + A_t * (D_t - m_t) / p_t
+M   = 2 / p_min - 1
+E_0 = 1
+E_t = E_(t-1) * (1 + lambda_t * (Z_t - tau))
+0 <= lambda_t <= 1 / (M + tau)
+```
+
+Conditional unbiasedness gives `E[Z_t | past] = E[D_t | past]`. Consequently,
+under the null `E[D_t | past] <= tau`, the e-process is a nonnegative
+supermartingale. Ville's inequality bounds the probability of ever crossing
+`1/delta_j` by `delta_j`. No Gaussian approximation, fixed stopping time,
+Monte Carlo expectation estimate, or unproved floating-point enclosure is used.
+
+The null can refer to a fixed candidate's population utility gain when candidate
+and incumbent bytes are frozen and fresh tasks are sampled from the fixed
+evaluation distribution. Predictions and audit probabilities may adapt to past
+data, or to a current task context before the audit decision, provided conditional
+unbiasedness is maintained. For an unconditional population-gain claim,
+`lambda_t` must be selected before the current task context: a context-dependent
+bet can otherwise target a different weighted estimand. Under an appropriate
+conditional null, context-dependent predictable bets can be used instead.
+
+For attempt index `j=0,1,...`, use the exact rational allocation
+
+```
+delta_j = delta_total / ((j+1)*(j+2)).
+```
+
+
+--- Part 2 ---
+
+The sum over all attempts is `delta_total`. Each new candidate tested, including
+each rejected attempt and each adaptive retry, needs a fresh index. A controller
+must durably reserve indices before collecting audit data. The offline checker
+requires the controller's expected attempt and contract identifiers but does not
+itself implement an authenticated durable ledger.
+
+The evaluator may change its predictions throughout an attempt, because its
+errors are corrected by randomized external auditing. The evaluated candidate,
+incumbent, utility contract, and target task distribution remain fixed during
+that attempt. Changing any of those starts a new attempt.
+
+## External assumptions that this program cannot certify
+
+The code checks arithmetic, bounds and declared identifiers. It does not prove
+that samples are fresh, audits were genuinely randomized with the declared
+probability, predictions and bets were committed before outcomes, task scores
+are truthful, code hashes match executed programs, or the controller cannot be
+rewritten. These requirements need an isolated trusted audit service and an
+authenticated monotone attempt ledger. A perfectly forged transcript can pass
+an arithmetic checker; no claim to the contrary is made.
+
+The program is a tested reference implementation. It has not been formally
+verified in Lean/Coq, benchmarked on an RTX 5090, or integrated into an actual
+recursive code-rewriting agent. It does not resolve Goedelian self-certification
+or guarantee unbounded improvement or proposal liveness.
+
+## Run
+
+```
+python3 -m unittest -v test_certificate.py
+python3 rsi_certificate.py example_certificate.json \
+  --expected-attempt 0 --expected-contract external-audit-contract-v1
+python3 verify_cpp.py
+```
+
+The last command compiles `eprocess_exact.cpp` as C++20 using the system GMP
+arbitrary-precision rational library, then compares 40 deterministic transcripts
+against Python's independently implemented rational e-process. It creates a
+platform-local executable in `build/`, a simple text example, and
+`validation_results.json`. The C++ core verifies the utility e-process; the
+Python checker additionally checks deterministic witness and covariance
+invariants. Both implementations are CPU reference checkers.
+
+For a manual C++ build and run:
+
+```
+g++ -std=c++20 -O2 -Wall -Wextra -Werror eprocess_exact.cpp -lgmpxx -lgmp -o eprocess_exact
+./eprocess_exact < example_transcript.txt
+```
+
+The text header is `delta_total attempt p_min utility_margin number_of_events`.
+Each event row is `prediction audit_probability bet audited difference`, where
+`audited` is `0` or `1`, and an unaudited difference is the literal `-`.
+
+All submitted numbers must be integers or rational strings such as `"1/10"`.
+JSON floating-point numbers are rejected, so the input's intended arithmetic is
+unambiguous. The supplied example is synthetic and illustrates the protocol;
+it is not empirical evidence of improvement in an AI system.
+
+## Test coverage
+
+
+--- Part 3 ---
+
+The tests include exact finite-world enumeration under a null with an
+optimistic evaluator, a utility-loss example that increases composite potential,
+rejection of disagreement and PSD violations despite favorable utility evidence,
+zero and negative covariance pivots, invalid sampling probabilities and bets,
+attempt/contract mismatches, and exact risk-budget telescoping.
+The 14 Python tests include rejection of an unaudited event whose declared
+audit probability is one; the C++ verification script checks that rejection too.

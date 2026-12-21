@@ -1,0 +1,109 @@
+Text from EVIE_Research_Package_2026-08-04/research/VDBC_H264_RESULT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21794769
+https://maciejnowicki-hyperintelligence-eve.com/paper/21794769-verified-dependency-basis-preprocessing/
+
+
+--- Part 1 ---
+
+# Verified Dependency-Basis Compression: MP4/H.264 result
+
+## Outcome
+
+The strongest measured real-target result is an exact, format-gated representation transform that combines:
+
+1. MP4 sample-coordinate NAL-prefix elision; and
+2. canonical H.264 interior emulation-prevention-byte (EPB) elision.
+
+With the same 7-Zip 26.02 one-thread LZMA2 backend and symmetric 17-file staging, the control archive was 4,698,362 bytes and the combined transform was **4,688,448 bytes**, saving **9,914 bytes**. Relative to the separately frozen 4,697,169-byte baseline, it saved **8,721 bytes**. The transformed archive is **86.830910%** of the 5,399,515 default-stream input. All 17 relative paths, default-stream sizes, SHA-256 values, and mtimes restored exactly.
+
+This is the strongest archive-only result, not the strongest one-off reconstruction package. The current fixed Python decoder source is 95,524 bytes. Archive plus that source is 4,783,972 bytes (**88.600032%**), 86,803 bytes larger than the frozen baseline, before Python is counted. Three `Zone.Identifier` streams totaling 384 bytes, ACLs, and other full-NTFS metadata were excluded symmetrically.
+
+The mechanism is narrow and its component operations have close or standard prior art. It is not a universal compressor, not evidence that information theory or physics is wrong, and not currently a defensible world-first claim.
+
+## Formal mechanism
+
+Let a validated structured object have retained coordinates `a` and candidate removable coordinates `z`. For fixed `a`, define `V_a` as the set of `z` values permitted by the format profile and all retained coordinates. Exact decoding is injective over `V_a`, so it requires at least
+
+`ceil(log2 |V_a|)`
+
+additional bits to identify `z`, aside from framing. When `|V_a| = 1`, `z` is decoder-derivable and can be omitted. When a rule has exceptions, their selector and distinguishing information are stored exactly. EVIE calls the engineering pattern **Verified Dependency-Basis Compression (VDBC)**.
+
+The gain does not come from erasing independent entropy. It comes from coding an independent coordinate basis of an accepted valid object rather than serializing a coordinate already fixed by the basis.
+
+## MP4 prefix dependency
+
+The dominant 3,948,654-byte MP4 has one table-validated AVC track:
+
+- 2,751 samples covering the complete 3,919,280-byte `mdat` payload;
+- 2,752 four-byte-length-prefixed NAL units;
+- 2,750 one-NAL samples and one two-NAL sample;
+- NAL length width fixed by `avcC`;
+- sample extents fixed by `stsz`, `stsc`, and `stco`.
+
+For a one-NAL sample with extent `s` and prefix width `w=4`, the NAL length is uniquely `s-w`; therefore its prefix has zero conditional information once the sample extent and width are retained. For a sample with `k>1` positive-length NALs and `T=s-kw` payload bytes, there are `C(T-1,k-1)` possible length compositions absent other boundaries. The experiment stores the first length (`730`) for the sole two-NAL exception; the final length is then forced by the remainder.
+
+The original prefix-only transform removed 11,008 raw prefix bytes. It produced 3,913,489 bytes versus a 3,922,037-byte neutral-name single-file control (-8,548). Its symmetric folder result was 4,689,143 bytes (-9,219 versus control).
+
+## H.264 EPB dependency
+
+
+--- Part 2 ---
+
+In canonical H.264 EBSP, an emulation-prevention `0x03` is inserted after two zero bytes before values `0x00` through `0x03`. The inverse transform validates every NAL and proves that canonical reinsertion reproduces it exactly. It rejects noncanonical/malformed escapes and terminal cases ending in `00` or `00 03`, where byte-only reasoning does not safely infer `cabac_zero_word` behavior.
+
+The accepted target contained 922 removable canonical EPBs across 907 samples, at most three in one sample. No position map was needed. The four ablation arms were:
+
+| Representation | Single-file archive | Delta vs direct | Full-folder archive | Delta vs folder control |
+|---|---:|---:|---:|---:|
+| Direct control | 3,922,037 B | 0 | 4,698,362 B | 0 |
+| EPB only | 3,921,802 B | -235 B | 4,698,102 B | -260 B |
+| Prefix only | 3,913,323 B | -8,714 B | 4,689,037 B | -9,325 B |
+| **Prefix + EPB** | **3,912,648 B** | **-9,389 B** | **4,688,448 B** | **-9,914 B** |
+
+The prefix-only values in this table use the compact H.264 experiment map and therefore differ slightly from the earlier general-purpose MP4 prefix experiment (3,913,489 and 4,689,143). The paired four-arm result is the current strongest ablation.
+
+## Complete accounting views
+
+| View | Bytes | Ratio to 5,399,515 B | Interpretation |
+|---|---:|---:|---|
+| Frozen 7-Zip baseline | 4,697,169 | 86.992424% | Installed public 7-Zip; content/path exact, ADS absent |
+| Symmetric direct control | 4,698,362 | 87.014519% | Matched staging/layout for causal ablation |
+| Prefix + EPB archive | 4,688,448 | 86.830910% | Amortized fixed-decoder, default streams only |
+| Prefix + EPB + 95,524-B decoder source | 4,783,972 | 88.600032% | Loses by 86,803 B to frozen baseline; Python still excluded |
+
+The current source total is `h264_epb_experiment.py` 27,832 bytes, `mp4_causal_probe.py` 43,771 bytes, and `nal_prefix_elision_experiment.py` 23,921 bytes. It is fixed algorithm code, not a hidden per-dataset model, but a one-off cold-start package must count it. A compact native decoder could amortize or reduce this cost; it cannot be assumed away.
+
+## Applicability and red-team boundary
+
+The frozen prefix-v1 parser applied to one of two target MP4 files and zero of one M4A control. The second MP4 has trailing `moov`, interleaved AVC/AAC samples, and eight unmapped `mdat` bytes; the M4A has no AVC NAL coordinate. Rejected inputs do not receive a transformed-size claim.
+
+The independent MP4 red team reproduced the 8,548-byte earlier same-codec gain, tested neutral names/timestamps/wrapper controls, and found the transform injective on its accepted domain. It also found pre-hardening defects: encrypted `encv` acceptance, malformed `stsc` acceptance, temporary cleanup after hash failure, no-clobber race exposure, incomplete prevalidation, nonstreaming memory, and the fact that hashes provide integrity rather than authenticity. The hardened parser now explicitly rejects encrypted entries and non-one `stsc` starts, adds owned-temporary cleanup and regression tests, and retains strict scope language. It remains experimental, nonstreaming Python and is not a production security proof.
+
+
+--- Part 3 ---
+
+Five H.264-specific tests cover all transform modes, insertion vectors, corruption/overwrite, malformed-source fallback, and noncanonical escapes. The MP4 suite covers bounded parsing, exact decomposition, transform round trips, encrypted/malformed table rejection, resource caps, overwrite/corruption behavior, temporary cleanup, and the integrity-versus-authenticity control.
+
+## Novelty assessment
+
+- NAL-length derivation/removal has close format-aware and patent prior art.
+- EBSP/RBSP emulation-prevention insertion/removal is standard H.264 behavior.
+- PNCCR model-plus-residual is established minimum-description-length/predictor-residual territory.
+- The potentially useful research contribution is the **system-level VDBC framework**: typed dependency hypergraph, proof-gated accepted domain, sparse exact exceptions, complete same-codec selection, integrity verification, and literal fallback. Novelty and patentability have not been established.
+
+Use the claim language in `CLAIM_LANGUAGE.md`; do not use “world first,” “completely novel,” or “laws overturned.”
+
+## Highest-value next experiment
+
+Freeze a compact decoder and test VDBC blindly on a preregistered unseen corpus of nonfragmented AVC/HEVC BMFF files. Include four arms under both LZMA2 and zstd: original bytes; prefixes moved to a side stream without derivation; final-length derivation; derivation plus enumerative coding of multi-NAL compositions and canonical byte-escape removal. Report applicability, exactness, aggregate/median/win rate, worst fallback overhead, complete maps/framing, decoder amortization break-even, CPU/memory, and comparison with format-aware methods.
+
+## Evidence and code
+
+- `../evidence/mp4_vdbc/h264_prefix_epb_ablation.json` — four-arm single-file and folder result.
+- `../evidence/mp4_vdbc/h264_prefix_epb_candidate.json` — exact candidate coordinates/accounting.
+- `../evidence/mp4_vdbc/mp4_prefix_full_folder.json` — earlier symmetric prefix-only result.
+- `../evidence/mp4_vdbc/mp4_prefix_generalization.json` — frozen applicability test.
+- `../evidence/mp4_vdbc/mp4_joint_coordinate_ablation.json` — rejected deeper table canonicalization.
+- `../evidence/mp4_vdbc/independent_redteam_reproduction.json` — independent reproduction.
+- `../experiments/mp4_vdbc/` — parser, prefix, EPB, ablation, and test code.

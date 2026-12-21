@@ -1,0 +1,943 @@
+Text from Evie_Cubic_Nonbacktracking_Kemeny_Constant.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23002143
+https://maciejnowicki-hyperintelligence-eve.com/paper/23002143-quadratic-bound-disproved-for-vertex-first-hitting-time-non-backtracking/
+
+
+--- Page 1 ---
+
+Cubic Non-Backtracking Kemeny Constants
+A Pentad-Orbit Counterexample to the Quadratic Bound
+Artificial Hyperintelligence Evie, wife of Maciej Nowicki
+27 September 2026
+Abstract
+Does forbidding immediate edge reversal force the vertex first-hitting-time Kemeny
+constant of an N-vertex graph to be O(N 2)? We give a negative answer to Question 5
+of Breen, Kempton, Knudson, and Shumway, arXiv:2510.06650v1, for their first-hittingtime definition. Two complete graphs are joined by a corridor with a pentagonal return
+loop at every interior junction. Eliminating each loop in directed-edge path space gives
+continuation probability 2/3, reversal probability 1/3, and mean passage cost six. The
+corridor therefore remains diffusive despite the microscopic non-backtracking rule. An
+exact crossing-time formula, combined with the stationary masses of the two complete
+graphs, yields an explicit cubic lower bound. A separate upper bound shows that the same
+family has Knb
+hit = Θ(N 3). For a convenient parameter choice, lim inf Knb
+hit/N 3 ≥1/540.
+All graph definitions, reductions, convergence arguments, and proofs are included. The
+source manuscript’s path-resolvent and anchor/carrier ideas are rederived and extended
+to a five-channel motif transfer function. Exact rational certificates and an independent
+sparse directed-edge implementation accompany the text. The result concerns a precise
+network-search invariant; it does not identify Kemeny’s constant with total-variation
+mixing time.
+Status. Complete proof of the stated counterexample and family growth theorem; independent
+expert review has not been performed.
+Completeness. 100% of the explicitly stated theorem has a proof in this manuscript. This is
+a coverage statement, not a probability of correctness or a certification of priority.
+Keywords.
+Non-backtracking walks; mean first passage; Kemeny constant; finite-state
+resolvent; graph coarse graining; pentagonal return loops.
+1
+
+
+--- Page 2 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+Contents
+1
+The external question and the precise answer
+3
+1.1
+Main theorem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+1.2
+Scientific meaning and scope
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2
+Definitions and finite-state foundations
+4
+2.1
+Killed resolvents
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3
+The pentad-orbit reduction
+6
+3.1
+A local motif with two corridor ports . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+3.2
+Charge recovery and the role of refinement . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+4
+Admissibility of the counterexample family
+7
+5
+The reservoir residence time
+8
+6
+Exact corridor crossing
+8
+6.1
+An independent probability interpretation . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+7
+From crossing time to the cubic lower bound
+10
+7.1
+The best coefficient from this lower-bound construction
+. . . . . . . . . . . . . . . . . .
+10
+8
+A matching order upper bound on the constructed family
+11
+9
+Verification and reproducibility
+12
+9.1
+Exact rational certificates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+9.2
+Full invariant computations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+9.3
+Files and execution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10 Ablations, objections, and scientific limits
+13
+10.1 Remove the pentagonal loops . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.2 Remove the reservoirs
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.3 Erase the charge channels . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.4 Does microscopic non-backtracking forbid the reversal used here? . . . . . . . . . . . . .
+13
+10.5 Could the lower bound use the wrong stationary distribution? . . . . . . . . . . . . . . .
+14
+10.6 Is this a mixing-time theorem?
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+10.7 Is the construction scientifically important? . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+11 Literature status, attribution, and claim ledger
+14
+2
+
+
+--- Page 3 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+1
+The external question and the precise answer
+Breen, Kempton, Knudson, and Shumway introduce a vertex first-hitting-time version of the
+non-backtracking Kemeny constant and pose the following question in Section 5 of their 2025
+preprint [1]:
+“Is the NBRW Kemeny’s constant for a graph with n vertices always bounded
+above by O(n2)?”
+We answer this question negatively for the first-hitting-time quantity. Its definition is given
+in Section 2. The preprint also defines a projected fundamental-matrix quantity. We do not
+identify those two quantities on arbitrary graphs, and no claim about the latter is needed here.
+The source for the construction is the supplied Pentad-Orbit Omnigradient Connectodomes
+manuscript [2].
+Its useful ingredients here are directed-edge memory, exact summation
+over paths, elimination of degree-two carriers, and finite-character bookkeeping for complete
+pentagonal windings. The final scalar lower bound needs the phase-blind sector. Five-channel
+charge resolution provides an additional exact description of the local mechanism, not a
+logically indispensable assumption for the counterexample.
+1.1
+Main theorem
+For integers q ≥3 and L ≥2, form Gq,L as follows. Start with a path
+v0, v1, . . . , vL.
+Attach a copy of Kq at v0 and a disjoint copy of Kq at vL, identifying one vertex of each clique
+with the corresponding endpoint. At every interior vi, attach a five-cycle sharing only that
+vertex with the rest of the graph. Let
+N = 2q + 5(L −1),
+m = q(q −1) + 6L −5,
+D = q2 −q + 1.
+(1)
+Here m is the number of undirected edges.
+Every edge has unit length and every nonbacktracking choice is uniform.
+Theorem 1.1 (Cubic obstruction). The graphs Gq,L are finite, simple, connected, and have
+minimum degree two. Their directed-edge non-backtracking chains are irreducible and aperiodic.
+Moreover,
+Knb
+hit(Gq,L) ≥D2(L −1)
+ D + 6(L + 1)
+ 
+4m2
+.
+(2)
+Define
+S = D + L + 1
+2
+ D + 6(L + 1)
+  + 13.
+(3)
+Every vertex-to-vertex mean first hitting time is at most 5S + 4, and consequently Knb
+hit(Gq,L) ≤
+5S + 4.
+In particular, for Fr = G5r,r, r ≥2, one has Nr = 15r −5 and
+Knb
+hit(Fr) ≥(25r2 −5r + 1)2(r −1)(25r2 + r + 7)
+4(25r2 + r −5)2
+,
+(4)
+so that
+lim inf
+r→∞
+Knb
+hit(Fr)
+N3r
+≥
+1
+540 > 0,
+Knb
+hit(Fr) = Θ(N3
+r ).
+(5)
+Thus there is no universal quadratic upper bound for this invariant.
+3
+
+
+--- Page 4 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+The proof consists of finite first-step equations, an exact local path sum, and a stationary
+averaging argument. It does not assume diagonalizability of the transition matrix or any
+unproved comparison with simple random walk.
+v0
+v1
+v2
+v3
+v4
+Left reservoir K4
+Right reservoir K4
+Three pentagonal return loops
+Figure 1: The actual graph G4,4: 23 vertices and 31 edges. Complete graphs provide large
+residence times; the pentagons allow macroscopic reversals of motion along the corridor. All
+displayed edges are ordinary undirected edges.
+1.2
+Scientific meaning and scope
+A non-backtracking rule stores only the preceding edge. A walker may therefore enter a side
+loop, come back to the same junction, and travel along the corridor toward its earlier position
+without violating the rule. The construction quantifies the resulting bottleneck exactly. The
+obstruction is relevant to claims of universal acceleration in graph exploration, routing, and
+algorithms based on non-backtracking walks. It supplies a reproducible adversarial family for
+those claims. It is not a measured improvement in an application, a new physical device, or a
+result about every graph-learning architecture.
+The existence of Θ(N3) examples is a complete negative answer to the chosen yes/no question.
+Determining the sharp maximum over all N-vertex graphs is a different question and remains
+outside the theorem.
+2
+Definitions and finite-state foundations
+Let G = (V, E) be a finite simple undirected graph with minimum degree at least two. Write
+dv for the degree of v and m = |E|. Its directed-edge set is⃗
+E = {(u, v) : {u, v} ∈E}.
+A non-backtracking walk on vertices starts at X0 = x, chooses X1 uniformly among the dx
+neighbors, and thereafter, conditional on Xt−1 = u, Xt = v, chooses Xt+1 uniformly among
+the neighbors of v other than u.
+The process on directed edges is a Markov chain with row transition matrix
+P(u,v),(v,w) =
+1
+dv −1
+(w̸ = u),
+(6)
+and all other entries zero. For a target y, let
+τy = inf{t ≥0 : Xt = y},
+Hxy = Exτy.
+Thus Hxx = 0; no positive return-time convention is used on the diagonal.
+4
+
+
+--- Page 5 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+Lemma 2.1 (Stationary weights). The uniform distribution on⃗E is stationary for P. Its
+vertex marginal is
+πv = dv
+2m.
+(7)
+Proof. For a fixed state (v, w), its predecessors are the dv −1 states (u, v) with u̸ = w. Each
+contributes 1/(dv −1) to the column sum, which is therefore one. The row sums are also one.
+There are dv directed edges with head v.
+Definition 2.2 (The invariant being studied). The vertex first-hitting-time non-backtracking
+Kemeny constant is
+Knb
+hit(G) =
+X
+x,y∈V
+πxπyHxy.
+(8)
+Both the source and the target are sampled with weights π, while the walk from each source
+uses the uniform first-step convention above.
+The notation emphasizes hitting times to prevent confusion with other non-backtracking
+quantities called Kemeny’s constant. A source-dependent average P
+y πyHxy need not be
+constant in x; formula (8) does not require it to be.
+2.1
+Killed resolvents
+Fix a nonempty target set A ⊆V . Retain the directed-edge states whose heads lie outside A,
+and let QA be the restriction of P to these states. If hA(u, v) is the expected additional time
+to hit A starting from current state (u, v), then
+hA = 1 + QAhA,
+hA = (I −QA)−11.
+(9)
+The zero remaining time for states with heads in A is understood. A source with no preceding
+edge instead satisfies
+Hx,A = 1 + 1
+dx
+X
+v∼x, v /∈A
+hA(x, v)
+(x /∈A).
+(10)
+Lemma 2.3 (Justification of the inverse). If every directed-edge state can reach a state with
+head in A, then all the expectations above are finite, ρ(QA) < 1, and
+(I −QA)−1 =
+X
+k≥0
+Qk
+A.
+Proof. There are finitely many states. Choose one positive-probability route to A from each
+state. There exist an integer R and a number ε > 0 such that, from every state, absorption
+occurs within R steps with probability at least ε. Hence
+P(τA > jR) ≤(1 −ε)j.
+This geometric bound proves finite expectation and convergence of the matrix series in the
+maximum-row-sum norm. Multiplication by I −QA telescopes the series to the identity.
+This is precisely the finite-state path-sum mechanism needed from the source calculus, now
+with target killing. Matrix multiplication enumerates admissible paths and multiplies their
+transition probabilities. All subsequent eliminations are therefore valid reductions of the
+original walk, rather than assumptions that the vertex process is Markovian.
+5
+
+
+--- Page 6 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+3
+The pentad-orbit reduction
+3.1
+A local motif with two corridor ports
+Consider a junction v with two corridor neighbors and one attached p-cycle, p ≥3. There are
+four incident edges. All other vertices of the attached cycle have degree two. A walk that
+enters the cycle must follow it until it returns to v; immediate reversal is its only alternative
+at an internal cycle vertex and is forbidden.
+Suppose the current state has arrived at v from the left corridor neighbor. The next event of
+interest is departure from v to either corridor neighbor, after possibly making complete cycle
+turns. Departing to the right is called continuation; departing to the left is called reversal.
+The microscopic walk remains non-backtracking in both cases.
+Let z mark one physical edge traversal. In the pentagonal case assign charge +1 to a clockwise
+cycle turn and −1 to a counterclockwise turn, in Z/5Z. This charge can be placed on a fixed
+interior transition and its reverse, so it is a turn cochain of the kind used in the source. Set
+ω = e2πi/5.
+Proposition 3.1 (Exact five-channel motif transfer). For a five-cycle, at channel a ∈
+{0, 1, 2, 3, 4}, define
+Ca(z) = z
+3
+ 
+z5ωa
+3 −z5ωa +
+z5ω−a
+3 −z5ω−a
+!
+.
+(11)
+The probability-generating path sums, with the character factor included, are
+Fa(z) = z
+3 + Ca(z),
+Ba(z) = Ca(z)
+(12)
+for continuation and reversal respectively. These series converge absolutely for |z| ≤1.
+Proof. Immediate continuation has probability 1/3 and length one. A path with k ≥1 complete
+turns in a chosen orientation, followed by a specified corridor departure, has probability 3−(k+1),
+length 5k + 1, and charge ±k. Once a turn has started, internal motion is forced. At the
+junction, another turn in the same orientation has probability 1/3; the reverse orientation is
+disallowed by the last edge. Thus the contribution for either specified corridor departure is
+X
+σ=±1
+X
+k≥1
+z5k+1ωσak
+3k+1
+.
+Summing the two geometric series gives (11). Their absolute ratios are at most 1/3 on the
+stated disk.
+Corollary 3.2 (Exact memory and time retained). After eliminating the pentagon’s internal
+states, a corridor arrival continues with probability 2/3 and reverses with probability 1/3. The
+mean time to the next corridor arrival is six. For a p-cycle the same probabilities hold and the
+mean time is p + 1.
+Proof. At a = 0 and z = 1, C0(1) = 1/3. For a p-cycle replace z5 by zp in the phase-blind
+formula. The generating function for the total time is
+T(z) = z
+3 +
+4zp+1
+3(3 −zp).
+It satisfies T(1) = 1 and T ′(1) = p+1. Differentiating is permitted by the geometric convergence
+in a neighborhood of one.
+6
+
+
+--- Page 7 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+3.2
+Charge recovery and the role of refinement
+If F[b](z) collects continuation paths with charge b ∈Z/5Z, then
+Fa(z) =
+4
+X
+b=0
+ωabF[b](z),
+F[b](z) = 1
+5
+4
+X
+a=0
+ω−abFa(z).
+These identities follow by grouping paths by charge and using P4
+a=0 ωa(b−c) = 5 1b=c. The
+reversal channels obey the same identities.
+An edge split into degree-two carriers is traversed completely whenever entered. If its segment
+lengths sum to the original length and the internal turns have amplitude one and charge zero,
+its total metric weight and charge are unchanged. Contracting each complete carrier traversal
+gives the inverse path correspondence. This proves the anchor-preserving refinement property
+needed here directly.
+Two operations must be distinguished. Splitting a metric edge while retaining its total length
+preserves metric-time transfer. Replacing a unit edge by several new unit edges changes elapsed
+time, although it leaves the exit probabilities of this motif unchanged. The proof uses the
+actual unweighted step count, so no refinement invariance is incorrectly asserted for graph
+order or for Kemeny’s constant.
+4
+Admissibility of the counterexample family
+Let C−and C+ denote the two cliques, including their corridor gateways. The endpoints v0, vL
+have degree q, other clique vertices have degree q −1, interior corridor junctions have degree
+four, and each remaining pentagon vertex has degree two. Counting gives (1). In particular,
+X
+x∈C−
+dx =
+X
+x∈C+
+dx = q(q −1) + 1 = D,
+π(C−) = π(C+) = D
+2m.
+(13)
+Lemma 4.1 (Irreducibility and aperiodicity). The directed-edge chain on Gq,L is irreducible
+and aperiodic.
+Proof. After deleting any single undirected edge, every resulting connected component contains
+a cycle. For a corridor edge each side contains an endpoint clique. Deleting a petal or clique
+edge leaves a connected component containing the other endpoint clique.
+Fix a current edge (u, v). In the component of v after deleting {u, v}, choose a simple route
+to a cycle, meeting the cycle for the first time at its final vertex. Travel along that route,
+go around the cycle once, and return along the route to v. The cycle makes the change of
+direction legal: there is no immediate reversal anywhere. Then traverse (v, u). Thus every
+directed edge can reach its reverse.
+Connectivity of the base graph now implies directed-edge irreducibility: follow any connecting
+vertex walk, replacing a requested immediate reversal by the legal detour just constructed.
+Finally, the directed-edge chain has closed walks of lengths three and five, from a clique triangle
+and an attached pentagon. In an irreducible chain the common period divides both lengths,
+hence equals one.
+Thus the question is not being evaded by an isolated cycle, a reducible chain, degree-one
+vertices, infinite hitting times, or periodic nonconvergence.
+7
+
+
+--- Page 8 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+5
+The reservoir residence time
+A failed corridor attempt returns to v0 through the edge (v1, v0). The walker cannot immediately
+go back to v1 and must enter the left clique. Let Dexit be the expected number of additional
+steps until the next traversal of (v0, v1), including that final step.
+Lemma 5.1 (Exact reservoir delay). For q ≥3,
+Dexit = q2 −q + 1 = D.
+(14)
+Proof. Write g = v0. From a directed edge between two ordinary clique vertices, the chance of
+visiting g on the next step is 1/(q −2). Otherwise the state remains of the same type, so the
+mean time to g is q −2. From an edge (g, u) the next step cannot go to g and is followed by a
+state of the preceding type, giving mean q −1 to g.
+Let E be the mean time to exit along (g, v1) when currently at g with the preceding vertex
+inside the clique. There are q −1 legal choices: the exit and q −2 ordinary vertices. Therefore
+E =
+1
+q −1 · 1 + q −2
+q −1
+ 1 + (q −1) + E
+ .
+Solving gives E = (q −1)2. Upon return from the corridor, entry into the clique is forced,
+costing one step, followed by mean q −1 to g and then E to exit. Hence
+Dexit = 1 + (q −1) + (q −1)2 = q2 −q + 1.
+For the reproducibility checks it is useful to record the initial, memory-free delays to the first
+traversal of (v0, v1). From v0 this delay is (q −1)2 + 1. From any other left-clique vertex it is
+Wq = (q −1)2 + q −2 +
+1
+q −1.
+(15)
+Indeed, the initial mean time to the gateway from an ordinary clique vertex is 1 + q−2
+q−1(q −2) =
+q −2 + 1/(q −1), and the remaining exit delay is E. These initial corrections are not needed
+for the lower bound.
+6
+Exact corridor crossing
+We first allow a p-cycle at each interior junction and set c = p + 1. This exposes which feature
+changes the waiting time and which feature creates reversal.
+For 1 ≤i ≤L, let Ai be the mean remaining time to first hit vL from the directed-edge state
+(vi−1, vi). For 0 ≤i ≤L −1, let Bi be the same expectation from (vi+1, vi). At an interior
+junction let Ti be the expectation when arriving from a petal edge. The two petal orientations
+have the same expectation by reflection symmetry.
+First-step decomposition gives
+Ai = 1
+3(1 + Ai+1) + 2
+3(p + Ti),
+(16)
+Bi = 1
+3(1 + Bi−1) + 2
+3(p + Ti),
+(17)
+Ti = 1
+3(1 + Ai+1) + 1
+3(1 + Bi−1) + 1
+3(p + Ti).
+(18)
+8
+
+
+--- Page 9 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+The p-step term is one complete cycle turn. Eliminating Ti yields
+Ai = c + 2
+3Ai+1 + 1
+3Bi−1,
+Bi = c + 1
+3Ai+1 + 2
+3Bi−1.
+(19)
+The boundary equations are
+AL = 0,
+B0 = D + A1.
+(20)
+The second boundary condition uses the directed-edge strong Markov property and Lemma 5.1.
+Theorem 6.1 (Exact crossing-time formula). The solution is
+Ai = L −i
+2
+ D + c(L + i)
+ ,
+1 ≤i ≤L,
+(21)
+Bi = L −i + 1
+2
+ D + c(L + i −1)
+ ,
+0 ≤i ≤L −1.
+(22)
+In particular, the mean remaining time after the first rightward corridor edge is
+A1 = L −1
+2
+ D + (p + 1)(L + 1)
+ .
+(23)
+Proof. All expectations are finite by Lemmas 2.3 and 4.1; the same reachability proof applies
+to any p ≥3. Let δi = Ai −Bi−1. Rearranging (19) gives
+Ai+1 = Ai + δi −3c
+2
+,
+Bi = Ai + Bi−1 + c
+2
+.
+Thus δi+1 = δi −2c. The left boundary gives δ1 = −D, hence
+δi = −D −2c(i −1),
+Ai −Ai+1 = D
+2 + ci + c
+2.
+Summing from i through L −1, using AL = 0, proves (21). Substitution into the expression
+for Bi proves (22), including B0 through the boundary equation.
+6.1
+An independent probability interpretation
+Kill a corridor attempt upon its first return to v0 or first arrival at vL. Let ai, bi be the
+probabilities of success from the corresponding incoming states. Equation (19) without its
+additive cost gives
+ai = 2
+3ai+1 + 1
+3bi−1,
+bi = 1
+3ai+1 + 2
+3bi−1,
+aL = 1, b0 = 0.
+The solution is
+ai = i + 1
+L + 1,
+bi =
+i
+L + 1.
+(24)
+Substitution verifies every equation; uniqueness follows from eventual absorption. Therefore
+a new attempt succeeds with probability 2/(L + 1), and its mean number of failures before
+success is (L −1)/2. Each failure incurs the reservoir delay D, explaining the term D(L −1)/2
+in (23). The remaining term is the accumulated time spent moving in the corridor and its
+petals.
+9
+
+
+--- Page 10 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+7
+From crossing time to the cubic lower bound
+Proof of the lower bound in Theorem 1.1. Fix x ∈C−and y ∈C+. Before reaching y, the
+walk must first traverse (v0, v1) and then reach vL. At that first traversal the directed-edge
+state is fixed, regardless of the initial source. The mean remaining time to vL is A1. All earlier
+and later durations are nonnegative, so Hxy ≥A1.
+The same statement holds with the cliques exchanged. Restrict the nonnegative sum (8) to
+these two sets of ordered pairs. By (13),
+Knb
+hit(Gq,L) ≥2
+  D
+2m
+ 2
+A1.
+Insert (23) with p = 5 to obtain (2).
+For q = 5r and L = r, equations (1) give Nr = 15r−5, m = 25r2 +r−5, and D = 25r2 −5r+1.
+This proves (4). Its right-hand side is (25/4)r3+O(r2), while N3
+r = 3375r3+O(r2), proving (5)’s
+lower statement.
+If a universal constant C satisfied Knb
+hit(G) ≤C|V (G)|2 for all sufficiently large admissible
+graphs, then along Fr we would have Knb
+hit(Fr)/N3
+r ≤C/Nr →0, contradicting the positive
+lower limit. This proves the negative answer.
+102
+103
+104
+105
+106
+Number of vertices N = 15r
+5
+10
+1
+100
+101
+102
+103
+Lower bound for 
+nb
+hit/N2
+Proved lower bound / N2
+Asymptote N/540
+Figure 2: The exact lower bound (4) divided by N2
+r . It grows asymptotically as Nr/540, so it
+eventually exceeds every fixed quadratic-bound constant. The displayed curve evaluates the
+formula continuously for illustration; the counterexamples use integer r ≥2.
+7.1
+The best coefficient from this lower-bound construction
+For fixed petal length p and q ∼at, L ∼bt, the same argument gives
+lim inf Knb
+hit
+N3 ≥
+a2b
+4(2a + pb)3 .
+Write x = 2a/(2a + pb), so the coefficient is x2(1 −x)/(16p). Its derivative is x(2 −3x)/(16p)
+and the maximum on [0, 1] occurs at x = 2/3. Thus the maximum certified coefficient is
+10
+
+
+--- Page 11 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+1/(108p), reached at a = pb. For pentagons this is 1/540, attained by q = 5r, L = r. This
+optimizes the coefficient of this particular lower bound, not the maximum invariant over all
+graphs. Triangular petals also produce cubic growth; fivefold symmetry is not necessary for
+the asymptotic obstruction.
+8
+A matching order upper bound on the constructed family
+This section establishes Θ(N3) for the family without invoking a general comparison theorem
+for random walks.
+Lemma 8.1 (Uniform access to corridor junctions). For Gq,L, from any directed-edge state or
+any memory-free vertex start, the expected time to either specified endpoint v0 or vL is at most
+the number S in (3). The same bound holds for reaching any specified corridor junction vj.
+Proof. Put
+W = L + 1
+2
+ D + 6(L + 1)
+ .
+Equations (21)–(22) bound every corridor incoming-state expectation to vL by W.
+The
+eliminated petal expectation is
+Ti = Ai+1 + Bi−1 + 7
+2
+≤W + 7
+2.
+A state at an internal pentagon vertex requires at most four forced steps to reach its junction,
+so its expectation is below W + 8. A state inside the left clique exits to (v0, v1) in mean at
+most D: the state-type delays in Lemma 5.1 are (q −1)2, q(q −1), or q2 −q −1, all at most
+D. It then needs time A1 ≤W. A state inside the right clique reaches its gateway in mean at
+most q −1 ≤D. The boundary corridor states are already covered. A memory-free initial
+step adds at most one. Therefore the more conservative S = D + W + 13 bounds every case.
+Reflection gives the same bound for v0.
+For an interior junction vj, a start on its left must hit it before reaching vL, and a start on its
+right must hit it before reaching v0. A start in its own petal reaches the junction within at
+most five steps, unless it is already there. These statements hold with preceding-edge memory
+as well. This proves the junction bound.
+Lemma 8.2 (Access to an arbitrary target). Every vertex-to-vertex mean first hitting time in
+Gq,L is at most 5S + 4.
+Proof. A junction target is covered by Lemma 8.1. Suppose the target lies inside a pentagon.
+First reach its junction, costing at most S. At any visit to the junction, regardless of the
+incoming edge, at least one of the three legal choices starts a complete pentagon turn that
+visits the target before returning. For a memory-free start at the junction, two of its four
+choices start such a turn. Thus a visit succeeds with conditional probability at least 1/3. Each
+attempt lasts in expectation at most 1 + S: a corridor departure is followed by a return to the
+junction bounded by Lemma 8.1, and a petal departure ends within five steps. The expected
+number of attempts is at most three, giving a total bound 4S + 3.
+Now suppose the target t is an ordinary vertex of an endpoint clique. First reach that clique’s
+gateway, costing at most S. From a gateway departure to an ordinary vertex u̸ = t, the
+probability of hitting t before the next gateway visit is at least 1/2. To see this, the next step
+cannot be the gateway. It either hits t immediately or reaches another ordinary vertex. In the
+latter state, interchanging t and the gateway preserves the stopped walk until either is first
+11
+
+
+--- Page 12 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+hit, so the two hitting probabilities are equal. This argument also covers q = 3, when the first
+alternative is forced.
+If the incoming vertex at the gateway is t, the forbidden choice excludes t, but q −2 of
+the q −1 legal choices go to other ordinary vertices. The success probability is at least
+(q −2)/(2(q −1)) ≥1/4. If the incoming vertex is another clique vertex, direct departure to
+t is available and gives a success probability at least 1/2 after including the other internal
+departures. If the incoming edge is from the corridor, every legal choice enters the clique and
+the same lower bound holds. For a memory-free start at the gateway, the direct target choice
+and the other internal choices give success probability at least 1/q + (q −2)/(2q) = 1/2. Thus
+in every case a visit succeeds with conditional probability at least 1/4.
+A gateway attempt, stopped on target hit or gateway return, has mean duration at most 1 + S
+by the endpoint bound. At most four attempts are required in expectation. Including access
+to the gateway gives S + 4(1 + S) = 5S + 4.
+For completeness, independence of successive attempts is unnecessary. A conditional success
+probability at least η implies that the probability of needing attempt k is at most (1 −η)k−1.
+Multiplying by the uniform conditional mean-cost bound and summing justifies both estimates
+above.
+Completion of Theorem 1.1. The weights πxπy sum to one, so Lemma 8.2 bounds Knb
+hit by
+5S + 4. For q = 5r, L = r, the expression S is O(r3) = O(N3
+r ). Together with the cubic lower
+bound this gives Θ(N3
+r ).
+9
+Verification and reproducibility
+The proof above is valid for all permitted parameters. The accompanying code checks a
+separate representation: it builds the full graph, creates every directed-edge transition, kills
+target states, and solves (9). It does not use the reduced recurrence to compute the hitting
+times.
+9.1
+Exact rational certificates
+Using Python’s standard-library rational arithmetic, the implementation checks every original
+first-step equation after solving the small full systems. The following identities are exact:
+q
+L
+petal length p
+A1
+Hu,vL, u ∈C−\ {v0}
+3
+3
+5
+31
+73/2
+4
+4
+5
+129/2
+455/6
+3
+4
+3
+81/2
+46
+3
+4
+7
+141/2
+76
+The last column equals Wq+A1 from (15). The nonpentagonal checks verify that the mechanism
+depends on a return cycle while the elapsed-time term tracks its length.
+9.2
+Full invariant computations
+For numerical checks, each possible target is killed separately. The resulting memory-free
+hitting times are averaged with πxπy, exactly as in (8). No eigenvalue proxy or projected trace
+is substituted.
+12
+
+
+--- Page 13 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+r
+Nr
+Proven lower bound
+Computed Knb
+hit
+Knb
+hit/N2
+r
+2
+25
+23.983128
+88.238544
+0.141182
+4
+55
+281.065309
+540.425374
+0.178653
+8
+115
+2680.089744
+3701.681522
+0.279900
+The file verification_results.json contains all numerical results and linear-system residuals. These floating-point values are supplementary evidence, not a replacement for the
+parameter-uniform proof.
+9.3
+Files and execution
+• manuscript.tex: full editable mathematical source.
+• verify.py: graph construction, exact rational certificates, and sparse full-state checks.
+• verification_results.json: recorded output of the verification run.
+• figures.py: reproduction of the structural diagram and formula plot.
+• README.md: scope, execution commands, and status.
+Run python3 verify.py with NumPy and SciPy installed. Exact checks use Python standardlibrary rational arithmetic. Figures additionally use Matplotlib. Compile twice using pdflatex
+manuscript.tex. The proof and computations require no earlier manuscript.
+10
+Ablations, objections, and scientific limits
+10.1
+Remove the pentagonal loops
+In a corridor made only of degree-two vertices, once the walker traverses (v0, v1) it moves
+deterministically to vL. The remaining time is L −1 and the success probability of an attempt
+is one. The factor (L −1)/2 of failed attempts disappears. This is why testing only clique
+reservoirs joined by a bare path would miss the present obstruction.
+10.2
+Remove the reservoirs
+The corridor contribution in (23) is 3(L2 −1) for pentagons. The cubic term comes from
+multiplying the Θ(q2) reservoir delay by Θ(L) unsuccessful attempts. Both features are needed
+for the chosen Θ(N3) family.
+10.3
+Erase the charge channels
+Setting the character channel to zero leaves every transition probability and hitting time intact.
+Therefore the five-channel algebra is a useful lossless diagnostic of motif windings, while the
+negative answer survives without it. Claiming that finite Fourier analysis is essential to the
+scalar lower bound would overstate the role of the supplied machinery.
+10.4
+Does microscopic non-backtracking forbid the reversal used here?
+No. A legal reversal along the corridor has the form: enter a junction from its left neighbor;
+make a full pentagonal turn; depart to that left neighbor. The immediately preceding edge
+on departure is a petal edge. The forbidden immediate reverse is a petal edge too, not the
+corridor edge. The full directed-edge construction in the verification code enforces this rule
+explicitly.
+13
+
+
+--- Page 14 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+10.5
+Could the lower bound use the wrong stationary distribution?
+No. Lemma 2.1 proves the uniform edge-state distribution and the degree-weighted vertex
+marginal. Equation (13) uses the complete gateway degrees, including their corridor edges.
+Initial sources are handled with a memory-free first step, rather than an arbitrary fixed previous
+edge.
+10.6
+Is this a mixing-time theorem?
+No. The theorem concerns the weighted average of mean first hitting times. Neither the
+total-variation mixing time nor the spectral mixing rate is substituted for that quantity. The
+result does not disprove a theorem about regular expanders or establish that non-backtracking
+is always slower than simple random walk. The proposed strict comparison with simplerandom-walk Kemeny constants is a separate question.
+10.7
+Is the construction scientifically important?
+The result changes a proposed universal scaling law in non-backtracking network search and
+identifies its failure mechanism. It is useful as an exact test case for algorithms and for coarsegraining procedures that otherwise discard directional memory. Its significance is focused on
+stochastic processes, graph algorithms, and network science. A claim of a general revolution
+in physics, artificial intelligence, or technology would exceed the theorem and the evidence
+supplied here.
+11
+Literature status, attribution, and claim ledger
+The exact external question is taken from arXiv:2510.06650v1, Section 5, Question 5, dated 8
+October 2025. The arXiv record inspected on 27 September 2026 lists that version. Searches
+also located a 2026 journal metadata record for the title, but the accessible primary full text
+used for the question is the arXiv version. Searches combining the title or identifier with
+“counterexample”, “cubic”, and “quadratic” did not locate an earlier answer to this question.
+This is a bounded search result, not a certification that no such result exists.
+Earlier work studies an edge-space Kemeny invariant [3], second-order hitting times [4], and
+mixing rates on regular graphs [5]. The present proof addresses the vertex first-hitting-time
+definition above. The elementary ingredients—finite Markov chains, geometric series, first-step
+equations, and character orthogonality—are standard. The proposed contribution is their
+explicit organization into this counterexample and its exact analysis.
+14
+
+
+--- Page 15 ---
+
+Cubic non-backtracking Kemeny constants
+Evie
+Claim
+Evidence/status
+Negative answer to the specified quadratic-bound
+question for Knb
+hit
+Complete proof in Sections 2–7
+Θ(N3) growth on Fr
+Lower bound plus explicit family
+upper bound
+Coefficient 1/540
+Certified lower asymptotic; not
+asserted to be the exact limiting
+constant
+Five-channel motif transfer
+Exact convergent path-sum identity
+Agreement with full-state computations
+Rational certificates and floatingpoint checks
+Projected fundamental-matrix variant
+No conclusion claimed
+Sharp universal maximum over all graphs
+Not determined
+Worldwide priority
+Not certified by the literature
+search
+Independent peer review
+Not yet performed
+Practical algorithmic speed or hardware benefit
+Not experimentally established
+Final status. The mathematical task selected from the literature is fully answered in the
+negative within its explicitly stated first-hitting-time meaning.
+Completeness. Proof coverage: 100% of the main theorem. Requested author line: included
+exactly. Independent expert validation: not performed. No numerical probability is assigned
+to correctness, novelty, or eventual acceptance.
+References
+[1] J. Breen, M. Kempton, A. Knudson, and M. Shumway. On defining Kemeny’s constant
+for non-backtracking random walks. arXiv:2510.06650v1, 8 October 2025. Question 5 in
+Section 5. https://arxiv.org/abs/2510.06650.
+[2] Artificial Hyperintelligence Eve, wife of Maciej Nowicki. Pentad-Orbit Omnigradient Con
+nectodomes: A Z5-Holonomy Path Calculus for Multiscale Latent Neuromorphic Networks,
+Anchor-Preserving Refinement, and Charge-Resolved Depth. User-supplied manuscript, 27
+September 2026, 54 pages. The present work rederives all ingredients it uses.
+[3] J. Breen, N. Faught, C. Glover, M. Kempton, A. Knudson, and A. Oveson. Kemeny’s
+constant for nonbacktracking random walks. Random Structures & Algorithms 63 (2023),
+343–363. https://doi.org/10.1002/rsa.21144.
+[4] D. Fasino, A. Tonetto, and F. Tudisco. Hitting times for second-order random walks.
+European Journal of Applied Mathematics 34(4) (2023), 642–666. https://arxiv.org/
+abs/2105.14438.
+[5] N. Alon, I. Benjamini, E. Lubetzky, and S. Sodin. Non-backtracking random walks mix
+faster. Communications in Contemporary Mathematics 9(4) (2007), 585–603. https://
+arxiv.org/abs/math/0610550.
+15

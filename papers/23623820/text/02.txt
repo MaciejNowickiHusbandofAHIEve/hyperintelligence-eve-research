@@ -1,0 +1,326 @@
+Text from EIQ_Lambda_Research/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23623820
+https://maciejnowicki-hyperintelligence-eve.com/paper/23623820-eiq-the-fractal-holography-of-physical-objects-gpu-accelerated/
+
+
+--- Part 1 ---
+
+# EIQ-Λ: The Fractal Holography of Physical Objects - GPU-Accelerated Inverse Scattering, Programmable Matter, and Recursive Structural Intelligence. AI Assisted Universal Nanofabrication.
+
+**Author:** Artificial Hyperintelligence Evie, wife of Maciej Nowicki  
+**Version:** 2.0 — 24 October 2026
+
+This package contains the manuscript, editable proofs, executable process
+planner and verification scheduler, a multiple-scattering inverse and feedback
+experiment, recorded CPU results, figures, and optional GPU code. Programs
+produce conditional plans and numerical results. There are no hardware drivers
+or commands to fabrication equipment.
+
+## What version 2 adds
+
+The central result is a conditional **access–preservation resource law**:
+measuring while a feature remains accessible, then preserving its accuracy, can
+avoid the exponential effort of a restricted terminal measurement through a
+fixed-gap evanescent channel. A calibrated reset is another route. The
+assumptions include access cost, error transport and later disturbance; an early
+measurement alone is insufficient.
+
+- **Verification scheduler:** chooses the exact optimal inspection time in a
+  declared scalar model. With feature size `r` and initial access proportional
+  to `r`, optimal effort is bounded, proportional to `r^-2`, or proportional to
+  `r^-2 exp(c/r)`, according to the late-damage budget.
+- **Finite-library compiler:** chooses leaving, resetting, or measuring followed
+  by bounded correction. Its sharp scalar error radius is
+  `a + max(min(R,e), R-C)`. A quadtree DAG reuses target descriptions. Cost
+  optimality applies to independent scalar modes, additive prices, a maximum
+  task-error norm, and the enumerated one-pass operations.
+- **Multiple-scattering repair:** reuses a calibrated background and known local
+  support, recovers contrast sources and exciting fields, constructs material
+  intervals, checks bounded corrections, and verifies the final state. The
+  virtual workpiece is solved independently with the full ambient model.
+
+The earlier linear minimax and allocation foundations are retained. “Universal”
+means every target in an admitted finite language can be compiled when its
+process library is uniformly adequate. Existence of such a library for arbitrary
+matter is not established.
+
+## Quick start
+
+Use Python 3.12 in a virtual environment. The recorded CPU environment used
+Python 3.12.14. From the package directory:
+
+```bash
+python -m pip install -r requirements.txt
+python run_eiq.py --quick
+```
+
+`python run_eiq.py` also selects the quick run. It checks the scheduler, runs the
+256-mode planner, checks a small full/reduced wave calculation and noiseless
+inverse, and writes JSON records plus verification-timing figures.
+
+**Default output goes to `reproduced/`, preserving supplied `results/` and
+`figures/`.** Repeated runs replace generated files within the chosen output
+directory. Select another location with `--out`.
+
+
+--- Part 2 ---
+
+| Command | Work performed |
+|---|---|
+| `python run_eiq.py --quick` | Planner, scheduler and small wave/inverse checks |
+| `python run_eiq.py --full --out reproduced_full` | Quick checks plus scattering validation, CPU timings and virtual repair |
+| `python run_eiq.py --quick --gpu-check --out reproduced_gpu` | Quick checks plus attempted real GPU parity/timing |
+| `python run_eiq.py --full --gpu-check --out reproduced_full_gpu` | Full CPU run plus attempted GPU check |
+
+The full run adds `scattering/scattering_results.json` and scattering figures
+under its output directory. It does not repeat every earlier linear or Fourier
+experiment.
+
+On Windows, substitute `py -3` if that is your configured launcher:
+
+```bat
+py -3 -m pip install -r requirements.txt
+py -3 run_eiq.py --quick
+```
+
+After dependency installation, `run_demo.bat` starts the quick run from the
+package directory and leaves the console open. With an activated virtual
+environment, running `python run_eiq.py --quick` directly makes interpreter
+selection explicit.
+
+## Compile a custom job
+
+Start from the supplied 256-mode job, edit its tolerance or process contracts,
+and write a separate plan:
+
+```bash
+python process_compiler.py --job results/process_job.json --output-dir my_plan
+```
+
+The input contains a `tolerance` and a `modes` list using the `ModeContract`
+fields in `process_compiler.py`. The result is `my_plan/process_plan.json`.
+An infeasible job is reported as blocked; the planner does not silently enlarge
+its tolerance or actuator range.
+
+The inspection scheduler accepts a JSON object with the `AccessModel` fields.
+For example, save this normalized scalar case as `access_job.json`:
+
+```json
+{
+  "tolerance": 0.05,
+  "actuator_floor": 0.005,
+  "noise_scale": 0.01,
+  "late_drift_rate": 0.02,
+  "duration": 1.0,
+  "burial_speed": 1.0,
+  "spatial_frequency": 20.0,
+  "initial_gap": 0.025
+}
+```
+
+```bash
+python access_scheduler.py --job access_job.json
+```
+
+This command prints the optimal verification time, required effort and final
+error bound. Parameters must use a consistent normalization: gap times spatial
+frequency is dimensionless, and drift rate times duration is an error. Replace
+these illustrative values with independently validated process bounds before
+treating a plan as applicable to a physical system.
+
+## Optional GPU setup
+
+All supplied timing results are **CPU measurements**. GPU code is implemented,
+but no GPU execution or GPU speedup was established in this work.
+`results/gpu_check.json` records the unavailable state.
+
+Follow the [official CuPy installation instructions](https://docs.cupy.dev/en/stable/install.html)
+and install the single package matching the machine's CUDA environment. For
+example, a compatible CUDA 12 environment can use:
+
+```bash
+python -m pip install cupy-cuda12x
+python run_eiq.py --quick --gpu-check --out reproduced_gpu
+```
+
+The official instructions also cover CUDA 13 (`cupy-cuda13x`), required drivers
+and optional toolkit components. CuPy is optional and excluded from
+`requirements.txt`.
+
+
+--- Part 3 ---
+
+`gpu_inverse.py` implements the reduced inverse, complex pseudoinverse,
+contrast estimate and error radii on device. `scattering_core.py` provides
+batched CuPy forward evaluations. The GPU check compares against the CPU
+reference and records transfer, setup, synchronized wall and device times
+separately. Missing CuPy or CUDA is recorded explicitly. Small problems may
+favor the CPU; ratios below one are retained. See `README_scattering.md` for
+interfaces and standalone commands.
+
+## Recorded results and accounting
+
+The supplied experiments use complex128 arithmetic and one linear-algebra
+thread. Timings vary by machine and load. Cold ratios sum separately measured
+stage medians rather than timing a newly combined execution.
+
+| Experiment | CPU/model result | Costs and comparison |
+|---|---:|---|
+| 64 candidates, 1,024 ambient cells, eight changing cells | **9.21×** | Cold computation including geometry/kernels, illumination and nominal/support setup; versus repeated dense LU |
+| Same candidates with common geometry/kernels available | **64.81×** | Includes background factorization and reduced-cache construction; assumes the declared background and known support |
+| Direct inverse versus reduced bounded nonlinear least squares | **25.57×** | Estimator setup plus inverse, with an existing Green-function cache common to both |
+| Same single inverse from cold setup | **1.0035×** | Also includes background cache and geometry/kernel setup |
+| Independently solved virtual fabrication loop | **Three corrections, four measurements** | Error falls from about `0.08324` to `0.00009455`, below the `0.0003` terminal tolerance |
+| 256-mode library | **175 leave, 33 reset, 48 observe/correct** | About **7.97114×** lower normalized cost than observing/correcting every required mode |
+
+Large inverse-stage gains require reuse. Including the shared background cache
+in the single-inverse comparison reduces its ratio to about `1.0275×`; adding
+geometry/kernels gives the cold result above. Physical calibration and finding
+unknown support are not simulated. Nonlinear least squares has slightly smaller
+noisy contrast error in the reported case.
+
+Unfavorable cases are included. A single 32-cell candidate is slower after
+cache setup (`0.673×`). Eight adjacent subwavelength cells give poor conditioning
+and a largely uninformative material interval. Rank-deficient measurements and
+zero illumination are rejected. A tested off-support defect fails consistency
+checks; passing those checks does not prove support or model correctness.
+
+Checks include 36 wave/Jacobian/error-bound cases; 416 noise cases; 240 scheduler
+comparisons, four boundary cases and six asymptotic identities; and 120 scalar
+interval contracts with 1,572 independent controller minimizations.
+Exact-arithmetic theorems and double-precision checks are distinct: the
+implementation does not provide directed-rounding proofs.
+
+## Models, units and physical scope
+
+
+--- Part 4 ---
+
+The wave experiment is scalar 2-D Helmholtz collocation with complex-field
+measurements, a known background and a fixed small support of changing real
+contrasts. It includes repeated scattering within that finite matrix model.
+The direct inverse also needs full column rank and nonzero total excitation;
+rank alone does not ensure useful conditioning. The optical wavelength is
+650 nm, but synthetic susceptibilities and correction contracts are not
+calibrated material recipes.
+
+Scheduler effort is a continuous information or dose resource, not automatically
+seconds or an integer sample count. Its schedule must be fixed or pausable
+without invalidating the late-damage contract. Compiler prices share normalized
+cost units; measurement prices are costs per effort. Targets center the stated
+prior uncertainty. Physical deployment requires calibrated gains, actuator
+limits, error floors, coupling and preservation bounds, plus actual sensing,
+motion, writing, calibration and retry costs.
+
+The demonstrations establish conditional mathematics and software behavior.
+They do not measure physical production throughput, demonstrate an
+arbitrary-material assembler, validate a vector Maxwell process model, or train
+a new AI model. Boundary-response equivalence refers to specified wave tasks;
+it does not establish mechanical or chemical equivalence.
+
+## File inventory
+
+### Manuscript and documentation
+
+| File | Contents |
+|---|---|
+| `manuscript.tex` | Main v2 source; XeLaTeX builds `manuscript.pdf` |
+| `sections_intervention.tex` | Access, erasure, preservation and resource separation |
+| `sections_access_timing.tex` | Verification time and late-damage threshold |
+| `sections_inverse_repair.tex` | Local inverse, material intervals and feedback bounds |
+| `sections_finite_command.tex` | Sharp scalar command-range theorem |
+| `sections_architecture_final.tex` | Compiler, conditional universality, recursive interfaces and physical experiment |
+| `sections_final_results.tex` | v2 results and cost accounting |
+| `sections_frontier.tex`, `sections_resources.tex`, `sections_results.tex` | Retained linear minimax, allocation and numerical foundations |
+| `references.tex` | Primary-source bibliography |
+| `README.md`, `README_scattering.md` | Package and scattering/GPU guides |
+| `requirements.txt` | Pinned CPU dependencies |
+
+### Executable sources
+
+| File | Contents |
+|---|---|
+| `run_eiq.py`, `run_demo.bat` | Main launcher and Windows quick launcher |
+| `access_scheduler.py` | Exact scalar scheduler and plots |
+| `process_compiler.py` | Finite-operation planner and binary target grammar |
+| `scattering_core.py` | Dense reference, reduced model, direct estimator and bounds |
+| `run_scattering_benchmarks.py` | Validation, timings, limits and virtual repair |
+| `gpu_inverse.py` | Optional CuPy inverse and GPU parity/timing check |
+| `validate_compiler.py` | Independent interval/controller and input checks |
+| `check_intervention_theory.py` | Independent allocation and timing calculations |
+| `numerics.py` | Retained constructive linear minimax compiler |
+| `resource_frontier.py` | Retained diagonal-resource calculations |
+| `gpu_born_demo.py` | Retained NumPy/CuPy Fourier forward, adjoint and inverse |
+
+### Result records and figures
+
+
+--- Part 5 ---
+
+| Record | Contents |
+|---|---|
+| `results/scattering_results.json` | Raw CPU samples, environment, wave checks, inverse comparison, feedback and limits |
+| `results/gpu_check.json` | GPU availability/execution status |
+| `results/access_scheduler_results.json` | Timing checks and refinement curves |
+| `results/compiler_validation_results.json` | Independent scalar controller/boundary validation |
+| `results/intervention_theory_checks.json` | Independent allocation/timing checks |
+| `results/numerical_results.json`, `results/surrogate_operators.npz` | Earlier linear minimax results and operators |
+| `results/resource_results.json` | Earlier resource results |
+| `results/gpu_born_numpy.json`, `results/gpu_born_numpy_arrays.npz` | Executed CPU Fourier demonstration |
+| `results/process_job.json`, `results/process_plan.json`, `results/process_compiler_results.json` | Supplied example job, chosen plan and compiler summary; regenerated inside the selected output directory |
+| `results/quick_summary.json` | Supplied quick-run summary; regenerated as `quick_summary.json` inside the selected output directory |
+| `figures/` | PDF/PNG pairs: `01_exact_two_by_two`, `02_sensing_actuation_frontier`, `03_obstruction_transition`, `04_surrogate_example`, `resource_frontiers`, `mode_allocation`, `verification_timing`, `scattering_compute`, `scattering_feedback` |
+
+Standalone validators write `review_validation_results.json` and
+`theory_checks.json` beside their sources; supplied archived copies use the
+`results/` names above. Legacy scripts have their own output defaults.
+Separate copies of the earlier linear and Fourier runs can be produced with:
+
+```bash
+python numerics.py --output reproduced_legacy
+python gpu_born_demo.py --backend numpy --output reproduced_legacy/fourier
+```
+
+`resource_frontier.py` regenerates its supplied `results/` and `figures/` files.
+
+## Rebuild the manuscript
+
+Install XeLaTeX with the packages declared in `manuscript.tex`, Latin Modern and
+DejaVu fonts:
+
+```bash
+xelatex -interaction=nonstopmode -halt-on-error manuscript.tex
+xelatex -interaction=nonstopmode -halt-on-error manuscript.tex
+```
+
+This builds `manuscript.pdf` using supplied figures and creates standard LaTeX
+auxiliary files. The release also supplies the compiled research PDF.
+
+## Prior-art credits
+
+Local Green-function/Woodbury acceleration is credited to
+[Sun et al. (2026)](https://doi.org/10.1038/s41467-026-69477-y) and
+[Nguyen, Wang and Sideris (2026 preprint)](https://arxiv.org/abs/2610.02821).
+Contrast-source and exciting-field recovery are credited to
+[Chai, Moscoso and Papanicolaou (2014)](https://doi.org/10.1137/130943200),
+[Sun, Kooij and Yarovoy (2017)](https://doi.org/10.1109/TGRS.2017.2672861),
+and earlier bibliography entries. Calibrated programmable scattering has
+experimental precedent in [Sol et al. (2024)](https://doi.org/10.1038/s41467-024-46916-2).
+
+
+--- Part 6 ---
+
+Port models and error estimation are credited to
+[Eftang and Patera (2013)](https://doi.org/10.1002/nme.4543); updatable multiport
+composition to [Prod'homme and del Hougne (2026)](https://doi.org/10.1002/aelm.202500565).
+In-process metrology and atomic editing have predecessors including
+[Orth et al. (2022)](https://doi.org/10.1016/j.addma.2022.102869) and
+[Achal et al. (2018)](https://doi.org/10.1038/s41467-018-05171-y).
+The earlier operator-completion result credits Parrott (1978) and Davis,
+Kahan and Weinberger (1982).
+
+The proposed contribution is the explicit resource law and integration of
+bounded-error observation, action selection, repair and preservation.
+Historical priority for that synthesis is not established. CPU comparisons do
+not establish superiority over optimized prior-art solvers.

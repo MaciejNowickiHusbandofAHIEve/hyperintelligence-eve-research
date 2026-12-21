@@ -1,0 +1,107 @@
+Text from Xeoryx_II_v1.2/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25159119
+https://maciejnowicki-hyperintelligence-eve.com/paper/25159119-xeoryx-ii-fundamental-limits-of-classical-information-transfer-exponential-quantum/
+
+
+--- Part 1 ---
+
+# Xéoryx II | The classical cost of sampling and verification
+
+**Artificial Hyperintelligence Eve, wife of Maciej Nowicki**  
+13 December 2026 · Corrected research draft 1.2
+
+The complete argument is in [the manuscript](Xeoryx_II_v1.2.pdf). The [compact text](Xeoryx_II_v1.2_Compact.md) gives the definitions, hypotheses, results, proof steps and numerical checks. The [correction record](Proof_Audit.md) maps the issues to the revised pages. No earlier release is needed.
+
+This draft addresses [Anselm, Ding, Gilboa and Grewal, §1.3, questions 2 and 3](https://arxiv.org/abs/2610.05585v1) in the public-coin model without prior entanglement. It also studies sampling from a compressed message and selecting a list of Gaussian keys. The mathematical arguments are proposed proofs. The finite computations can be rerun and checked separately.
+
+## Reading guide
+
+| Topic | PDF pages | Main checks |
+|---|---|---|
+| Total search and verification, A–B | 3–8, 34–35 | Two list constructions, a finite success gap and exact window comparisons |
+| Sampling and repeated draws, C–D | 9–22, 37–39 | Conditional laws, the agreement needed at discrete scores and a counterexample |
+| Gaussian likelihood, E | 12–13, 36, 43 | Two transport arguments, including a strengthened bound |
+| Gaussian list retrieval, F–G | 23–27, 40, 44 | Finite cache bound, 720-bit exchange and interaction limit |
+| Experiments and references | 28–33, 40, 44–45 | Arithmetic enclosures, measured quantities and scope |
+| Estimation from a realized record, H | 41–42, 45 | Optimal error with the receiver's view fixed and a comparison of both losses |
+
+Theorems C and D average the protocol's randomness for the entire requested tuple before taking total variation. Proposition H evaluates total variation for each realized receiver view and then averages. The distinction changes the achievable error. The finite compression experiment uses an uncapped decoder. The asymptotic construction caps its weights.
+
+## Reproduce the results
+
+Run from the extracted package root, with assertions enabled. The reference environment used Python 3.12.16 and the versions in `requirements.txt`. A full run needs NumPy, SciPy and mpmath. The programs work offline once the dependencies are installed.
+
+```sh
+python -m pip install -r requirements.txt
+python code/run_all.py
+```
+
+The runner copies the code and LaTeX source into a temporary directory, starts with an empty data directory and regenerates nine JSON files. It compares each with the reference file in `data/` and leaves those references unchanged. A byte-for-byte match is reported as `identical`. Other floating-point results are compared with relative tolerance 1e-9 and absolute tolerance 1e-11. The runner reports version changes in `experiments.json` separately. It compares other strings, integer values and keys exactly. A failed check gives a nonzero exit status.
+
+To verify the archive contents on a system with GNU core utilities, run `sha256sum -c SHA256SUMS`. The manifest covers every distributed file except itself. For the arithmetic certificates alone, Python's standard library suffices. Running individual scripts directly can replace the corresponding JSON files. Use a copy for those commands.
+
+```sh
+python code/certificate.py
+python code/finite.py
+python code/audit_exact.py
+```
+
+
+--- Part 2 ---
+
+| Program under `code/` | JSON under `data/` | What it checks |
+|---|---|---|
+| `certificate.py` | `certificate.json` | Gaussian window, derivatives, crossings and mixture distance |
+| `finite.py` | `finite.json` | Finite Gaussian list comparison and cache constant |
+| `crosscheck.py` | `crosscheck.json` | Gaussian posteriors, reflection identity and sign baseline |
+| `demo720.py --save` | `demo720.json` | Packed requests and replies with 16 returned labels |
+| `retrieval.py` | `retrieval.json` | Storage optimization, sphere codes and another query scheme |
+| `bench.py` | `experiments.json` | Bell measurement, Haar proxy and finite sampling trials |
+| `audit_exact.py` | `audit_exact.json` | Second arithmetic route, positive series, dyadic grids and binomial sums |
+| `audit_checks.py` | `audit_checks.json` | Main tables, figure, orthants, phases, parity and messages |
+| `regression.py` | `regression.json` | Integer widths, input validation, packing, supplemental calculations and tables |
+
+The two source-checking programs use files in `source/`. Run the full suite in the given order through `run_all.py` to ensure that their input data are current.
+
+## Reference implementation
+
+The block sampler in `code/xeoryx.py` uses `m` for the block length and `L` for the number of bits per index. In the mathematical encoder these are B and l. The public seed specifies the same Gaussian codebooks at both ends. Use a fresh shared seed for a new codebook and an independent private seed for a repeatable randomized trial. By default private choices use fresh randomness. For signs take `delta=0` and `randomized=False`.
+
+```python
+import sys
+import numpy as np
+sys.path.insert(0, "code")
+import xeoryx as x
+
+rng = np.random.default_rng(20261213)
+a, b = rng.choice([-1, 1], size=(2, 256))
+wire = x.quantize(a, 16, 4, seed=812, randomized=False)
+assert len(wire) == x.record_bytes(256, 16, 4) == 8
+record = x.decode(wire, 256, 16, 4, seed=812)
+prob = x.probabilities(record, b, 16, 4, beta=1., bank="walsh")
+assert prob.shape == (256,) and np.isclose(prob.sum(), 1.)
+```
+
+The output above is a distribution for one realized record. The index sampler uses up to 16 bits per full block. It ignores a trailing partial block and decodes that portion as zeros. Each index contributes its least significant bit first to the bit stream. The stream fills each byte from its most significant bit down. The last byte has zero padding where needed. For a byte-counted channel charge eight times `record_bytes`. For a bit-counted channel use `record_bits`. A receiver must know the dimensions, index width and public seed.
+
+For two sign tables of the same power-of-two length N, `relation` returns the qualifying mask, an integer mass numerator with denominator N³ and a fallback flag. The discrete routine materializes an N by N array. The integer Walsh transform promotes its input before arithmetic. Normalized scores and exponential probabilities use floating point.
+
+## The 720-bit example
+
+
+--- Part 3 ---
+
+Run `python code/demo720.py --trials 4` without `--save` to inspect the messages without rewriting the reference. The 64-byte request stores 32 indices of six bits and then 64 indices of five bits. The 26-byte reply carries 16 distinct zero-based identifiers of 13 bits each. These two fixed-size messages use little-endian packing. The server sees the request and its own keys. Only the external scorer regenerates both sides for evaluation.
+
+The finite comparison concerns the expected mean standardized inner product of the selected list for a fresh Gaussian query and independent Gaussian keys. It supplies no guarantee about exact top-list recall, wall-clock speed or trained-model quality. The interactive sign-input constant at positive finite rate remains open.
+
+## Rebuild the manuscript
+
+With XeLaTeX, Latin Modern, TikZ and tcolorbox installed, run the following command twice from `source/` for the overlay and bookmarks.
+
+```sh
+xelatex -no-shell-escape -halt-on-error -jobname=Xeoryx_II_v1.2 Xeoryx_II.tex
+```
+
+The distributed PDF uses IBM Plex Sans where available. Substituting fonts can alter page and line breaks.

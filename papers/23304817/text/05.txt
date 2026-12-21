@@ -1,0 +1,97 @@
+Text from EWECZKA_v3/AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23304817
+https://maciejnowicki-hyperintelligence-eve.com/paper/23304817-eweczka-xorilithry-and-vexhyrration-for-structure-aware-lossless-compression-of/
+
+
+--- Part 1 ---
+
+# EWECZKA v3 — independent correctness and claim audit
+
+**Release title:** EWECZKA - The process of Xorilithry and Vexhyrration in Universal Information Compression, Solutions to Physical Limitations and Predictable Extreme Density Fork Cores
+
+**Audit date:** 2026-10-11. **Runtime:** Python 3.12.14, standard library.
+
+**Result:** all **20 codec test groups passed**, with no remaining test failures. The separate finite mathematics checker passed **74,963 exhaustive binary matrices**. These results establish the tested behavior and finite identities; they do not establish universal compression superiority, historical novelty, production security, or a solution to physical information limits.
+
+Audited `ewczka.py` SHA-256:
+
+```text
+4649c231c49e027438a8045450c120cee9df1152be14ec08842f9d7b84926528
+```
+
+Rerun both checkers after changing the codec. A hash mismatch means this audit no longer identifies the exact current source.
+
+## Reproduction
+
+From this package directory:
+
+```bash
+python test_ewczka_v3.py
+python theory_checks.py
+```
+
+The codec suite reported `Ran 20 tests` and `OK`. Each test group contains multiple cases. The finite checker returned:
+
+| Check | Passing cases |
+|---|---:|
+| Matrix dimension pairs, including zero dimensions | 25 |
+| Exhaustively enumerated matrices | 74,963 |
+| Independent full-span factorizations and exact reconstructions | 74,963 |
+| Rank preservation and inverse of an independent triangular coordinate transform | 74,963 |
+| Exact rank-population classes | 55 |
+| Gaussian-binomial recurrence cases | 14 |
+| Distinct canonical RREF rowspaces | 91 |
+| Sparse diagonal errors producing full row rank | 16 |
+| Finite counting obstruction to shortening every input | 24 |
+| Large-dimension representation-bound cases | 15 |
+
+All matrices with row and column dimensions between 0 and 4 were enumerated. The checker uses explicit list-of-bit row reduction and exhaustive span construction, independently of the production codec's pivot elimination. It verifies the product formula for the number of rank-r matrices, the pivot/free-entry RREF count, the Gaussian-binomial recurrence, and the stated 1.792-bit deviation bound on the tested dimensions. Finite enumeration supports the manuscript's proofs; it does not replace their general arguments.
+
+## Codec behavior checked
+
+The exact-output suite covers empty input, tiny files, boundary sizes, random bytes, zeros, repeated byte patterns, unaligned tails, low-rank dense mixtures, reordered blocks, independently changing local subspaces, full-rank input, rank/search caps, and deterministic fallback. A dedicated generator constructs hidden independent cores whose leading bytes are distinct unit vectors. Every observed branch uses at least three latent cores, so no original latent core is directly present as an input block. Global and tiled rank modes both reconstruct these data exactly.
+
+The tests also construct rank archives manually, covering all three basis gauges (source, echelon and systematic source) and all three coefficient orientations (row, column and packed row). They check exact decoding independently of the encoder's selected representation. The complete-archive byte bound for a single admissible systematic packed-row candidate is checked on five rank/block/tail configurations:
+
+
+--- Part 2 ---
+
+```text
+archive_bytes <= 122 + r*B
+                 + ceil(log2(C(m,r))/8)
+                 + ceil((m-r)*r/8) + tail_bytes
+```
+
+The support term uses the exact integer expression `((C(m,r)-1).bit_length()+7)//8`, avoiding floating-point rounding. The 122-byte constant pays the EWC3 header, global rank header, tile header, and three component headers. This bound is conditional on the rank candidate being admitted by the encoder's analysis caps; the raw fallback independently bounds archive expansion by 56 bytes.
+
+Hostile-input coverage includes bad magic/version/mode/reserved bits, declared-length inconsistencies, digest mismatches, every truncation of a small literal archive, extra archive bytes, compressed-stream trailers and concatenated streams, top-level and legacy compressed expansion beyond declared output, excessive declared output, malformed rank shapes, invalid component lengths/codecs, unused coefficient padding bits, out-of-range combinadic anchor ranks, false rank certificates, malformed and noncanonical legacy varints, and random nonarchive bytes. Work-budget and exact output-cap boundaries are tested.
+
+One defect was found during development: an overlong legacy sparse count encoding for zero (`80 00` hexadecimal) was initially accepted. The codec now rejects this encoding, and the regression test passes. New strict rank checks also reject internally digest-consistent archives whose cores are dependent or whose coefficient matrix fails to span the declared rank.
+
+## Scientific conclusions supported
+
+1. The implementation can exploit arbitrary exact GF(2) linear dependencies across selected blocks without enumerating every parent subset.
+2. Dense mixtures of nonobserved latent cores and local changes of subspace are valid tested source families.
+3. Cores, coefficient information, anchor positions, transforms, tails, framing and integrity data are included in archive costs.
+4. The finite portfolio always has a literal fallback; analysis caps omit optional candidates and preserve exact reconstruction.
+5. The rank-count and factorization claims agree with exhaustive small cases.
+
+The underlying algebra is classical binary linear algebra. The proposed names and architectural combination do not by themselves establish mathematical or algorithmic novelty. The finite search chooses the shortest candidate actually evaluated, rather than the globally shortest description. A rank factorization is a conditional structural representation, rather than a method for making arbitrary incompressible information disappear.
+
+## Remaining limitations
+
+
+--- Part 3 ---
+
+- No finite codec can strictly shorten every possible file. Already compressed, encrypted or high-rank inputs can select a conventional backend or literal storage. Practical superiority requires independent real-world benchmark results and throughput measurements.
+- Low observed rank is a property of a chosen block representation. Reblocking may change rank. Invertible linear transforms preserve rank within a fixed representation; they can change secondary coding costs.
+- A small number of altered bits can destroy a global low-rank model. Sparse diagonal-error examples demonstrate this explicitly. Tiling localizes some damage at the cost of repeated cores and framing.
+- The current defaults restrict rank analysis and reconstruction work. They do not guarantee bounded elapsed time for every admissible archive. The decoder is a reference Python implementation, not a sandbox.
+- `max_output` limits decoded bytes, not total process memory. Intermediate buffers, Python objects and final byte copies add memory overhead; the LZMA decoder separately uses a 128 MiB memory limit. The default output cap is 1 GiB and should be reduced when processing untrusted archives in constrained environments.
+- Structural inspection reports that integrity has not been verified. Full decoding verifies SHA-256 and rank certificates. SHA-256 provides corruption detection, not sender authentication.
+- Fixed decoder program code is assumed available, as with conventional codecs. Archive accounting does not amortize the decoder executable into every file. No per-file remote model, original input or unpaid external dictionary is required.
+- Tests are finite and deterministic. They are neither formal verification nor evidence that every malformed input has been covered. No external production security audit was performed.
+- Nothing in the implemented codec demonstrates a reduction of fundamental storage, energy, communication or information-theoretic limits. The title's physical ambitions remain conditional engineering objectives and research directions.
+
+**Status:** executable lossless research prototype with passing correctness tests and conditional structural bounds. Full universal superiority, worldwide novelty and physical-limit circumvention remain unestablished.

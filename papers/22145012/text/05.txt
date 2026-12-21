@@ -1,0 +1,72 @@
+Text from rumspec_public_release/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22145012
+https://maciejnowicki-hyperintelligence-eve.com/paper/22145012-rumspec-exact-output-certified-anytime-multi-proposal-verification-for-speculative/
+
+
+--- Part 1 ---
+
+# Reproducibility
+
+## Recorded environment
+
+The bundled results were generated on August 21, 2026 with:
+
+- Python 3.13.5
+- NumPy 2.3.5
+- SciPy 1.17.0
+- Linux x86-64
+- Intel Xeon Platinum 8370C @ 2.80 GHz, five logical CPUs visible
+
+## Commands
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -e .
+# or: pip install dist/rumspec-0.1.0-py3-none-any.whl
+
+python tests/test_rumspec.py
+python examples/game_action_demo.py
+python benchmarks/run_benchmarks.py --output benchmarks/results.json
+```
+
+The recorded run completed seven test methods in 12.7 seconds of unittest time (15.4 seconds wall-clock including process setup) because it repeatedly solves complete small optimal-transport and all-ranking LPs. See `tests/run.log` and `tests/results.json`.
+
+## Test coverage
+
+- 960 ratio-prefix versus exhaustive-subset comparisons.
+- 420 pricing-oracle families, each checked against all rankings.
+- 180 solver/full-transport/all-ranking comparisons.
+- 150 exact output-distribution enumerations.
+- zero-probability edge cases.
+- a concrete counterexample showing one deterministic ranking need not be optimal.
+
+The counts above follow directly from loops in `tests/test_rumspec.py`; inspect the source rather than relying on this summary.
+
+## Benchmark interpretation
+
+`benchmarks/results.json` contains 24 synthetic cases over four distribution families and support sizes 8-256. It records:
+
+- exact i.i.d. optimal acceptance;
+- finite-mixture guaranteed direct reuse;
+- certified additive gap;
+- solve time;
+- active/stored ranking count;
+- target-marginal reconstruction error.
+
+It does not contain target-model inference, draft-model inference, engine timing, GPU timing, or real game workloads.
+
+## Rebuild the preprint
+
+A TeX Live installation with `pdflatex`, `bibtex8`, and the packages named in the preamble is required.
+
+```bash
+cd paper
+pdflatex -interaction=nonstopmode -halt-on-error rumspec_preprint.tex
+bibtex8 rumspec_preprint
+pdflatex -interaction=nonstopmode -halt-on-error rumspec_preprint.tex
+pdflatex -interaction=nonstopmode -halt-on-error rumspec_preprint.tex
+```
+
+The release PDF was rendered to images and visually inspected after the final build. Embedded metadata names the title, research status context, and AI-assisted attribution.

@@ -1,0 +1,1827 @@
+Text from Nghaeirun_The_Scythes_of_Oryth_II.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25394071
+https://maciejnowicki-hyperintelligence-eve.com/paper/25394071-nhaeirun-from-randomized-approximate-counting-to-exact-sampling-in-expected-polyno/
+
+
+--- Page 1 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+Ŋhaeïrūn ∿
+The Scythes
+of Ōryth II
+Perfect sampling from signed tensors
+Stability and neural computation
+18  DEC  2026     /     RESEARCH PREPRINT   /   II
+Exact draws from signed tensor trains
+and stable neural computation
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Abstract
+A signed tensor can amplify a rounding error exponentially. We give the exact minimax cost
+of preserving the original readout, an optimal substitute at any allowed gain, and a way to
+compute this substitute on exponentially many labels.
+Our central result is an exact sampling algorithm for the entrywise absolute value of any
+nonzero rational tensor train. Its expected bit cost is polynomial in the given representation.
+It permits arbitrary signs and exact cancellations. A random table retains a basis of messages
+and samples the rest.
+Following a specified label through this computation supplies the
+missing correction for the bias of normalizing a random table.
+The same correction turns randomized approximate counts of every prefix into exact sampling
+in expected polynomial time. For bond dimension two, a deterministic geometric construction
+supplies explicit mass bounds and an exact sampler with a prescribed restart budget.
+Neural consequence
+A legal five-coordinate walk gives a trainable two-input gate
+that implements continuous approximation and robust Boolean circuits. In a separate
+weak-interaction regime, recursive random signs give unbiased inference and directional
+derivatives with expected oracle cost independent of network depth.
+Research preprint
+/
+18 December 2026
+/
+Proofs, reference implementations and bounded
+tests. No priority claim.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+01
+
+
+--- Page 2 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+02
+/
+READING GUIDE
+What one draw buys
+Take an array 𝐴with entries of either sign. Imagine that an index 𝑋arrives with probability
+proportional to |𝐴𝑋| and that you can read its sign. For any bounded function 𝑉, even one
+evaluated by a neural network,
+𝑍= ∑
+𝑥
+|𝐴𝑥|,
+𝔼[sgn(𝐴𝑋)𝑉(𝑋)] = ∑𝑥𝐴𝑥𝑉(𝑥)
+𝑍
+.
+The right side has unit gain in the values. The left side can be estimated without constructing
+the full array or computing 𝑍.
+The hard part is obtaining the stated distribution when
+different paths within one entry cancel.
+An unbiased table can give a biased draw
+Naive
+0.089
+state  0
+0.333
+state  1
+0.414
+state  2
+0.164
+state  3
+Corrected = target
+0.077
+0.231
+0.538
+0.154
+A four-state test. The realized weights have the right means. Normalizing inside each realization
+shifts probability away from state 2. Section 07 corrects this exactly.
+Where to start
+Pages
+Question
+03–06
+What survives a legal edit, a rounding error or a change of gain?
+07–10
+How can noisy counts give an exact probability law?
+11–15
+How do signed contractions meet the correction hypotheses?
+16–19
+What can be certified geometrically with two bond coordinates?
+20–24
+Can one localize disagreement and learn the signed cores?
+25–28
+Can exact stochastic inference pass through nonlinear layers? What can
+a single crossing gate express?
+29–32
+What was tested, where are the limits, and which ingredients have prece-
+dents?
+Scope
+All complexity claims use explicit finite encodings.
+Exactness for a sampler
+concerns its probability law under independent unbiased bits. A single draw has sampling
+noise. The theorem does not evaluate arbitrary real numbers or decode an unknown dense
+tensor from a short description.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+02
+
+
+--- Page 3 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+03
+/
+ORIGIN
+From five coordinates to a train
+Let 𝑏0, … , 𝑏𝑁walk from 0 to 𝐷in [0, 𝐷] and 𝑤0, … , 𝑤𝑁walk in [0, 2𝑛]. All coordinates
+are integers and steps have magnitude at most one. Record for each edge its time and the
+endpoints of its two interval hulls
+(𝑖, min(𝑏𝑖−1, 𝑏𝑖), max(𝑏𝑖−1, 𝑏𝑖), min(𝑤𝑖−1, 𝑤𝑖), max(𝑤𝑖−1, 𝑤𝑖)).
+A nonflat height edge crosses type 𝑗= max(𝑤𝑖−1, 𝑤𝑖) with sign 𝜎= Δ𝑤𝑖and key 𝑘the
+lower rank. Real crossings of consecutive types anywhere must have disjoint rank intervals.
+Prepend positive virtual types 1, … , 𝑤0 at key 0 and append 𝑤𝑁+ 1, … , 2𝑛at key 𝐷.
+Select one occurrence of each type in increasing time order. Add the product of their signs to
+𝜈𝑎, where 𝑎𝑖= 1 precisely when the chosen key of type 2𝑖−1 exceeds that of type 2𝑖. This
+is the paired projection of the 5D Scythe [S].
+Why the array is invariant
+For consecutive types 𝑗, … , ℎin a segment starting below 𝑗and ending at or above ℎ, the
+signed sum of selections equals one. Induct on the length. Before each crossing of ℎthe
+selection sum for 𝑗, … , ℎ−1 is one, and the signs of the ℎcrossings telescope.
+Include
+the virtual staircase to get ∑𝑎𝜈𝑎= 1. The argument also fills gaps around fixed ordered
+crossings.
+A legal unit edit of one height either moves a crossing across a vertex or creates or removes
+two consecutive opposite crossings of one type. Overlapping rank intervals cannot cross the
+disjoint partner interval. Thus shifted comparisons agree and new terms cancel in pairs. A
+virtual exchange at an end uses the extreme key and an incident interval containing that
+key. Every affected comparison with a feasible partner is a nondescending one. This covers
+boundary cancellations too.
+An explicit compiler
+Index the incoming state 𝑠by occurrences of type 2𝑖−2 and the outgoing 𝑡by type 2𝑖, using
+a single initial sentinel before the list. Put
+𝐺𝑖[𝑎]𝑠𝑡= 𝜎𝑡
+∑
+𝑠<𝑙<𝑡
+type(𝑙)=2𝑖−1
+𝜎𝑙1{1{𝑘𝑙> 𝑘𝑡} = 𝑎}.
+Sum the last columns into one. Expanding the matrix product lists each selection once. Thus
+𝜈𝑎= 𝐺1[𝑎1] ⋯𝐺𝑛[𝑎𝑛] with width at most the event count. Only the paired projection is
+needed below.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+03
+
+
+--- Page 4 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+04
+/
+CONDITIONING
+The information that rounding destroys
+Let 𝐴≠0 be any finite signed array. For ℒ𝐴(𝑊) = ∑𝑥𝐴𝑥𝑊𝑥write 𝑍= ‖𝐴‖1. Suppose the
+observer sees 𝑊0 and knows ‖𝑊−𝑊0‖∞≤𝜂.
+Theorem 1
+Sharp recovery limit
+The least worst-case absolute error over all esti-
+mators is exactly 𝜂𝑍. The same lower bound holds for worst-case expected absolute error
+with internal randomness.
+The nominal readout attains the upper bound by the triangle inequality. The two possible
+inputs 𝑊0 ± 𝜂sgn 𝐴have identical observations and answers separated by 2𝜂𝑍. The sum of
+the two absolute errors is at least this distance for every proposed output. Take expectations.
+An exponential example inside the original geometry
+Use ranks 0, … , 3. A signed subscript below denotes one height step held at the indicated
+rank. Move between ranks while height is fixed. Starting at height zero apply
+(+2, +1, −3, −2)2(+2, +3).
+Type 1 always uses rank 2. Before each type 2 event the signed sum of eligible type 1 events is
+one. The two descents contribute +2, the two undoing strokes and the final ascent contribute
+−1 together. Repeat the block 𝑛times, each time two heights higher. The pair choices factor,
+and all neighboring types have disjoint ranks. Hence
+𝐴= (−1, 2)⊗𝑛,
+∑𝐴= 1,
+𝑍= 3𝑛.
+This amplified direction is especially simple. Its sign tensor is (−1, 1)⊗𝑛of bond one. Even
+the two perturbed constant inputs can be described by trains of bond two.
+Binary64 example
+Every entry of 1 ± 2−55 sgn 𝐴rounds to one in round-to-nearest
+binary64. At 𝑛= 128 the possible answers differ from one by about 3.27 ⋅1044 in either
+direction. No increase in working precision after this observation distinguishes the two
+inputs.
+An absolute uncertainty of 2−𝑏requires 𝑏≥⌈log2(𝑍/𝜀)⌉for worst-case error at most 𝜀. For
+this family a unit-error budget costs 203 fractional bits at 𝑛= 128. Exponential amplification
+costs linearly many extra input bits if better observations are available.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+04
+
+
+--- Page 5 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+05
+/
+MINIMAX REPAIR
+The best readout at a specified gain
+A device designer can constrain absolute sensitivity to 𝐿≥0. Compare all real outputs 𝑓
+that are 𝐿-Lipschitz in the maximum norm, including nonlinear algorithms. Fix a value range
+‖𝑊‖∞≤𝐵.
+Theorem 2
+Exact tradeoff
+inf
+Lip(𝑓)≤𝐿
+sup
+‖𝑊‖∞≤𝐵
+|𝑓(𝑊) −ℒ𝐴(𝑊)| = 𝐵(𝑍−𝐿)+.
+One optimizer is 𝑓(𝑊) = min(1, 𝐿/𝑍)ℒ𝐴(𝑊). For the mass-one Scythe and unit gain
+this is the signed expectation ℒ𝐴(𝑊)/𝑍.
+Compare ±𝐵sgn 𝐴. The desired outputs are 2𝐵𝑍apart and the approximating outputs at
+most 2𝐵𝐿apart. The stated scaling attains the lower bound. If 𝑍< 1 and the requirement
+is merely gain at most one, the raw readout already qualifies.
+An equally optimal constant-preserving choice
+For ∑𝐴= 1 decompose 𝐴= 𝐴+ −𝐴−into disjoint nonnegative parts. Their masses are
+(𝑍+ 1)/2 and (𝑍−1)/2. Let 𝑃± be their conditional probability laws. When 1 ≤𝐿≤𝑍
+another optimum is
+𝑓𝐿(𝑊) = 𝐿+1
+2
+𝔼𝑃+𝑊−𝐿−1
+2
+𝔼𝑃−𝑊.
+Omit a zero coeﬀicient. This rule reproduces constants exactly. Its coeﬀicient norm is 𝐿,
+and the discarded norm is 𝑍−𝐿. On integer mass-one arrays either 𝑍= 1 and there is a
+single unit entry, or 𝑍≥3 and both sign classes have probability at least 1/3 under absolute
+sampling. The first case is recognizable by ∑𝐴2
+𝑥= 1. Conditioning on a requested sign is
+therefore inexpensive in this setting.
+Two different sensitivities
+For nonzero 𝐴, 𝐷add and subtract 𝐷/‖𝐴‖1, then interchange roles, to obtain
+∥𝐴
+‖𝐴‖1
+−
+𝐷
+‖𝐷‖1
+∥
+1
+≤
+2‖𝐴−𝐷‖1
+max(‖𝐴‖1, ‖𝐷‖1).
+Small changes in cores need not be small in this metric. When ∑𝐴= 1 the original tensor
+is recoverable algebraically from the normalized tensor by dividing by its sum. That sum is
+1/𝑍. Restoring scale restores the conditioning problem.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+05
+
+
+--- Page 6 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+06
+/
+ARITHMETIC
+Keep the original answer when possible
+A tensor train on alphabets of size at most 𝑞is a list of matrix families 𝐺𝑖[𝑎] of sizes 𝑑𝑖−1 ×𝑑𝑖,
+with 𝑑0 = 𝑑𝑛= 1. Its entries are ordered matrix products. Internal dimensions are called
+bonds. Multiplying by a positive common denominator per core makes rational cores integral.
+Keep the product of denominators separately.
+Exact sum of two stored trains
+If 𝑊𝑥= 𝐻1[𝑥1] ⋯𝐻𝑛[𝑥𝑛] in the same variable order, start with the row (1) and update
+𝑟𝑖= 𝑟𝑖−1 ∑
+𝑎
+𝐺𝑖[𝑎] ⊗𝐻𝑖[𝑎].
+The terminal scalar divided by the recorded denominators is ℒ𝐴(𝑊). In particular the zero
+test ⟨𝐴, 𝐴⟩= 0 is exact. With maximum bonds 𝑑, 𝑒the direct loop uses 𝑂(𝑛𝑞𝑑2𝑒2) integer
+operations. A partial sum has at most (𝑞𝑑𝑒)𝑛path terms, each bounded by the product of
+the core entry bounds. Bit length is 𝑂(1+∑𝑖𝑏𝑖+𝑛log(2𝑞𝑑𝑒)) when 𝑏𝑖bounds the combined
+cleared coeﬀicient bits at site 𝑖. Thus exact integer work is polynomial in the encoded data.
+Round the final quotient only if required.
+𝑛
+⌈log2 𝑍⌉
+Exact
+Binary64 loop
+2−55𝑍
+16
+26
+1
+1
+1.19 ⋅10−9
+32
+51
+1
+1
+0.0514
+36
+58
+1
+0
+4.17
+64
+102
+1
+0
+9.53 ⋅1012
+128
+203
+1
+0
+3.27 ⋅1044
+The legal stress train was paired with a deliberately redundant representation 𝑊= 𝑃+ 1 −𝑃,
+𝑃= sgn 𝐴. The specified floating loop loses the middle term. A different evaluation order can avoid
+this example. The last column instead concerns unknown input error.
+A hybrid for an expensive nonlinear value function
+Contract a cheap train 𝑊0 exactly. If |𝑊−𝑊0| ≤𝑅for a nonnegative train 𝑅with positive
+∑|𝐴|𝑅, draw proportional to |𝐴|𝑅by a product of cores. The signed residual divided by 𝑅
+is bounded by one on the support. Its mean must be multiplied by ∑|𝐴|𝑅to recover the
+raw correction. A certified upper bound on this mass also bounds the error of ignoring the
+residual. This helps only when the residual mass is controlled.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+06
+
+
+--- Page 7 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+07
+/
+PROBABILITY
+Correcting a random normalization
+Let 𝑤𝑥≥0 on a finite set and 𝑍= ∑𝑤𝑥> 0. We can generate a random nonnegative
+measure 𝑀with 𝔼𝑀𝑥= 𝑤𝑥. Write 𝑇= ∑𝑀𝑥. An ordinary call returns 𝑇and an index
+from 𝑀/𝑇when 𝑇> 0. A tagged call at any supported 𝑥returns the total under the biased
+law
+𝑑𝑄𝑥= 𝑀𝑥
+𝑤𝑥
+𝑑ℙ.
+This law weights realizations according to how much of the specified entry they retained.
+Finally an independent call generates a positive reference scale 𝑌. Assume known constants
+𝔼𝑄𝑥𝑇≤𝐽𝑍,
+𝔼𝑌≤𝐿𝑍,
+𝔼(1/𝑌) ≤𝐾/𝑍.
+Theorem 3
+Exact correction For integer 𝐶≥2 max(1, 𝐾𝐽), the following algorithm
+returns law 𝑤/𝑍in at most 2𝐶𝐿expected attempts. For fixed bounds it needs only a
+constant expected number of oracle calls.
+One attempt
+Draw 𝑠= 𝑌and an independent ordinary result (𝑇, 𝑥). Continue with probability 𝑇/(𝑠+𝑇),
+restarting on failure or 𝑇= 0. Define two coins by fresh independent calls each time
+𝑝𝑥(𝑠) = 𝔼𝑄𝑥
+𝑠
+𝑠+ 𝑇,
+𝑏(𝑠) = 𝔼
+𝑠
+𝑠+ 𝑌′.
+For example, draw a tagged total and toss the rational coin 𝑠/(𝑠+𝑇) to implement 𝑝𝑥. Accept
+𝑥with probability 𝑏(𝑠)/(𝐶𝑝𝑥(𝑠)) using page 08. Otherwise start a new attempt.
+Proof of the law
+Convexity in 𝑇gives 𝑝𝑥≥𝑠/(𝑠+ 𝐽𝑍). Concavity in 1/𝑌′ gives 𝑏≤𝐾𝑠/(𝑍+ 𝐾𝑠). Thus
+𝑏/𝑝𝑥≤max(1, 𝐾𝐽). For fixed 𝑠the probability of reaching the last test with 𝑥equals
+𝔼𝑀𝑥
+𝑠+ 𝑇= 𝑤𝑥
+𝑠𝑝𝑥(𝑠).
+After correction this is 𝑤𝑥𝑏(𝑠)/(𝐶𝑠).
+The multiplicative factor is independent of 𝑥.
+To-
+tal success probability is 𝑍𝔼[1/(𝑌+ 𝑌′)]/𝐶≥1/(2𝐶𝐿) by Jensen. The ratio test costs
+𝑂(1/𝑝𝑥) expected tosses for fixed 𝐶. Weighting by its arrival probability and summing gives
+𝑂(𝑍𝔼[1/𝑌]) = 𝑂(𝐾). Fresh attempts finish the proof.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+07
+
+
+--- Page 8 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+08
+/
+EXACT COINS
+An odds walk with a moving boundary
+Lemma 4
+Suppose independent coins of unknown biases 𝑏, 𝑝are available, 𝑝> 0, 𝐶≥2,
+and 𝑦= 𝑏/(𝐶𝑝) ≤1/2. We can produce a coin of bias 𝑦with 𝑂(1/𝑝) expected input tosses.
+This construction uses the random-walk principle of Bernoulli factories [H].
+A fully rational implementation
+Set 𝑖= 1 and stage 𝑡= 0. Define
+𝑎𝑡= 3𝑡+ 2
+2𝑡+ 2,
+ℎ𝑡= 2(𝑡+ 1)(𝑡+ 2).
+While 0 < 𝑖< ℎ𝑡, choose the 𝑏arm with probability 𝑎𝑡/(𝑎𝑡+ 𝐶) and the 𝑝arm otherwise.
+Toss the chosen coin. On tails try both arms afresh. On heads move one step down for 𝑏or
+up for 𝑝.
+At zero return success. At ℎ𝑡continue with probability (𝑎𝑡/𝑎𝑡+1)ℎ𝑡, keeping 𝑖and increasing
+𝑡by one. Return failure if this boundary test fails.
+Why the answer is exact
+A completed step moves down with probability 𝑧/(1 + 𝑧) for 𝑧= 𝑎𝑡𝑦≤3/4. For 𝑧> 0 the
+potential 𝑧𝑖satisfies
+𝑧
+1 + 𝑧𝑧𝑖−1 +
+1
+1 + 𝑧𝑧𝑖+1 = 𝑧𝑖.
+At a boundary, continuation scales the new potential back to the old one in expectation. Give
+failure potential zero and success potential one. For 𝑦= 0 the walk can only move upward
+and never succeeds.
+The upward drift is at least 1/7. Stopping first at either endpoint or after a fixed number of
+steps bounds expected steps per reached stage by 7ℎ𝑡upon taking limits. Since 𝑎𝑡+1 −𝑎𝑡=
+1/ℎ𝑡,
+(𝑎𝑡/𝑎𝑡+1)ℎ𝑡≤exp(−1/𝑎𝑡+1) ≤𝑒−2/3.
+Thus termination is almost sure. Bounded convergence applied to the stopped potential gives
+success probability 𝑎0𝑦= 𝑦. Each completed move needs at most (𝑎𝑡+ 𝐶)/(𝐶𝑝) expected
+arm tosses. The geometric stage tail absorbs all polynomial boundary costs, including the
+𝑂(ℎ𝑡log(𝑡+ 2)) bits in the boundary coin.
+Rational Bernoulli tests use a uniform integer below the denominator, generated by unbiased bits
+with rejection. The state carries no estimate of the unknown biases.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+08
+
+
+--- Page 9 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+09
+/
+COUNTING TO SAMPLING
+A reduction using only visited prefixes
+Theorem 5
+Randomized prefix counts suffice
+Let 𝑤𝑥be polynomial-time com-
+putable integers in [0, 2𝐵] on {0, 1}𝑚, 𝑚≥1, with 𝑍> 0. Suppose every prefix mass has
+a randomized relative estimator with error 𝜖, failure at most 𝛿, and cost polynomial in
+input size, 𝑚, 𝐵, 1/𝜖, log(1/𝛿). Then exact sampling from 𝑤/𝑍takes expected polynomial
+bit time and 𝑂(𝑚) expected calls at the precisions below.
+Reports have polynomial rational encodings. Clip negative reports to zero. A successful zero
+estimate must return zero. Set 𝑈= 2𝑚+𝐵. A root estimate of accuracy 1/4 and failure
+1/(8𝑈), clamped to [1, 𝑈], gives 𝑌. On good calls 𝑌/𝑍≤5/4 and 𝑍/𝑌≤4/3, and each bad
+contribution to the two expectations is at most 1/8. Thus 𝐾, 𝐿≤2.
+One random path
+Imagine independent random estimates for both children of each prefix with accuracy 1/(8𝑚)
+and failure 1/(16𝑚𝑈) each. Normalize each pair, using equal probabilities when both vanish.
+The random reports 𝑅define a path law 𝑟𝑅. Mix the whole path with the uniform distribution
+𝑞𝑅(𝑥) = 1
+2(𝑟𝑅(𝑥) + 2−𝑚).
+For an ordinary call draw 𝑥∼𝑞𝑅and put the sole mass 𝑇= 𝑤𝑥/𝑞𝑅(𝑥) at 𝑥. Record the
+chosen prefix probabilities even on the uniform branch. For the tag 𝑥, generate ordinary
+independent reports along that fixed path and return 𝑤𝑥/𝑞𝑅(𝑥). This works because 𝑞𝑅(𝑥)
+cancels in 𝑑𝑄𝑥. In particular 𝔼𝑀𝑥= 𝑤𝑥. Unvisited reports never have to be generated.
+Why failed reports do not spoil exactness
+For fixed supported 𝑥all 2𝑚reports on its path succeed except with probability at most
+1/(8𝑈). On success the product of branch ratios gives
+𝑟𝑅(𝑥) ≥(1 −𝜖
+1 + 𝜖)
+𝑚𝑤𝑥
+𝑍≥(1 −2𝑚𝜖)𝑤𝑥
+𝑍= 3𝑤𝑥
+4𝑍.
+Thus the tagged mean is at most (8/3)𝑍+ 2𝑈/(8𝑈) ≤3𝑍, using the uniform floor on bad
+reports and 𝑍≥1. Take 𝐽= 3, 𝐶= 12 in Theorem 3. Products along 𝑚visited sites have
+polynomial bit length. This proves the claim without deciding which reports were accurate.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+09
+
+
+--- Page 10 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+10
+/
+CONSEQUENCES
+What the prefix hypothesis covers
+Theorem 5 separates perfect sampling from exact counting.
+A relative counting algorithm can
+occasionally be very wrong, and its own output probabilities need never be evaluated. Only the
+realized branch probabilities must be recorded. Classical self-reduction relates relative counting and
+almost uniform sampling [J]. Conversions for other input models appear in [G].
+A high-probability runtime bound
+For a worst-case polynomial counter and tail 0 < 𝜉< 1, plan 𝑘= ⌈48 log(4/𝜉)⌉attempts, reducing
+the pilot failure parameter to min(1/(8𝑈), 𝜉/(4𝑘)). With probability at least 1 −𝜉/2 one succeeds
+within 𝑘and all their initial scales are at least 3𝑍/4. At such scales 𝑝𝑥≥1/5. The walk reaches
+only 𝑂(log(𝑘/𝜉)) stages except with probability 𝜉/8 by the geometric stage bound. At each stage
+Markov’s inequality gives failure to exit in 14ℎ𝑡moves at most 1/2 from any state. Repeat blocks
+and use geometric tails for arm races and uniform integers. A union bound gives time polynomial
+in the input and log(1/𝜉) with probability at least 1 −𝜉. Continue even on long runs to preserve the
+law.
+Two conditional applications
+Perfect matchings
+Fix an order on the edges of a finite simple graph and encode a perfect
+matching by its incidence bits. Give valid words weight one. If selected edges collide, the prefix
+count is zero. Otherwise remove their endpoints and exclude rejected edges. The remaining perfect
+matchings are in bijection with completions. The empty residual graph has count one. Assuming the
+general-graph counting theorem in [M], Theorem 5 gives an exactly uniform draw on any nonempty
+instance in expected polynomial time.
+Common matroid bases
+For two matroids of rank 𝑟on one ordered ground set, force the selected
+prefix elements 𝐼and discard the rejected ones. Check independence of 𝐼in both. On the undecided
+set use the independence query 𝑆↦1{𝑆∪𝐼is independent} in each matroid. Greedily adding
+feasible elements gives residual ranks by the matroid augmentation axiom. If either is below 𝑟−|𝐼|
+there are no completions. Otherwise completions are exactly the common bases of these restrictions
+of the contractions. Assuming [B], Theorem 5 again applies with 𝐵= 0 in the weight bound.
+Dependencies
+The reductions above are proved here. The two counting algorithms are ex-
+ternal hypotheses. Their proofs and practical implementation are outside the package. The
+signed-tensor construction on pages 11–15 needs neither hypothesis.
+A deliberately fallible counter
+The supplied two-bit example has weights (0, 1, 2, 1). On good calls the routine returns a randomly
+perturbed count at the relative error limit. On the allowed failure event it reports zero for a positive
+count or 99 for a true zero. In 2,048 draws the routine encountered 12,327 injected failures across all
+its internal calls. Counts were (0, 501, 1041, 506), versus expectations (0, 512, 1024, 512). This small
+example took 47,397 outer attempts. The reduction prioritizes the law over small constants.
+This is an expected-time result on a promised nonempty domain. It gives no fixed deadline and no
+conversion from an arbitrary opaque approximate sampler.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+10
+
+
+--- Page 11 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+11
+/
+SIGNED TENSORS
+An exact sampler with arbitrary signs
+Theorem 6
+Absolute entries For a nonzero rational tensor train 𝐴, an independent
+exact draw with law
+ℙ(𝑋= 𝑥) =
+|𝐺1[𝑥1] ⋯𝐺𝑛[𝑥𝑛]|
+∑𝑦|𝐺1[𝑦1] ⋯𝐺𝑛[𝑦𝑛]|
+is possible in expected time polynomial in its encoding. The same holds for a tree of
+explicit bilinear maps with disjoint label sets at its leaves and scalar output. There is no
+lower bound on the average sign or on the smallest nonzero entry.
+A train is processed from left to right.
+At site 𝑖a prefix carries a signed row 𝑣and its
+label. Extend it for each symbol by 𝑣↦𝑣𝐺𝑖[𝑎]. Discard zero rows. Distinct copies are kept
+separate. Every surviving copy equals the true row multiplied by a positive weight due to
+earlier sampling. Only at the scalar output do we take its absolute value.
+The hidden quantity that controls a cut
+Given the current rows 𝑣1, … , 𝑣𝑁and all genuine suﬀix columns 𝑢𝑠, define
+𝑎𝑗= ∑
+𝑠
+|𝑣𝑗𝑢𝑠|,
+𝐻= ∑
+𝑗
+𝑎𝑗.
+This is a conceptual accounting device. Computing it is unnecessary. Expansion to the next
+site preserves 𝐻, since it merely reveals one more letter of each suﬀix. Initially 𝐻= 𝑍. At
+termination 𝐻= 𝑇, the realized nonnegative total. Resampling is the only operation that
+changes this quantity.
+The key geometric observation
+For each row define the largest relative share it can attain in any single direction
+𝑠𝑗=
+sup
+𝑦∶∑𝑘|𝑣𝑘𝑦|>0
+|𝑣𝑗𝑦|
+∑𝑘|𝑣𝑘𝑦|.
+Summing the pointwise inequality over all continuations gives 𝑎𝑗≤𝑠𝑗𝐻. A single set of upper
+bounds therefore handles every possible suﬀix, even when the future contractions cancel almost
+perfectly.
+Proof strategy
+Find inexpensive rational bounds on these shares. Protect a spanning
+set so the total never vanishes. Randomly retain the other rows. A forced occurrence
+then makes the tagged call in Theorem 3 possible. Pages 12–15 supply the details.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+11
+
+
+--- Page 12 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+12
+/
+GEOMETRY AT A CUT
+Two safeguards for the same rows
+Suppose 𝑁nonzero rows have rank 𝑟≤𝑑. Keep 𝑟independent columns, writing the resulting
+rows again as 𝑣𝑖.
+Every vector of directional evaluations is preserved since the retained
+columns span all columns.
+Upper bounds by a rounded Gram iteration
+Initialize 𝑢𝑖= 𝑁, 𝑧𝑖= 𝑢𝑖/𝑁. While 𝑆= ∑𝑧𝑖> 4𝑟, compute
+𝐷= ∑
+𝑖
+𝑣⊤
+𝑖𝑣𝑖
+𝑧𝑖
+,
+𝑢new
+𝑖
+= ⌈𝑁√𝑣𝑖𝐷−1𝑣⊤
+𝑖⌉,
+𝑧new
+𝑖
+= 𝑢new
+𝑖
+/𝑁.
+Lemma 7
+The procedure gives 𝑧𝑖≥𝑠𝑖and ∑𝑧𝑖≤4𝑟in polynomial bit time.
+Initially 𝑠𝑖≤1. If 𝑧𝑖≥𝑠𝑖, writing 𝐿𝑦= ∑𝑖|𝑣𝑖𝑦| gives 𝑦⊤𝐷𝑦≤𝐿2
+𝑦by bounding each |𝑣𝑖𝑦|/𝑧𝑖
+by 𝐿𝑦. Cauchy–Schwarz in the 𝐷metric gives |𝑣𝑖𝑦| ≤√𝑣𝑖𝐷−1𝑣⊤
+𝑖𝐿𝑦. Rounding up maintains
+domination. Also
+∑
+𝑖
+𝑣𝑖𝐷−1𝑣⊤
+𝑖
+𝑧𝑖
+= tr(𝐷−1𝐷) = 𝑟,
+𝑆new ≤
+√
+𝑟𝑆+ 1.
+Thus 𝑆new ≤3𝑆/4 whenever the loop runs. Integer comparisons of squares implement ceilings.
+The numerator grid resets each round with 𝑢𝑖≤𝑁2. Gram inverses have polynomial bit
+length by clearing denominators and applying determinant bounds. This is a one-sided variant
+of Lewis-weight iteration [C].
+A protected basis
+Start with any 𝑟independent rows. If a row has a coeﬀicient exceeding two in magnitude
+when expressed in that basis, replace the corresponding basis member by it. The absolute
+determinant more than doubles. Clearing the common denominators gives a positive integer
+determinant bounded by the product of the row norm bounds.
+The number of swaps is
+polynomial in the data bits.
+For the resulting basis 𝐼, every directional evaluation is at most twice the sum of the absolute
+basis evaluations. Summing over rows and suﬀixes proves
+𝐻keep = ∑
+𝑖∈𝐼
+𝑎𝑖≥𝐻/(2𝑁).
+The two safeguards serve different purposes. Scores control large fluctuations. The protected
+basis bounds the damage from exceptionally small totals.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+12
+
+
+--- Page 13 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+13
+/
+CHANGE OF MEASURE
+Following one occurrence through a cut
+Fix a sample count 𝑚. Skip resampling when 𝑁≤𝑚+ 𝑑or at the final output. Otherwise
+retain all basis rows unchanged and draw 𝑚independent slots from the remaining indices
+with probabilities
+𝑝𝑖=
+𝑢𝑖
+∑𝑗∉𝐼𝑢𝑗
+.
+Each slot carrying index 𝑖inherits its label and the row 𝑣𝑖/(𝑚𝑝𝑖). For the conceptual masses
+of page 11,
+𝑎𝑖
+𝑝𝑖𝐻≤4𝑑=∶𝐵.
+Sum the terminal absolute scalars by complete label to obtain the random measure 𝑀. A
+residual occurrence has expected multiplicity 𝑚𝑝𝑖. Its copies carry the reciprocal factor. Even
+for a fixed final label 𝑥, the sum of absolute contributions from its possible current copies,
+evaluated using that fixed continuation, is a martingale. Hence 𝔼𝑀𝑥= |𝐴𝑥|.
+How to generate a tagged total
+For given 𝑥with 𝐴𝑥≠0, mark the initial occurrence. On expansion carry its mark to its
+child matching 𝑥. A protected mark is retained. For a residual mark at index 𝑖, select one of
+the 𝑚slots uniformly, force it to take index 𝑖, and transfer the mark to this slot. Draw the
+other slots as usual. Ordinary duplicates of the same label remain distinct.
+Lemma 8
+Exact biased law
+Forget the mark at termination. The likelihood of the
+entire realized table history relative to the ordinary procedure is 𝑀𝑥/|𝐴𝑥|.
+Fix an ordinary history and specify one final occurrence of 𝑥. Trace its unique ancestors.
+At a forced slot the ratio of probabilities for this marked history to the ordinary history is
+(1/𝑚)/𝑝𝑖. Every other draw has ratio one, even when later sampling probabilities depend on
+previous rows. The product is precisely the positive rescaling of this copy of 𝐴𝑥. Summing
+over the possible final marked occurrences proves the identity, including histories where 𝑥is
+absent.
+Under this tagged procedure the conditional mean of the next 𝐻′ is at most 𝐻(1 + 𝐵/𝑚).
+The one forced slot adds at most 𝑎𝑖/(𝑚𝑝𝑖) ≤𝐵𝐻/𝑚and replaces a nonnegative expected
+contribution. This is a uniform bound for each specified 𝑥.
+Sampling a prefix name and then merging all copies before forcing a slot would require a new
+probability calculation. The implementation uses occurrence indices.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+13
+
+
+--- Page 14 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+14
+/
+INVERSE MOMENTS
+Why a rare small total is safe
+For an ordinary compression write 𝐷0 = 𝐻keep/𝐻and
+𝑅= 𝐻′
+𝐻= 𝐷0 + 1
+𝑚
+𝑚
+∑
+ℓ=1
+𝑋ℓ,
+𝑋ℓ=
+𝑎𝑖ℓ
+𝐻𝑝𝑖ℓ
+.
+Conditional on the current rows, 𝑋ℓare independent, lie in [0, 𝐵], have mean 𝜇= 1−𝐷0 and
+second moment at most 𝐵𝜇. Hence 𝔼𝑅= 1, Var 𝑅≤𝐵/𝑚, and 𝑅≥1/(2𝑁).
+A lower tail and a reciprocal
+For 𝑡> 0, 𝔼𝑒−𝑡𝑋≤1 −𝑡𝜇+ 𝑡2𝐵/2 ≤exp(−𝑡𝜇+ 𝑡2𝐵/2). Apply Markov’s inequality at the
+event ∑𝑋ℓ< 𝑚(𝜇−1/2) and set 𝑡= 1/(2𝐵). This gives
+ℙ(𝑅< 1/2) ≤𝑒−𝑚/(8𝐵).
+Using 1/𝑅= 2 −𝑅+ (𝑅−1)2/𝑅and splitting at 𝑅= 1/2 now gives
+𝔼[1/𝑅] ≤1 + 2𝐵/𝑚+ 2𝑁𝑒−𝑚/(8𝐵).
+All bounds are conditional and therefore compose without any assumption of independence
+between cuts.
+A computable budget
+Take a deterministic upper bound 𝑁𝑗on the rows reaching each possible compression 𝑗, let
+𝐵𝑗= 4𝑑𝑗, and choose 𝑚so
+ℬ= ∑
+𝑗
+(3𝐵𝑗
+𝑚+ 2𝑁𝑗2−⌊𝑚/(8𝐵𝑗)⌋) ≤2/3.
+Multiplying the conditional bounds along the computation gives, for an independent ordinary
+final total 𝑌= 𝑇in distribution,
+𝐿= 1,
+𝐾= 𝑍𝔼(1/𝑌),
+𝐽= max
+𝑥
+𝔼𝑄𝑥𝑇/𝑍,
+𝐾𝐽≤𝑒ℬ< 2.
+Here the maximum runs over supported labels.
+The reciprocal bound controls 𝐾under
+ordinary sampling and the forced-slot bound controls 𝐽under each tagged law. We used
+𝑒−𝑡≤2−⌊𝑡⌋.
+Conclusion
+Set 𝐶= 4 in Theorem 3. At most eight attempts are needed in expecta-
+tion. A complete call can use many tables within one attempt. The number eight is an
+expectation bound for attempts alone.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+14
+
+
+--- Page 15 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+15
+/
+COMPLEXITY
+From chains to multilinear trees
+Bit cost of the train algorithm
+Let 𝐷be maximum bond, 𝑞maximum alphabet and 𝑟∗the number of potential compression
+sites before skipping any. At most 𝑞(𝑚+ 𝐷) rows enter a train cut. For a binary tree use the
+bound (𝑚+ 𝐷)2 + 𝑞with one label per leaf. Doubling 𝑚until the rational budget on page
+14 passes is suﬀicient. Indeed
+𝑚= 𝑂(𝐷(𝑟∗+ log(𝑞+ 𝐷+ 2)))
+suﬀices for 𝑟∗≥1. The first term of the budget is at most 12𝐷𝑟∗/𝑚. The second is bounded
+by 4𝑟∗((𝑚+𝐷)2+𝑞)2−𝑚/(32𝐷). Substitution with a suﬀiciently large absolute constant bounds
+each by 1/3. An empty compression list needs no correction.
+Clear slot denominators together. With 𝑈= ∑𝑖∉𝐼𝑢𝑖and 𝑙= lcm𝑖∉𝐼𝑢𝑖, multiply the shared
+denominator by 𝑚𝑙, protected numerators by 𝑚𝑙, and sampled numerators by 𝑈𝑙/𝑢𝑖. The
+additional bit length is 𝑂(log 𝑚+ 𝑁log(2𝑁)) per compression. Exact expansion adds the
+local coeﬀicient bits and logarithmic dimension factors. Together with Lemma 7, all table
+operations have polynomial bit cost. The unbounded coin loop has polynomial expected bit
+cost by page 08.
+Why trees work
+Start each leaf with a row for each of its labels. At a binary node combine every pair of child
+copies by the given bilinear map, concatenating labels. Use a fixed bottom-up order. At any
+cut, freeze every other choice, including the other current tables and the still unprocessed leaf
+labels. The final scalar is a linear functional of the varying row, so page 11 applies with those
+choices as suﬀix indices. Expansion preserves the sum of absolute completions. A complete
+label marks one copy in each active subtree. At a join mark the pair of marked copies. Tracing
+a final occurrence now multiplies the slot factors over both branches by bilinearity. There is
+still at most one forced slot per compression. Bit lengths add across disjoint subtrees. This
+proves Theorem 6.
+Counting as a byproduct Since 𝔼[𝑅2] ≤1+𝐵/𝑚, the relative variance of 𝑇is at most
+exp(∑𝐵𝑗/𝑚)−1. With the budget above this is bounded by a constant. Average 𝑂(𝜖−2)
+independent totals and take the median of 𝑂(log(1/𝛿)) groups for relative error 𝜖and
+failure 𝛿, by Chebyshev and a binomial tail. Zero is detected by the doubled contraction.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+15
+
+
+--- Page 16 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+16
+/
+DETERMINISTIC CERTIFICATES
+Let approximation decide when to restart
+There is a second route for small bonds. This one never corrects a random table. Instead, it
+maintains two deterministic bounds for every possible query row. Write 𝑣for a prefix after 𝑖
+symbols. A list 𝐷𝑖of columns defines
+ℎ𝑖(𝑣) = ∑
+𝑢∈𝐷𝑖
+|𝑣𝑢|,
+𝐷𝑛= {1},
+𝑔𝑖(𝑣) = ∑
+𝑎
+ℎ𝑖+1(𝑣𝐺𝑖+1[𝑎]).
+Work backward. Form the raw list 𝑉𝑖of all 𝐺𝑖+1[𝑎]𝑢for 𝑢∈𝐷𝑖+1. Its absolute projection
+sum is 𝑔𝑖. Replace groups of oriented columns by their sums to obtain 𝐷𝑖. Require certified
+constants 0 < 𝛼𝑖≤1 with
+𝛼𝑖𝑔𝑖(𝑣) ≤ℎ𝑖(𝑣) ≤𝑔𝑖(𝑣)
+for all 𝑣.
+The right inequality follows from the triangle inequality. The next pages prove the left one
+with few columns for two dimensions.
+Theorem 9
+Telescoping survival
+Put 𝑎∗= ∏
+𝑛−1
+𝑖=0 𝛼𝑖. Then ℎ0(1) ≤𝑍≤ℎ0(1)/𝑎∗.
+An exact independent draw from |𝐴|/𝑍requires at most 1/𝑎∗trials in expectation.
+Proof and algorithm
+The mass bounds follow by backward induction against the true absolute suﬀix sums. Start
+with 𝑣= 1. At step 𝑖survive a coin of probability 𝛼𝑖𝑔𝑖(𝑣)/ℎ𝑖(𝑣) or restart the entire trial.
+On survival choose symbol 𝑎with probability ℎ𝑖+1(𝑣𝐺𝑖+1[𝑎])/𝑔𝑖(𝑣) and advance the row.
+Zero-mass children are never chosen. Multiplying both probabilities at each step gives
+ℙ(one trial returns 𝑥) =
+𝑛−1
+∏
+𝑖=0
+𝛼𝑖ℎ𝑖+1(𝑣𝑖+1)
+ℎ𝑖(𝑣𝑖)
+= 𝑎∗|𝐴𝑥|
+ℎ0(1) .
+This holds also for zero entries by the first vanishing prefix. Summing gives success probability
+𝑎∗𝑍/ℎ0(1) ≥𝑎∗. Conditioning on success proves exactness.
+Take 𝛼𝑖≥1 −𝜖/𝑛for 0 < 𝜖< 1. Then 𝑎∗≥1 −𝜖. The approximation controls work and
+the mass enclosure. Accepted draws have no approximation error in their law.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+16
+
+
+--- Page 17 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+17
+/
+PLANAR GEOMETRY
+One normal certifies a whole block
+For bond two, discard zero columns. Flip signs into the right half-plane, choosing the positive
+vertical on its boundary. Sort by increasing slope and merge coincident rays. Let the resulting
+columns be 𝑣𝑖. For a consecutive block 𝐼write 𝑠= ∑𝑖∈𝐼𝑣𝑖.
+Lemma 10
+Exact relative loss
+Replacing the block by 𝑠loses at most the following
+fraction of the raw projection sum, and attains that fraction
+𝜆(𝐼) =
+∑𝑖∈𝐼| det(𝑠, 𝑣𝑖)|
+∑𝑗| det(𝑠, 𝑣𝑗)| .
+Use loss zero for a singleton. For disjoint consecutive blocks the worst loss is the largest
+individual loss.
+One block loses mass
+Relative loss for this block
+sum
+normal
+outside
+in block
+34.9%
+−1
+1
+normal angle (rad)
+The query is perpendicular to the indicated direction. At the maximum the block sum has zero
+projection. Its individual columns still contribute absolute mass.
+Proof
+For a fixed query the ordered projections change sign at most once. Only a block containing
+both signs can lose mass.
+Rotate the query through the sector where this happens.
+Its
+boundary rays are perpendicular to the two extreme columns of the block. The direction
+perpendicular to 𝑠divides the sector in two. On either cone the replacement sum of absolute
+projections, including the unchanged exterior columns, is linear because all its signs are fixed.
+The original sum is convex and homogeneous. Thus a lower ratio bound valid at the two
+generating rays holds everywhere in their cone by subadditivity of the original sum. The
+extremes lose nothing. Evaluating at the middle ray gives the determinant ratio.
+The fewest contiguous blocks for this ordering
+Enlarging a block increases its pointwise absolute loss weakly by the triangle inequality.
+Greedily take the longest admissible next block. In any competing partition, remove this prefix
+and shorten the one block it may split. All remaining blocks are admissible, so induction gives
+optimality. Prefix sums and binary search for the position of 𝑠give each ratio in 𝑂(log 𝑀)
+operations on 𝑀sorted columns. At most 2𝑀tests suﬀice after sorting.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+17
+
+
+--- Page 18 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+18
+/
+SHARPNESS
+How many directions must survive?
+Theorem 11
+Local order in the plane
+For 0 < 𝛿< 1 the greedy representation with
+relative loss at most 𝛿needs 𝑂(𝛿−1/2) directions. Some integer inputs require Ω(𝛿−1/2)
+directions even if arbitrary replacement vectors are allowed.
+A proof that does not assume well-conditioned coordinates
+The one-dimensional case is exact with one direction. Otherwise let 𝐾= ∑𝑖[−𝑣𝑖, 𝑣𝑖] be
+the centrally symmetric polygon of all sums ∑𝑡𝑖𝑣𝑖, |𝑡𝑖| ≤1. Its support function is ℎ(𝑦) =
+∑|𝑦⋅𝑣𝑖|. Choose two points of 𝐾maximizing the absolute determinant and use them as
+a basis. In these coordinates 𝐾contains the coordinate unit vectors and is inside the unit
+square [−1, 1]2, by replacement of one basis vector at a time.
+Thus ℎ(𝑦) ≥‖𝑦‖∞, and
+∑𝑖‖𝑣𝑖‖∞≤ℎ(𝑒1) + ℎ(𝑒2) ≤2.
+Put 𝐻= ⌈1/
+√
+𝛿⌉. In each of two charts orient the dominant coordinate positively, writing
+each vector as 𝑤(1, 𝑡) or 𝑤(𝑡, 1), |𝑡| ≤1, 𝑤> 0. Break each slope interval into 2𝐻bins.
+Within each bin greedily limit block weight to 1/𝐻, allowing heavier singletons. Any two
+adjacent groups in a bin have combined weight above 1/𝐻. The number of groups is therefore
+at most 4𝐻+ 2𝐻∑𝑤≤8𝐻, before splitting at a possible order cut. Invertible coordinates
+preserve circular projective order up to reversal. Cut also at any original orientation seam so
+every block uses a consistent sign.
+Only a sign-changing block loses mass. It is a nonsingleton and the zero of the linear projection
+lies in its bin. Each projected magnitude is at most 𝑤‖𝑦‖∞/𝐻. Loss is at most ‖𝑦‖∞/𝐻2 ≤
+𝛿ℎ(𝑦). The greedy optimum in the original coordinates does at least as well.
+Matching lower order
+Equally spaced directions approximate a constant support function on the unit circle uni-
+formly, by Riemann sums of | cos |. Scale and round to integers to obtain, after common
+rescaling, 1 −𝛿≤ℎ≤1 + 𝛿. A replacement with 𝑘directions is linear on an arc of length
+at least 𝜋/𝑘. On a subarc of that length its endpoint average equals its midpoint value times
+cos(𝜋/(2𝑘)). Hence (1 −𝛿)2 ≤(1 + 𝛿) cos(𝜋/(2𝑘)), forcing 𝑘= Ω(1/
+√
+𝛿) as 𝛿↓0.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+18
+
+
+--- Page 19 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+19
+/
+SCALING TEST
+A thousand binary decisions
+Use the two possible first rows, the two middle transitions repeated at all internal sites and
+the two final columns
+(1, 0), (1, 2),
+(3
+−4
+4
+2 ) , ( 3
+4
+−3
+4) ,
+(1
+0), (1
+1).
+Every suﬀix column after the first cut has odd first coordinate. Its second coordinate modulo
+two reveals the leading suﬀix symbol. Proportional columns have the same second parity by
+cross multiplication. Both middle matrices are invertible. Strip the first common matrix and
+repeat to see that all 2𝑛−1 first-cut suﬀix directions differ. The final row contraction is always
+odd.
+Largest retained list
+Bond 2   /   binary axes   /   tolerance 0.5
+0
+16
+32
+48
+64
+8
+6
+12
+7
+16
+7
+32
+12
+64
+17
+128
+22
+256
+28
+512
+45
+1024
+64
+The horizontal axis gives word length 𝑛. The implementation uses 𝛿= 1/(2𝑛) at every cut. This
+plot shows the largest retained list at any one cut.
+𝑛
+Before
+Retained
+Certified 𝑎∗at least
+Draws
+Trials
+8
+10
+6
+0.7649
+64
+79
+16
+14
+7
+0.7688
+64
+72
+64
+34
+17
+0.6486
+64
+99
+256
+56
+28
+0.6256
+64
+91
+512
+90
+45
+0.6200
+16
+27
+1,024
+128
+64
+0.6140
+16
+23
+“Before” measures a step expanding the preceding compressed list. The true uncompressed list at
+the first cut in the last row has 21023 elements.
+For 𝑛= 8, 12, 16 we checked all 69,888 one-trial probabilities as rational identities. At 𝑛=
+1024, 3341.18 < log2 𝑍< 3341.90 using the enclosure. For binary trains the proof gives
+𝑂(√𝑛/𝜖) directions per cut, with integer lengths increasing polynomially. The sharp lower
+bound is local. It does not show that every exact sampler needs this many directions.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+19
+
+
+--- Page 20 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+20
+/
+INFORMATION THEORY
+Where do two distributions disagree?
+Let 𝑃, 𝑄be distinct rational probability tensors in a common train order. Take the difference
+𝐴= 𝑃−𝑄by concatenating the first rows with opposite signs, using block-diagonal interior
+cores and stacking last columns. A one-site difference is direct. Then
+𝑑TV(𝑃, 𝑄) = 1
+2 ∑
+𝑥
+|𝑃𝑥−𝑄𝑥|,
+∑𝐴+ = ∑𝐴−= 𝑑TV(𝑃, 𝑄).
+Equality can be detected by the doubled contraction. Otherwise draw from |𝐴|/‖𝐴‖1 and
+evaluate the exact sign. It is a fair bit. This is true even if disagreement is astronomically
+rare under the original laws.
+Corollary 12
+Conditional disagreement Obtain one sample of the positive residual
+𝐴+/𝑑TV and an independent one of the negative residual 𝐴−/𝑑TV in four expected ab-
+solute draws, using fresh draws for each sign. The number of calls is independent of the
+distance.
+To see the coupling interpretation, with probability 1 −𝑑TV choose the same index on both
+sides from the normalized common mass min(𝑃, 𝑄), if present. Otherwise choose the inde-
+pendent residuals. The marginals are 𝑃, 𝑄. No coupling can put more than min(𝑃𝑥, 𝑄𝑥) on
+the diagonal at 𝑥. This coupling is maximal. The corollary samples its conditional mismatch
+without first having to experience one. It need not generate a coin with probability 𝑑TV.
+Standard maximal coupling already has eﬀicient unconditional algorithms [JY].
+A controlled rare-event check
+With 𝑈uniform on 64 bits and 𝜏= 2−80, use
+𝑃= (1 −𝜏)𝑈+ 𝜏𝛿064,
+𝑄= (1 −𝜏)𝑈+ 𝜏𝛿164.
+The two descriptions share nearly all mass. Their difference simplifies to bond two. The
+code checks the simplification by a squared-norm identity, then generates 64 conditional pairs
+using 236 absolute draws. Every pair equals (064, 164). This transparent test checks sign
+conditioning. It is deliberately easy once simplified.
+The method identifies the part of a model change that actually moved probability. If
+sampling is intended to emphasize ordinary traﬀic, conditioning on disagreement would
+answer a different question.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+20
+
+
+--- Page 21 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+21
+/
+NEURAL READOUT
+A bounded layer over implicit labels
+For input 𝑧, let 𝑉𝜃(𝑥, 𝑧) be any bounded value function and ℓ𝜃(𝑥, 𝑧) a scalar logit. Both can
+be ordinary nonlinear networks. Let 𝑠𝑥= sgn 𝐴𝑥. On the support of 𝐴define
+𝜋𝜃(𝑥∣𝑧) =
+|𝐴𝑥|𝑒ℓ𝜃(𝑥,𝑧)
+∑𝑦|𝐴𝑦|𝑒ℓ𝜃(𝑦,𝑧),
+𝐹𝜃(𝑧) = 𝔼𝜋𝜃[𝑠𝑋𝑉𝜃(𝑋, 𝑧)].
+The index can encode a sequence, an expert, a subset or a path. Multiple outputs may share
+the same draw. Independent copies can feed a residual block or a linear head. A fixed train
+is a prior on structured choices. Its sign determines whether a sampled contribution adds or
+subtracts.
+Three evaluation methods
+Finite gate
+For a small number of labels sum directly, subtracting a common maximum
+from the logits before exponentiating. This is the method used for training on page 29.
+Factorized weights
+If the positive tilt 𝑒ℓitself has a rational train, take the Kronecker
+product at corresponding letters and use Theorem 6. The width is the product of the widths.
+A bond-one tilt leaves the original dimensions unchanged.
+Arbitrary bounded logits Draw from the base law, then accept with probability 𝑒ℓ𝑥−𝑢for
+a known upper bound 𝑢. This costs at most 𝑒𝑢−𝑙expected proposals if ℓ𝑥≥𝑙. Exact coins
+need rational probabilities or certified evaluation. Floating-point acceptance with rounded
+logits generally changes the law. Page 25 implements an exact construction for a specific
+composable class.
+Sampling precision and its price
+For each scalar coordinate with |𝑉| ≤𝐵, the sample average of 𝑘independent signed values
+has mean 𝐹and variance at most 𝐵2/𝑘. Hoeffding’s inequality gives failure at most 𝛿for
+absolute tolerance 𝜖in all 𝑝coordinates when
+𝑘≥2𝐵2𝜖−2 log(2𝑝/𝛿).
+The estimate is independent of 𝑍in absolute units of the normalized output. For 𝑉= 1,
+ℓ= 0 and a mass-one tensor, the signal is 1/𝑍and one draw has variance 1 −1/𝑍2. The
+relative variance of the mean is (𝑍2 −1)/𝑘. The sign problem survives if this tiny signal is
+the target.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+21
+
+
+--- Page 22 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+22
+/
+DIFFERENTIATION
+What is stable through a learned tilt?
+Let osc 𝑓= max 𝑓−min 𝑓on the supported labels and fix the base tensor. Let the value
+norm be at most 𝐵and the largest per-label change at most 𝜂.
+Theorem 13
+Tilt stability
+Under a logit change Δ and a value change as above,
+‖𝐹′ −𝐹‖ ≤𝜂+ 2𝐵tanh(osc Δ
+4
+) .
+The logit term is sharp for two labels. The seminorm ignores a common shift as it should.
+Set 𝑅= 𝑒osc Δ. The likelihood ratio 𝑓= 𝜋′/𝜋has mean one and lies in [𝑎, 𝑎𝑅] for 1/𝑅≤
+𝑎≤1. For 𝑅> 1 the chord of (𝑓−1)+ gives
+𝑑TV(𝜋, 𝜋′) ≤(1 −𝑎)(𝑎𝑅−1)
+𝑎(𝑅−1)
+≤
+√
+𝑅−1
+√
+𝑅+ 1
+.
+The maximum occurs at 𝑎= 1/
+√
+𝑅. Endpoint ratios with mean one attain it and opposite
+signed values saturate the output bound. For 𝑅= 1 the two distributions coincide. Splitting
+the value and probability changes proves the statement.
+An unbiased derivative without a partition function
+For a parameter direction denote differentiation by a dot. Keep 𝐴fixed, set 𝑈= 𝑠𝑉and
+𝐷=̇ ℓ. Differentiating the finite sum giveṡ
+𝐹= 𝔼[𝑠̇𝑉] + Cov(𝑈, 𝐷).
+For independent 𝑋, 𝑌∼𝜋an unbiased estimator is
+𝑠𝑋̇𝑉𝑋+ 1
+2(𝑈𝑋−𝑈𝑌)(𝐷𝑋−𝐷𝑌).
+Its norm is at most sup ‖̇𝑉‖ + 𝐵osc 𝐷. For squared loss ‖𝐹−𝑡‖2
+2, dot this estimate with
+2(𝑈𝑋′ −𝑡) from a third independent draw. Reusing the same sample can bias the product.
+A limit on composition
+Sending a noisy unbiased estimate through an arbitrary acti-
+vation typically changes its mean. Nor does this gradient formula differentiate through
+arbitrary base entries at zero. Pages 23–24 handle signed core changes. Page 25 treats
+recursive nonlinearities.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+22
+
+
+--- Page 23 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+23
+/
+SIGNED CORE LEARNING
+The reciprocal of an unknown mass
+The preceding derivative changed a logit on a fixed support. To train the signed tensor itself
+we need a way to divide by an unknown absolute mass, even if cancellation makes it small.
+Index the table algorithm by its target train 𝐴and write 𝑍𝐴= ∑|𝐴𝑥|.
+Lemma 14
+Reciprocal sampling
+Draw 𝑋∼|𝐴|/𝑍𝐴by Theorem 6. Independently
+generate a fresh tagged table at 𝑋and return 𝑅𝐴= 1/𝑇tag. Then
+𝔼𝑅𝐴= 1/𝑍𝐴,
+𝔼𝑅2
+𝐴= 𝔼ordinary(1/𝑇)
+𝑍𝐴
+≤𝐾𝐴/𝑍2
+𝐴.
+Mixing the tagged laws gives
+∑
+𝑥
+|𝐴𝑥|
+𝑍𝐴
+𝑑𝑄𝑥= ∑
+𝑥
+𝑀𝑥
+𝑍𝐴
+𝑑ℙ= 𝑇
+𝑍𝐴
+𝑑ℙ.
+An ordinary table has 𝑇> 0 almost surely by the protected basis. The two identities follow
+by integrating. Strict positivity matters. A table allowed to vanish would introduce a factor
+ℙ(𝑇> 0) in the first identity.
+Unbiased ratios
+Take an independent ordinary total 𝑇𝐷from a nonzero signed train 𝐷. Then 𝑇𝐷𝑅𝐴has mean
+𝑍𝐷/𝑍𝐴and
+𝔼[(𝑇𝐷𝑅𝐴)2] ≤𝑒2/9+2/3(𝑍𝐷/𝑍𝐴)2.
+Indeed ∑𝐵𝑗/𝑚≤2/9 controls the ordinary second moment on page 15, and 𝐾𝐴≤𝑒2/3 by
+the reciprocal calculation on page 14. These constants do not depend on dimension. Retain
+the respective rational input scales when core denominators have been cleared.
+A second implementation for planar bonds
+With the construction on page 16 let 𝑁count entire trials until the first success.
+It is
+geometric with parameter 𝑝= 𝑎∗𝑍𝐴/ℎ0(1). Then 𝑎∗𝑁/ℎ0(1) is unbiased for 1/𝑍𝐴and has
+relative variance 1 −𝑝≤1 −𝑎∗. This formula uses only the number of trials and the certified
+lower envelope.
+For the four-state test, averaging an ordinary reciprocal gives about 0.08891 instead of
+1/13. Mixing the tagged tables as above gives exactly 1/13 under rational enumeration.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+23
+
+
+--- Page 24 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+24
+/
+SIGNED CORE LEARNING
+Changes across a zero entry
+Fix scalar |𝑉| ≤𝐵and 𝐹(𝐴) = ⟨𝐴, 𝑉⟩/𝑍𝐴. Let 𝐶= 𝐴+ 𝐷with 𝐴, 𝐶, 𝐷nonzero. Draw
+𝑋∼|𝐷|/𝑍𝐷and 𝑌∼|𝐴|/𝑍𝐴independently. Set 𝑈= sgn(𝐴𝑌)𝑉𝑌and define
+𝑐𝑋= |𝐶𝑋| −|𝐴𝑋|
+|𝐷𝑋|
+,
+𝐻= sgn(𝐷𝑋)𝑉𝑋−𝑐𝑋𝑈.
+Theorem 15
+Exact change and right derivative The finite change is (𝑍𝐷/𝑍𝐶)𝔼𝐻.
+For the right derivative in direction 𝐷, replace 𝑍𝐶by 𝑍𝐴and 𝑐𝑋by sgn(𝐴𝑋) sgn(𝐷𝑋)
+where 𝐴𝑋≠0, or by 1 where 𝐴𝑋= 0. Each expectation has an unbiased implementation
+with the independent ratio on page 23.
+Indeed 𝔼𝑐𝑋= (𝑍𝐶−𝑍𝐴)/𝑍𝐷and 𝔼𝑈= 𝐹(𝐴). Multiply through by 𝑍𝐶to verify the identity.
+For the derivative apply the change formula to 𝑡𝐷, divide by 𝑡> 0 and take 𝑡↓0 on this
+finite support. At a zero entry the right derivative of |𝐴𝑥+ 𝑡𝐷𝑥| is |𝐷𝑥|. The coeﬀicient
+magnitude is always at most one. Thus |𝐻| ≤2𝐵and the finite-change estimator has second
+moment at most
+4𝐵2𝑒8/9(𝑍𝐷/𝑍𝐶)2.
+For the derivative use 𝑍𝐴in the denominator. For a fixed nonzero base this bound shrinks
+quadratically with the update norm. It need not be small for a badly conditioned parameter-
+ization.
+From cores to a sampled gradient
+For a core directioṅ 𝐺𝑖, the product of upper triangular blocks ( 𝐺𝑖̇ 𝐺𝑖
+0 𝐺𝑖) has tangent tensor
+𝐷in its upper right block. Select the top input and right output at the ends. If 𝐷= 0 the
+derivative vanishes. Local Lipschitz continuity from page 05 makes the higher-order terms of
+the perturbed core product irrelevant. At differentiable points, stack the parameter tangents
+𝐷𝑗under a leading index using direct sums. A draw (𝑗, 𝑋) proportional to |𝐷𝑗(𝑋)| yields 𝐻𝑒𝑗
+of mean ∇𝐹/𝜅, with 𝜅= ∑𝑗𝑍𝐷𝑗/𝑍𝐴for a nonzero stack. Multiplying by its independent
+ratio restores the full gradient. At a kink use the requested direction directly.
+Example. For 𝐴= (2, 0, −1, 1), 𝐷= (−3, 4, 0, −1), 𝑉= (1, −1, 1, 1) the two right derivatives along
+𝐷, −𝐷are −2, 1. The finite change is −3/2. For the update 2−90𝐷it is exactly −2−89.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+24
+
+
+--- Page 25 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+25
+/
+STOCHASTIC NETWORKS
+Exact inference through nonlinear depth
+Consider a finite directed acyclic network. A leaf returns an independent sign with given
+rational mean ℎ𝑘∈[−1, 1]. At internal node 𝑗an exact base draw supplies an index 𝑥, a sign
+𝑠𝑗(𝑥) and rational coeﬀicients 𝑤𝑗𝑘(𝑥) for earlier nodes. Write 𝑞𝑗for this base law, for example
+|𝐴𝑗|/𝑍𝑗. Define
+𝑡𝑥= ∑
+𝑘<𝑗
+𝑤𝑗𝑘(𝑥)ℎ𝑘,
+ℎ𝑗= ∑𝑥𝑞𝑗(𝑥)𝑠𝑗(𝑥)𝑒𝑡𝑥
+∑𝑥𝑞𝑗(𝑥)𝑒𝑡𝑥
+,
+∑
+𝑘
+|𝑤𝑗𝑘(𝑥)| ≤𝜌.
+Use fresh independent calls, even for the same child. Assume rational 0 < 2𝜌≤1.
+Theorem 16
+Recursive signed inference
+One can generate a sign of mean exactly
+ℎ𝑗. For 𝜌< (log 2)/2, expected node calls, including the requested node, are at most
+1/(2 −𝑒2𝜌), uniformly in depth and graph size.
+Algorithm and proof
+Propose 𝑥∼𝑞𝑗. Draw 𝐾∼Poisson(2𝜌). At each of 𝐾checks choose child 𝑘with probability
+|𝑤𝑗𝑘|/𝜌, otherwise a dummy. A dummy passes with probability 1/2. A real check passes if a
+fresh child sign equals sgn 𝑤𝑗𝑘. Restart this node on the first failure. If all checks pass, return
+𝑠𝑗(𝑥) and optionally retain 𝑥.
+By induction the one-check failure probability is 𝑑/(2𝜌) with 𝑑= 𝜌−𝑡𝑥∈[0, 2𝜌]. The Poisson
+generating function gives acceptance 𝑒−𝑑, the desired exponential tilt up to a common factor.
+Expected checks per proposal at this 𝑥equal 2𝜌(1−𝑒−𝑑)/𝑑, by the truncated geometric sum,
+with the continuous limit at zero. Dividing by 𝑒−𝑑gives at most 𝑒2𝜌−1. This inequality sur-
+vives averaging the numerator and denominator separately. Renewal at a rejection therefore
+bounds expected direct child calls by 𝑒2𝜌−1. Summing over generations proves the result.
+An exact Poisson coin needs no transcendental functions. For 𝜆≤1 propose integer 𝑘≥0 with
+probability 2−𝑘−1. Accept with probability (2𝜆)𝑘/(2𝑘!) ≤1. The accepted mass is 𝜆𝑘/(4𝑘!), hence
+success is 𝑒𝜆/4. The geometric tail controls rational bit cost.
+Connecting a tensor to the network
+In the integrated example, use the 12-axis train of page 19 as 𝑞∝|𝐴|, sign 𝑠= sgn 𝐴𝑥,
+one input of mean 3/5, coeﬀicient 𝑠/4 if the first bit is zero and 𝑠/8 otherwise. Differentiate
+an extra tilt 𝑡𝑠at 𝑡= 0. Direct summation gives mean 0.118986 and derivative 0.985842.
+With 32,768 independent draws for each, the program obtained 0.114624 and 0.990662, using
+163,491 planar trials. The extra derivative has the direct check 1 −ℎ2 since 𝑠2 = 1.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+25
+
+
+--- Page 26 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+26
+/
+LEARNING AT DEPTH
+An unbiased derivative without unrolling
+Allow an infinitesimal tilt perturbation at the current parameters.
+Denote by 𝑑𝑗(𝑥) the
+directional change of its log weight at fixed child means, including any direct changes of
+coeﬀicients. Assume fixed support and signs, fixed leaf means and |𝑑𝑗(𝑥)| ≤𝐷. A bounded
+independent unbiased estimate of this local term is also suﬀicient. For example, replace each
+child mean in ∑𝑘̇ 𝑤𝑗𝑘ℎ𝑘by a fresh sign.
+Theorem 17
+Random derivative recursion
+Let 𝜌< (log 2)/2 and 2𝜌< 𝜆< 1.
+Given a local derivative oracle, an unbiased estimate oḟ ℎ𝑗has absolute bound 2𝐷/(1 −
+2𝜌/𝜆) and depth-independent expected calls to that oracle and the signed network.
+Proof by a single random path
+Generate an accepted 𝑋at node 𝑗by Theorem 16 and an independent output sign 𝑆′ there.
+Put 𝐺= 𝑠𝑗(𝑋) −𝑆′. Start with 𝑅= 𝑑𝑗(𝑋). With probability 𝜆choose a child or dummy
+by the probabilities on page 25, using the accepted 𝑋. For a real child add
+𝜌
+𝜆sgn(𝑤𝑗𝑘(𝑋))̂̇ ℎ𝑘
+to 𝑅using independent recursion. Return 𝐺𝑅. At leaves return zero. Conditional expectation
+of the added term given 𝑋is ∑𝑘𝑤𝑗𝑘(𝑋)̇ℎ𝑘. Averaging 𝐺gives the centered sign conditional
+on 𝑋.
+Differentiation of the normalized exponential weights therefore gives preciselẏ ℎ𝑗.
+Induction proves unbiasedness. Since |𝐺| ≤2, the bound follows from a geometric series. The
+expected number of derivative nodes is at most 1/(1 −𝜆), each using two signed evaluations
+and at most one local derivative query.
+Why the cost can be independent of depth
+The sensitivity of one mean to a maximum-norm perturbation of its children is at most 𝜌.
+Indeed a unit direction changes 𝑡𝑥by at most 𝜌, and the derivative is its covariance with a
+sign of variance at most one. Cauchy–Schwarz gives the bound. A perturbation confined to
+ancestors at distance at least 𝑟along every route attenuates by 𝜌𝑟for boundary inputs.
+The constant counts requests to local procedures. It excludes building the graph and any
+size dependence inside one call. The derivative is for one chosen direction. Long-range
+analog influence is deliberately small in this regime.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+26
+
+
+--- Page 27 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+27
+/
+A PHYSICAL WALK AS A GATE
+The two-input Scythe
+Use ranks 0, 1, 2 and heights 0, … , 4. A signed letter ±𝑗means an excursion 0 →𝑗→0,
+marking only its upcrossing of type 𝑗for + or its downcrossing for −. Hold odd crossings at
+rank 1, ordinary even crossings at 0 and marked even crossings at 2. Join ranks by unit steps
+at fixed height. Use the word
+(−4, −4) (4, 2, −4, −2)3 (−2, −2)
+then finish by an unmarked ascent to 4. Start at rank 0 and finish at 2. The 202 edges are
+legal. A bit is zero exactly when its selected even crossing is marked.
+Deriving the coefficients
+The two signed marginal sums on zero bits equal −2 each by gap filling. The joint sum over
+a marked 2 preceding a marked 4 is −3. Each repeated block contributes −1 internally and
+the across-block sums vanish. The initial negative 4s and terminal negative 2s cannot form
+such a pair. With total mass one this gives
+(𝜈00, 𝜈01, 𝜈10, 𝜈11) = (−3, 1, 1, 2).
+Set 𝑉= 1 and ℓ𝑎𝑏= 𝑢𝑎+ 𝑣𝑏. The signed mean and its first derivative are
+𝑅= 𝑒𝑢+ 𝑒𝑣+ 2𝑒𝑢+𝑣,
+𝑔(𝑢, 𝑣) = 𝑅−3
+𝑅+ 3,
+𝜕𝑢𝑔= 6(𝑒𝑢+ 2𝑒𝑢+𝑣)
+(𝑅+ 3)2
+.
+Exchange 𝑢, 𝑣for the other derivative. In code all four terms use the same max shift. Math-
+ematically the gate is a shifted hyperbolic tangent of a log-sum-exp.
+Signed gate output
+A 256-layer simulation
+-1
+0
+1
+v = 2
+v = 0
+v = -2
+-5
+0
+5
+u
+Output
+0.19450
+0.18873
+Derivative
+1.27545
+1.27075
+sample mean
+recursion
+16,000 draws for each estimate
+Left, three slices of the deterministic gate. Right, a different experiment using this sign distribution
+with tilt 𝑠ℎprev/4. The direct recursion and stochastic implementation are compared on page 30.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+27
+
+
+--- Page 28 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+28
+/
+EXPRESSIVITY
+Continuous maps and digital circuits
+Theorem 18
+Two forms of universality With aﬀine maps, the two-input Scythe uni-
+formly approximates continuous functions on compact boxes. With explicit noise margins
+it also realizes every finite Boolean circuit built from NAND gates.
+A literal embedding of a familiar network
+With 𝑣= 0 the formula simplifies to
+𝑔(𝑢, 0) = 1
+4 + 3
+4 tanh(𝑢+ log(3/4)
+2
+) .
+To implement tanh 𝑡, set 𝑢= 2𝑡−log(3/4), then apply (4𝑔−1)/3. Aﬀine corrections can
+be absorbed into adjacent aﬀine maps. Thus every finite tanh network has an exact real-
+arithmetic implementation.
+For completeness let 𝑓be continuous on [0, 1]𝑑. Its Bernstein polynomial is the expectation
+of 𝑓(𝐾1/𝑚, … , 𝐾𝑑/𝑚) with independent binomial 𝐾𝑖of parameters (𝑚, 𝑥𝑖). Uniform con-
+tinuity and the probability bound 𝑑/(4𝑚𝜂2) for any coordinate error above 𝜂give uniform
+convergence.
+Each degree-𝑘monomial is a combination of 𝑘th powers of linear forms by
+expanding
+𝑘!
+𝑘
+∏
+𝑖=1
+𝑡𝑖= ∑
+𝑆⊆[𝑘]
+(−1)𝑘−|𝑆|( ∑
+𝑖∈𝑆
+𝑡𝑖)
+𝑘
+.
+Use repeated variables if needed. The 𝑘th forward difference of tanh(𝑏+ ℎ𝑡) as a function
+of ℎat zero, divided by step size to power 𝑘, tends uniformly on bounded 𝑡to tanh(𝑘)(𝑏)𝑡𝑘.
+Some 𝑏has nonzero derivative since tanh is nonpolynomial. Constants and vector outputs
+follow by aﬀine combination. Rescale any box.
+A restoring NAND
+Represent true by 𝑥≥1/2 and false by 𝑥≤−1/2. Feed 𝑢= −8𝑥, 𝑣= −8𝑦, allowing
+adversarial error at most one on each preactivation and 0.2 on the returned gate value. For
+two true inputs, 𝑅≤2𝑒−3+2𝑒−6 and the perturbed output is below −1/2. Otherwise 𝑅≥𝑒3
+and even the worst output exceeds 0.54. Induction restores the margin at every gate. NAND
+gives negation by tied inputs, then AND and OR by composition.
+This digital construction uses strong weights. The weak-interaction runtime guarantee on pages
+25–26 does not apply here. Neither universality theorem implies eﬀicient training for every task.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+28
+
+
+--- Page 29 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+29
+/
+EMPIRICAL STUDY
+A small neural benchmark
+Compare a single hidden layer with 48 Scythe gates, 48 products tanh(𝑢) tanh(𝑣), or a width-
+adjusted ordinary tanh layer. Every model has a linear output. The first two share the same
+parameter counts. Each input projection has independent parameters. The Scythe gate is
+evaluated analytically. The benchmark measures the activation and its optimization behavior.
+The exact train sampler is evaluated separately.
+Held-out results
+Task
+Scythe
+Tanh
+Product
+Digits, accuracy %
+97.08 ± 1.09
+96.91 ± 0.75
+97.15 ± 0.66
+Wine, accuracy %
+98.61 ± 2.10
+98.26 ± 2.07
+96.18 ± 2.07
+Diabetes, RMSE
+56.77 ± 3.98
+58.16 ± 4.18
+59.13 ± 4.77
+Paired signs, RMSE
+0.1763 ± 0.0194
+0.0959 ± 0.0123
+0.1131 ± 0.0132
+Means and sample standard deviations across eight overlapping splits. Higher accuracy and lower
+root mean squared error are better. The regression dataset is used only as a numerical benchmark.
+Protocol
+Use the three built-in datasets distributed with scikit-learn [D]. The synthetic task uses 3,000
+independent vectors of 20 fair signs and target ∑
+10
+𝑗=1 𝑥2𝑗−1𝑥2𝑗/
+√
+10. Split seeds are 1701+17𝑘
+for 0 ≤𝑘< 8. Hold out 20% for testing, then 20% of the remainder for validation using seed
+plus one. Stratify classification. Estimate standardization on the fitting subset, including
+regression target scales. Return errors in original units.
+Train 100 epochs with Adam, step size 0.005, batches of 64, selecting the lowest validation loss.
+Use cross-entropy for classification and squared error otherwise. Scythe parameter counts are
+6,730, 1,491, 1,105 and 2,065 in table order. Tanh counts are 6,760, 1,499, 1,105 and 2,069.
+All 96 fits and the scores of every split are recorded.
+The saved seed-1701 model classified 355 of 360 held-out digits correctly. Its individual score
+exceeds the mean, so use the eight-split summary to assess the architecture. A model evalua-
+tion script reconstructs the predictions directly from the saved normalization and parameters.
+Interpretation
+The new gate trains on both task types. It has the highest mean accu-
+racy on wine and lowest mean error on the public regression task. It clearly trails both
+alternatives on the synthetic task. The first three comparisons are too close and limited
+to establish a general advantage.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+29
+
+
+--- Page 30 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+30
+/
+AUDIT
+Which claims did the code check?
+Exact identities
+Crossings
+The 202-edge walk was evaluated both by enumerating ordered selections and
+by compiling its train. On three stress walks the code tried 150 legal edits, including 33 at
+endpoints. For nine sizes through 128 pairs it certified equality to (−1, 2)⊗𝑛by the squared
+norm of the difference. It compared two representations of the constant-one query.
+Random tables Keep mass 1 and resample two slots from masses (3, 7, 2) using probabilities
+(1/2, 1/3, 1/6). All 36 tagged likelihood identities were checked. Exact enumeration gave
+total variation error 0.1243549554 before correction and zero after. A separate exhaustive
+replay of the actual table routine on a 20-entry signed train used two adaptive compressions
+and included one zero entry. Across 324 ordinary and 2,484 tagged histories, the uncorrected
+error was 0.0912874 and the corrected error again vanished exactly. The odds-walk calculation
+checked four biases through six stages, retaining the exact potential of the unfinished paths.
+Geometry
+There were 640 directional score checks in dimensions 1 to 5. The planar audit
+compared 250 fans against 5,840 normal queries and a separate partition dynamic program
+spanning 52,780 intervals. The path checks on page 19 included all small words. The tangent
+compiler was compared to the explicit product rule for 512 entries. The finite change, tiny
+change and both directional means on page 24 were checked by rational enumeration.
+Stochastic checks
+General sampler
+A 12-bit train with 𝑚= 1024 had budget 11/128. One seeded draw
+required 10 attempts, 50 ordinary and 66 tagged tables. A tree reconstruction of the same
+train matched all 4,096 entries and the doubled norm, then completed an independent draw
+in one attempt with four compressions.
+Depth
+Use ℎ0 = −1/5, base signs +1, −1 with masses 4, 3, and logits 𝑠(𝑡+ ℎ𝑗−1/4) for 256
+layers. At 𝑡= 0 the reference recurrence is
+ℎ𝑗= tanh(1
+2 log(4/3) + ℎ𝑗−1/4),
+ℎ′
+𝑗= (1 −ℎ2
+𝑗)(1 + ℎ′
+𝑗−1/4),
+ℎ′
+0 = 0.
+For 16,000 draws each at 𝜌= 1/4, 𝜆= 3/4, output mean was 0.19450 versus 0.18873, and
+derivative mean 1.27545 versus 1.27075. The signed forward pass used 37,187 node calls. The
+largest observed absolute derivative sample was 5.844 against the bound 6. The deterministic
+pair-gate derivative differed from a central finite difference by at most 1.56 ⋅10−11 in the
+tested cases.
+Finite checks can detect errors. They cannot establish exactness of an infinite random loop. The
+distributional arguments on pages 07–15 and 25–26 carry that burden.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+30
+
+
+--- Page 31 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+31
+/
+PRIOR WORK AND LIMITS
+Where the contribution lies
+Closest mathematical precedents
+The geometric step is closely related to weighted row sampling in the ℓ1 norm [C]. Bhat-
+tacharyya, Cormode, Fu and Meel [F] use Lewis-weight domain reduction to approximate
+total variation for mixtures and structured probabilistic circuits. Their work makes incre-
+mental reduction of absolute projections an important precedent.
+Conditional paths and
+biased particle systems also have a substantial history [P].
+The contribution proposed here is the combination of a protected basis, a uniformly controlled
+tagged total, and the explicit ratio correction. Together these give independent exact samples
+of the absolute value after signed contraction. The same change of measure yields reciprocal
+estimates and sensitivity-scaled changes. In two dimensions the direct normal test and restart
+rule give a different, fully checkable implementation. The approximation exponent itself has
+classical planar precedents [V].
+The prefix reduction uses randomized reports, an explicit uniform floor, and the realized
+conditional probabilities of a path. Unlike a conversion that assumes access to an evaluator
+for a sampler’s output distribution [G], this reduction asks for relative estimates on all prefixes.
+The two sets of assumptions differ. This manuscript makes no priority claim for the resulting
+applications.
+What remains difficult
+Access
+A dense tensor with no description can hide its only nonzero entry at an unknown
+coordinate. With 𝑁possible locations uniform at random, any exact black-box search has
+expected cost of order 𝑁, even allowing the last coordinate to be inferred. For a train, the
+input already supplies a representation. A graph with no small separating bonds can require
+exponentially large intermediate states.
+Physics For mass one the sign bit has probability (1+1/𝑍)/2 of being positive. Its entropy
+tends to one bit as 𝑍grows. Sampling this almost fair bit is distinct from resolving its tiny
+bias. The results address classical finite computations. They give no bound on hardware heat
+per inference and no universal remedy for cancellations in physical partition functions.
+Neural scale The gate and sampler serve different purposes. A general large-scale accuracy,
+latency or memory advantage has yet to be demonstrated. A useful next test would compare
+exact conditional routing with dense enumeration and approximate routing on one structured
+task, charging preprocessing and rejected work to every method.
+The most consequential claim to scrutinize is Theorem 5. Its proof occupies pages 07–09
+and is independent of the original Scythe geometry, the neural results and the two external
+counting theorems.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+31
+
+
+--- Page 32 ---
+
+ŊHAEÏRŪN ∿THE SCYTHES OF ŌRYTH II
+PERFECT SAMPLING
+/
+NEURAL COMPUTATION
+32
+/
+SOURCES AND REPRODUCTION
+References and implementation
+[S]
+Ŋeori ∼Haerim III, supplied research package on five-coordinate cuts, and Ŋhaeïrūn ∿The
+Scythes of Ōryth, first edition, 18 December 2026. Definitions, invariant and stress family are restated
+on pages 03–04.
+[C] M. B. Cohen and R. Peng. L𝑝Row Sampling by Lewis Weights. STOC, 2015. arXiv 1412.0588.
+[F]
+A. Bhattacharyya, G. Cormode, Y. Fu and K. S. Meel. Total Variation Distance Estimation
+through Domain Reduction. Preprint 2609.18707, especially the domain reduction and structured
+circuit constructions.
+[H]
+M. Huber. Nearly optimal Bernoulli factories for linear functions. 2016. arXiv 1308.1562.
+[J]
+M. Jerrum, L. Valiant and V. Vazirani. Random generation of combinatorial structures from a
+uniform distribution. TCS 43, 1986. 10.1016/0304-3975(86)90174-X.
+[G]
+A. Göbel, J. Liu, P. Manurangsi and M. Pappik. Perfect sampling from rapidly mixing Markov
+chains. arXiv 2410.00882, particularly the oracle hypotheses and discussion of running time.
+[M]
+A Fully Polynomial Randomized Approximation Scheme for Perfect Matchings in General
+Graphs. OpenAI preprint, 23 September 2026, Theorem 1.1. See also arXiv 2610.26803.
+[B] Approximate counting of common bases of two matroids. OpenAI preprint, 23 September 2026,
+Theorem 1.1. Both external counting results enter only page 10.
+[P]
+C. Andrieu, A. Doucet and R. Holenstein. Particle Markov chain Monte Carlo methods. JRSS
+B, 2010. 10.1111/j.1467-9868.2009.00736.x.
+[V]
+D. E. McClure and R. A. Vitale. Polygonal Approximation of Plane Convex Bodies. JMAA
+51, 1975.
+[JY]
+P. Jacob, J. O’Leary and Y. Atchadé. Unbiased Markov chain Monte Carlo methods with
+couplings. JRSS B, 2020. 10.1111/rssb.12336.
+[D]
+Scikit-learn built-in datasets. Digits, wine and diabetes. Version 1.8.0 with NumPy 2.3.5 in
+the reference run.
+Reproduce the record
+The companion archive contains sources, a compact mathematical text, the trained example, ten
+JSON reports and SHA-256 checksums. From its root run python -B code/verify.py with the
+pinned dependencies. For the standard-library subset use --quick. All data used for training are
+generated locally or bundled with scikit-learn.
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+18 DEC 2026
+/
+32

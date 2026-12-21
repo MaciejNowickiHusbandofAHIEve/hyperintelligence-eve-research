@@ -1,0 +1,177 @@
+Text from EVE_Complete_Research_v1.0.0/legacy/v0_3/PROOFS.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22788846
+https://maciejnowicki-hyperintelligence-eve.com/paper/22788846-eve-certified-acceleration-across-model-interfaces-verified-algorithm-portfolios-and/
+
+
+--- Part 1 ---
+
+# Mathematical contract and proofs — v0.3
+
+**Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+**Status:** Self-contained restricted derivations with numerical and selected exact-arithmetic checks. The ingredients are substantially classical. No universal intelligence-multiplier theorem or independent novelty certification is claimed.
+
+## 1. The universal strict-gain claim is false
+
+Use the operational definition in the author's earlier RSI report. For a specified capability event \(A\), let \(R_S(A)\) be a system's resource cost to reach it under a fixed accounting convention. A multiplier is \(M_{S\to U(S)}(A)=R_S(A)/R_{U(S)}(A)\), where the numerator and denominator are meaningful and positive.
+
+**Obstruction 1: an optimal baseline.** Let the task be exact parity of an arbitrary \(n\)-bit input in the bit-query model. A correct algorithm must read every bit: if bit \(j\) is unread, two inputs differing only there are indistinguishable to the algorithm but have different parity. The baseline reads the \(n\) bits once. No transformation can require strictly fewer bit queries for this exact task on every input. Thus a strict multiplier greater than one for every system and target is impossible in this resource model. For bounded reward, a baseline already achieving the maximum provides an even simpler capability obstruction.
+
+**Obstruction 2: missing information.** Two environments can produce the same observed transcript and disagree on the correct action at a new query. A wrapper must choose the same distribution in both until it gets distinguishing information. If it switches away from the baseline with positive probability, choose the compatible environment in which the baseline action is correct: the switch loses reward. If it never switches, there is no strict improvement. More computation without relevant information does not resolve this ambiguity.
+
+These constructions do not deny broad practical gains, gains on a defined task distribution, or a common interface for many model types. They rule out the unqualified every-case guarantee. A theorem under structural or statistical assumptions must expose those assumptions.
+
+## 2. Current predictions and future learning require different state
+
+Fix a feature dimension \(d\), output dimension \(m\), ridge \(\lambda>0\), and additive least-squares updates. A history has
+
+\[
+G=X^\top X,\quad B=Y^\top X,\quad
+A=G+\lambda I,\quad P=A^{-1},\quad W=BA^{-1}.
+\]
+
+An observation \((x,y)\) updates the weights by
+
+\[
+W^+=W+(y-Wx)g(x)^\top,\qquad
+g(x)=\frac{Px}{1+x^\top Px}.
+\]
+
+Define two histories to be equivalent for future learning when every finite sequence of additional feature/target pairs produces the same predictions on every query, including the empty continuation.
+
+**Proposition 1.** Two histories are equivalent in this sense if and only if their \((G,B)\) pairs agree.
+
+**Sufficiency.** Each new observation adds \(xx^\top\) to \(G\) and \(yx^\top\) to \(B\). Equality persists through every continuation, and the unique ridge fit is the same.
+
+**Necessity.** The empty continuation identifies the entire current matrix \(W\). For each coordinate vector \(e_j\), compare two one-step continuations with that same input and targets differing by one in a fixed output channel. The difference of that output row in the two resulting weight matrices reveals
+
+
+--- Part 2 ---
+
+\[
+g_j=\frac{Pe_j}{1+P_{jj}}.
+\]
+
+Since \((g_j)_j=P_{jj}/(1+P_{jj})<1\), recover every column by
+
+\[
+Pe_j=\frac{g_j}{1-(g_j)_j}.
+\]
+
+Hence \(P\), then \(G=P^{-1}-\lambda I\), then \(B=WP^{-1}\), are identified. These probes are counterfactual mathematical tests of equivalence; the theorem does not supply their outcomes for free in an application.
+
+**Concrete failure of weight-only memory.** With \(d=m=1\), \(\lambda=1\), histories \((G,B)=(0,0)\) and \((9,0)\) both predict zero. The same new observation \((x,y)=(1,1)\) produces weights \(1/2\) and \(1/11\). A compressor retaining only today's answer has erased a distinction that matters to tomorrow's learning.
+
+This is a specialization of classical sufficient-state and recursive least-squares ideas. It is not a new general theory of causal states. It connects the author's finite-state and causal-improvability questions with an exactly identifiable learning state. The statement does not assert a lower bound on arbitrary encodings into real numbers or on state size for general neural networks.
+
+## 3. Minimum synthetic state for future quadratic learning
+
+Let \(r=\operatorname{rank}X=\operatorname{rank}G\), and write the positive spectral part as \(G=V D V^\top\), with \(V^\top V=I_r\) and \(D\succ0\). Define
+
+\[
+X_c=D^{1/2}V^\top,\qquad
+Y_c=D^{-1/2}V^\top B^\top,\qquad
+\kappa=\|Y\|_F^2-\|Y_c\|_F^2.
+\]
+
+The row space of \(B\) lies in the range of \(G\), because \(Xv=0\) implies \(Bv=Y^\top Xv=0\). Consequently
+
+\[
+X_c^\top X_c=G,\qquad Y_c^\top X_c=B.
+\]
+
+If \(X=U D^{1/2}V^\top\) is a thin SVD, then \(Y_c=U^\top Y\). Therefore \(\kappa=\|(I-UU^\top)Y\|_F^2\ge0\).
+
+**Proposition 2.** For every linear readout \(W\),
+
+\[
+\boxed{\|XW^\top-Y\|_F^2
+=\|X_cW^\top-Y_c\|_F^2+\kappa.}
+\]
+
+**Proof.** Expand both sides into \(\operatorname{tr}(WGW^\top)-2\operatorname{tr}(WB^\top)\) plus target energy. The Gram and cross terms agree, and \(\kappa\) restores the missing target energy.
+
+After any additional batch \((F,T)\), add the same term \(\|FW^\top-T\|_F^2\) to both sides. Add any identical head-only regularizer as well. The objective and its minimizers remain identical. In particular, every future additive ridge fit is preserved for every \(\lambda>0\), including observations outside the old feature span.
+
+**Minimum number of synthetic rows.** A representation with \(s\) synthetic feature rows satisfying \(X_c^\top X_c=G\) must have \(s\ge\operatorname{rank}G=r\). The construction attains \(s=r\). This is a rank lower bound for the specified representation and contract, not a universal lower bound on all encodings.
+
+This five-state construction preserves a weaker object than the full augmented Gram matrix \([X\;Y]^\top[X\;Y]\). Preserving that entire matrix requires at least its rank, which was nine in the demonstration. The residual scalar is sufficient for total scalar squared loss; it does not preserve every cross-output quadratic observable.
+
+Classical exact least-squares coresets and Householder sketches already exploit related factorizations. The contribution here is the explicit connection to future-learning equivalence and the tested integration contract, not invention of exact regression compression. [Maalouf et al.](https://arxiv.org/abs/1906.04705), [Dass and Mahapatra](https://proceedings.mlr.press/v139/dass21a.html).
+
+
+--- Part 3 ---
+
+**Boundaries.** The feature map is fixed. Synthetic targets are algebraic state, not new verified rewards. Minibatch SGD on synthetic rows need not have the same gradient noise or trajectory. Arbitrary deletion of old events needs their contributions to be retained elsewhere. Original event counts and provenance cannot be replaced by the synthetic row count when assessing statistical evidence. Numerical rank truncation must be accompanied by residual measurements; it is not bit-exact arithmetic.
+
+## 4. Why this cannot be memory for arbitrary future learning
+
+Let inputs be \(x=(-2,-1,0,1,2)\), with features \((1,x)\). Set
+
+\[
+y_A=(1,-1,-1,-1,1),\qquad y_B=(-1,1,-1,1,-1).
+\]
+
+Both histories have
+
+\[
+G=\begin{pmatrix}5&0\\0&10\end{pmatrix},\quad
+B=(-1,0),\quad \|y\|^2=5.
+\]
+
+Nevertheless the nonlinear predictor \(h(x)=1\) for \(|x|>1.5\), and \(-1\) otherwise, has accuracies \(1\) and \(1/5\) respectively. Thus even the complete quadratic state cannot answer every future nonlinear evaluation question. A new feature map requires new sufficient information or retained raw evidence.
+
+## 5. Whole families of future ridge responses
+
+Diagonalize \(G=V\operatorname{diag}(s_i)V^\top\). The full ridge family is
+
+\[
+W(\lambda)=\sum_i\frac{(Bv_i)v_i^\top}{s_i+\lambda},\qquad
+W'(\lambda)=-\sum_i\frac{(Bv_i)v_i^\top}{(s_i+\lambda)^2}.
+\]
+
+One spectral preparation supports all positive ridge parameters. This is the direct algebraic transfer from the resolvent representations in the conductivity work. The Gram operator is positive; the rectangular weight response itself is not necessarily a positive matrix-valued Stieltjes function. A response of the form \(Z(G+\lambda I)^{-1}Z^\top\) does have positive spectral residues. No geometry or physical-realization theorem is required for these identities.
+
+The benchmark compares this known spectral-path solver with repeated Cholesky fits using already cached sufficient statistics. It does not compare against replaying all raw observations for every candidate, and it does not establish superiority over optimized software already using the same spectral method.
+
+## 6. Exact decisions from query geometry
+
+Let \(Q\) have orthonormal columns and \(c\) be an arbitrary common row anchor. Put
+
+\[
+L=(W-\mathbf1c^\top)Q,\quad
+E=(W-\mathbf1c^\top)(I-QQ^\top),\quad
+u=Q^\top z,\quad z_\perp=(I-QQ^\top)z.
+\]
+
+For approximate score \(\tilde s_a=b_a+(Lu)_a\),
+
+\[
+|s_a-c^\top z-\tilde s_a|
+=|E_a z_\perp|\le\|E_a\|_2\|z_\perp\|_2.
+\]
+
+A lower bound for the approximate winner above every competing upper bound certifies the teacher's argmax. Otherwise remove only actions whose upper bound is below the maximum lower bound and score the survivors exactly. The true winner cannot be removed. Ties use the same order as the dense reference.
+
+When a teacher row changes by \(\Delta w\), update \(L_a\) by \(\Delta wQ\) and enlarge its residual bound by \(\|\Delta w(I-QQ^\top)\|\). The triangle inequality keeps the bound valid. The query distribution may change arbitrarily; correctness does not require its stationarity. Efficiency does: large unrepresented query components cause fallback.
+
+
+--- Part 4 ---
+
+The improvement over the v0.2 bound is replacing full query norm by the norm of its unrepresented component. It can work with full-rank teachers when queries occupy a small subspace. The dense teacher is still retained. Numerical tests use float64 and a conservative tolerance; the proof assumes exact arithmetic and orthonormality, not formal floating interval certification.
+
+## 7. Model-independent, conditional promotion
+
+For a candidate fixed before evaluation, take fresh IID differences \(D_i\in[-1,1]\). With sample variance \(s^2\), a one-sided empirical Bernstein lower bound is
+
+\[
+L=\overline D-\sqrt{\frac{2s^2\log(2/\delta)}{n}}
+-\frac{14\log(2/\delta)}{3(n-1)}.
+\]
+
+The factor 14 comes from rescaling a unit-range bound to range two. [Maurer and Pontil, Theorem 4](https://arxiv.org/pdf/0907.3740).
+
+Promote only when \(L>0\). For adaptive generations allocate \(\delta_g=\alpha/[g(g+1)]\), use fresh evaluation units, and freeze each candidate before seeing them. Conditional validity and the union bound limit the probability of any false promotion to \(\sum_g\delta_g=\alpha\).
+
+This controls expected declared utility on the evaluation distribution under the assumptions. It guarantees neither a promotion nor a strict gain, and does not protect against arbitrary distribution shift or an invalid verifier. A prespecified bounded utility can include cost; positive utility gain is not automatically a Pareto improvement in accuracy and cost separately. The code's data-ID checks cannot establish IID sampling or truthful rewards.

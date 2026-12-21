@@ -1,0 +1,718 @@
+Text from C1375_is_78-1.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21852165
+https://maciejnowicki-hyperintelligence-eve.com/paper/21852165-covering-design-result-c-13-7-5-78-ruling-out/
+
+
+--- Page 1 ---
+
+The covering number C(13, 7, 5) is 78
+Maciej Nowicki
+Public-review version 1.0 — 8 August 2026
+Abstract
+A (v, k, t) covering is a family of k-subsets of a v-set such that every t-subset is contained in
+at least one block, and C(v, k, t) is the minimum size of such a family. Krug’s recent proof that
+C(12, 6, 4) = 41 raises the Schönheim lower bound for C(13, 7, 5) to 77, while a classical cyclic
+construction gives an upper bound of 78. We close this one-block gap and prove
+C(13, 7, 5) = 78.
+Assuming a 77-block covering, an excess count forces a point of degree 41 incident with a pair
+of codegree 20. The residual pair-link is therefore the unique optimal C(11, 5, 3) = 20 covering.
+After fixing a canonical representative, an exact finite classification shows that the 21 remaining
+blocks through the degree-41 point have one type up to the automorphism group of the pair-link.
+A second exact integer-inequality certificate proves that this point-link cannot be extended by
+the remaining 36 blocks. The final certificates use only nonnegative integer combinations of valid
+inequalities and exact box bounds; the supplied checkers reconstruct every inequality from the
+combinatorics and use Python integer arithmetic only. The 78-block upper-bound construction
+is independently exhaustively verified in Python and C. A clean-room verifier, separate from the
+certificate checkers, reproduces the decisive counts and contradictions.
+1
+Introduction
+For integers v ≥k ≥t ≥1, a (v, k, t) covering is a pair (V, B) in which |V | = v, every member of B
+is a k-subset of V , and every t-subset of V is contained in at least one member of B. The covering
+number C(v, k, t) is the least possible value of |B|.
+The recursive Schönheim bound [4] gives
+C(v, k, t) ≥
+ v
+kC(v −1, k −1, t −1)
+ 
+.
+(1)
+Krug recently proved C(12, 6, 4) = 41 by a certificate-backed computer-assisted argument [3].
+Consequently
+C(13, 7, 5) ≥
+ 13
+7 41
+ 
+= 77.
+A 78-block construction has been known for many years; Bluskov records the bound in his thesis,
+and an explicit 78-block witness is available in the La Jolla Covering Repository [1, 2]. Thus the
+remaining question is whether 77 blocks are possible.
+Theorem 1.1. The covering number C(13, 7, 5) is 78.
+1
+
+
+--- Page 2 ---
+
+The proof is computer-assisted, but the trusted computational surface is deliberately small.
+The final infeasibility assertions are not solver outputs. They are exact integer certificates of the
+following elementary form: take nonnegative integer combinations of explicitly reconstructed valid
+linear inequalities, then compare the resulting lower bound with the exact maximum over a Boolean
+box. The accompanying checkers use only the Python standard library; a second clean-room verifier
+independently reconstructs the same combinatorial systems. Floating-point linear programming
+was used only to discover certificates and is not part of the proof.
+The only substantive external mathematical inputs are Krug’s theorem C(12, 6, 4) = 41 [3] and
+the uniqueness, up to isomorphism, of the 20-block optimal (11, 5, 3) covering. The latter was
+proved classically by van Rees [5] and was independently re-proved with certificates by Krug [3,
+Proposition 15]. We give an elementary proof of the numerical lower bound C(10, 4, 2) ≥9, so that
+no external table is needed for the lower-level link bounds.
+A literature search performed on 8 August 2026 found Krug’s paper explicitly leaving the
+one-block gap 77 ≤C(13, 7, 5) ≤78 open and found no later indexed resolution. Accordingly, the
+priority statement made here is only “to the best of the author’s knowledge”; it is not a claim about
+unindexed or private work.
+2
+Preliminaries
+For S ⊆V , write
+λ(S) = |{B ∈B : S ⊆B}|.
+The link of S is obtained by deleting S from every block that contains it. If B is a (v, k, t) covering
+and |S| = s ≤t, the link of S is a (v −s, k −s, t −s) covering.
+2.1
+A small lower bound
+Lemma 2.1. C(10, 4, 2) ≥9.
+Proof. Suppose a covering with at most eight 4-subsets exists. Adding arbitrary blocks if necessary,
+we may assume that there are exactly eight. Each point lies in at least three blocks, since a
+block through a fixed point covers only three of the nine pairs incident with that point. The total
+point–block incidence is 8 · 4 = 32, so some point x lies in exactly three blocks.
+Deleting x from those three blocks gives three triples whose union must contain all other nine
+points, because every pair {x, y} must be covered. Since the three triples contain exactly nine
+incidences, they partition the remaining points into three parts of size three.
+There are
+ 3
+2
+ 32 = 27 pairs joining two different parts. None is covered by a block through x.
+Thus the other five blocks must cover all 27 cross-part pairs. A 4-subset of the nine remaining
+points contains at most five cross-part pairs: the maximizing distribution among the three parts is
+2 + 1 + 1, giving
+ 4
+2
+  −
+ 2
+2
+  = 5. Five blocks therefore cover at most 25 cross-part pair incidences, a
+contradiction.
+The explicit 20-block family E listed in Appendix A covers every triple of an 11-set. By Lemma 2.1
+and (1),
+C(11, 5, 3) ≥
+ 11
+5 9
+ 
+= 20,
+so C(11, 5, 3) = 20. We use the following known rigidity theorem.
+Theorem 2.2 (van Rees; certified reproof by Krug). Up to permutation of the point set there is
+exactly one (11, 5, 3) covering with 20 blocks.
+2
+
+
+--- Page 3 ---
+
+Krug’s certified reproof also computes its automorphism group to have order 240 [3, Proposition 15]. Our checker independently constructs a 240-element group preserving the particular
+representative E used below; the proof only needs the explicitly constructed group, not an external
+automorphism-order computation.
+3
+Excess identities in a hypothetical 77-block covering
+Assume for contradiction that B is a 77-block (13, 7, 5) covering on
+V = {0, 1, . . . , 12}.
+All identities in this section are elementary double counts; they are also asserted by the verification
+code.
+3.1
+Points and pairs
+Put ri = λ({i}). The link of i is a (12, 6, 4) covering, so Krug’s theorem gives ri ≥41. Since every
+block contains seven points,
+X
+i∈V
+ri = 77 · 7 = 539 = 13 · 41 + 6.
+Thus
+ri = 41 + ei,
+ei ∈Z≥0,
+X
+i
+ei = 6.
+(2)
+In particular at least seven points have degree exactly 41.
+For distinct i, j, the pair-link is a (11, 5, 3) covering, hence has at least 20 blocks. Write
+λij = λ({i, j}) = 20 + dij,
+dij ≥0.
+For fixed i, each block through i contains six other points, whence
+X
+j̸=i
+λij = 6ri.
+Using (2),
+X
+j̸=i
+dij = 6 + 6ei.
+(3)
+Globally,
+X
+i<j
+dij = 77
+ 
+7
+2
+!
+−20
+ 
+13
+2
+!
+= 57.
+(4)
+If ei = 0, the twelve nonnegative integers dij sum to six, so at least six of them are zero. Therefore
+some pair may be relabelled {0, 1} such that
+r0 = 41,
+λ01 = 20.
+(5)
+By Theorem 2.2, the residual pair-link on
+R = V \ {0, 1} = {2, 3, . . . , 12}
+may, without loss of generality, be fixed to the explicit family E of Appendix A.
+3
+
+
+--- Page 4 ---
+
+3.2
+Triples, four-sets, and global excess
+For a triple T, Lemma 2.1 applied to its link gives λ(T) ≥9. Write
+λ(T) = 9 + fT ,
+fT ≥0.
+For a pair {i, j},
+X
+k/∈{i,j}
+λ({i, j, k}) = 5λij,
+so
+X
+k/∈{i,j}
+fijk = 1 + 5dij.
+(6)
+In particular, if λij = 20, then exactly ten of the eleven triples through {i, j} have multiplicity 9
+and exactly one has multiplicity 10.
+For a 4-set Q, each block through Q contains three of the nine possible fifth points, so λ(Q) ≥3.
+Put
+λ(Q) = 3 + gQ,
+gQ ≥0.
+For a triple T,
+X
+x/∈T
+gT∪{x} = 6 + 4fT .
+(7)
+If gQ = 0, the three residual triples of the blocks through Q partition V \ Q; equivalently every 5-set
+extending Q is covered exactly once.
+Finally put hS = λ(S) −1 for 5-sets S. Summing incidences gives
+X
+i
+ei = 77
+ 
+7
+1
+!
+−41
+ 
+13
+1
+!
+= 6,
+(8)
+X
+i<j
+dij = 77
+ 
+7
+2
+!
+−20
+ 
+13
+2
+!
+= 57,
+(9)
+X
+T
+fT = 77
+ 
+7
+3
+!
+−9
+ 
+13
+3
+!
+= 121,
+(10)
+X
+Q
+gQ = 77
+ 
+7
+4
+!
+−3
+ 
+13
+4
+!
+= 550,
+(11)
+X
+|S|=5
+hS = 77
+ 
+7
+5
+!
+−
+ 
+13
+5
+!
+= 330.
+(12)
+These identities are not all needed in the final certificate, but they provide useful independent
+consistency checks.
+4
+Classifying the point-link at 0
+The twenty fixed blocks through {0, 1} account for twenty of the forty-one blocks through 0. Hence
+exactly twenty-one selected blocks contain 0 but not 1. Delete 0 from them. We obtain a family A
+of exactly twenty-one 6-subsets of R.
+4
+
+
+--- Page 5 ---
+
+Let xA ∈{0, 1} for each of the
+ 11
+6
+  = 462 candidate 6-subsets A ⊆R. For S ⊆R, let e(S)
+denote the number of blocks of E containing S. Every possible A must satisfy the following necessary
+inequalities:
+X
+A⊇Q
+xA ≥1 −e(Q)
+(|Q| = 4),
+(13)
+X
+A∋u
+xA ≥20 −e(u)
+(u ∈R),
+(14)
+X
+A⊇P
+xA ≥9 −e(P)
+(|P| = 2),
+(15)
+X
+A⊇T
+xA ≥3 −e(T)
+(|T| = 3),
+(16)
+X
+A
+xA = 21.
+(17)
+Here (13) is the covering condition for the 5-set {0} ∪Q; (14), (15), and (16) are respectively the
+lower bounds λ(0u) ≥20, λ(0P) ≥9, and λ(0T) ≥3. The 4-subsets of the point-link that contain
+point 1 are already covered because E covers every triple of R. Thus every row above is a necessary
+condition for a hypothetical 77-block covering.
+Rows with nonpositive right-hand side are omitted. In the deterministic ordering used by the
+certificate generator, the surviving system has
+230 + 11 + 55 + 160 + 2 = 458
+integer rows in 462 Boolean variables. The row counts and right-hand sides are reconstructed
+independently by both supplied checkers.
+4.1
+The symmetry group
+The checker constructs the group G generated on R by
+g1 = (3 6 7 5)(8 9 12 10),
+g2 = (2 10 7 4 6 8)(3 9)(5 12).
+Direct closure gives |G| = 240, and every element is checked to preserve E. Acting on the 462
+candidate 6-subsets, G has twelve orbits with sizes
+10, 40, 60, 40, 60, 30, 120, 60, 10, 2, 10, 20.
+(18)
+Order the candidate 6-sets lexicographically. For any feasible A, choose the lexicographically
+least member of its G-orbit and let A0 be its first selected block. Then A0 is the least element of
+its G-orbit. Indeed, if g(A0) < A0 for some g ∈G, then the first selected block of g(A) is at most
+g(A0), hence is smaller than A0, contradicting the choice of A. Thus it is enough to consider the
+twelve orbit minima as possible first selected blocks.
+4.2
+Exact inequality certificates
+We record the elementary certificate rule used at every branch-tree leaf.
+5
+
+
+--- Page 6 ---
+
+Lemma 4.1 (integer box certificate). Let Mx ≥b be a finite system of valid integer inequalities
+and let y ≥0 be an integer vector of row multipliers. Put
+c = MTy,
+L = yTb.
+Suppose a branch fixes some coordinates xj ∈{0, 1} and leaves the others only subject to 0 ≤xj ≤1.
+Then every feasible point satisfies cTx ≥L, while the exact maximum of cTx over the branch box is
+U =
+X
+j fixed
+cjxj +
+X
+j free
+max(cj, 0).
+Consequently L > U certifies that the branch is empty.
+Proof. Nonnegative combination preserves validity, giving cTx ≥L. Over a product of intervals
+[0, 1], each free coordinate independently contributes cj when cj > 0 and 0 when cj ≤0. Fixed
+coordinates contribute their fixed value. Hence U is the exact box maximum.
+All quantities in Lemma 4.1 are integers. In particular there is no numerical tolerance in
+certificate checking.
+The classification certificate contains twelve branch trees, one for each orbit minimum. Eleven
+roots are impossible. At the remaining root there are two explicitly listed solutions; two no-good
+inequalities
+−
+X
+j∈S
+xj ≥−20
+exclude these named 21-sets one at a time, and the residual branch tree proves that no third solution
+exists. The checker directly verifies that the two solutions satisfy (13)–(17) and are in the same
+G-orbit.
+For transparency, Table 1 gives the complete root inventory. “Leaves” is the number of exact
+certificates required after fixing the corresponding root. The total is 49 leaves and 7,595 nonzero
+integer row multipliers.
+Table 1: Symmetry roots for the point-link classification.
+root
+orbit minimum
+orbit size
+leaves
+outcome
+0
+{2, 3, 4, 5, 6, 7}
+10
+1
+none
+1
+{2, 3, 4, 5, 6, 8}
+40
+2
+none
+2
+{2, 3, 4, 5, 6, 9}
+60
+5
+none
+3
+{2, 3, 4, 5, 6, 11}
+40
+1
+none
+4
+{2, 3, 4, 5, 8, 9}
+60
+6
+none
+5
+{2, 3, 4, 5, 8, 10}
+30
+4
+none
+6
+{2, 3, 4, 5, 8, 11}
+120
+3
+none
+7
+{2, 3, 4, 5, 9, 11}
+60
+1
+none
+8
+{2, 3, 4, 5, 9, 12}
+10
+23
+two, same G-orbit
+9
+{2, 3, 5, 6, 7, 11}
+2
+1
+none
+10
+{2, 3, 5, 6, 8, 11}
+10
+1
+none
+11
+23581011
+20
+1
+none
+Proposition 4.2. Up to the action of G, there is exactly one family A satisfying the necessary
+point-link constraints (13)–(17). A representative is listed in Appendix B.
+6
+
+
+--- Page 7 ---
+
+Proof. The twelve root cases are exhaustive by the lexicographic orbit argument. Every leaf in the
+supplied branch trees is eliminated by Lemma 4.1, with the integer multipliers and claimed values
+L, U rechecked from the reconstructed rows. Eleven roots therefore contain no solution. In root 8,
+the two named solutions are directly verified, the no-good augmented tree proves there is no third
+solution, and an explicit element of G maps one named solution to the other. Hence all feasible
+families lie in one G-orbit.
+Because G preserves E, Proposition 4.2 permits us to fix both E and the canonical A without
+loss of generality. Thus all forty-one blocks through 0 are fixed.
+5
+The fixed point-link does not extend
+No further selected block may contain 0, since r0 = 41. There are
+ 
+12
+7
+!
+= 792
+possible 7-subsets avoiding 0: 462 contain 1 and 330 avoid both 0 and 1. A 77-block covering would
+have to choose exactly 36 of them.
+Introduce a Boolean variable for each of these 792 candidates. We deliberately impose only a
+subset of all necessary covering constraints:
+(i) every 5-set not already covered by one of the forty-one fixed blocks must be covered;
+(ii) every triple must have total multiplicity at least 9;
+(iii) exactly 36 remaining blocks are selected.
+After removing already satisfied rows, (i) contributes 546 rows, (ii) contributes 220 rows, and (iii)
+contributes two inequalities, for a total of 768 integer rows.
+The final certificate assigns positive integer multipliers to 560 of these rows. Reconstructing the
+rows from the combinatorial data and summing exactly gives
+cTx ≥988.
+(19)
+On the other hand, the variables satisfy only 0 ≤xj ≤1, so the exact box maximum of the same
+linear form is
+cTx ≤
+X
+j
+max(cj, 0) = 359.
+(20)
+The gap is 629.
+Proposition 5.1. The canonical forty-one-block point-link cannot be extended to a 77-block (13, 7, 5)
+covering.
+Proof. Equations (19) and (20) are incompatible. Both are checked by exact integer arithmetic from
+a deterministic reconstruction of all 792 variables and 768 rows. Since the imposed system is weaker
+than the full covering model, infeasibility of this weakened system rules out every full extension.
+Combining (5), Theorem 2.2, Proposition 4.2, and Proposition 5.1 proves that no 77-block
+covering exists.
+7
+
+
+--- Page 8 ---
+
+6
+A 78-block covering
+For completeness we give a compact cyclic description of the verified upper-bound witness. Work in
+Z13. Take the six base blocks
+{0, 1, 2, 3, 4, 6, 8},
+{0, 1, 2, 3, 9, 10, 11},
+{0, 1, 2, 4, 6, 9, 10},
+{0, 1, 2, 5, 7, 8, 11},
+{0, 1, 2, 5, 7, 9, 10},
+{0, 1, 3, 4, 6, 7, 9},
+and develop each by all thirteen translations. This gives 6 · 13 = 78 distinct 7-sets. A direct set
+comparison in the release verifies that these 78 developed blocks are exactly the explicit witness
+included with the proof package; the historical bound is recorded by Bluskov and by the La Jolla
+Covering Repository [1, 2].
+The supplied exhaustive verifier checks all
+ 13
+5
+  = 1287 five-subsets. The multiplicity distribution
+is
+1170 five-sets of multiplicity 1,
+117 five-sets of multiplicity 4.
+Thus the minimum multiplicity is 1, the maximum is 4, and the total number of five-set incidences is
+1170 + 4 · 117 = 1638 = 78
+ 
+7
+5
+!
+.
+Every point has degree 42. A second verifier written in C performs the coverage check independently
+using a different implementation.
+Proof of Theorem 1.1. Krug’s theorem and the Schönheim bound give C(13, 7, 5) ≥77. Sections 3–5
+prove that a 77-block covering cannot exist, hence C(13, 7, 5) ≥78. Section 6 gives a verified 78-block
+covering, so C(13, 7, 5) ≤78. Therefore C(13, 7, 5) = 78.
+Corollary 6.1. The complementary Turán number T(13, 8, 6) is 78.
+Proof. Complementing every 7-block gives a 6-set, and a 5-set S is contained in a block B exactly
+when the complementary 8-set V \ S contains the complementary 6-set V \ B.
+7
+Verification and reproducibility
+The public-review archive accompanying this manuscript is intended to make the computational
+part substantially easier to audit than a conventional solver transcript.
+7.1
+Trusted proof surface
+The trusted files are:
+• proof/verify_structural_identities.py, checking the incidence identities and all eleven
+partitions of the six units of point excess;
+• proof/verify_A_classification.py and proof/A_classification_certificate.json, reconstructing the 458-row point-link system, the 240-element symmetry group, its twelve candidate orbits, both named completions, and all 49 exact branch certificates;
+• proof/verify_extension.py and proof/extension_certificate_ct.json, reconstructing
+the 792 extension variables and 768 rows and checking the contradiction 988 > 359;
+8
+
+
+--- Page 9 ---
+
+• proof/verify_78.py and proof/verify_78.c, independently checking the explicit 78-block
+witness;
+• independent_audit_C1375.py, a clean-room verifier that does not import the supplied checker
+code and independently reconstructs the classification rows, group closure, branch certificates,
+extension rows, and witness coverage;
+• verify_cyclic_78.py, checking directly that the six base blocks in Section 6 develop to the
+verified 78-block covering.
+Running
+./verify_release.sh
+from the release directory checks the original manifest, executes the trusted proof scripts, executes
+the clean-room audit, and rechecks the cyclic construction.
+The original decisive certificate hashes are recorded verbatim below (and in the machine-readable
+manifests):
+A_classification_certificate.json
+2a701a521b4c44a30544847354a19e4a35f4194f38cddd7c5dd30337c069eb95
+extension_certificate_ct.json
+3e68523bb1721ea66cbbded1a9201fe5bd31c39fedf24c356269bfc35441e3a1
+C1375_78_witness_1to13.txt
+76b561a8975172aae6f4119b77915eaf2cbc9aac255c883d68252b7fa9a7182a
+The release archive carries a complete SHA256SUMS manifest.
+7.2
+What is and is not trusted
+The scripts in proof/discovery/ used SciPy/HiGHS linear programming to discover and rationalize
+suitable integer combinations. They are retained for provenance but are not trusted. The final
+checkers never ask a numerical solver whether a system is feasible. They read integer multipliers,
+reconstruct the mathematical rows from subsets, form the weighted sums with arbitrary-precision
+integers, and check a strict integer inequality.
+The residual external trust boundary is mathematical rather than numerical: this paper imports
+C(12, 6, 4) = 41 from Krug and the uniqueness theorem for the optimal 20-block (11, 5, 3) covering
+from van Rees/Krug. Krug’s proof of both statements is itself certificate-backed and his unsatisfiability certificates were checked through DRAT/LRAT and the formally verified cake_lpr checker
+[3]. The present release does not duplicate Krug’s multi-certificate archive.
+7.3
+Adversarial checks performed before release
+Before this public-review version was built, the proof archive was extracted afresh and every stored
+hash was rechecked. The original verification suite and the clean-room verifier both reproduced:
+458 classification rows,
+49 certified leaves,
+768 extension rows,
+988 > 359,
+and the witness multiplicity histogram {1 : 1170, 4 : 117}. The clean-room verifier uses bitmasks
+and reconstructs the systems independently of the package checkers. This reduces, but of course
+cannot logically eliminate, the possibility of a common specification error; external reproduction
+and peer review remain desirable.
+9
+
+
+--- Page 10 ---
+
+8
+Relation to prior work and novelty scope
+The classical upper bound C(13, 7, 5) ≤78 predates this work; Bluskov states it as Theorem 2.3.24
+of his thesis [1], and the La Jolla Covering Repository currently records the same upper bound
+[2]. The new ingredient needed to make the one-block gap visible is Krug’s July 2026 theorem
+C(12, 6, 4) = 41. Krug derives C(13, 7, 5) ≥77 as a corollary and explicitly identifies C(13, 7, 5) as
+the natural next target, noting the six units of point-degree slack in a hypothetical 77-block cover
+[3].
+Searches on 8 August 2026 for the exact strings C(13,7,5), C(13, 7, 5), 77-block (13,7,5),
+and covering number C(13,7,5), together with searches of arXiv and covering-design repositories,
+found no later indexed resolution. Therefore, to the best of the author’s knowledge, Theorem 1.1
+resolves the previously open one-block gap. This statement should be read as a documented novelty
+search, not a guarantee of universal priority.
+AI assistance statement
+Substantial AI assistance was used in exploratory mathematics, computational search, proof
+engineering, adversarial verification, code generation, literature searching, and manuscript drafting.
+In particular, OpenAI GPT-5.6 Sol was used to develop and audit the exact certificate framework
+and to prepare this public-review manuscript. The theorem claim is not based on model authority:
+all new computational claims used in the proof are exposed as deterministic data and short exact
+checkers. The named author is responsible for reviewing the argument, the release artifacts, and
+any subsequent submission.
+Data and code availability
+All data needed to check the new computational claims are included in the supplementary publicreview archive C1375_public_release_v1.tar.gz. The archive contains the manuscript source and
+PDF, the original certificate package, the independent audit, the cyclic witness verifier, manifests,
+and a one-command verification script. A permanent repository URL or DOI should be added to
+this paragraph when the archive is deposited in a public archival service.
+A
+The canonical optimal (11, 5, 3) covering
+The residual point set is R = {2, 3, . . . , 12}. The twenty blocks of E are
+{3, 4, 5, 6, 7}
+{3, 4, 8, 9, 10}
+{2, 3, 4, 11, 12}
+{2, 8, 9, 10, 12}
+{5, 7, 8, 9, 11}
+{2, 5, 6, 7, 12}
+{6, 7, 8, 10, 11}
+{5, 6, 9, 10, 11}
+{2, 4, 6, 10, 11}
+{4, 6, 8, 9, 12}
+{2, 4, 5, 9, 11}
+{4, 5, 8, 10, 12}
+{2, 4, 7, 8, 11}
+{2, 3, 5, 7, 10}
+{4, 7, 9, 10, 12}
+{2, 3, 6, 7, 9}
+{3, 7, 8, 11, 12}
+{3, 5, 9, 11, 12}
+{2, 3, 5, 6, 8}
+{3, 6, 10, 11, 12}
+The verifier checks directly that these are twenty distinct 5-subsets and that every one of the
+ 11
+3
+  = 165 triples is contained in at least one block. Its point-degree multiset is {10, 910}.
+10
+
+
+--- Page 11 ---
+
+B
+The canonical twenty-one-block completion
+One representative of the unique G-orbit in Proposition 4.2 is
+{2, 3, 4, 5, 9, 12}
+{2, 3, 4, 6, 10, 12}
+{2, 3, 4, 7, 8, 12}
+{2, 3, 5, 8, 10, 11}
+{2, 3, 6, 8, 9, 11}
+{2, 3, 7, 9, 10, 11}
+{2, 4, 5, 6, 9, 10}
+{2, 4, 5, 7, 8, 9}
+{2, 4, 6, 7, 8, 10}
+{2, 5, 6, 8, 11, 12}
+{2, 5, 7, 10, 11, 12}
+{2, 6, 7, 9, 11, 12}
+{3, 4, 5, 6, 8, 11}
+{3, 4, 5, 7, 10, 11}
+{3, 4, 6, 7, 9, 11}
+{3, 5, 6, 9, 10, 12}
+{3, 5, 7, 8, 9, 12}
+{3, 6, 7, 8, 10, 12}
+{4, 5, 6, 7, 11, 12}
+{4, 8, 9, 10, 11, 12}
+{5, 6, 7, 8, 9, 10}
+Adding 0 to these twenty-one sets and adding {0, 1} to every block of E gives the canonical forty-one
+fixed blocks through 0.
+C
+Certificate semantics
+For reproducibility, the certificate checkers do not store a matrix M. They store only combinatorial
+fixed data, branch decisions, and the nonzero integer row multipliers. The checker deterministically
+regenerates every row by enumerating subsets in lexicographic order. For the point-link classification
+it generates, in order, the residual 4-set coverage rows, point rows, pair rows, triple rows, and
+the two cardinality rows. No-good rows are appended only in the unique root containing the two
+explicit solutions. For the final extension it generates the unsatisfied 5-set coverage rows, the triple
+multiplicity rows, and the two cardinality rows.
+At a certificate leaf, the checker accumulates the coefficient vector c = MTy and the lower bound
+L = yTb using Python integers. It then evaluates the exact box maximum U from Lemma 4.1.
+Acceptance requires the recomputed values to equal the stored metadata and requires the strict
+inequality L > U. Thus corrupted row labels, wrong indices, duplicate weights, negative weights,
+altered branch fixes, and altered claimed gaps are all rejected by the checker.
+References
+[1] I. Bluskov, New designs and coverings, Ph.D. thesis, Simon Fraser University, 1997. See
+Theorem 2.3.24 for C(13, 7, 5) ≤78.
+[2] D. M. Gordon, La Jolla Covering Repository, https://ljcr.dmgordon.org/cover/table.ht
+ml, accessed 8 August 2026.
+[3] C. Krug, The covering number C(12, 6, 4) is 41, arXiv:2607.23766v1 [math.CO], 2026. https:
+//arxiv.org/abs/2607.23766.
+[4] J. Schönheim,
+On coverings,
+Pacific Journal of Mathematics 14 (1964), 1405–1411.
+doi:10.2140/pjm.1964.14.1405.
+[5] G. H. J. van Rees, A note on C(10, 4, 2) and C(11, 5, 3), Congressus Numerantium 99 (1994),
+271–275.
+11

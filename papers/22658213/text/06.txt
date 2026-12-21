@@ -1,0 +1,87 @@
+Text from eve-parry-ultrasound-compression/docs/FORMAT_AND_MATH.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22658213
+https://maciejnowicki-hyperintelligence-eve.com/paper/22658213-eve-parry-lossless-float32-ultrasound-rf-compression-with-reproducible-picmus/
+
+
+--- Part 1 ---
+
+# EVE Parry reference format and mathematics
+
+## Prediction and an exact correction
+
+Let `x[t,c]` be a binary32 sample at depth/time index `t` and receive channel `c` in one transmit record. Before encoding that record, fit candidate autoregressions of orders `P ∈ {16,32,48}` in ordinary numerical value space. Each uses all channels and depth indices `P, P+3, P+6, …`, with least squares cutoff `rcond=1e-8`. A record shorter than or equal to `2P` skips that candidate.
+
+The coefficients shared by all channels in a record are clipped to `[-2047,2047]`, multiplied by `Q=2^20`, rounded to nearest even, and stored as signed 32-bit integers `q[j]`. The decoder receives these integers; it never refits the predictor. Fitting uses the record being compressed, which is a normal encoder adaptation whose description cost is fully included. The frozen experiment fixes the fitting procedure, not the data-dependent coefficients.
+
+The prediction is
+
+\[
+p_{t,c}=\operatorname{RN}_{32}\!\left(\sum_{j=1}^{\min(P,t)}\frac{q_j}{2^{20}}\,x_{t-j,c}\right).
+\]
+
+Implement the sum in increasing `j`, starting at binary64 positive zero, with a separately rounded binary64 multiplication and addition at each step. Use round-to-nearest-even; retain subnormals; do not fuse multiplication and addition. Then round once to binary32. Replace a nonfinite rounded prediction with positive zero. For `t=0`, predict positive zero. This arithmetic convention must match on encoder and decoder. The reference implementation has been exercised on little-endian Linux x86_64, not every architecture.
+
+Ordinary floating-point subtraction is not guaranteed to preserve all the information needed to reconstruct a float. Instead, let `b(x)` be its unsigned 32-bit IEEE representation, `m=b(x)&0x7fffffff`, and define the bijection
+
+\[
+K(x)=\begin{cases}m,&b(x)<2^{31},\\-m-1,&b(x)\geq2^{31}.\end{cases}
+\]
+
+`K` maps all 2^32 bit patterns onto the signed 32-bit integers, distinguishing positive and negative zero. Its ordering corresponds to numerical ordering on finite values, with signed zero as two adjacent ranks. NaN payloads also have distinct codes, without implying a numerical ordering of NaNs.
+
+Write `C32(v)=((v+2^31) mod 2^32)-2^31`. The exact correction and unsigned zigzag symbol are
+
+\[
+r_{t,c}=C_{32}\!\left(K(x_{t,c})-K(p_{t,c})\right),\qquad
+z(r)=\begin{cases}2r,&r\geq0,\\-2r-1,&r<0.\end{cases}
+\]
+
+Serialize the symbols channel by channel, with time/depth varying fastest. Split their four little-endian byte positions into four contiguous byte planes, then compress with Zstandard level 9 and its frame checksum enabled. The model coefficients are stored immediately before that compressed payload.
+
+For each transmit record, choose the smallest complete payload among the three model orders, shuffled Zstandard without prediction, and uncompressed sample bytes. Records containing any nonfinite input skip model fitting and use a fallback. The XOR ablation follows the same candidate selection, but substitutes `b(x) XOR b(p)` for rank subtraction and zigzag.
+
+## Exactness argument
+
+For any signed correction `r`, zigzag has inverse `r=z/2` for even `z`, and `r=-(z+1)/2` for odd `z`. Recover the rank with
+
+\[
+K(x_{t,c})=C_{32}\!\left(K(p_{t,c})+z^{-1}(z_{t,c})\right).
+\]
+
+
+--- Part 2 ---
+
+Then invert `K`: for `k≥0`, `b=k`; for `k<0`, `b=(-k-1)|0x80000000`. Modular subtraction and addition cancel, so the original 32 bits are recovered when the same prediction is used.
+
+At `t=0` both sides predict positive zero. Inductively, if all previous samples are recovered exactly, the specified arithmetic and transmitted coefficients produce identical predictions at `t`. The inverse correction therefore recovers the next sample exactly. This proves the reversible construction under the arithmetic convention. The compressed byte stream and fallback paths must also be decoded correctly; the implementation checks Zstandard frame integrity and a CRC of the complete restored sample array. CRC is an error check, not cryptographic authentication.
+
+This argument applies whether the predictor is good or bad. Predictor quality affects compression size, not reconstruction accuracy. The proof is an application of established reversible coding principles and is not presented as a newly discovered mathematical theorem.
+
+## Size bound
+
+For `A` equal-shaped transmit records of `N×C` binary32 samples, the container length is
+
+\[
+L=40+8A+\sum_{a=1}^A\min\{4NC,L_{\mathrm{shuffle},a},\min_{P\in\{16,32,48\}}(4P+L_{P,a})\}.
+\]
+
+Omit invalid predictor candidates from the minimum. Consequently `L≤40+8A+4ANC`, and the same bound holds with the sum of per-record shuffled-Zstandard payload sizes in place of `4ANC`. This compares identical per-record framing. It does not promise to beat monolithic whole-array compression or an arbitrary competing codec on every input.
+
+## Binary layout
+
+The 40-byte little-endian header uses Python `struct` format `<4sBBHIII2dI`:
+
+| Field | Bytes | Value |
+|---|---:|---|
+| Magic | 4 | `EVP1` |
+| Original dimensions | 1 | 2 or 3 |
+| Coefficient denominator shift | 1 | 20 |
+| Reserved | 2 | 0 |
+| A, N, C | 12 | Three unsigned 32-bit dimensions |
+| Sampling and center frequency | 16 | Two binary64 values in Hz |
+| Input CRC32 | 4 | Original contiguous float32 sample bytes |
+
+For a 2-D input, `A=1`. Each of the `A` records starts with an 8-byte `<BBHI` header: one byte for mode, one byte for predictor order, two reserved zero bytes, and four bytes for payload length. Modes are 0=raw, 1=shuffled Zstandard, 2=rank correction, 3=XOR correction. In predictor modes, the first `4P` payload bytes store little-endian signed coefficients; the remainder is one Zstandard frame. In raw mode, time-major original sample bytes are stored directly. In shuffle mode, the same channel-major byte shuffle used for symbols is applied to the float bit patterns.
+
+The decoder rejects malformed headers, unsupported predictor orders, wrong lengths, trailing bytes, and a restored CRC mismatch. It is a research parser, not a hardened production service for untrusted files.

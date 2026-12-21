@@ -1,0 +1,35 @@
+Aelyxune is a theoretical and experimental study of how a learner can design its own synthetic experiments, recover an unknown rule exactly, and use what it has learned to make future learning cheaper. Its central result identifies how much feedback an autonomous learner needs to reach the best possible order of query complexity. Its experimental system goes a step further by discovering when an earlier model can guide its next round of experiments.
+
+The main setting is a machine with n controllable switches and an unknown collection of disjoint groups of switches, called a hypermatching. Each experiment activates a chosen subset of switches. The machine returns a single bit indicating whether the subset contains at least one complete hidden group. The learner chooses the experiments and must reconstruct every group and its membership. The executable environment generates all learning feedback. The acquisition experiments use zero human training examples, annotations, or pretrained weights.
+
+How much feedback makes synthetic learning efficient?
+
+When all hidden groups have the same size, but both the size and number of groups are unknown, Aelyxune proves that a single fixed batch requires Θ(n log³ n) experiments in the worst case. A learner that runs a pilot, reads the answers, and then designs a final parallel batch can reach Θ(n log n), the optimal order for exact recovery with probability at least two-thirds.
+
+The manuscript gives matching upper and lower bounds for every schedule of capped pilot batches. If the preliminary batches allow at most \(b_1,\ldots,b_r\) experiments, their contribution to the optimal total cost is governed by the product \(\prod_i(1+b_i)\). This yields a concrete distinction between parallel and sequential feedback. A single parallel pilot batch needs order log² n experiments to reach the optimal total query order. About 2 log₂ log n sequential yes/no pilot answers suffice. These answers let the learner infer how many switches to activate together, which determines whether its remaining experiments reveal useful information about the groups.
+
+For arbitrary mixed group sizes, the manuscript proves a separate tradeoff for every feedback-round budget. It closes the gap between the published upper and lower round bounds for polynomial-query hypermatching learning. At constant success probability, Θ(log n) feedback rounds are necessary and sufficient for exact recovery with polynomially many experiments. The result also applies in the worst case when every switch belongs to a group and the full group-size histogram is disclosed. Balkanski, Hanguir and Wang, Learning Low Degree Hypergraphs.
+
+Exact revision after arbitrary changes
+
+Aelyxune gives one deterministic algorithm that starts with a previously learned model and correctly handles additions, deletions, splits, merges, and complete replacements. The learner receives the previous model and fresh binary experiment results. It receives no list of changes, profile of new group sizes, or guarantee that the old model is close to the new one.
+
+With unrestricted adaptive rounds, the same algorithm attains the optimal worst-case query order, up to universal constants, for every feasible profile of new groups. The cost combines three terms. The first is the cost of certifying the previous model. The second is the cost of certifying a model of the evaluated new shape. The third is the number of bits needed to distinguish the possible placements of groups of that shape. For an incumbent with m groups and maximum group size D ≥ 2, the exact noiseless equality certificate uses m + D parallel one-bit tests. Further results give optimal verification costs when individual answers may be corrupted, as well as an exact identifiability threshold when errors are tied permanently to particular inputs.
+
+Both revision implementations recovered every successor in 44,168 exhaustive incumbent–successor comparisons on up to five switches. In a separate suite of 240 controlled changes on 320 switches, repair used 74,821 simulator calls, compared with 454,631 for rebuilding from scratch. Including the shared cost of learning the initial models gives 120,383 versus 500,193 calls. Unrelated replacements incurred a small overhead for repair, and replacing a model with the empty model favored rebuilding. These cases show how the value of the archive depends on the type of change.
+
+Learning how to acquire the next model
+
+An exact model can answer every query in its declared interface. Aelyxune uses this property to replay alternative experiment policies locally after each successful fit. The learner pays for one acquisition from the real simulator and can then determine how many simulator calls the alternative policies would have needed on that same task. The manuscript proves when this replay recovers the exact counterfactual query costs and gives a performance guarantee for choosing among policies over successive tasks.
+
+In three streams with hidden recurrence periods of 3, 5, and 7 revisions, the learner started with only a rebuild policy active. It detected which earlier model was relevant and activated the corresponding repair policy from a predefined family. It recovered all 360 successors using 20,332 simulator calls, compared with 61,876 for rebuilding at each revision. Both counts include initialization. This is a 3.04-fold reduction in simulator calls, with 68,916 local replay evaluations accounted for separately. A complementary 330-revision experiment tested policy selection as the relation between successive worlds changed.
+
+Additional results and reproducibility
+
+The 53-page manuscript also treats hidden groups with bounded overlaps, exact learning of regular languages from positive next-symbol counterexamples, revision of finite-state models using ordinary yes/no execution, and recovery of changing multilinear operations. These settings show how the available feedback and the information preserved in a previous solution affect the cost of learning a successor.
+
+The release includes the full manuscript, a compact machine-readable Markdown companion, editable manuscript and figure sources, and 25 executable verification suites with reference results. All 25 reference records reproduced byte for byte. The archive includes checksums, and the verification scripts run offline with Python.
+
+For recursive self-improvement research, Aelyxune provides a setting in which learning can improve both the current solution and the policy used to acquire the next one. The guarantees apply to the specified executable models and query interfaces. Some of the optimal query bounds allow exponential local decoding. The precise query cost at a prescribed logarithmic number of rounds for arbitrary mixed group sizes remains open.
+
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki · Research direction by Maciej Nowicki

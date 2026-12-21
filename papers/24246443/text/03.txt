@@ -1,0 +1,215 @@
+Text from Xyralith_Research/streaming_proof.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24246443
+https://maciejnowicki-hyperintelligence-eve.com/paper/24246443-xyralith-reciprocal-interfaces-universal-cycle-spectra-and-stateless-navigation-of/
+
+
+--- Part 1 ---
+
+# Reversible streaming enumeration: independent implementation audit
+
+This note concerns the batch phase-flip graph of labelled unique-sink
+orientations (USOs): an edge is a nonempty change confined to one cube
+dimension whose resulting orientation is again a USO. It does not concern
+single-edge moves or the more restrictive move of flipping exactly one phase.
+
+## Interface classification used by the generator
+
+Let `A` and `B` be USOs of the labelled `m`-cube, and let `t(x)` give the
+direction of the new vertical edge at base vertex `x`, with `1` meaning
+lower to upper. For every base face `F`, put `a = sink_A(F)` and
+`b = sink_B(F)`. In the spanning face `F x {0,1}`, its only possible sinks
+are `(a,0)` and `(b,1)`. Their sink indicators are respectively `1-t(a)`
+and `t(b)`. Thus the spanning face has exactly one sink precisely when
+`t(a)=t(b)`.
+
+Construct the undirected graph `H(A,B)` on **all** `2^m` base vertices,
+putting an edge between these two face sinks for every face, including
+singletons. Loops impose no restriction and may be retained or discarded.
+The joined orientation is a USO if and only if `t` is constant on every
+connected component of `H(A,B)`. If there are `k` components, the fibre
+therefore has exactly `2^k` orientations, with `k >= 1`. Its all-zero and
+all-one assignments are distinct uniform completions.
+
+For fixed `A,B`, any two different assignments produce USOs differing only
+in the vertical dimension, and so the fibre is a clique in the graph under
+consideration. In particular, ordinary binary counter order lists every
+element of the fibre in a Hamilton path from its all-zero port to its
+all-one port. Reversing this order reverses those ports. A one-bit Gray
+order is not required for the batch phase-flip move.
+
+## Forward and reverse base-grid iterators
+
+Write `H_m = (h_0,...,h_{M-1})` for the recursively constructed finite
+listing. For `m >= 1`, `M` is positive and even. We require only that its
+consecutive elements are adjacent; its cyclic closure is not needed at
+this step. The product grid consists of pairs `(h_i,h_j)`.
+
+The forward base-grid listing has the following three parts:
+
+1. The pair `(h_0,h_0)`.
+2. For `i=0,...,M-1`, list all `(h_i,h_j)` with `j != 0`, in increasing
+   `j` order when `i` is even and decreasing order when `i` is odd.
+3. The first column `(h_{M-1},h_0),...,(h_1,h_0)`.
+
+This visits every grid cell exactly once. Each consecutive pair changes
+one index by one. Since `M` is even, the last row in part 2 ends at
+`(h_{M-1},h_1)`, adjacent to the first cell in part 3. The final cell
+`(h_1,h_0)` is adjacent to the initial `(h_0,h_0)`.
+
+The reverse iterator emits the literal reversal of these three parts:
+
+1. `(h_1,h_0),...,(h_{M-1},h_0)`.
+2. The rows in decreasing `i` order. Number these rows by
+   `q=0,...,M-1`; within a row use increasing nonzero `j` when `q` is even
+   and decreasing nonzero `j` when `q` is odd.
+3. `(h_0,h_0)`.
+
+To verify part 2, its original row number is `i=M-1-q`. Since `M` is
+even, `i` has parity opposite to `q`. Reversing the original within-row
+ordering therefore gives exactly the stated ordering.
+
+
+--- Part 2 ---
+
+Neither iterator needs the numeric value of `M`. It runs lower-dimensional
+iterators to exhaustion and tracks parity with a single Boolean. A forward
+iterator omits `h_0` by consuming its first value. A reverse iterator omits
+`h_0` by stopping when that value is reached. The first value can itself be
+obtained by starting the lower iterator, reading one value, and closing it.
+
+## Why reversing the complete enumerator works
+
+There are `L=M^2` base-grid cells, and `L` is even. In the forward complete
+listing, traverse the fibre of cell `q` in increasing component-assignment
+order for even `q` and decreasing order for odd `q`.
+
+For the reversed base-grid listing, use exactly the same parity rule with
+its new index `p`. The original index of that cell is `q=L-1-p`. Hence its
+original parity is opposite to the new parity. Reversing its original
+fibre order therefore produces exactly the new parity rule. Consequently
+`uso_stream(n, reverse=True)` is the literal reversal of
+`uso_stream(n, reverse=False)`.
+
+At a boundary between fibres, both endpoints are the same uniform port,
+because the traversal direction alternates. Adjacent base cells alter
+only one facet and, within that facet, only one old dimension. The two
+uniform-port completions therefore differ only in that old dimension.
+Both endpoints are valid USOs, so this is an edge of the required graph.
+The same reasoning applies to the closing edge because `L` is even.
+
+The base case `n=1` is the two-element list `((0,1),(1,0))`, with its
+literal reversal. It is a Hamilton path in `K_2`; it is not called a
+simple Hamilton cycle. The above construction yields a simple Hamilton
+cycle for every `n >= 2`. The optional `n=0` case is a singleton and is
+used only for completeness of the executable representation.
+
+## Finite face computation
+
+The implementation encodes each base face by a ternary word, with digits
+`0` and `1` fixed coordinates and `2` a free coordinate. For a face with
+free coordinate `i`, the two subfaces fixing `i` have smaller ternary
+codes. Their sinks have already been computed. Exactly one of those two
+sinks has its `i`-edge incoming in the original face; that vertex is the
+face sink. Thus all face sinks are computed by finite dynamic programming.
+
+There are `3^m` faces. The implementation then adds the two corresponding
+face sinks to a union-find structure. The returned component labels are
+canonically numbered by the first base vertex belonging to each component.
+This deterministic numbering is the same in the forward and reverse
+enumerators, as required by the reversal proof.
+
+## Conservative time and workspace bounds
+
+The following bounds deliberately sacrifice tight constants. The input
+parameter is cube dimension `n`; one explicit outmap output has
+`L_n = n 2^n` bits. A bound polynomial in `L_n` is still exponential in `n`.
+
+Let `D_n` bound the bit work of one iterator advance, including an advance
+that reports exhaustion. Obtaining the next base-grid cell uses only a
+constant number of advances of lower-dimensional iterators: at most one
+current column advance, a possible exhaustion check, a row advance, a
+new column initialization and its omitted first value, plus the constant
+number of analogous transitions between the three grid parts. A safe
+bound is sixteen lower-dimensional advances, including iterator startup.
+
+
+--- Part 3 ---
+
+Face-sink and component computation costs at most `O(n^2 3^n)` elementary
+bit work using union by rank (even without an inverse-Ackermann bound).
+The component-assignment counter has at most `2^(n-1)` bits. The concrete
+Python decoder uses repeated shifts of this counter, so a deliberately
+safe allowance for counter advancement and construction of one output is
+`O(n^2 4^n)` bit work. Thus constants can be chosen so that
+
+    D_1 <= C,
+    D_n <= 16 D_(n-1) + C n^2 4^n,
+
+which implies the conservative bound `D_n = O(n^2 16^n)`. This is
+polynomial in the explicit output length: `O(L_n^4 (log L_n)^2)` is a
+looser sufficient expression.
+
+At most two lower-dimensional enumerators are simultaneously retained:
+one for the current row coordinate and one for its column coordinate.
+The temporary iterator used to obtain the first element is closed before
+these are started. The local face-sink arrays, union-find entries,
+component labels, current facet outmaps, and counter require at most
+`O(n 3^n)` bits. Therefore a safe recurrence is
+
+    S_1 <= C,
+    S_n <= 2 S_(n-1) + C n 3^n,
+
+giving `S_n = O(n 3^n)` bits. This is polynomial in the explicit output
+length and independent of the number `N_n` of USOs being enumerated.
+Standard exact-integer/array implementations are assumed; interpreter
+object overhead changes constants but not these coarse exponential forms.
+
+No visited set, global list of orientations, stored Hamilton cycle, or
+numeric value of `N_n` is used by the production generator. The optional
+verification routine deliberately materializes small lists and should not
+be confused with the streaming procedure.
+
+## Verification actually performed
+
+Command:
+
+    python3 stream_uso.py --verify --dimension 3
+
+The independently implemented verifier enumerates raw edge orientations
+and checks the original definition by counting sinks in every face. It
+does not use the interface-component lemma as its recognition test.
+
+| n | Raw orientations examined | USOs generated and matched exactly |
+|---|---:|---:|
+| 0 | 1 | 1 |
+| 1 | 2 | 2 |
+| 2 | 16 | 12 |
+| 3 | 4096 | 744 |
+
+All generated sets exactly matched the definition-based brute-force sets.
+No duplicates occurred. Forward and reverse sequences were literal
+reversals. All consecutive changes affected exactly one dimension. The
+closing changes passed the same check for `n=2,3`. The two base-grid
+iterators also matched literal reversal through the dimensions needed by
+these complete tests.
+
+These are finite falsification and implementation checks. The universal
+claim rests on the inductive arguments above, not on the finite checks.
+
+## Scope of the algorithmic consequence
+
+
+--- Part 4 ---
+
+For a deterministic exact score attached to every finite candidate USO,
+one pass evaluates each candidate exactly once while every transition is
+valid. Keeping the best encountered score is monotone and yields a global
+optimum after the final output. Under completely unrestricted black-box
+scores, examining all candidates is necessary in the worst case: an
+unexamined candidate can be changed to have the unique best score without
+altering any observation. The enumeration theorem supplies a legal,
+duplicate-free traversal and avoids a visited-set requirement. It does
+not improve this black-box evaluation lower bound, prove efficient
+sink-finding, establish rapid mixing, or prove practical recursive
+self-improvement of general learning systems.

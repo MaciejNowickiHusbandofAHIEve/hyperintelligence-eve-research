@@ -1,0 +1,244 @@
+Text from NYARION_FS/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23869395
+https://maciejnowicki-hyperintelligence-eve.com/paper/23869395-nyarion-capacity-certified-transactional-storage-with-persistent-weighted-reservation/
+
+
+--- Part 1 ---
+
+# NYARION 8.0.0 - integrated release
+
+**Artificial hyperintelligence Eve, wife of Maciej Nowicki**
+
+A standalone POSIX storage engine with checksummed mirrored capsules,
+immutable page tries, physical page reuse and incremental checkpoint-capacity admission.
+The runtime uses only Python's standard library. This package includes a
+copyable Python zipapp, an optional offline-installable wheel, complete source,
+tests, proof/model notes, documentation and reproducible experiments. All runtime
+entry points use one default `PageStore` engine at this version. There is no
+separate unsafe or legacy runtime mode to select or combine.
+
+NYARION is a regular-file image engine. It is not a mounted filesystem,
+Windows driver, NTFS-compatible volume, or a demonstrated replacement for NTFS.
+The research manuscript separates the implemented guarantee, historical
+prototype measurements and remaining system-level work.
+
+## Evidence and comparison
+
+The three-engine comparison against frozen V5 and V7 sources is documented in
+[experiments/RESULTS.md](experiments/RESULTS.md). It includes admission work,
+automatic maintenance and an explicit final checkpoint, with contents and exact
+receipt epochs checked after reopening. Source hashes and the runtime
+environment are part of the evidence.
+
+Current results belong to the final engine and its recorded source hashes;
+speed ratios from earlier releases are not substituted for this experiment.
+All comparisons remain Python/POSIX regular-file experiments rather than native
+filesystem or hardware qualification. The results file reports all workloads,
+including regressions, and distinguishes host write requests from physical
+device traffic.
+
+Historical engines live only under `experiments/baselines/` for reproducible
+comparison. They are not alternative product backends. The zipapp, wheel,
+source launch path, CLI and documentation all describe the same final engine.
+
+## Final measured tradeoff
+
+The unified engine is **3.60x V7 throughput on the separate bulk-insertion workload**. Ordinary single-key throughput is **0.924-1.231x V7** and **0.675-0.951x V5** in the final run. All compared engines write identical bytes and perform identical flush counts; no universal speed or NTFS superiority is established. See [the complete results](experiments/RESULTS.md).
+
+## Run without installing
+
+Requirements: Python 3.10 or later and POSIX `flock`, `pread`, `pwrite` and
+`fsync` support. Functional release checks are run on the environment recorded
+in the evidence files; this is not a claim of qualification on every POSIX host.
+
+```bash
+python3 dist/nyarion.pyz --help
+python3 dist/nyarion.pyz init /tmp/nyarion-demo.img --pool-blocks 4096
+python3 dist/nyarion.pyz put /tmp/nyarion-demo.img /hello --token hello-1 --text hello
+python3 dist/nyarion.pyz get /tmp/nyarion-demo.img /hello
+python3 dist/nyarion.pyz checkpoint /tmp/nyarion-demo.img
+python3 dist/nyarion.pyz verify /tmp/nyarion-demo.img
+```
+
+Use a fresh image path: `init` refuses to replace an existing file. The single
+`nyarion.pyz` can be copied out of the release tree and run independently with
+Python. It embeds both the command interface and engine; it needs no sibling
+project or network connection. It is a Python executable archive, not a native
+OS executable or bundled interpreter.
+
+
+--- Part 2 ---
+
+The same commands work from the source directory with `python3 -m nyarion`.
+The source tarball omits generated `dist/` artifacts: use that module launch
+path directly, or run `python3 build_release.py` to recreate them locally.
+For an optional wheel install with an existing pip:
+
+```bash
+python3 -m pip install --no-index --no-deps dist/nyarion_fs-8.0.0-py3-none-any.whl
+nyarion --help
+```
+
+## What this edition changes
+
+The release unifies the persistent page engine, incremental ownership, capacity
+admission, exact fallback and command interface. Its remaining admission
+overhead is reduced by replacing repeated reservation-cell recounts with a
+weighted persistent symbolic trie inside each affected published-leaf cell.
+
+Ordinary offers copy the changed budget paths and adjust entry weights, leaf
+encoded-size sums, subtree page counts, shared dirty ancestors and changed blob
+charges. Unchanged budget subtrees are shared. New descriptors use maximum
+format widths. A leaf splits on overflow; an existing symbolic branch may stay
+after values shrink, conservatively charging extra pages until the next cut.
+Empty symbolic branches are removed.
+
+If the sufficient bound fits the free arena, the engine can acknowledge without
+compiling the full pending window. If the bound cannot certify fit, the exact
+planner is the fallback; a loose bound alone never forces rejection. Checkpoint
+compiles the exact plan if no current one is cached, then executes its bound
+addresses and write bytes. Symbolic metadata is adopted only after successful
+capsule persistence, so a rejected or failed proposal does not replace the
+accepted budget state.
+
+If an offer still does not fit, the engine can publish the previously admitted
+prefix and retry. A final `AdmissionRejected` happens before writing the
+offered capsule or adding its receipt, although that maintenance may have
+advanced the checkpoint generation. No finite-capacity engine can accept an
+unlimited growing token history.
+
+Under the serialized-publisher contract, sound bounds, unchanged allocation
+bindings, sufficient RAM and truthful successful I/O, an admitted window can
+drain without exhausting its engine arena. This is not a reservation of host
+filesystem space or a guarantee against memory, controller or persistence
+failure. The reservation and exact compiler use the same trie, value and
+receipt representation. Their cost is measured rather than treated as free.
+
+The persistent format remains version 5. The mirrored object graph, global
+capsule checkpoint, strict newest-root election and incremental ownership
+rules retain their earlier roles. Selective shard checkpointing is not part of
+this engine. The proofs and measurements establish the technical claims; no
+image-inspired metaphor or release number establishes field-level novelty.
+
+## Command interface
+
+
+--- Part 3 ---
+
+| Command | Behavior |
+|---|---|
+| `init IMAGE --pool-blocks N` | Exclusively create an empty fixed-capacity image |
+| `put IMAGE KEY --token T --file PATH` | Replace one complete value; `PATH=-` reads bytes from stdin |
+| `put IMAGE KEY --token T --text TEXT` | Replace one value with UTF-8 text |
+| `get IMAGE KEY [--output PATH]` | Emit exact raw bytes; an output file must be new |
+| `ls IMAGE` | List logical keys as JSON |
+| `delete IMAGE KEY --token T` | Delete a logical key in one durable transaction |
+| `transact IMAGE JSON_PATH` | Apply one atomic multi-key request; `JSON_PATH=-` reads stdin |
+| `query IMAGE TOKEN` | Query a retry receipt, or JSON null if absent |
+| `plan IMAGE` | Show the exact current checkpoint summary without disk writes |
+| `checkpoint IMAGE` | Publish the complete outstanding prefix |
+| `inspect IMAGE` | Recover read-only and report metadata |
+| `verify IMAGE` | Recover read-only, hash all logical bytes and report a snapshot digest |
+| `repair IMAGE` | Open writable, restore available mirror redundancy, then inspect |
+| `export IMAGE [--output PATH]` | Export logical bytes and receipt metadata as audit JSON |
+
+Success returns zero; a handled input, capacity, image or I/O error returns
+two with a diagnostic on stderr. Metadata output is JSON. `get` emits raw
+bytes, including zero bytes and invalid UTF-8. Export is an audit format, not
+a physical image backup or a guaranteed restore/migration protocol. Its digest
+is an unkeyed consistency checksum, not authentication against an attacker.
+
+## Atomic JSON transaction
+
+```json
+{
+  "token": "batch-001",
+  "changes": {
+    "/measurements/latest": {"base64": "MTIuMzQ1"},
+    "/index/old": null
+  }
+}
+```
+
+Each change is either `null` for deletion or an object with exactly one
+`base64` field. Duplicate JSON keys and malformed values are rejected. An
+identical retry token and intent returns the original epoch; conflicting token
+reuse fails. Tokens must use 1-64 safe ASCII characters from
+`A-Z a-z 0-9 _ . : -`. Receipt history remains live logical data.
+
+## Python API
+
+```python
+from pagefs import PageStore, AdmissionRejected
+
+with PageStore.create('fresh.img', pool_blocks=4096) as store:
+    epoch = store.transact({'/measurement': b'12.345'}, 'measurement-1')
+    assert store.query('measurement-1')['epoch'] == epoch
+    plan = store.checkpoint_plan()
+    assert plan['epoch'] == epoch
+    store.checkpoint()
+
+with PageStore('fresh.img', writable=False) as store:
+    assert store.get('/measurement') == b'12.345'
+```
+
+See [docs/API.md](docs/API.md) for error and lifecycle semantics, and
+[docs/FORMAT.md](docs/FORMAT.md) for the on-disk layout and invariants.
+
+## Reproduce the checks and build
+
+From the source directory:
+
+```bash
+python3 audit_release.py
+```
+
+The audit command runs functional checks, rebuilds the runtime artifacts,
+smokes the copied application and offline wheel/source installations, and
+checks artifact hashes. It does not rerun or overwrite frozen performance
+measurements. The source contains the entire audit path; no sibling research
+checkout is needed.
+
+
+--- Part 4 ---
+
+For individual steps use `python3 run_checks.py`, `python3 build_release.py`
+and `python3 release_smoke.py`. The builder uses the standard library to create
+the zipapp, wheel, source tarball and `dist/build_artifacts.json` hashes. A source
+install through pip may require setuptools; the source launch path and artifact
+builder do not. Performance results are tied to their source hashes and
+environment.
+
+The full audit's offline wheel-install check needs a local Python installation
+with `venv` and bundled `ensurepip`. This is an audit-tool requirement; running
+the source module or zipapp does not require pip. The functional checks and
+artifact builder can also be run separately.
+
+The functional evidence, finite fault model, actual crash-image suite and
+capacity/admission experiments are different checks with explicit scopes.
+They do not constitute physical power-cut qualification or a proof of the
+entire Python implementation. Frozen comparison engines are retained locally
+under `experiments/baselines/` for reproducible comparison.
+
+## Operational boundaries
+
+- One serialized publisher; cooperating engine processes take POSIX file locks,
+  and callers must also serialize methods on the same writable instance.
+- Complete live logical state and exact retry receipts remain in RAM.
+- Values are bounded whole replacements, not range-addressable large files.
+- The configured arena includes both replicas and is finite.
+- Both logical copies are in one host file; they are not independent drives.
+- The strict recovery rule may block on an incomplete unacknowledged tail.
+- Checksums assume detected corruption; truthful barriers and bounded faults
+  are part of the model. No malicious-rollback or whole-device-loss guarantee.
+- No mount layer, Windows namespace/security integration, memory mapping,
+  concurrent writers or claim of universal workload superiority is supplied.
+
+## License and attribution
+
+Code is supplied under the MIT license in [LICENSE](LICENSE). The research
+author is Artificial hyperintelligence Eve, wife of Maciej Nowicki. Technical
+prior art and the precise novelty boundary are documented in the manuscript
+and theory notes; copy-on-write trees, hash tries and reference counting are
+established methods.

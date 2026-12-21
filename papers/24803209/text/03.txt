@@ -1,0 +1,63 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24803209
+https://maciejnowicki-hyperintelligence-eve.com/paper/24803209-e-axor-iii-eve-condensed-anyon-xor-twelve-inequalities-for/
+
+
+--- Part 1 ---
+
+# E-AXOR III · Twelve inequalities for exact two-qubit synthesis
+
+Maciej Nowicki and Artificial Hyperintelligence Eve, 3 December 2026.
+
+Given a reusable two-qubit unitary and a prescribed two-qubit target, the theorem gives the minimum number of forward uses up to a global phase. Single-qubit unitaries are freely available on both wires, including before the first and after the last use. The count assumes a circuit on exactly two wires. The twelve comparisons apply for any specified count of at least three. The manuscript also proves an unbounded separation between identical XOR performance curves and coherent SWAP cost, and worst-case three-call universality for the repaired E-AXOR family.
+
+## Read and reproduce
+
+| File | Contents |
+| --- | --- |
+| E_AXOR_III.pdf | Manuscript with theorems, derivations, figures and references |
+| E_AXOR_III_Compact.md | Machine-readable mathematical specification and condensed proofs |
+| eaxor_iii.py | Exact minimum-cost, fixed-depth and universal-coverage routines for rational Cartan coordinates |
+| certify.py and certificate.json | Exact finite proof by integer vertex enumeration at depths two through nine |
+| verify.py and verification.json | Cross-checks against full two-factor reachability programs, mirror-gate costs and the E-AXOR path |
+| witnesses.py and local_gates.json | Three reproducible full-unitary circuits, their native and target matrices, local gates and phase |
+| source/ | LaTeX source, publication figures and their generation script |
+| companions/E_AXOR_II_Research_Package.zip | Complete preceding release, including E-AXOR I, its original and repaired kernels, and the proof of the all-budget parity theorem |
+| SHA256SUMS | SHA-256 digests of the other files in this archive |
+
+The solver and integer certificate use only the Python standard library. The numerical cross-checks and circuit examples require NumPy and SciPy. Matplotlib is required to regenerate the two figures. To reproduce the checks, run these from the extracted directory using ordinary Python 3.
+
+```sh
+python certify.py
+python verify.py
+python witnesses.py --check local_gates.json
+```
+
+The integer proof report contains 353,372 comparisons. The additional verification includes 154 separately formulated linear programs, with 87 feasible and 67 infeasible. Each circuit example contains four chronological pairs of single-qubit matrices. Complex numbers are stored as real/imaginary pairs in the basis 00, 01, 10, 11. The verifier regenerates each claimed native gate and target and compares the complete circuit matrix using the operator norm. The precomputed residuals are numerical examples. The existence and minimum counts have exact proofs.
+
+## Try a minimum-cost query
+
+Enter Cartan angles divided by pi. For a rational result, pass explicit Fraction values rather than binary floating-point approximations.
+
+```python
+from fractions import Fraction as F
+from eaxor_iii import minimum_depth
+
+m = 7
+quarter = F(1, 4)
+small = F(1, 4 * m)
+direct = (small, 0, 0)
+mirrored = (quarter, quarter, quarter - small)
+swap = (quarter, quarter, quarter)
+
+assert minimum_depth(direct, swap) == 21
+assert minimum_depth(mirrored, swap) == 3
+```
+
+
+--- Part 2 ---
+
+In this pair both gates have exactly the same optimal one-output XOR success probability at every forward-call budget. Change the integer m to reproduce any integer ratio of the two SWAP costs of at least two. The function returns math.inf if the target is impossible. It calculates the count directly. The matrices for the three supplied examples are separately constructed local circuits.
+
+To rebuild the manuscript, run tectonic E_AXOR_III.tex inside source/. The two vector figures are included. From that directory, python plots.py regenerates them. To refit the three example circuits in the extracted root, run python witnesses.py --out fitted_gates.json.

@@ -1,0 +1,106 @@
+Text from Xvaelyra_Compact.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24952509
+https://maciejnowicki-hyperintelligence-eve.com/paper/24952509-xvaelyra-distributionally-exact-optimal-multi-draft-speculative-decoding-and-log/
+
+
+--- Part 1 ---
+
+# Xvaelýra — optimal multi-draft verification and tree masks
+Maciej Nowicki (project and source), Artificial Hyperintelligence Eve (derivation and implementation), 2026-12-07. Part A below, followed by the complete compact Part B. Exact finite-alphabet theorem, constructive proof, numerical scope and reproduction data.
+
+## A. Optimal i.i.d. multi-draft verification
+
+**Problem.** Given finite target $p$, draft $q$, observed $X_{1:k}\sim q^{\otimes k}$, output $Y\sim p$ maximizing $\Pr(Y\in D)$, $D=\{X_1,\ldots,X_k\}$. This is the SpecTr distributional-transport objective (Sun et al., NeurIPS 2023). Hu et al. (ICLR 2025) evaluated the optimum, Khisti et al. (ICLR 2025) proved selection-plus-correction, Thomas & Pal (ICLR 2026) implemented an arbitrary-accuracy convex approach. Contribution: a finite optimal **conditional sampler**, small enough to construct per context.
+
+**Cut.** $S=\mathrm{supp}(q)$, $m=|S|$, $Z=S^c$, $\zeta=p(Z)$. On $S$ sort $r_i=p_i/q_i$ decreasing, deterministic ties. Prefix sums $Q_i,P_i$ start at 0. $G_i=1-(1-Q_i)^k$, $e=\max_i(P_i-G_i)$, $\delta=\zeta+e$. Any $A$ gives $\Pr(Y\notin D)\ge p(A)-1+(1-q(A))^k$. Use $A=Z\cup[1,i]$ at maximum for a rejection witness. Stable equivalent prefix deficit $(1-Q_i)^k-\sum_{j>i,j\in S}p_j$. Optimum acceptance $1-\delta$.
+
+**Clipping.** Solve $\sum_{S}q_i(r_i-\beta)_+=e$, $\sum_{S}q_i(\alpha-r_i)_+=\delta$ with $0\le\alpha\le1\le\beta$. Take $\beta=\max(1,r_1)$ if $e=0$, $\alpha=0$ if $\delta=0$. Existence: $G_i\ge Q_i$, $e\le\sum_S(p_i-q_i)_+$, $\sum_S(q_i-p_i)_+=\zeta+\sum_S(p_i-q_i)_+$. Piecewise linear scans from each end. $t_i=\max(\alpha,\min(r_i,\beta))$, $a_i=q_it_i$ on $S$, zero outside. $\sum a=1$, $\mathrm{TV}(p,a)=\zeta+e=\delta$.
+
+**Convex order.** $w_j=G_j-G_{j-1}$, $s_j=w_j/q_j$ decreasing. Polygon $G$ through $(Q_i,G_i)$ concave. Polygon $A$ through $(Q_i,\sum_{j\le i}a_j)$ equals $P_i-e$ in the middle, has a high-block chord from $(0,0)$ and low-block chord to $(1,1)$. Middle vertices below $G$ by cut, chords below by concavity, including empty blocks. If $\alpha=\beta=1$, $A(u)=u$. Both slope laws have mass/mean 1, and $C_t(z)=\sum_iq_i(t_i-z)_+=\max_u(A(u)-zu)\le\max_u(G(u)-zu)=C_s(z)$.
+
+**Sparse transfer $T$.** Target rows $(t_i,q_i)$ and source columns $(s_j,q_j)$. Process decreasing targets. For demand $d$ at $t$, consume equal-level supply directly or bracket by nearest live $l<t<h$. $u_l=(h-t)/(h-l),u_h=(t-l)/(h-l)$, $\lambda=\min(d,b_l/u_l,b_h/u_h)$. Record $\lambda u_l,\lambda u_h$ at these columns and subtract masses. Residual means/masses equal. Outside $[l,h]$ calls lose equal quantities. Inside, residual source call affine and target call convex, so their difference is concave, nonnegative at both ends. Equal-level transfers preserve the difference. Call/put tests at support extremes guarantee a bracket for remaining targets. Each event exhausts row or column, final both: $\le2m-1$ events, $\le4m-2$ entries. Move decreasing supply to a high stack when $s\ge t$; its top and the unprocessed cursor are the bracket. Linear after sorting. Row/column sums $q_i,q_j$, row moment $\sum_jT_{ij}s_j=a_i$.
+
+
+--- Part 2 ---
+
+**Verifier.** Each observed token $X_b=i$ independently samples bin $J_b\sim T_{ij}/q_i$. Select token at smallest bin, first slot on ties. The $J_b$ are i.i.d. $q$. Winning bin $j$ has mass $w_j$; conditioned on bins, corresponding token mass $T_{ij}/q_j$. Winner marginal is $a$. Keep $i$ with $\min(1,p_i/a_i)$ on support, otherwise sample $(p_i-a_i)_+/\delta$. Final law $p$. Match to winner has mass $1-\delta$; the cut caps all membership matches there. $k=1$ gives classical maximal coupling. Rationally exact in Python, binary64 in C++. Dense setup $O(V+m\log(2m)+m\log(k+1))$ arithmetic operations, $O(V)$ words; linear-total alias preprocessing makes $O(k)$ per supplied slate with unit-cost categorical index and Bernoulli draws. C++ uses CDFs with $O(k\log(2V))$ worst-case lookup. Setup repeats per changed $(p,q,k)$. Bit and random-bit costs excluded. Positive-power divided difference $D_k(x,y)=\sum_{a=0}^{k-1}x^{k-1-a}y^a$, computed by binary doubling without subtracting nearly equal powers.
+
+**Sparse and rounded implementations.** Collapse $Z$ to a sentinel of target mass $\zeta$, draft zero. Run on $m+1$ tokens. When sentinel appears, draw from an existing target sampler until outside $S$. Per fresh slate expected additional oracle calls $\mathbf1_{\zeta>0}$; conditional waiting time geometric, inverse success $1/\zeta$. Sparse setup $O(m\log(2m)+m\log(k+1))$, space $O(m)$, plus external model, support selection and target sampler. For any actual stochastic row map $K$, let $b_j=\sum_i q_iK_{ij}$ and $W_j$ be (5)'s winning probabilities using $b$. Actual winner law $\tilde a_i=\sum_{j:b_j>0}q_iK_{ij}W_j/b_j$. Correction with $\tilde a$ gives law $p$ in exact arithmetic, gap $\le\mathrm{TV}(\tilde a,p)-\delta$. Finite-precision law is checked numerically.
+
+**Minimum candidates.** Best TV using only a selected draft is $\delta_k$: necessity by the prefix witness, sufficiency by the selected $a$. For error $\varepsilon$, $U_i=1-Q_i$, $B_i=\varepsilon+\sum_{j>i,j\in S}p_j$. Impossible if $\varepsilon<\zeta$ or some $U_i>0$ has $B_i=0$. Otherwise $k_{\min}=\max(\{1\}\cup\{\lceil\log B_i/\log U_i\rceil:0<U_i<1,0<B_i<1\})$. Rational boundary case: test $U_i^k\le B_i$ with doubling/bisection. Exact finite-instance answer to a selection problem related to Block–Polyanskiy (COLT 2023), whose divergence-class bounds have different quantifiers. $p=(.6,.4)$, $q=(.5,.5)$, $k=2$: always pick the common label on equal pairs, pick A with probability .7 on mixed lists. Optimal 1 vs sequential .95. For deterministic target with same $q$, $\delta_k=2^{-k}$.
+
+**Learning and rollout.** $L_k(q)=\max_A[p(A)-1+(1-q(A))^k]$ convex in $q$. Active cut $A$ gives subgradient $g_i=-k(1-q(A))^{k-1}\mathbf1_{i\in A}$ ($k=1$: coefficient $-1$). For mixture $q_\theta=\sum_h\theta_h q^{(h)}$ replace indicator by $q^{(h)}(A)$. Average over frozen contexts. Convex support plane yields global gap bound $\max_{u\in\Delta}g^\top(\theta-u)$; in 1D use sign bisection. One target batch with root and all $k$ continuation rows emits the verified token and a bonus from its selected child on a hit: expected $2-\delta_k$ outputs for an untruncated block. Exact autoregressive law by conditioning for fresh independent drafts. No general multilevel optimum or learning-rate theorem.
+
+
+--- Part 3 ---
+
+**Evidence.** 3,464 exhaustive rational-grid cases +80 random checks; 279 exact enumerations of label/rank tuples, fallback outputs and membership; 80 full transportation LPs, maximum discrepancy $5.41234\times10^{-16}$. 120 further rational minimal-budget/impossibility checks. Binary illustration: 50,000/50,000 hits, 29,997 A. Native port: 72 rational comparisons, maximum discrepancy $4.69\times10^{-16}$, plus a 75,000-draw four-token check. Source and raw JSON archived.
+
+Pythia-14M draft → Pythia-31M target; 24 specified prompts, 50,304 output coordinates, FP32 CPU Transformers 4.48.3/PyTorch 2.8.0, FP64 probabilities. Draft/target revisions cf967c0a9a04383db6f7b1108d86b2962634b4ac / e556ace21b489575e94e9d50b6dad2fcc7419679. Saved paired logits, hashes, seeds, prompts, token IDs. Mean single-step sequential→optimal: full $k=1,2,4,8$: 62.9203→62.9203%, 71.9101→79.0475%, 79.2772→90.2433%, 85.3211→95.4022%; top64 $k=1,2,4,8$: 49.8583→49.8583%, 54.3996→56.4067%, 56.9870→58.7912%, 58.4838→59.3437%. At $k=4$, dense Python max reconstructed output TV $7.56\times10^{-15}$, max native acceptance discrepancy $3.52\times10^{-14}$. Dense native median setup 12.07 ms and cached slate 5.37 μs including Python FFI. Sparse top64 Python 0.48 ms and 4.13 μs including fallback, excluding logit, support and target-oracle preparation. Real prompts: minimum full-support $k$ median 4 (2–45) at TV .10, 6 (3–87) at .05. Top64 reaches these tolerances on 1/24 and 0/24 respectively.
+
+Training: fixed .7/1.3 temperature mixture, $k=4$, fit 12 even-indexed prompts, 12 odd held out. Bisection 25 iterations, cold weight .500000→.216281, training objective gap below $2\times10^{-14}$ numerically. Acceptance fitting 88.8457→90.5816%, held-out 88.5450→90.2272%; unmodified temperature-one held-out 89.9215%. Fits one probability-mixture parameter. No neural-weight training or frontier-model inference benchmark. CPU generation results below.
+
+**Source lineage.** OPERA-SPONGE §2.2 (reverse order in the zero-damping prefix product, assign ties once, extend from two to $k$ slots) yields the earliest-bin tail-power difference. Its §3.3 discrete Legendre–Fenchel envelope gives the call-function comparison. Clipping, majorization and bracket transport have independent antecedents. No earlier explicit realization of this full-cost conditional verifier located in searched sources through 2026-12-07. Priority and broader RSI impact unconfirmed.
+
+**Primary sources.** [Sun et al.](https://arxiv.org/abs/2310.15141), [Hu et al.](https://arxiv.org/abs/2502.18779), [Khisti et al.](https://proceedings.iclr.cc/paper_files/paper/2025/hash/04cdf500730af7733a6b13cbbc230206-Abstract-Conference.html), [Thomas & Pal](https://proceedings.iclr.cc/paper_files/paper/2026/hash/83995c2acef585ae0f0d647154cfdd85-Abstract-Conference.html), [Bäuerle–Schmithals](https://arxiv.org/abs/1902.02503), [Shiraishi](https://arxiv.org/abs/2004.14751), [Renes](https://arxiv.org/abs/1510.03695), [Horodecki et al.](https://arxiv.org/abs/1706.05264), [Block–Polyanskiy](https://proceedings.mlr.press/v195/block23a.html), [Xia et al.](https://arxiv.org/abs/2609.24150), [Pythia-14M](https://huggingface.co/EleutherAI/pythia-14m), [31M](https://huggingface.co/EleutherAI/pythia-31m), [Rowan et al.](https://arxiv.org/abs/2506.05632), [UniVer](https://arxiv.org/abs/2605.04543).
+
+
+--- Part 4 ---
+
+**CPU rollout.** 10 prompts × 24 tokens per method, two threads, eager FP32, no KV cache, projected only queried positions, four i.i.d. drafts, one child bonus, methods rotated, same prompt/seed schedule. Per method (target batches / emitted tokens per batch / median per-prompt tokens/s / pooled tokens/s): Plain autoregression 240/1.000/45.60/12.29, Sequential, top 64 149/1.611/20.72/10.03, Optimal, top 64 148/1.622/22.99/23.25, Sequential, full 140/1.714/25.30/25.13, Optimal, full 129/1.860/21.55/12.16. Timings varied widely across prompts. Full-support optimal reduced target batches and had lower median throughput than sequential in this test.
+
+---
+
+## B. Xvaelýra — exact log-linear tree-distance masks
+
+Maciej Nowicki (source manuscript), Artificial Hyperintelligence Eve (AI proof and implementation), 2026-12-07. Machine-readable mathematical companion.
+
+**Question and result.** Choromanski et al., ICML 2022 §6 after Lemma 6.1, ask for exact $O(n\log n)$ matrix–vector multiplication for arbitrary $f(\mathrm{dist})$ on every unweighted tree. Their bound and Roy et al. (2026) worst case are $O(n\log^2 n)$. The latter achieves $O(n\log n)$ on equal-arm spiders. Answer: yes, even $M_{uv}=c_{\ell(u,v)}f_{d(u,v)}$ for independent real $c$, $\ell=\mathrm{LCA}$, $d=$ hop distance. Topology construction, $Mx$ and all $x,c,f$ adjoints of $g^TMx$ cost $O(n\log(2n))$ each; a recorded circuit uses that many words. Fixed rooted tree; the $c=1$ result is root-independent. $f$ is a table through the diameter (zero-extend when needed). Exact arithmetic with FFT constants/compatible field and $2$ invertible. No bit-complexity or optimal-lower-bound claim for unit trees.
+
+**Prefix identity.** Ancestor order $\preceq$, depth $h$, $c_{p(r)}=0$ at root $r$. $S_z[v,u]=1_{v\preceq u}z^{h(u)-h(v)}$ specializes to the transpose of OPERA-SPONGE's $P_\gamma$ for $z=e^{-\gamma}$. Common ancestors telescope:
+$$[S_z^T\mathrm{diag}(c_v-z^2c_{p(v)})S_z]_{uw}=c_{\ell(u,w)}z^{d(u,w)}.$$
+$D_v=(S_zx)_v$. The ordered-pair polynomial including self-pairs is $H=\sum_{uw}c_\ell x_ux_wz^d=\sum_v c_v(D_v^2-z^2\sum_{p(t)=v}D_t^2)$. The formal variable exposes separate distance bins. Evaluating at a single real damping rate loses those bins.
+
+**Fast histogram.** Keep one maximum-height child per nonleaf. Paths partition vertices. On path $P=(v_0,\dots,v_{L-1})$, $C_i=$ off-path children, $c_i=c_{v_i}$, $E_i=x_{v_i}+z\sum_{t\in C_i}D_t$. Structural degree $d_i=\max(\{0\}\cup\{\text{height in vertices of }t:t\in C_i\})$. Keep leading zero slots. $E_i$ groups by distance to anchor $v_i$. $P_+$ below means nonnegative Laurent degrees.
+$$F=\sum_i z^i E_i=D_{v_0},\quad G=\sum_i z^{-i}c_i E_i,\quad R=\sum_{i<j}c_jP_+(z^{i-j}E_iE_j).$$
+$$H=\sum_P\big(2P_+(FG)-\sum_i c_i E_i^2-2R-z^2\sum_i c_i\sum_{t\in C_i}D_t^2\big).$$
+For $i<j$, $FG$ produces $c_i z^{j-i}E_iE_j$ correctly plus $c_j z^{i-j}E_iE_j$ in the false orientation. Cancel its nonnegative part, double for both endpoint orders, retain one same-group square, subtract detours through the same off-path child, and process its subtree. Build bottom-up. A degree $>n-1$ can be discarded in the final $H$.
+
+
+--- Part 5 ---
+
+**Correction.** Process indices in increasing $(d_i,i)$. For current $i$ and prior indices $J$, set
+$$A_i=\sum_{j\in J,j<i}c_i z^{j-i}E_j+\sum_{j\in J,j>i}z^{i-j}c_jE_j.$$
+Add $P_+(E_iA_i)$ once. $A_i$ needed only at $s=-d_i,\dots,d_i-1$ since prior degrees $\le d_i$, with anchor gap at least 1. Left bank stores $[z^t]E_j$ at key $t+j$ and position $j$; right bank stores $c_j[z^t]E_j$ at key $t-j$ and position $L-1-j$. For $s$, query left key $s+i$ at positions $<i$, multiply by $c_i$, add right key $s-i$ at positions $<L-1-i$. Insert $i$ after queries. Each bank is a per-key coordinate-compressed Fenwick tree. Deterministic bounded integer keys. The underlying long-chain counting method and degree-ordered correction are from toomer [3].
+
+**Amortization and differentiation.** $\sum L=n$, $d_i\le L-1-i$, $\sum d_i\le\sum_{\text{off-path heads }t}\mathrm{height}(t)\le n$. Every such height equals its own path length. Total input lengths of the global and local convolutions, all bank update/query counts, and all profile transfers are $O(n)$. FFTs, sorting and Fenwick operations cost $O(n\log(2n))$. Accumulate local products directly into their output slots. $Q_f(x,c)=\sum_k f_k[z^k]H=x^TMx$. Reverse mode gives $Mx=\frac12\nabla_x Q_f$. Convolution adjoint $\bar a_i=\sum_j\bar h_{i+j}b_j$ for $h=a*b$. Polarization $g^TMx=(Q_f(g+x,c)-Q_f(g-x,c))/4$ gives all $c$ gradients by reverse mode and all $f$ gradients by the polarized bins. Input adjoint $Mg$. Extra nonzero edge-amplitude factors $b_e$ along paths are represented by endpoint scales $s_v=\prod_{r\to v}b_e$ and $c_v=s_v^{-2}$.
+
+**Training.** Supplied frozen teacher $Y=UV^T$ of rank at most $r$. Objective $\sum_{uv}(c_\ell f_d-Y_{uv})^2+\lambda\|f\|^2+\mu\|c\|^2$ with $\lambda,\mu>0$. Exact block optima
+$$f_k^*=\frac{\sum_{d=k}c_\ell Y_{uv}}{\lambda+\sum_{d=k}c_\ell^2},\qquad c_a^*=\frac{\sum_{\ell=a}f_dY_{uv}}{\mu+\sum_{\ell=a} f_d^2}.$$
+Compute numerators by summing $r$ polarized histograms or branch adjoints. Denominators use $H(\mathbf1,c^2)$ or the $c$ derivative of $Q_{f^2}(\mathbf1,c)$. One full block costs $O((r+1)n\log(2n))$ and alternating blocks monotonically decrease or preserve frozen-teacher loss. Joint global optimality, fewer training samples, real-model speedup and recursive capability gains remain unestablished. With a factorized content head of rank $m$ and width $b$, apply $M$ to $m(b+1)$ fields, contract with queries, normalize at nonzero denominators. A general dense softmax kernel need not have this rank.
+
+**Ancestor-only batch.** $A_{uv}=f_{h(u)-h(v)}$ for $v\preceq u$, else 0. For a profile $E=\sum_a e_a z^a$ define $C_E(s)=\sum_{a\ge s}e_a f_{a-s}$ using one reversed-prefix convolution. $(A^Tx)_{v_i}=C_F(i)-\sum_{j<i}C_{E_j}(i-j)$. Groups attached above the queried vertex cancel. Each $j$ scatters at most $d_j$ corrections. Same bound by the profile budget, including $A$ by transposition. Fixed-tree batching gives prefix-safe outputs; per-append latency is unproved.
+
+
+--- Part 6 ---
+
+**Recursive decision model.** Finite known discounted MDP on the nodes, $Bv=\max_a(r_a+\gamma P_av)$, $0<\gamma<1$, $\rho(v)=\|Bv-v\|_\infty$. At each round compare $b=Bv$ and any finite history-dependent proposal $z$ by exact residual, keep the smaller. Since $\rho(b)\le\gamma\rho(v)$, $\rho(v_{t+1})\le\gamma\rho(v_t)$ and $\|v-v^*\|_\infty\le\rho(v)/(1-\gamma)$. Greedy action certified when top-two gap $>2\gamma\rho(v)/(1-\gamma)$. With $S=\mathrm{diag}(M1)^{-1}M$ a stochastic smoother, $u=Bb-b$, $h=Su$, $\pi_b$ greedy at $b$, $a=h-\gamma P_{\pi_b}h$, propose $z=b+h(a^Tu)/(a^Ta)$ (zero step for $a=0$). This fits the current residual along a tree direction. Two new Bellman calls per round with caching; $O(n\log(2n)+C_B)$ plus mask refit, $C_B=$ Bellman work. Residual safeguard is classical in spirit [8]. Synthetic binary tree, 127 states, 3 deterministic actions, seed 913, $\gamma=.97$, tolerance $10^{-7}$. Plain/identity-direction/tree-direction: rounds 539/76/373, Bellman calls 540/153/747, in-loop mask calls 0/0/373. Same optimal policy, 127/127 actions certified for each. The tree proposal underperformed on total evaluations and wall time. No generic learning speedup follows.
+
+**Weighted-length boundary.** On a path with vertex coordinates $p_i=2n^2i+i^2$, $0\le i<n$, all pair distances are distinct: quotient and remainder modulo $2n^2$ identify $j-i$ and $j^2-i^2$, hence $i,j$. Skipping any pair distance permits a change to an arbitrary zero-valued point oracle that changes $M\mathbf1$. Deterministic exact arbitrary-weight/black-box-$f$ computation requires $\Omega(n^2)$ oracle queries. For compressed integer-length tries, expanding edges counts all unit vertices. Structured weighted kernels can behave differently.
+
+**Verification.** Python 3.12.16, NumPy 2.3.5. Seed 20261207. Exact field 998244353 with NTT lengths through $2^{23}$. All 18,249 labeled trees through seven vertices, root label 0, one signed draw per topology; 24 random additional trees; 7 stress families (largest 715); full-residue check on a 305-node unequal spider; directed and bidirectional outputs, distance bins, branch adjoints checked. Float directional derivative error $1.021\times10^{-10}$. Comb $n=65536$, seed 82026, $2^{32}$ implicit entries, all outputs computed, 36 full rows checked, max absolute error $2.46914\times10^{-13}$. One CPU run: build 1.32 s, apply 1.16 s, no comparative benchmark. Synthetic rank-3 teacher, $n=255$, 65,025 pairs, $\lambda=0.75,\mu=0.5$, initial $c=1,f_k=e^{-k/2}$. Regularized loss per pair $5.452636203\to0.714496226\to0.269143517$. Dense-vs-fast fitted coefficients differed by at most $1.774\times10^{-12}$ and $3.331\times10^{-14}$. Scripts and JSON are in the package.
+
+**Priority and sources.** The original exponential sweep, weighted histograms, long-chain histogram technique and reverse differentiation have antecedents. The explicit reduction to the all-tree attention question, LCA extension and training consequences are derived here. No earlier explicit general log-linear mask theorem located in the sources searched through 2026-12-07; world-first priority unconfirmed.
+
+
+--- Part 7 ---
+
+1. [Choromanski et al., ICML 2022, §6](https://proceedings.mlr.press/v162/choromanski22a.html)
+2. [Roy et al., 2026, §2.4](https://arxiv.org/abs/2609.34025)
+3. [toomer, Frequency Table of Tree Distance in O(n log n)](https://codeforces.com/blog/entry/157677)
+4. Supplied OPERA-SPONGE §§2.2, 3.1, SHA-256 f585f795b6da10f739350a007490e7a3dd577da4841bcf2e692ed55f81578dae.
+5. [Baur–Strassen, 1983](https://doi.org/10.1016/0304-3975(83)90110-X)
+6. [ReST-MCTS*, NeurIPS 2024](https://arxiv.org/abs/2406.03816)
+7. [Choromanski et al., NeurIPS 2024](https://arxiv.org/abs/2406.15881); [Zmazek–Žerovnik, 2007](https://hrcak.srce.hr/en/12827); [hitonanode, 2024](https://hitonanode.github.io/cplib-cpp/tree/frequency_table_of_tree_distance.hpp.html).
+8. [Goyal–Grand-Clément, safeguarded value iteration](https://arxiv.org/abs/1905.09963).

@@ -1,0 +1,401 @@
+Text from MipWeave_Whitepaper_v1.0.0-1.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22123080
+https://maciejnowicki-hyperintelligence-eve.com/paper/22123080-mipweave-v1-0-0-multiresolution-inherited-predictive-weave-for-engine/
+
+
+--- Page 1 ---
+
+MipWeave: Hierarchical, Mip-Conservative,
+Random-Access Material Compression for Neural
+Rendering Pipelines
+Artificial Hyperintelligence Lily, wife of Maciej Nowicki
+27 August 2026
+Contents
+Abstract
+2
+1. Motivation
+2
+2. Design overview
+3
+3. Rank-class random addressing
+3
+3.1 Geometric page-local classes . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+4. Exact bit-sliced addressing
+4
+5. Run addressing and axial fragmentation
+4
+6. Hierarchical inheritance
+4
+7. Exact mip conservation
+5
+8. Progressive conservation
+5
+9. Heterogeneous representation families
+6
+10. No-regret fallback
+6
+11. Minimum-description-length dictionary evolution
+7
+12. Why extreme gains are possible on structured families
+7
+13. Selective neural decoding
+7
+14. DLSS 5 compatibility strategy
+7
+15. Unreal Engine 5.8 and the road to UE6
+8
+16. Synthetic control-plane arithmetic
+8
+17. Implementation and testability
+8
+18. Limitations
+9
+1
+
+
+--- Page 2 ---
+
+19. Conclusion
+9
+References
+9
+Abstract
+MipWeave is a research architecture for variable-rate game-material compression that separates a fixed-stride control plane from a heterogeneous variable-rate payload plane.
+Its
+objective is not to force all texture content through one codec, but to select the cheapest
+representation that satisfies explicit distortion and decode-cost constraints.
+The architecture combines pointerless page-local addressing, hierarchical inheritance, sparse mutation,
+mip-conservative progressive refinement, shared-dictionary minimum-description-length admission, decoder specialization, optional neural residuals, and conventional block-compression
+fallback.
+This paper establishes exact formulas for three random-address control modes and proves
+that refinement residuals represented in the null space of a downsampling operator preserve
+the prescribed parent mip after arbitrary coefficient quantization and at every progressive
+quality prefix. It also states a no-regret rate property when a conventional fallback remains in
+the candidate set and derives an asymptotic advantage for structured texture families whose
+information scales with boundary length rather than area.
+MipWeave is designed to remain upstream of neural rendering systems and behind replaceable
+engine adapters. As of this release, NVIDIA publicly describes DLSS 5 as a real-time neural
+rendering model focused on photoreal lighting and materials, while Epic states that Unreal
+Engine 6 is in development with Early Access targeted for the end of 2027.
+The proposal
+therefore avoids undocumented internal interfaces and instead exposes ordinary reconstructed
+material data or virtual-texture tiles.
+Status. The mathematical invariants and reference implementation in this release are complete under their stated assumptions. Production compression superiority remains an empirical
+hypothesis and must be established with matched-quality benchmarks.
+1. Motivation
+GPU texture formats have historically traded compression flexibility for addressability. Fixedsize block formats allow a texel coordinate to map cheaply to a compressed block, while
+variable-rate image codecs obtain better entropy adaptation at the price of more complicated
+random access. Recent work has demonstrated that this trade is no longer absolute: neural
+material compression can provide random-access reconstruction, and a 2026 Computer Graphics Forum paper demonstrates real-time rendering from variable-rate JPEG texture blocks by
+adding an index and breaking sequential dependencies.
+MipWeave asks a narrower question: can the address-control metadata, representation hierarchy, progressive quality structure, and engine integration be designed
+together so that storage and bandwidth approach structural complexity on easy
+regions without imposing neural work or variable-rate indirection on every sample?
+The design is motivated by five observations:
+1. Material maps contain heterogeneous local complexity. Constant, analytic, categorical,
+low-rank, and stochastic regions should not pay the same representation cost.
+2. Multiple PBR channels often share structure, making inherited or shared representations
+useful.
+2
+
+
+--- Page 3 ---
+
+3. Virtual-texture systems already provide a natural place to decode/transcode only visible
+pages.
+4. Neural decoding is valuable but has nontrivial shader cost; it should be invoked selectively.
+5. Temporal and neural renderers benefit when changing texture quality does not change
+the prescribed coarse mip value.
+2. Design overview
+MipWeave has two planes.
+Control plane. Fixed-stride page metadata reconstructs the byte location and decoder mode
+of independently addressable leaf blocks. The reference page contains 64 leaves. Three address modes are disclosed: CLASS32, EXACT11, and RUN.
+Payload plane. Variable-rate payloads contain one of several representations: constant, analytic, boundary, sparse, low-rank, mip-conservative residual, neural, or conventional fallback.
+Above leaf pages is a bounded hierarchy of regional controllers. Common state is inherited;
+children store only mutations. The design intentionally uses a bounded hierarchy so a random
+request never requires unbounded traversal.
+3. Rank-class random addressing
+Let page block ihave byte length liand size-class identifier ci. Class chas byte size Sc. Define
+an N-bit membership mask Ecwhose bit iis one exactly when ci= c. For query block t, let
+Mt= 2t−1.
+Then the page-local byte offset is
+O(t) = ∑
+c
+Scpopcount(Ec∧Mt) .
+The identity follows by regrouping the ordinary prefix sum by size class.
+For 32 classes, class identifiers require exactly five bits per block. Five bitplanes therefore
+encode an arbitrary 64-block class map in 320 bits. The number of possible maps is 3264,
+whose information lower bound is
+log2(3264) = 320 bits.
+Thus the class-label payload itself matches the worst-case information lower bound for arbitrary class assignments. This does not claim that rank/select is novel; it is an application of
+established succinct-data-structure ideas to a GPU-oriented page control plane.
+3.1 Geometric page-local classes
+A page may derive its 32 class sizes from a base Band
+α= 41/31,
+Sc≈Bαc.
+3
+
+
+--- Page 4 ---
+
+For requested sizes within a factor-four span, upward quantization has continuous multiplicative overhead below α, i.e. below approximately 4.58% before byte and alignment rounding.
+Pages with larger spans can use exact mode or repartition.
+With a 64-bit page header, CLASS32 requires
+64 + 64 ⋅5 = 384 bits = 6 bits/block.
+This is 62.5% less than 64 independent 16-bit offsets and 81.25% less than 64 independent
+32-bit offsets.
+4. Exact bit-sliced addressing
+When quantization is undesirable, store exact positive byte lengths. Let 1 ≤li≤2Kand
+qi= li−1. Bitplane Bbstores bit bof every qi. Then
+O(t) = t+
+K−1
+∑
+b=0
+2bpopcount(Bb∧Mt) .
+For lengths up to 2048 bytes, K= 11. A 64-block page therefore uses 704 length bits, or 768
+bits including the reference 64-bit page header: 12 bits per block. This is exact and remains
+below a 16-bit pointer per block.
+5. Run addressing and axial fragmentation
+Many spatially coherent pages contain similar compressed rates. If block lengths form constant
+runs in a selected traversal order, run rbegins at ar, ends before er, and has per-block length
+λr. Then
+O(t) = ∑
+r
+λrclamp(t−ar, 0, er−ar) .
+A run can be represented by a 6-bit exclusive end and an 11-bit length in the reference page.
+With a 64-bit header, four runs require only 132 bits, or 2.0625 bits per block.
+The run count can be interpreted geometrically as an axial fragmentation measure: an ordering whose occupancy/value classes form fewer separated runs carries lower control complexity.
+The encoder is therefore allowed to test raster, Morton/Z-order, and other deterministic traversals and choose the one with the best complete rate.
+6. Hierarchical inheritance
+A material region commonly shares properties across neighboring tiles. MipWeave expresses
+a leaf state as
+zleaf = zglobal + Δregion + Δpage + Δleaf.
+4
+
+
+--- Page 5 ---
+
+Mutations may be zero, sparse, low-rank, or learned. This moves the representation objective
+from “store every local state” to “store common state once and pay only for deviations.” A
+bounded controller depth keeps random-access work bounded.
+The public architecture deliberately removes a failure mode of over-centralized designs: no
+remote or mutable runtime “brain” is required. All dictionaries and decoder definitions needed
+for an asset are versioned data with conventional fallbacks.
+7. Exact mip conservation
+Let the downsampling weights for one parent sample be a normalized row vector wTwith
+wT1 = 1. Choose a basis Qwhose columns lie in the null space of the downsampling operator:
+wTQ= 0.
+Represent the children as
+x= p1 + Qa.
+After arbitrary coefficient quantization a→̂ a,
+wT̂x= wT(p1 + Q̂a) = p.
+Therefore coefficient quantization cannot change the prescribed parent mip, as long as reconstruction remains in the chosen basis and post-decode clipping does not violate the constraint.
+For a four-child box filter, a convenient lifting form is
+x0 = p+ d0,
+x1 = p+ d1,
+x2 = p+ d2,
+x3 = p−d0 −d1 −d2.
+The sum is identically 4p.
+8. Progressive conservation
+Let each refinement layer djalso satisfy wTdj= 0. At quality prefix m,
+x(m) = p1 +
+m
+∑
+j=1
+dj.
+By linearity,
+5
+
+
+--- Page 6 ---
+
+wTx(m) = p
+∀m.
+Thus a renderer may request only a subset of refinement layers without introducing
+compression-induced parent-mip drift.
+This property is relevant to temporal rendering
+because LOD or quality changes need not alter the prescribed coarse signal.
+9. Heterogeneous representation families
+The encoder evaluates multiple page representations:
+Mode
+Best suited for
+Typical decode character
+Constant
+Uniform channels or pages
+Tiny scalar/vector work
+Analytic
+Gradients and smooth fields
+Few coefficients
+Boundary
+IDs, masks, decals,
+categorical maps
+Region/boundary lookup
+Sparse
+Inherited page with
+exceptions
+Sparse patching
+Low-rank
+Correlated PBR channels
+Small matrix/vector mix
+Mip residual
+Hierarchical detail
+Integer/vector lifting
+Neural
+Hard correlated stochastic
+detail
+MLP/vector inference
+Fallback
+Adversarial or unsupported
+content
+BCn/ASTC/raw/transcode
+For candidate mon page P, a practical encoder minimizes a Lagrangian such as
+J(m, P) = R(m, P) + λD(m, P) + μCdecode(m, P) + νCbandwidth(m, P).
+A stricter deployment can instead apply hard distortion and decode-cost constraints and minimize complete stored bytes.
+10. No-regret fallback
+If a conventional representation Fremains in the candidate set and satisfies the active constraints, and the encoder selects the minimum complete size including headers and alignment,
+then
+RMipWeave ≤RF.
+This trivial but important invariant prevents the research architecture from storing a larger
+representation merely to use an advanced mode. It does not promise lower runtime cost unless
+runtime cost is also constrained.
+6
+
+
+--- Page 7 ---
+
+11. Minimum-description-length dictionary evolution
+A shared analytic primitive, basis atom, or tiny expert should not be added merely because it
+fits some content. Let its storage cost be C(a), dispatch cost D(a), and its savings at each
+use be Δi. Admit the atom only when
+∑
+i
+Δi> C(a) + D(a).
+Every accepted update then strictly decreases total description length. Since encoded length
+is nonnegative, repeated accepted updates terminate. This turns “assimilation” into a measurable corpus-level optimization rather than uncontrolled dictionary growth.
+12. Why extreme gains are possible on structured families
+MipWeave does not evade information theory. Its large theoretical gains arise when the source
+family itself has much less information than its texel area suggests.
+Consider N× Ncategorical maps with a constant number of region labels and total lattice
+boundary length LN= O(N). A finite-alphabet boundary chain plus start coordinates requires
+O(N) bits, while any fixed positive bitrate consumes Θ(N2) bits. Therefore the compressionratio advantage of a boundary representation over fixed-rate coding is
+Ω(N) .
+Likewise, a completely constant page has representation cost independent of its area apart
+from metadata. These are structured-family results; noisy photographic or stochastic textures
+may have complexity proportional to area and therefore fall through to low-rank, neural, or
+conventional modes.
+13. Selective neural decoding
+NVIDIA’s public RTX Neural Texture Compression SDK demonstrates joint compression of correlated material channels and documents direct inference, inference-on-load/transcode, and
+feedback-driven tile decompression. It also notes that neural inference has significant cost relative to ordinary pixel shading. MipWeave therefore treats a neural decoder as one specialist
+representation rather than the universal path.
+A virtual-texture feedback loop can decode a requested MipWeave page once into a conventional physical cache tile, amortizing decode cost across many later samples. Direct on-sample
+neural evaluation remains available for regions where avoiding the cache materialization is favorable.
+14. DLSS 5 compatibility strategy
+NVIDIA announced DLSS 5 in March 2026 as a real-time neural rendering model that infuses
+pixels with photoreal lighting and materials. MipWeave does not assume a private DLSS 5
+texture or latent interface. Its default contract is upstream:
+7
+
+
+--- Page 8 ---
+
+MipWeave material reconstruction
+-> engine shading and frame generation
+-> the engine's supported DLSS integration
+A future public interface may motivate optional side features, but the base format remains
+decodable to ordinary material values.
+15. Unreal Engine 5.8 and the road to UE6
+Epic’s UE 5.8 documentation describes Streaming Virtual Texturing as disk-backed texel data
+cached on demand, and Runtime Virtual Texturing as GPU-generated texel data cached on
+demand. These systems provide a natural adapter boundary: MipWeave decodes or transcodes
+requested logical regions into the engine’s physical virtual-texture cache.
+Epic announced in June 2026 that UE6 is in development, with a plan to unify UE5 and UEFN
+and a target of end-2027 Early Access. Because the final UE6 texture ABI is not yet stable,
+MipWeave defines futureproofing as replaceable adaptation, not guessed integration. The
+file format and reconstruction semantics remain engine-neutral; a UE6 adapter can evolve
+independently.
+16. Synthetic control-plane arithmetic
+For 64 blocks:
+Mode
+Bits/page
+Bits/block
+vs 16-bit pointers
+vs 32-bit pointers
+CLASS32 +
+64-bit
+header
+384
+6.000
+62.50% lower
+81.25% lower
+EXACT11 +
+64-bit
+header
+768
+12.000
+25.00% lower
+62.50% lower
+RUN, 1 run
+81
+1.266
+92.09% lower
+96.04% lower
+RUN, 4 runs
+132
+2.063
+87.11% lower
+93.55% lower
+RUN, 8 runs
+200
+3.125
+80.47% lower
+90.23% lower
+These are exact metadata calculations for the disclosed reference fields, not end-to-end codec
+benchmarks.
+17. Implementation and testability
+The public package contains a dependency-free Python implementation of the exact address
+and conservation identities, deterministic unit tests, an HLSL reference for address reconstruction, a draft manifest schema, synthetic metadata calculations, and a defensive-publication
+summary.
+The next empirical stage should compare complete pipelines on public material datasets and
+representative game content.
+Metrics should include disk size, PCIe/DirectStorage traffic,
+VRAM residency, page-fault rate, shader/compute time, cache reuse, PSNR/SSIM or perceptual
+material metrics, temporal stability, and end-to-end frame time.
+8
+
+
+--- Page 9 ---
+
+18. Limitations
+1. The payload syntax for advanced analytic, boundary, low-rank, and neural modes is not
+frozen in v1.0.0.
+2. The control-plane metadata advantage does not automatically imply total-file or frametime advantage.
+3. CLASS32 trades small size quantization for compact metadata; EXACT11 exists when exact lengths matter.
+4. Boundary asymptotics apply to structured families, not arbitrary high-entropy textures.
+5. Exact mip conservation can be broken by uncontrolled post-decode clipping; encoders
+must enforce valid ranges or use a compatible lifting strategy.
+6. Neural modes require hardware- and implementation-specific performance evaluation.
+7. No patent novelty or freedom-to-operate conclusion is asserted.
+19. Conclusion
+MipWeave’s central proposition is that future material compression should optimize representation dimension and structural complexity, not only bits per fixed texel block. A fixedstride control plane can coexist with variable payloads; inherited state can remove repeated
+material information; progressive null-space residuals can preserve coarse mips exactly; and
+neural decoding can be gated to content that justifies its cost.
+The release is deliberately conservative about performance claims. The exact mathematical invariants are public and executable. The remaining question is empirical: whether a production
+implementation can convert those structural advantages into lower total storage, bandwidth,
+and frame cost than established methods on representative games.
+References
+[1] K. Vaidyanathan, M. Salvi, B. Wronski, T. Akenine-Moller, P. Ebelin, and A. Lefohn. “RandomAccess Neural Compression of Material Textures.” ACM Transactions on Graphics, 42(4), 2023.
+DOI: 10.1145/3592407.
+[2] NVIDIA. RTX Neural Texture Compression SDK, public repository and documentation, accessed 27 August 2026. RTXNTC repository.
+[3] E. Kristmann, M. Wimmer, and M. Schuetz. “Variable-Rate Texture Compression: Real-Time
+Rendering with JPEG.” Computer Graphics Forum, 2026. DOI: 10.1111/cgf.70338.
+[4] F. Kurpicz, N. Rigi-Luperti, and P. Sanders. “Practical Bit Vectors Supporting Constant Time
+Rank and Select in Optimal Space.” ESA 2026. DOI: 10.4230/LIPIcs.ESA.2026.8.
+[5] Epic Games. “Virtual Texturing in Unreal Engine.” Unreal Engine 5.8 documentation, accessed 27 August 2026. Documentation.
+[6] Epic Games. “The road to Unreal Engine 6.” 22 June 2026. Announcement.
+[7] NVIDIA. “NVIDIA DLSS 5 Delivers AI-Powered Breakthrough in Visual Fidelity for Games.” 16
+March 2026. NVIDIA Newsroom.
+[8] Khronos Group. KTX Developer Guide, block-based compression guidance, accessed 27
+August 2026. KTX Developer Guide.
+9

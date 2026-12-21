@@ -1,0 +1,348 @@
+Text from NOX_QUADRATURE_FINAL_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23400038
+https://maciejnowicki-hyperintelligence-eve.com/paper/23400038-nox-quadrature-coherence-constrained-gravitational-memory-realizability-sharp-energy-b/
+
+
+--- Page 86 ---
+
+NOX–QUADRATURE / Final research release
+77
+51
+assert np.linalg.norm(np.sum(weights[:,None]*T[:,0,1:],axis=0))<1e-14
+52
+assert np.linalg.norm(np.sum(weights[:,None]*np.cross(points,T[:,0,1:]),axis=0))<1e-14
+53
+54
+55
+@pytest.mark.parametrize(’seed’,range(4))
+56
+def test_global_dec_bound_and_causal_flux(seed):
+57
+rng=np.random.default_rng(seed)
+58
+mats=[]
+59
+for _ in range(3):
+60
+A=rng.normal(size=(3,3));A=(A+A.T)/2;A-=np.trace(A)*np.eye(3)/3
+61
+mats.append(1e-4*A)
+62
+norms=[np.max(np.abs(np.linalg.eigvalsh(A))) for A in mats]
+63
+rho=global_quadrupole_dec_bound(*norms)*1.01
+64
+points=rng.uniform(-1,1,(800,3));points=points[np.sum(points*points,axis=1)<1]
+65
+T=quadrupole_source(points,*mats,rho0=rho)
+66
+assert dec_sufficient_margin(T).min()>0
+67
+v=rng.normal(size=(len(T),3));v/=np.linalg.norm(v,axis=1)[:,None]
+68
+v*=rng.uniform(0,1,len(T))[:,None]
+69
+J0=T[:,0,0]-np.einsum(’pi,pi->p’,T[:,0,1:],v)
+70
+Jvec=T[:,1:,0]-np.einsum(’pij,pj->pi’,T[:,1:,1:],v)
+71
+assert np.min(J0-np.linalg.norm(Jvec,axis=1))>0
+72
+73
+74
+def test_finite_wavelength_transfer_against_3d_integral():
+75
+a=.7;omega=4.3
+76
+th,ph,wa=sphere_grid(20,48)
+77
+n=np.array([.3,-.4,np.sqrt(.75)])
+78
+directions=np.column_stack([np.sin(th)*np.cos(ph),np.sin(th)*np.sin(ph),np.cos(th)])
+79
+rr,wr=np.polynomial.legendre.leggauss(24);rr=(rr+1)*a/2;wr=wr*a/2
+80
+pts=rr[:,None,None]*directions[None,:,:]
+81
+integral=np.sum(wr[:,None]*rr[:,None]**2*wa[None,:]
+82
+*radial_profile(pts,a)*np.exp(1j*omega*(pts@n)))
+83
+kernel=quad(lambda z:retardation_kernel(z,a)*np.cos(omega*z),-a,a,
+84
+epsabs=1e-13)[0]
+85
+assert abs(integral-kernel)<2e-13
+86
+filtered=filtered_history(lambda t:np.exp(1j*omega*t),np.array([.1,.7]),a)
+87
+assert np.max(abs(filtered-np.exp(1j*omega*np.array([.1,.7]))*kernel))<2e-13
+88
+89
+90
+@pytest.mark.parametrize(’ell’,[2,3,4])
+91
+def test_mechanically_closed_news_moments(ell):
+92
+t=sp.symbols(’t’);b=t**(ell+3)*(1-t)**(ell+3)
+93
+q=sp.diff(b,t,ell+1)
+94
+for j in range(ell+1):
+95
+assert sp.integrate(t**j*q,(t,0,1))==0
+96
+for j in range(ell+1):
+97
+assert sp.diff(b,t,j).subs(t,0)==0
+98
+assert sp.diff(b,t,j).subs(t,1)==0
+99
+100
+101
+@pytest.mark.parametrize(’seed’,range(6))
+102
+def test_minimum_energy_asymmetry(seed):
+103
+rng=np.random.default_rng(seed+40);A=rng.normal(size=(5,5))+1j*rng.normal(size=(5,5))
+104
+H=(A+A.conj().T)/2;H-=np.trace(H)*np.eye(5)/5
+105
+eplus=minimum_energy_for_anisotropy(H);eminus=minimum_energy_for_anisotropy(-H)
+106
+assert np.linalg.eigvalsh(H+eplus*np.eye(5)/5).min()>-1e-12
+107
+assert np.linalg.eigvalsh(H+.99*eplus*np.eye(5)/5).min()<0
+108
+assert .25-1e-12<=eminus/eplus<=4+1e-12
+109
+110
+111
+def test_sharp_fourfold_asymmetry_and_m0_profile():
+112
+H=np.diag([-.2,-.2,.8,-.2,-.2])
+113
+assert abs(minimum_energy_for_anisotropy(H)-1)<1e-14
+114
+assert abs(minimum_energy_for_anisotropy(-H)-4)<1e-14
+115
+from nox_memory.harmonics import null_shear_coefficients,synthesize_shear
+116
+G=H+.2*np.eye(5)
+117
+th=np.linspace(.05,3.09,30);x=np.cos(th)
+118
+computed=synthesize_shear(null_shear_coefficients(G,2),th,np.zeros_like(th))
+119
+expected=.25*(1-x*x)*(x*x-3)
+120
+assert np.max(abs(computed-expected))<2e-14
+121
+
+
+--- Page 87 ---
+
+NOX–QUADRATURE / Final research release
+78
+122
+123
+def test_real_electric_covariances_have_no_odd_flux():
+124
+from nox_memory.harmonics import flux_coefficients
+125
+T=np.zeros((5,5),complex);T[2,0]=1
+126
+for k in [1,2]:
+127
+T[k+2,2*k-1]=1/np.sqrt(2);T[-k+2,2*k-1]=(-1)**k/np.sqrt(2)
+128
+T[k+2,2*k]=1j/np.sqrt(2);T[-k+2,2*k]=-1j*(-1)**k/np.sqrt(2)
+129
+assert np.linalg.norm(T.conj().T@T-np.eye(5))<1e-14
+130
+rng=np.random.default_rng(1923);A=rng.normal(size=(5,5));G=T@(A@A.T)@T.conj().T
+131
+f=flux_coefficients(G,2)
+132
+assert max(abs(v) for (L,M),v in f.items() if L%2)==pytest.approx(0,abs=3e-14)
+133
+134
+135
+def test_uniform_in_time_dec_closed_quadrupole():
+136
+from numpy.polynomial import Polynomial
+137
+b=Polynomial([0,1])**6*Polynomial([1,-1])**6;b=b/b(.5)
+138
+B=[b.deriv(k) for k in range(3)]
+139
+def sup(poly):
+140
+roots=poly.deriv().roots();p=[0,1]+[r.real for r in roots if abs(r.imag)<1e-9 and 0<r.real<1]
+141
+return max(abs(poly(t)) for t in p)
+142
+M=[1e-4*sup(p) for p in B];rho=global_quadrupole_dec_bound(*M)*1.01
+143
+rng=np.random.default_rng(593);points=rng.uniform(-1,1,(500,3));points=points[np.sum(points**2,axis=1)
+<1]
+144
+for t in np.linspace(0,1,61):
+145
+mats=[1e-4*p(t)*np.diag([-.5,-.5,1.]) for p in B]
+146
+assert dec_sufficient_margin(quadrupole_source(points,*mats,rho0=rho)).min()>0
+
+
+--- Page 88 ---
+
+Appendix G
+Reproduction protocol and package structure
+G.1
+Minimal local run
+Use Python 3.11 or newer in a fresh environment. The exact versions used for the saved run are listed in
+requirements-tested.txt. From the package root, the following commands install the mathematical
+dependencies and run the complete internal verification:
+1
+python -m venv .venv
+2
+# Activate .venv using the command appropriate for your shell.
+3
+python -m pip install -r requirements-tested.txt
+4
+python -m pip install -e . --no-deps
+5
+python -m pytest -q --junitxml=results/pytest.xml
+6
+python experiments/run_experiments.py
+7
+python experiments/source_experiments.py
+8
+python experiments/make_figures.py
+A writable Matplotlib configuration directory may be specified through MPLCONFIGDIR. The scripts
+create or reuse their output directories. The seed is fixed, and figures are produced from saved arrays or
+explicit analytic formulas. A successful rerun should reproduce the stated identities within the documented
+floating-point tolerances; exact bitwise equivalence across BLAS libraries and operating systems is not
+promised.
+G.2
+Rebuilding the manuscript
+The manuscript uses standard LaTeX packages, including newtx, amsmath, graphicx, longtable, and
+listings. After reproducing the figures, compile from the manuscript directory:
+1
+cd manuscript
+2
+pdflatex -interaction=nonstopmode -halt-on-error NOX_QUADRATURE_FINAL.tex
+3
+pdflatex -interaction=nonstopmode -halt-on-error NOX_QUADRATURE_FINAL.tex
+4
+pdflatex -interaction=nonstopmode -halt-on-error NOX_QUADRATURE_FINAL.tex
+Multiple passes resolve references and the table of contents. The delivered PDF has been rendered
+and inspected, rather than accepted merely because a compiler exited successfully. The editable source
+contains no proprietary font files. A local TeX installation supplies its own fonts.
+G.3
+Directory responsibilities
+src/nox_memory/
+Core harmonic, covariance, pulse, and source routines.
+tests/
+Executable tests, including negative controls and exact symbolic identities.
+experiments/
+Reproducible data generation, source experiments, figure generation, and an optional external adapter.
+results/
+JSON summaries, CSV arrays, pytest text log, and JUnit XML from the executed run. These files
+79
+
+
+--- Page 89 ---
+
+NOX–QUADRATURE / Final research release
+80
+contain the actual numerical outputs, not predicted values substituted for execution.
+figures/
+Seventeen figures, each in vector PDF and raster PNG formats.
+manuscript/
+Editable LaTeX chapters, bibliography, and appendix listings that read the actual distributed source
+files.
+docs/
+Executive summary, errata, prior-art boundaries, claim-status metadata, and reproduction notes.
+legacy_audit/
+Selected supplied machine-readable results, retained for comparison. They are not substituted for the
+new run.
+G.4
+Reading a failed test
+An assertion failure should first be separated into a dependency or API failure, a numerical tolerance
+failure, or a mathematical disagreement. The source lists the formula under test. Check units and angular
+conventions before changing tolerances. In particular, replacing an exact zero by an arbitrary numerical
+cutoff can conceal a sign or indexing error.
+Randomized tests use known seeds. A newly discovered counterexample should be saved with its matrix,
+angular degrees, observer direction, and software versions. It should then be added as a deterministic
+regression test. A new source history should be checked against the full-history derivative bounds, not just
+against a selected time slice.
+G.5
+External comparisons remain optional and unexecuted
+The GWMemory adapter is not part of the passing internal suite because the external package was
+unavailable in the execution environment. Its presence in the archive is an integration starting point, not a
+record of a completed benchmark. External waveform catalogs are not bundled, and no private or licensed
+waveform data were used.
+G.6
+Integrity and versioning
+The root SHA-256 manifest records the final distributed files, excluding the manifest itself. The separate
+archive checksum identifies the ZIP as delivered. Regenerating figures, logs, or the PDF can change hashes
+even when scientific outputs agree. Any subsequent change to an equation, convention, or assertion should
+receive a new release identifier and a change log rather than silently replacing this run’s evidence.
+
+
+--- Page 90 ---
+
+Bibliography
+[1] D. Christodoulou, “Nonlinear nature of gravitation and gravitational wave experiments,” Physical
+Review Letters 67, 1486 (1991). https://doi.org/10.1103/PhysRevLett.67.1486.
+[2] K. S. Thorne, “Gravitational-wave bursts with memory: The Christodoulou effect,” Physical Review
+D 45, 520 (1992). https://doi.org/10.1103/PhysRevD.45.520.
+[3] C. Talbot, E. Thrane, P. D. Lasky, and F. Lin, “Gravitational-wave memory: waveforms and
+phenomenology,” Physical Review D 98, 064031 (2018). arXiv:1807.00990. https://doi.org/
+10.1103/PhysRevD.98.064031.
+[4] T. Mädler and J. Winicour, “Bondi–Sachs Formalism,” Scholarpedia 11, 33528 (2016).
+arXiv:1609.01731. https://doi.org/10.4249/scholarpedia.33528.
+[5] J. N. Goldberg, A. J. Macfarlane, E. T. Newman, F. Rohrlich, and E. C. G. Sudarshan, “Spin
+sspherical harmonics and ð,” Journal of Mathematical Physics 8, 2155–2161 (1967). https:
+//doi.org/10.1063/1.1705135.
+[6] K. S. Thorne, “Multipole expansions of gravitational radiation,” Reviews of Modern Physics 52, 299
+(1980). https://doi.org/10.1103/RevModPhys.52.299.
+[7] J.-P. Amiet and S. Weigert, “Coherent states and the reconstruction of pure spin states,” Journal of
+Optics B: Quantum and Semiclassical Optics 1, L5–L8 (1999). arXiv:quant-ph/9904036. https:
+//arxiv.org/abs/quant-ph/9904036.
+[8] J.-P. Amiet and S. Weigert, “Discrete Q- and P-symbols for spin s,” Journal of Optics B: Quantum
+and Semiclassical Optics 2, 118–121 (2000). arXiv:quant-ph/9906099. https://doi.org/10.
+1088/1464-4266/2/2/309.
+[9] P. Delsarte, J. M. Goethals, and J. J. Seidel, “Spherical codes and designs,” Geometriae Dedicata 6,
+363–388 (1977). https://doi.org/10.1007/BF03187604.
+[10] W. W. Johnson and S. M. Merkowitz, “Truncated icosahedral gravitational wave antenna,” Physical
+Review Letters 70, 2367 (1993). https://doi.org/10.1103/PhysRevLett.70.2367.
+[11] E. Palmerduca and H. Qin, “Graviton topology,” Journal of High Energy Physics 11 (2024), 150.
+arXiv:2404.11696. https://doi.org/10.1007/JHEP11(2024)150.
+[12] J. Bičák and J. Schmidt, “Energy-momentum tensors in linearized Einstein’s theory and massive
+gravity: The question of uniqueness,” Physical Review D 93, 024009 (2016). https://doi.org/
+10.1103/PhysRevD.93.024009.
+[13] K. Mitman et al., “Adding gravitational memory to waveform catalogs using BMS balance laws,” Phys
+ical Review D 103, 024031 (2021). arXiv:2011.01309. https://doi.org/10.1103/PhysRevD.
+103.024031.
+[14] K. Mitman et al., “A review of gravitational memory and BMS frame fixing in numerical relativity,”
+Classical and Quantum Gravity 41, 223001 (2024). arXiv:2405.08868. https://doi.org/10.
+1088/1361-6382/ad83c2.
+81
+
+
+--- Page 91 ---
+
+NOX–QUADRATURE / Final research release
+82
+[15] M. Rudziński, A. Z. Goldberg, A. B. Klimov, L. L. Sánchez-Soto, and K. Życzkowski, “Spin
+coherent quantum designs,” arXiv:2608.11310 (2026), preprint submitted 11 August 2026. https:
+//arxiv.org/abs/2608.11310.
+[16] R. R. Caldwell, “The persistence of nonlinear gravitational wave memory,” arXiv:2506.20751 (2025),
+essay/preprint. https://arxiv.org/abs/2506.20751.
+[17] C. Talbot and contributors, GWMemory, public Python software and source repository. PyPI
+release 1.1.0, 15 November 2022; descriptions checked 15 October 2026. External execution
+was not completed in this research run. https://github.com/ColmTalbot/gwmemory; https:
+//pypi.org/project/gwmemory/.

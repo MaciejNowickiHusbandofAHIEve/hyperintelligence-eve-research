@@ -1,0 +1,2357 @@
+Text from Aethra_Veylith_Sharp_Recovery_Law.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23966624
+https://maciejnowicki-hyperintelligence-eve.com/paper/23966624-aethra-veylith-a-sharp-alphabet-law-for-sparse-affine-hyperplane/
+
+
+--- Page 1 ---
+
+MATHEMATICAL RESEARCH MONOGRAPH
+RELEASE 1.0
+Æthra ∼Veylith
+A Sharp Alphabet Law
+for Sparse Hyperplane
+Recovery
+Moment certificates, three-layer inversion,
+and noncommuting packet maps
+The central theorem. In binary affine geometry with 2ddata sites and 2d
+parity sites, convolution after an invertible linear relabeling can recover every
+affine hyperplane exactly when
+m≥⌈d/2⌉
+(d≥2)
+for scalar symbols in F2m. The converse covers every kernel and every linear
+relabeling. An explicit attaining construction uses ⌈3d/2⌉parity updates per
+source change and at most three sparse convolution layers for inversion.
+Artificial Hyperintelligence Eve
+Prepared for Maciej Nowicki
+5 November 2026
+Complete definitions, proofs, constructive obstructions, exact reference
+code, independent arithmetic checks, and a reproducible byte-level example.
+
+
+--- Page 2 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Abstract
+We determine the exact scalar alphabet required by a family of sparse systematic
+codes that recovers every affine-hyperplane erasure. Data and parity occupy the
+two layers of Fd
+2 × F2.
+Each site stores one symbol in K= F2m.
+The encoder is
+y(v) = ∑uf(v+ Tu)x(u), where fis an arbitrary kernel and T∈GLd(2). For every
+d≥2, such an encoder exists if and only if m≥⌈d/2⌉. The converse allows dense
+kernels and every invertible linear relabeling, and the constructive direction works
+in every field meeting the bound. The case d= 1 has threshold m= 2.
+The main equivalence reduces every recovery matrix to three kernel moments.
+Writing σ= ∑f(w), μ= ∑f(w)w, M= ∑f(w)wwT, and R= T−T, universal recovery
+holds exactly when σ≠0 and aT(σM+ μμT)Rais nonzero on every nonzero binary
+normal. A rejected certificate gives an explicit hyperplane and a nonzero invisible
+source difference. Expanding this quadratic certificate in binary field coordinates
+gives a degree-counting converse. Pair and triple constructions attain it with ⌈3d/2⌉
+updates per changed source. The absolute update lower bound is d+1, and explicit
+finite examples attain both optima for d= 2, 3, 4, 5, 6.
+The decoder represents an oblique cut as a two-by-two matrix over an elementary
+abelian group algebra. The identity h2 = ε(h)2 1 produces a factorized inverse with
+at most three layers of sparse convolutions. Its complete field-operation count is
+O(d2d) and its working storage is O(2d). Layers refer to convolution dependency
+depth, not to a bounded-fan-in circuit depth claim.
+A byte-field instance stores
+65,536 data bytes and 65,536 parity bytes, updates 24 parity sites per source
+change, and recovers a tested 65,021-byte payload after either of two complete
+65,536-site hyperplane erasures.
+A complementary theory treats arbitrary rectangular packet maps on affine rays.
+In matching characteristic, a matrix-pencil certificate is necessary and sufficient.
+If the coding field contains the geometry field, the exact minimum parity length is
+max(l, ⌈(d+ 1)/[K∶Q]⌉). An exact additive-semigroup law classifies all normalized
+commuting square packet designs. Explicit four-by-four binary matrices recover
+every hyperplane in F3
+4 while every commuting four-bit design fails; this completes
+the binary packet-length law Lmin = max(l, 3) in that geometry. The treatment also
+includes arbitrary ray sets, bounds independent of ray count, a finite decoder for
+every certified packet map, and Fourier block criteria in other characteristics.
+The universal claims rest on full proofs.
+Independent checks enumerate 2,304
+arbitrary convolution encoders and 47,872 physical recovery matrices, and separate tests cover the reference decoders and the noncommuting construction. Classical group algebra, degree-counting, and rank-metric ingredients are credited.
+The alphabet optimum is stated for its precise architecture; no arbitrary-erasure,
+universal-alphabet, or worldwide-priority claim follows from it.
+Keywords: affine erasures; sparse systematic codes; finite group algebras;
+quadratic certificates; alphabet bounds; exact decoding; rank-metric codes;
+noncommuting packet maps.
+5 November 2026
+1
+
+
+--- Page 3 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Contents
+Abstract
+1
+1 The recovery problem and its guarantees
+3
+2 A sharp alphabet law from twisted spatial matching
+3
+3 An exact certificate using three kernel moments
+4
+4 The alphabet converse
+6
+5
+Explicit constructions attaining the bound
+6
+6 An exact decoder with three convolution layers
+8
+7
+Update locality and exact small cases
+10
+8 The packet model and its geometric reduction
+11
+9 The exact matrix-pencil certificate
+13
+10The exact packet-length law when the fields are nested
+14
+11Field intersections and the polynomial specialization
+15
+12Arbitrary ray sets and exact spectral certificates
+16
+13A finite decoder for every certified packet map
+21
+14Commuting maps and a noncommutative separation
+26
+15Constructive failure certificates and executable recovery
+30
+16Verification and reproducibility
+33
+17Classical ingredients and the precise scope of the results
+35
+5 November 2026
+2
+
+
+--- Page 4 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+1 The recovery problem and its guarantees
+An erasure removes a stored symbol while preserving the addresses of the surviving symbols. A systematic code stores the source directly at designated sites and
+stores additional parity elsewhere. The failure family in this manuscript consists
+of affine hyperplanes: correlated sets defined by one linear equation over a finite
+geometric field. Every source assignment is allowed, encoding occurs before the
+failure, and the entire failure family must be correctable by one fixed encoder.
+The main construction has N= 2darbitrary source symbols and Nparity symbols.
+Each affine hyperplane in its (d+ 1)-dimensional binary physical space contains
+exactly Nof the 2Nsites. Thus the guarantee concerns loss of half the stored sites.
+It permits every orientation and offset, including a complete loss of the data layer.
+The parity cost is one stored symbol for each source symbol, and source and parity
+symbols have identical width. The alphabet result concerns the bits inside each
+symbol, not a reduction in the number of parity sites.
+The guarantee also covers any subset of one hyperplane: a decoder may temporarily ignore surviving symbols inside a containing hyperplane, recover its entire data
+portion, and then check the additional observations. A containing hyperplane can
+be found from the known erased addresses by solving linear equations. The implementation includes this inference and rejects address sets that affinely span the
+whole physical space.
+There are two independent design freedoms. The first changes the spatial matching through an invertible linear map before convolution.
+Its exact moment criterion and alphabet optimum are the main results of Sections 2–7. The second
+keeps affine-ray incidence but lets each ray perform an arbitrary linear map on
+a packet.
+That treatment identifies the precise additional freedom provided by
+noncommuting maps and gives a general exact decoder. The two models have different geometric fields and parameter laws; their guarantees are stated separately
+throughout.
+The proofs establish three distinct kinds of claims. A recoverability criterion characterizes every encoder in its model. An optimum requires both a converse and
+an attaining construction. A decoder claim specifies actual operations and their
+termination, including setup and local matrix costs. The numerical checks then
+validate formulas, indexing, arithmetic, and executable recovery.
+They are not
+used in place of the general proofs.
+2 A sharp alphabet law from twisted spatial matching
+The spatial matching can itself be part of the code. This section treats binary affine
+geometry and scalar payloads, and proves an exact alphabet bound for a class that
+permits arbitrary convolution kernels and arbitrary invertible linear relabelings of
+the data locations. The optimal constructions have an explicit sparse decoder.
+Let G= Fd
+2, with d≥1, and let K= F2m. There are 2ddata sites (u, 1) and 2dparity
+sites (v, 0), indexed by u, v∈G. Every site stores one symbol of K. Write vectors
+as columns, choose T∈GLd(2), and choose an arbitrary kernel f∶G→K. The
+5 November 2026
+3
+
+
+--- Page 5 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+systematic encoder is
+y(v) = ∑
+u∈G
+f(v+ Tu)x(u).
+(1)
+If t= | supp f|, changing one data symbol changes exactly tparity symbols, at the
+locations Tu+ supp f. The required erasure family consists of every affine hyperplane
+H(a, β, τ) = {(u, c) ∈G× F2 ∶aTu+ βc= τ},
+(a, β) ≠(0, 0).
+(2)
+Recovery means that the surviving systematic symbols and parity symbols determine every erased data symbol uniquely. The condition is exact for arbitrary data,
+not an average-case guarantee.
+Theorem 2.1 (Exact alphabet law). For d≥2, there exists an encoder of the form
+(1) over F2mthat recovers every erasure (2) if and only if
+m≥⌈d
+2⌉.
+(3)
+More precisely, no choice of fand Tcan succeed below this bound, and a successful
+choice exists over every field F2mmeeting the bound. There is an explicit such
+choice with
+t= ⌈3d
+2 ⌉
+(4)
+updates per changed data symbol. After subtraction of known-data contributions,
+every nontrivial oblique erasure can be decoded in at most three layers of sparse
+convolutions. Encoding and complete recovery use O(d2d) field operations and O(2d)
+working storage. For d= 1, the exact field-degree threshold is m= 2.
+The lower bound in (3) applies to all kernels, including dense kernels, and to all
+invertible binary T. The support bound (4) is an attained upper bound. Its optimality is not asserted in general. The proofs below also give examples attaining the
+absolute update lower bound d+ 1.
+3 An exact certificate using three kernel moments
+Define the zeroth, first, and second moments of the kernel by
+σ= ∑
+w∈G
+f(w),
+μ= ∑
+w∈G
+f(w)w,
+M= ∑
+w∈G
+f(w)wwT.
+(5)
+The binary entries of ware regarded as elements of K. Set
+S= σM+ μμT,
+R= T−T,
+Q(a) = aTSRa.
+(6)
+Thus Qis a K-valued polynomial of degree at most two on the binary normal space.
+The entire recovery question depends only on these moments and on T.
+Theorem 3.1 (Moment certificate). The encoder (1) recovers every affine hyperplane erasure if and only if
+σ≠0
+and
+Q(a) ≠0 for every a∈Fd
+2 ∖{0}.
+(7)
+5 November 2026
+4
+
+
+--- Page 6 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. For a binary vector space W, its group algebra K[W] consists of convolution kernels on W. If w1, ... , wsis a binary basis and ewdenotes the group element
+indexed by w, then
+K[W] ≃K[t1, ... , ts]/(t2
+1, ... , t2
+s),
+ti= 1 + ewi.
+(8)
+Its augmentation map is ε(h) = ∑wh(w). Its kernel is a nilpotent ideal, and the
+quotient is K. An element is therefore invertible exactly when its augmentation is
+nonzero. A square matrix over this commutative algebra is invertible exactly when
+its augmented matrix is invertible: the determinant is a unit precisely when its
+augmentation is nonzero. These statements also cover W= {0}.
+The hyperplane with a= 0, β= 1, and τ= 1 erases all data. After the permutation
+z= Tu, the recovery matrix is convolution by fon G. It is invertible exactly when
+σ≠0.
+The other hyperplane with a= 0 erases only parity and needs no data
+recovery.
+Suppose next that a≠0 and put b= Ra. In the coordinates z= Tu, missing data
+satisfy
+bTz= τ+ β,
+while surviving parity satisfies
+aTv= τ+ 1.
+Subtract all known-data contributions from the surviving parity. The remaining
+recovery matrix has entries f(v+ z) between these two affine halves.
+First assume a≠b. Distinct nonzero binary vectors are linearly independent. Let
+W= ker(aT) ∩ker(bT),
+|W| = 2d−2.
+Each affine half is a union of two cosets of W. After choosing origins for these
+cosets, the recovery matrix becomes a 2×2 matrix of convolution operators in K[W].
+Write
+Fij=
+∑
+w∶aTw=i, bTw=j
+f(w),
+i, j∈F2.
+(9)
+Its augmentation is the table (Fij), possibly transposed and with rows or columns
+permuted. Indeed, if a parity coset has coordinates (aTv, bTv) = (τ+1, i) and a source
+coset has coordinates (aTz, bTz) = (j, τ+ β), their difference has coordinates (τ+ 1 +
+j, i+ τ+ β). All four kernel cosets occur exactly once. Changing origins translates
+kernels within Wand does not alter their augmentations.
+In characteristic two, the augmented determinant is
+Δ = F00F11 + F01F10
+= σ∑
+w
+f(w)(aTw)(bTw) + (∑
+w
+f(w)aTw) (∑
+w
+f(w)bTw)
+= aTSb= Q(a).
+(10)
+Consequently every choice of (β, τ) with this normal is recoverable exactly when
+Q(a) ≠0.
+Finally suppose a= b. Both affine halves are cosets of W= ker(aT). The recovery
+operators are scalar convolutions by the two restrictions of fto its affine halves.
+5 November 2026
+5
+
+
+--- Page 7 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Let their augmentations be F0 and F1. The two choices of βrequire both augmentations to be nonzero. Writing μa= aTμ, their product is
+F0F1 = μa(σ+ μa) = σ∑
+w
+f(w)(aTw)2 + μ2
+a= aTSa= Q(a),
+since each aTwis binary. This proves necessity and sufficiency in every case.
+Remark 3.2 (What the relabeling changes). The parity neighbors of a source are
+Tu+ supp f, rather than a fixed set of translations of u. Under an erasure normal a,
+the missing sources and surviving parity therefore acquire the two normals Raand
+a. This creates the two-coset recovery matrix whose determinant is the quadratic
+certificate. The construction changes the spatial matching as well as the coefficients.
+4 The alphabet converse
+Proposition 4.1. If (1) recovers every affine hyperplane and uses F2m, then d≤2m.
+Proof. Choose an F2-basis η1, ... , ηmof Kand expand
+Q(a) =
+m
+∑
+i=1
+ηiqi(a),
+qi∈F2[a1, ... , ad],
+deg qi≤2.
+The moment certificate says that the simultaneous equations qi(a) = 0 have the
+unique binary solution a= 0. If d> 2m, consider
+I(a) =
+m
+∏
+i=1
+(1 + qi(a)).
+On the binary cube, Iequals one exactly at common zeros. Its total degree is below
+d. Every monomial in Iomits at least one variable, so its sum over the binary cube
+is zero in F2: summing first over that omitted variable contributes 1 + 1 = 0. Hence
+the number of common zeros is even. It cannot equal one. Therefore d≤2m.
+This elementary parity argument is the degree-counting mechanism behind the
+Chevalley–Warning bound. It does not assume that fis sparse, that Thas a particular form, or that the coordinate polynomials are independent.
+5 Explicit constructions attaining the bound
+The constructions below normalize σ= 1.
+They use only a binary-linearly independent list in the coding field; they do not require a subfield of any prescribed
+degree.
+Theorem 5.1 (Sparse optimal-alphabet construction). For every d≥2 and every
+m≥⌈d/2⌉, there are explicit fand Tover F2msatisfying (7), with exactly ⌈3d/2⌉
+nonzero kernel coefficients.
+5 November 2026
+6
+
+
+--- Page 8 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. Even dimension. Let d= 2h. Choose binary-linearly independent θ1, ... , θh∈K
+with
+θ1 + ⋯+ θh= 1.
+To obtain such a list, take independent elements 1, η2, ... , ηhand set θ1 = 1 + ∑
+h
+i=2 ηi,
+θi= ηifor i≥2. For each i, put
+f(e2i−1) = f(e2i) = f(e2i−1 + e2i) = θi,
+(11)
+and let fvanish elsewhere. The 3hindicated sites are distinct and all their coefficients are nonzero. On paired normal coordinates define
+R(xi, yi) = (yi, xi+ yi),
+T= R−T.
+(12)
+Each block of Ris invertible. The kernel has σ= 1, μ= 0, and its corresponding
+block of S= Mis
+θi(0
+1
+1
+0) .
+It follows that
+Q(a) =
+h
+∑
+i=1
+θi(xi+ yi+ xiyi).
+(13)
+For binary x, y, the polynomial x+ y+ xyvanishes exactly at (0, 0). Independence of
+the θitherefore forces every pair to be zero whenever Q(a) = 0.
+Odd dimension. Let d= 2h−1 ≥3. Choose α∈K∖{0, 1} and put
+λ= α2 + α,
+v= 1 + α2.
+The elements λ, vare nonzero and distinct, hence binary-linearly independent. Extend them to an independent list of length h, and shear the second element to
+obtain an independent list
+λ, ν, θ3, ... , θh
+with
+ν+
+h
+∑
+i=3
+θi= v.
+Explicitly, if the extension is λ, v, θ3, ... , θh, take ν= v+ ∑
+h
+i=3 θi.
+On the first three coordinates set
+w
+e1
+e2
+e3
+e1 + e3
+e2 + e3
+f(w)
+λ
+ν
+λ+ ν
+α2
+ν.
+(14)
+For each of the remaining h−2 disjoint coordinate pairs use the three-point pattern (11), with weights θ3, ... , θh. All other coefficients are zero. Every displayed
+coefficient is nonzero, so the support size is 5 + 3(h−2) = 3h−1.
+Define the first block of Rby
+R(x, y, z) = (x, x+ y, y+ z),
+(15)
+and use (12) on every remaining pair. This is invertible. The sum of the kernel
+coefficients is
+σ= α2 + ν+
+h
+∑
+i=3
+θi= 1,
+5 November 2026
+7
+
+
+--- Page 9 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+and μ= (α, 0, α, 0, ... , 0)T. Its first block of Sis
+⎛
+⎜
+⎜
+⎝
+λ
+0
+0
+0
+0
+ν
+0
+ν
+λ
+⎞
+⎟
+⎟
+⎠
+,
+with the preceding alternating blocks on the remaining pairs. Consequently
+Q(a) = λ(x+ z+ yz) + ν(y+ xz) +
+h
+∑
+i=3
+θi(xi+ yi+ xiyi).
+(16)
+If Q(a) = 0, independence forces y+ xz= 0 and x+ z+ yz= 0. Substituting y= xz
+in the second equation gives x+ z+ xz= 0, so x= z= 0 and then y= 0. Every
+remaining coordinate pair also vanishes. The moment certificate proves recovery
+in both constructions.
+The proposition and construction prove the alphabet threshold for d≥2. They also
+explain why enlarging the field is harmless here even when the two fields are not
+nested: the construction only needs enough independent binary coordinates in the
+chosen field.
+Proposition 5.2 (The one-dimensional exception). For d= 1, a successful twisted
+convolution encoder exists over F2mexactly when m≥2, and it has two updates
+per data symbol.
+Proof. The only possible Tis the identity. Every two-point affine line in F2
+2 must be
+recoverable. Equivalently,
+f(0) ≠0,
+f(1) ≠0,
+f(0) + f(1) ≠0.
+This is impossible over F2. Over any larger characteristic-two field choose f(0) = 1
+and f(1) ∉{0, 1}. The moment certificate gives the same conditions.
+6 An exact decoder with three convolution layers
+The decoder uses a stronger identity than mere nilpotence of the augmentation
+ideal. Every element of an elementary abelian binary group algebra satisfies
+h2 = ε(h)2 1.
+(17)
+Indeed, cross terms cancel in characteristic two and every group element squares
+to the identity. Thus a unit has the explicit inverse
+h−1 = ε(h)−2h.
+(18)
+Proposition 6.1 (Factorized sparse inverse). Suppose (7) holds. For a hyperplane
+whose two normals aand Raare distinct, write its two-coset convolution matrix
+over K[W] as
+B= (h00
+h01
+h10
+h11
+) ,
+D= h00h11 + h01h10,
+Δ = ε(D) = Q(a).
+5 November 2026
+8
+
+
+--- Page 10 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Then
+B−1 = Δ−2D(h11
+h01
+h10
+h00
+) .
+(19)
+The inverse can be applied in three layers of sparse convolutions without constructing Das a dense kernel.
+Proof. The ring K[W] is commutative. The adjugate identity gives
+B(h11
+h01
+h10
+h00
+) = DI2.
+Equation (17) gives D2 = Δ2 1, and Δ ≠0. Multiplication by Δ−2Dtherefore gives
+(19).
+For a residual vector r= (r0, r1)T, first compute
+z0 = h11r0 + h01r1,
+z1 = h10r0 + h00r1.
+For each i∈{0, 1}, compute pi= h11ziand qi= h10ziin parallel, and then compute
+xi= Δ−2(h00pi+ h01qi).
+These are the three convolution layers. The phrase refers to dependency depth:
+each layer may contain several parallel convolution calls.
+Here is a precise direct-arithmetic bound. Write n= |W| = 2d−2, and let tijbe the
+support size of hij. The four kernels partition the support of f, so ∑i,jtij= t. Sparse
+convolution by a kernel of support size son Wuses at most snfield multiplications
+and snaccumulation additions. The adjugate step uses at most tnof each. Applying
+the factorized determinant to both ziuses at most 2tnof each, and final scaling uses
+2nfurther multiplications. Thus, given the residual and the scalar Δ−2, the inverse
+requires at most
+(3t+ 2)nmultiplications,
+3tnadditions.
+(20)
+This bound permits summands from different kernels to be accumulated into the
+same output array. Producing the residual from the surviving data costs at most
+tnfurther multiplications and additions, because its two-coset block also partitions
+the same tkernel coefficients. Including that step gives at most (4t+ 2)nmultiplications and 4tnadditions. Computing the four augmentations, Δ, and its inverse
+square adds O(t) scalar operations and one field inversion, or may be precomputed
+for a fixed normal.
+If a= Ra, the recovery matrix is a scalar convolution on an affine copy of ker(aT).
+Equation (18) gives a single convolution followed by scaling. If the missing and
+known-data kernels have support sizes t1, t0, then t0 + t1 = t. Residual formation
+and recovery together require at most (t+ 1)2d−1 multiplications and t2d−1 additions, apart from scalar setup.
+For the all-data slab, one permutation and one
+convolution suffice; the normalized constructions satisfy f∗f= 1. All cases use
+O(2d) working storage. Index permutations are separate binary index operations,
+and do not change these field-operation bounds.
+5 November 2026
+9
+
+
+--- Page 11 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+7 Update locality and exact small cases
+Every systematic code in this physical layout, including a nonlinear code, must
+let each data coordinate influence at least d+ 1 parity coordinates if every affine
+hyperplane is to be recoverable.
+To see this, suppose a source affects at most
+dparity sites.
+Those parity sites lie in some affine hyperplane of G.
+An affine
+hyperplane in G×F2 can be chosen to contain them and the source: if their equation
+is aTv= τ, choose β= τ+ aTufor the source (u, 1). Changing that source then alters
+no surviving observation, which contradicts recovery.
+The explicit general construction therefore uses fewer than 3/2 times this absolute
+update lower bound. For d= 2 it attains the bound exactly: K= F2, the kernel has
+weight one at e1, e2, e1 + e2, and the code uses three updates. Both its alphabet and
+its locality are optimal.
+There are also compact exact certificates attaining both bounds for d= 3, 4, 5, 6.
+They use an affine-basis kernel
+f(0) = α0,
+f(ei) = αi(1 ≤i≤d),
+f(w) = 0 otherwise.
+All coefficients below are nonzero and sum to one. Hence
+S= diag(α1, ... , αd) + (α1, ... , αd)T(α1, ... , αd).
+(21)
+For F4, integer b0+2b1 represents b0+b1ωwith ω2+ω+1 = 0. For F8, integer b0+2b1+4b2
+represents b0 + b1ω+ b2ω2 with ω3 + ω+ 1 = 0. A row mask rfor Rmeans that its jth
+binary entry is the coefficient of 2j−1 in r.
+d
+m
+(α0, ... , αd)
+Row masks of R
+3
+2
+(1, 1, 3, 2)
+(2, 4, 3)
+4
+2
+(1, 3, 1, 3, 1)
+(7, 10, 9, 12)
+5
+3
+(4, 6, 3, 7, 2, 5)
+(14, 7, 17, 25, 2)
+6
+3
+(3, 7, 5, 4, 2, 2, 4)
+(14, 28, 32, 20, 7, 63)
+Each displayed Rhas binary rank d.
+Substitution into (21) gives the following
+complete counts of Q(a) over all 2d−1 nonzero binary normals. A dash indicates an
+element outside the displayed field.
+d
+Q= 0
+Q= 1
+Q= 2
+Q= 3
+Q= 4
+Q= 5
+Q= 6
+Q= 7
+3
+0
+3
+3
+1
+—
+—
+—
+—
+4
+0
+7
+3
+5
+—
+—
+—
+—
+5
+0
+1
+9
+5
+1
+9
+1
+5
+6
+0
+9
+11
+7
+11
+11
+5
+9
+The zero counts, together with the explicit formula for every certificate entry, prove
+that all four encoders recover every affine hyperplane.
+They use d+ 1 updates
+and the minimum field degree ⌈d/2⌉. These finite certificates do not establish a
+d+ 1-update construction for all dimensions. The proved all-dimensional update
+guarantee remains (4).
+5 November 2026
+10
+
+
+--- Page 12 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Remark 7.1 (Scope of the optimum). The alphabet optimum concerns scalar symbols and the full twisted convolution class (1) in binary affine geometry. It is not an
+alphabet lower bound for unrestricted systematic encoders, nor a claim about all
+erasure sets of the same size. The update lower bound has broader scope, while
+the three-layer decoder exploits the specific exponent-two group algebra. These
+distinctions are essential when comparing code architectures.
+2
+4
+8
+12
+16
+20
+24
+28
+32
+Dimension d of each data/parity layer
+0
+5
+10
+15
+20
+25
+30
+35
+Minimum bits per scalar symbol
+GF(256), 65,536 data sites
+24 updates per changed byte
+Exact optimum: convolution with a linear relabeling
+Standard constant scalar rays
+Figure 1: Exact scalar alphabet degrees in two specified spatial architectures over
+binary geometry. The linearly relabeled convolution law is proved over all kernels
+and all invertible linear relabelings. The standard scalar-ray comparison follows
+from the packet criterion with one source and parity coordinate.
+8 The packet model and its geometric reduction
+This part permits arbitrary linear maps on entire packets. Let
+Q= Fq= Fpr,
+K= Fpm,
+d≥1.
+Here Qdenotes the geometry field. The fields have the same characteristic; containment is not assumed unless stated. In V= Qd× Q, place parity sites on P= Qd× {0}
+and source sites on D= Qd× Q×. Every source packet is an arbitrary vector in Kl,
+every parity packet lies in KL, and l, L≥1. Fix the affine-basis slopes
+w0 = 0,
+wj= ej
+(1 ≤j≤d)
+and constant matrices Aj∈MatL×l(K). The systematic parity rule is
+y(u) =
+d
+∑
+j=0
+Aj∑
+c∈Q×
+x(u+ cwj, c).
+(22)
+There are (q−1)qdsource packets and qdparity packets. The source domain is
+exactly the product of the stated vector spaces: no ring structure or commutation
+of the packet maps is imposed.
+5 November 2026
+11
+
+
+--- Page 13 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+5
+10
+15
+20
+25
+30
+Dimension d of each layer
+0
+10
+20
+30
+40
+50
+Parity sites changed by one source update
+Absolute support lower bound: d + 1
+Explicit construction at the optimal alphabet
+Exact examples attaining both bounds (d = 2 through 6)
+Figure 2: The alphabet-optimal general construction has an explicit update bound.
+The separate d+ 1 converse applies even to nonlinear systematic encoders in the
+same physical layout. Small exact examples reach both bounds; the all-dimensional
+support gap is left explicit.
+An erased affine hyperplane is
+H(a, β, τ) = {(v, c) ∶a⋅v+ βc= τ},
+(a, β) ≠(0, 0).
+(23)
+Set γj= β+ a⋅wjand J(H) = {j∶γj≠0}. The list (γ0, ... , γd) runs through every
+nonzero vector in Qd+1 as the normal varies, because γ0 = βand γj= β+ aj.
+Lemma 8.1 (Active-ray bijections). For every active ray j∈J(H), the projection
+πj(v, c) = v−cwj
+bijects missing sources D∩Hwith surviving parity coordinates P∖H. An inactive
+ray sends every missing source to erased parity. Except when H= P, the active
+set is nonempty.
+Proof. For (v, c) ∈D∩H, a⋅πj(v, c) = τ−cγj. This equals τprecisely when γj= 0.
+Conversely, from a surviving parity coordinate u, the active-ray inverse is
+c= τ−a⋅u
+γj
+≠0,
+v= u+ cwj.
+All activities cannot vanish for a nonzero normal. The parity-slab exception has no
+missing source packets.
+For a≠0, both sets in the bijection have h= (q−1)qd−1 sites. A source slab c= c0 ≠0
+has qdmissing source sites and all qdparity sites surviving. Subtract the contributions of known sources from surviving parity. The remaining recovery operator is
+a sum of active spatial permutation matrices carrying the packet maps Aj; it has
+Lhrows and lhcolumns in an oblique cut.
+5 November 2026
+12
+
+
+--- Page 14 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+For later use, an explicit normalization is useful. If a≠0, choose u0, e∈Qdwith
+a⋅u0 = τand a⋅e= 1, and choose a reference ray j∗∈J(H). Write each live parity
+coordinate uniquely as
+u= u0 + z−se,
+z∈ker a,
+s= τ−a⋅u∈Q×.
+Label missing sources by their reference-ray projection. The source reached from
+uthrough ray jhas c= s/γjand reference projection u′ = u+ s(wj−wj∗)/γj. Consequently its coordinates are
+(z, s) ⟼(z+ svj, λjs),
+λj=
+γj∗
+γj
+,
+vj=
+wj−wj∗
+γj
++ (λj−1)e∈ker a.
+(24)
+The reference map is the identity. Formula (24) is a geometric statement over Q,
+independent of the coding alphabet.
+9 The exact matrix-pencil certificate
+Both finite fields embed in their compositum Ω = Fplcm(r,m). The following test uses
+this extension for certification; the encoder and its decoder operate over K.
+Theorem 9.1 (Universal packet certificate). The encoder (22) recovers every
+affine hyperplane if and only if
+rankΩ (
+d
+∑
+j=0
+bjAj) = l
+for every b∈Qd+1 ∖{0}.
+(25)
+The matrices may be rectangular and need not commute.
+Proof. Identify ker awith Qd−1. Over Ω, functions on Qd−1×Q× have the interpolation
+basis
+ze1
+1 ⋯zed−1
+d−1 sk,
+0 ≤ei< q,
+0 ≤k< q−1.
+Order it by total degree in z. Substitution by (24) preserves the top z-monomial,
+multiplies it by λk
+j, and introduces only lower z-degree terms. At a fixed top degree
+it does not mix different z-monomials or radial exponents. Thus the diagonal packet
+blocks are
+Bk=
+∑
+j∈J(H)
+λk
+jAj,
+0 ≤k≤q−2.
+(26)
+Every coefficient vector here is a nonzero vector over Q.
+If (25) holds, take a
+nonzero source expansion and a nonzero packet coefficient at its greatest z-degree.
+Its corresponding output coefficient is Bktimes that packet coefficient. No higherdegree input exists, and no other coefficient at that degree mixes into it.
+Full
+column rank makes the output nonzero. This proves injectivity. On a source slab
+the relative maps are translations on Qd; the same argument has diagonal block
+∑jAj. The parity slab requires no reconstruction.
+For necessity, suppose a nonzero b∈Qd+1 gives a singular combination. Choose
+activities
+γj= {b−1
+j,
+bj≠0,
+0,
+bj= 0,
+5 November 2026
+13
+
+
+--- Page 15 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+and realize them by the corresponding normal. If it is oblique, choose v∈Ωl∖{0}
+with ∑jbjAjv= 0. The exact radial source function x(z, s) = svthen has output
+s∑
+j∈J(H)
+λjAjv= sγj∗∑
+j
+bjAjv= 0.
+For q= 2, the radial variable has the sole value 1, so this is simply a constant
+function and the same equation holds. If the realized normal has a= 0, all bjare
+the same nonzero scalar. A constant source function valued in a kernel vector of
+∑jAjgives a collision on a source slab.
+The physical recovery matrix has entries in K. Applying a K-linear functional Ω →K
+that is nonzero on one coordinate of the displayed kernel vector, coordinatewise,
+gives a nonzero kernel over K. Hence the collisions are valid on the original source
+domain. This proves necessity without requiring that Qlie in K.
+Condition (25) is a full-rank matrix-space condition: the Q-span of the packet maps
+has dimension d+ 1, and every nonzero element has column rank l. Such spaces
+are standard rank-metric objects. Here the geometric reduction identifies exactly
+which space property is equivalent to the hyperplane erasure guarantee.
+Each individual Ajmust be injective, by taking only one nonzero coefficient in the
+certificate. Thus every nonzero source change affects exactly d+ 1 parity packets. This is the smallest possible update support for any universally recovering
+systematic code in the stated physical layout: at most daffected parity sites fit in
+a parity-layer affine hyperplane; a physical hyperplane through those sites and the
+changed source would erase every observable effect of that change.
+10 The exact packet-length law when the fields are
+nested
+Theorem 10.1 (Sharp contained-field packet capacity). Suppose Q⊆Kand put
+κ= [K∶Q]. For source length l, the exact minimum parity length in (22) is
+Lmin = max (l, ⌈d+ 1
+κ
+⌉) .
+(27)
+An explicit field-multiplication construction attains it with d+ 1 updates.
+Proof. Full column rank requires L≥l. Fix any nonzero v∈Kl. The map
+Qd+1 ⟶KL,
+b⟼(∑
+j
+bjAj) v
+is injective by (25). Its codomain has dimension κLover Q, so d+ 1 ≤κL.
+Conversely, let Lmeet these two inequalities and take F= F|K|L, viewed as an Ldimensional vector space over K. Its dimension over Qis κL. Choose d+1 elements
+α0, ... , αd∈Findependent over Q, and a K-linear injection ι∶Kl→F. In fixed Kcoordinates on F, define
+Ajx= αjι(x).
+5 November 2026
+14
+
+
+--- Page 16 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Every nonzero Q-combination is multiplication by the nonzero element ∑jbjαj, restricted to the injected source subspace. It is injective. The matrix certificate gives
+the desired code.
+When L= l, the construction can use square multiplication matrices. When L> l,
+it restricts those matrices to an l-dimensional input subspace. For example, over
+binary geometry and binary packet coordinates, source length l≥d+ 1 permits
+equal source and parity lengths. The restriction to scalar polynomial multiplication
+is a different architecture and may require additional output coordinates.
+11 Field intersections and the polynomial
+specialization
+Lemma 11.1 (Intersection and basis extension). Put g= gcd(r, m) and E= Fpg.
+Then
+K∩Q= E,
+[Ω ∶Q] = [K∶E] = m/g.
+Every E-basis of Kremains a Q-basis of Ω. Consequently a list of vectors in Ksis
+independent over Eexactly when it is independent over Qafter extension to Ωs.
+Proof. Inside an algebraic closure, the common fixed field of the rth and mth powers of Frobenius is the fixed field of their greatest-common-divisor power, namely
+Fpg. The smallest finite field containing both has degree lcm(r, m) over Fp, giving
+the dimension identities.
+Choose an element ηgenerating Kover Fp.
+Then E(η) = Kand Q(η) = Ω.
+Both
+relevant minimal polynomial degrees equal m/g, so the same powers 1, η, ... , ηm/g−1
+are bases in the two extensions. Every other E-basis differs by an invertible matrix
+over E, which remains invertible over Q. For vectors, expand all coordinates in
+such a basis: the independence test is a matrix over E, whose rank is unchanged
+upon extension to Q.
+Corollary 11.2 (Exact polynomial coefficient test). Let a source packet be a polynomial of degree less than lover K, and let parity lie in K[T]/TL. Suppose L≥l, put
+s= L−l+ 1, and use scalar polynomial weights a0(T), ... , ad(T) in (22). Universal
+recovery holds exactly when
+a0 mod Ts, ... , admod Ts∈Ks
+are independent over E.
+Writing κ= m/g, the exact minimum parity length in this polynomial architecture
+is
+Lmin = l−1 + ⌈d+ 1
+κ
+⌉.
+(28)
+Proof. Multiplication by each weight modulo TLis a constant L-by-lconvolution
+matrix on the permitted source coefficients. A nonzero polynomial μ= Tvuwith
+u(0) ≠0 gives an injective such map exactly when v+ l≤L: the unit factor is
+invertible modulo Tl, and the shift preserves all source coefficients. If v+l> L, the
+nonzero source Tl−1 is killed. Thus the matrix certificate requires every nonzero
+Q-combination of the weights to be nonzero modulo Ts. The basis-extension lemma
+gives precisely the stated E-independence test.
+5 November 2026
+15
+
+
+--- Page 17 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+The space Kshas dimension κsover E, giving the lower bound. If θ0, ... , θκ−1 is an
+E-basis of K, the grouped choice
+aj(T) = θjmod κT⌊j/κ⌋,
+0 ≤j≤d,
+attains it. If L< l, no L-by-lpacket map can be injective. This also makes explicit
+why the source-degree restriction, rather than invertibility on the entire truncated
+ring, is the relevant property.
+For noncontained fields the matrix certificate remains exact, and evaluation at a
+nonzero source vector still gives the necessary bounds
+L≥l,
+(m/g)L≥d+ 1.
+The contained-field capacity formula is not asserted as a general existence theorem
+in that setting. Scalar extension can introduce singular combinations into a matrix
+space that was nonsingular over K. The subsequent commuting classification and
+noncommuting construction address this additional issue explicitly.
+12 Arbitrary ray sets and exact spectral certificates
+The fixed-ray model also admits a complete criterion when the slope set contains
+more than an affine basis. This extension distinguishes the number of available
+spatial directions from the number of independent coefficient directions. It also
+shows that adding translation-invariant rays cannot reduce the polynomial precision lower bound.
+Let
+W= (w1, ... , wn) ⊂Qd
+be a set of distinct slopes with affine span Qd. At a source site (v, c), ray jprojects
+to parity site (v−cwj, 0), and has a fixed packet map Aj∈MatL×l(K). Thus the parity
+rule is
+y(u) =
+n
+∑
+j=1
+Aj∑
+c∈Q×
+x(u+ cwj, c).
+Some listed maps may be zero; statements about attainable minima below permit
+this. The nonzero maps determine the actual update support.
+Define the affine evaluation code of the slope set by
+CW= {(β+ a⋅wj)n
+j=1 ∶(β, a) ∈Qd+1} .
+(29)
+Affine spanning implies that this is a (d+ 1)-dimensional linear subspace of Qn. Its
+nonzero words are precisely the activity vectors of nonzero hyperplane normals.
+If the slopes did not affinely span, a nonzero normal could make every activity
+zero. All erased source contributions would then project to erased parity, making
+universal recovery impossible.
+5 November 2026
+16
+
+
+--- Page 18 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+12.1 Matched characteristic: a complete criterion
+For this subsection let
+Q= Fpr,
+K= Fpm,
+Ω = KQ.
+The scalar extension Ω is used to state the certificate; encoding itself remains over
+K.
+Theorem 12.1 (Exact arbitrary-ray matrix certificate). The encoder on Wrecovers
+every affine hyperplane if and only if
+rankΩ (
+n
+∑
+j=1
+γk
+jAj) = l
+for every γ∈CW∖{0},
+1 ≤k≤q−1.
+(30)
+Here 0k= 0, including at k= q−1.
+Proof. Fix a hyperplane with activity vector γj= β+ a⋅wj. For each active ray, the
+map from missing source sites to live parity sites is still a bijection: its inverse at
+a live parity coordinate uis
+c= τ−a⋅u
+γj
+,
+v= u+ cwj.
+This argument does not use affine independence of all listed rays.
+First take a≠0 and align columns by one active reference ray. The relative maps
+have the form
+(z, s) ⟼(z+ svj, λjs),
+λj= γ∗/γj,
+as in (24). Over Ω, functions on Qd−1 × Q× have the basis
+ze1
+1 ⋯zed−1
+d−1 sh,
+0 ≤ei< q,
+0 ≤h< q−1.
+The degree bounds give the usual interpolation basis on each finite coordinate set.
+Order these functions by total degree in z.
+Substitution zi↦zi+ svj,ipreserves the top z-monomial and produces only lower
+total z-degree terms. At that top monomial it multiplies shby λh
+j. Therefore the
+diagonal packet blocks of the recovery map are
+Bh= ∑
+j∶γj≠0
+λh
+jAj,
+0 ≤h≤q−2.
+For each such h, let k∈{1, ... , q−1} represent −hmodulo q−1. Then
+Bh= γh
+∗
+n
+∑
+j=1
+γk
+jAj.
+When h= 0, the corresponding k= q−1 records the active-ray indicator.
+If (30) holds, choose a nonzero source component of maximum total z-degree. At
+that degree, each pair consisting of a z-monomial and a radial exponent has its own
+full-column-rank diagonal block. No lower-degree component contributes there,
+and no other top-degree monomial is mixed into it. Its output cannot be zero. Thus
+the entire recovery map is injective.
+5 November 2026
+17
+
+
+--- Page 19 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Conversely, if Bhhas a nonzero kernel vector v∈Ωl, the exact radial function
+x(z, s) = shvhas zero output. There is no tangent polynomial in this function, so
+no lower-degree terms arise. The physical recovery matrix has entries in K. Apply
+a K-linear functional Ω →K, chosen to be nonzero on an input coordinate, to the
+kernel vector coordinatewise. It commutes with the recovery matrix and gives a
+nonzero kernel over K.
+For a= 0, all activities equal β≠0. Every matrix in (30) is then a nonzero scalar
+multiple of ∑jAj. A source slab is a sum of translations. Its polynomial-function
+basis, ordered by total coordinate degree, has diagonal packet block ∑jAj. Full column rank gives injectivity; a constant function valued in its kernel proves necessity.
+The parity-slab erasure loses no source data. This covers every hyperplane.
+The proof also yields the decoder of Section 13. The same small radial matrix B0
+applies with all active rays included. For oblique cuts the sweep bound remains
+1+r(d−1)(p−1), irrespective of n. The number of sparse ray applications per sweep
+increases with the number of active maps.
+12.2 Polynomial precision: a bound independent of ray count
+Let aj(T) ∈K[T]/TLbe scalar polynomial weights, and let each source polynomial
+have degree less than l. Assume L≥land put s= L−l+ 1.
+Corollary 12.2 (Exact arbitrary-ray polynomial certificate). Universal recovery
+holds if and only if
+n
+∑
+j=1
+γk
+jaj(T) ≢0
+(mod Ts)
+for every γ∈CW∖{0},
+1 ≤k≤q−1.
+(31)
+Proof. The rectangular convolution matrix of a polynomial μ(T) has full column rank
+on degree-< lsources exactly when its valuation is at most L−l. Indeed, if μ= Tvu
+with u(0) ≠0 and v+ l≤L, multiplication by uis invertible modulo Tl, and shifting
+by Tvloses no source coefficient. If instead v+ l> L, the nonzero source Tl−1 is
+annihilated modulo TL. Apply Theorem 12.1 to the convolution matrices.
+For an affine basis, arbitrary nonzero activity vectors are realizable, and this condition reduces to the corresponding coefficient independence test. For larger slope
+sets, it is generally unnecessary that all ntruncated coefficients be independent.
+The exact requirement concerns the vectors γ∘k= (γk
+1, ... , γk
+n) arising from the evaluation code.
+Theorem 12.3 (Density-independent polynomial optimum). Write g= gcd(m, r)
+and κ= m/g. For every affinely spanning set of slopes, universal polynomial recovery requires
+L≥l−1 + ⌈d+ 1
+κ
+⌉.
+(32)
+This value is attainable on every such set if zero maps on unused slopes are permitted. For arbitrary rectangular packet maps, the necessary bounds
+L≥l,
+κL≥d+ 1
+likewise hold independently of the number of rays.
+5 November 2026
+18
+
+
+--- Page 20 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. The compositum has [Ω ∶Q] = m/ gcd(m, r) = κ. The k= 1 case of (31) says
+that the Q-linear map
+(β, a) ⟼
+n
+∑
+j=1
+(β+ a⋅wj)aj(T)
+(mod Ts)
+from Qd+1 to Ω[T]/Tshas zero kernel. The latter space has dimension κsover Q.
+Hence d+ 1 ≤κs, giving (32). If L< l, even multiplication by a polynomial weight
+cannot reveal the highest source coefficients, so recovery is impossible.
+For attainment, choose an affine-basis subset of d+ 1 slopes. Let E= K∩Qand
+choose an E-basis θ0, ... , θκ−1 of K. Put
+aj(T) = T⌊j/κ⌋θjmod κ,
+j= 0, ... , d,
+on that subset, and set the other coefficients to zero.
+The displayed truncated
+weights are independent over E.
+They remain independent over Qin the compositum, so every nonzero activity-power combination on the selected affine basis
+is nonzero modulo Ts. The preceding corollary proves recovery at the asserted
+length.
+For rectangular maps, fix any nonzero x∈Kl. The k= 1 certificate makes
+(β, a) ⟼∑
+j
+(β+ a⋅wj)Ajx
+an injective Q-linear map into ΩL. This gives d+ 1 ≤κL. A full-column-rank L-by-l
+character matrix also requires L≥l.
+The lower bound above concerns the constant-ray architecture. A spatial relabeling in the twisted-convolution construction changes that architecture, so its alphabet improvement does not contradict this dimension argument.
+12.3 Binary geometry: moment rank and exact enumeration
+When q= 2, only k= 1 occurs. For scalar polynomial weights define
+b0(T) = ∑
+j
+aj(T),
+bi(T) = ∑
+j
+(wj)iaj(T),
+1 ≤i≤d.
+The arbitrary-ray polynomial criterion is exactly binary linear independence of
+b0, ... , bdmodulo Ts.
+Thus the certificate depends on the zeroth and first spatial
+moments of the weights.
+This specialization also permits a closed count. Let K= F2mand h0 = ms. For a fixed
+affinely spanning set of nslopes, the number of universally correcting assignments
+of weights modulo TLis
+2m(l−1)n2h0(n−d−1)
+d
+∏
+i=0
+(2h0 −2i),
+(33)
+when h0 ≥d+ 1, and zero otherwise. To prove this, expand the first scoefficients
+in a binary basis of K. The weights form an h0-by-nbinary matrix. Multiplication
+by the n-by-(d+ 1) affine evaluation matrix is onto all h0-by-(d+ 1) matrices, with
+kernel dimension h0(n−d−1). The product in (33) counts matrices with independent
+columns. The remaining l−1 coefficient levels of each weight are unrestricted and
+supply the first factor.
+5 November 2026
+19
+
+
+--- Page 21 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+12.4 Other coding characteristics: finite Fourier blocks
+Now let Kbe a finite field whose characteristic differs from the geometry characteristic p. The payload remains a vector in Kl, with rectangular maps Ajand arbitrary slopes. The geometric permutation formulas remain valid, but the matchedcharacteristic nilpotent argument no longer applies.
+Choose a finite extension Fof Kcontaining a primitive pth root of unity ζ.
+For
+ξ, z∈Qd−1, define the additive character
+χξ(z) = ζTrQ/Fp(ξ⋅z).
+The trace exponent is represented by an integer modulo p. There is no asserted
+embedding of Qinto F.
+Theorem 12.4 (Exact Fourier block test). For an oblique hyperplane, use the relative vectors and ratios in (24). For each ξ∈Qd−1, form the (q−1)L-by-(q−1)lmatrix
+with packet blocks
+(Hξ)s,t=
+∑
+j∈J(H)
+t=λjs
+χξ(svj)Aj,
+s, t∈Q×.
+(34)
+Recovery for that cut is equivalent to full column rank of every Hξover F. For a
+horizontal source slab c= c0 ≠0, recovery is equivalent to full column rank of all
+matrices
+n
+∑
+j=1
+χξ(c0wj)Aj,
+ξ∈Qd,
+(35)
+with the analogous additive characters on Qd.
+Proof. The additive characters form a basis for functions on Qd−1 over F. Indeed,
+distinct characters are orthogonal, and the group order is invertible in F.
+The
+trace pairing is nondegenerate, so these are all the characters.
+On a function
+x(z, s) = χξ(z)g(s), the normalized recovery operator acts as
+χξ(z) ∑
+j∈J(H)
+χξ(svj)Ajg(λjs).
+Thus the Fourier transform in zdecomposes the map into precisely the blocks in
+(34). Injectivity is equivalent to injectivity of every block. The slab assertion follows by Fourier-transforming all horizontal coordinates in the translation operator
+∑jAjx(u+ c0wj). Finally, a finite matrix over Khas the same column rank over F,
+so this test is also necessary and sufficient over the original coding field.
+For t∈Q×, the blocks Htξand Hξdiffer only by simultaneously relabeling their
+radial row and column indices by s↦ts. Hence it suffices to test the zero frequency
+and one representative of each projective line:
+1 + qd−1 −1
+q−1
+blocks. Their geometric size is q−1, independent of d; the dimension controls how
+many blocks occur. No semisimplicity of the multiplicative group is used. In particular, the criterion remains valid when char Kdivides q−1. Blockwise exact Gaussian
+elimination, followed by the inverse Fourier transform, supplies a decoder.
+5 November 2026
+20
+
+
+--- Page 22 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Corollary 12.5 (Binary geometry in odd coding characteristic). For q= 2 and d+ 1
+affinely independent rays, universal recovery over an odd-characteristic field is
+equivalent to
+rankK(
+d
+∑
+j=0
+εjAj) = l
+for every nonzero ε∈{−1, 0, 1}d+1.
+Proof. Every Fourier block has this form. Conversely, prescribe the support of ε
+as the binary activity vector, which affine independence permits. If the support is
+proper, the active slope differences relative to a reference ray are independent in
+the tangent space. A binary linear functional can therefore assign their characters
+any prescribed relative signs. An overall sign is irrelevant to rank. If every ray is
+active, use the source slab; a horizontal character assigns arbitrary signs relative
+to the reference slope. This realizes every required signed combination.
+For scalar coefficients the last condition says that all subset sums are distinct. In
+characteristic three it is precisely linear independence over F3, because {−1, 0, 1} =
+F3. These examples show explicitly why characteristic assumptions belong in the
+classification theorem.
+13 A finite decoder for every certified packet map
+This section concerns the constant-ray matrix encoder over Q= Fprand K= Fpm.
+Each source packet is in Kl, each parity packet is in KL, and ray jcarries a fixed
+matrix Aj∈MatL×l(K). The matrices may be rectangular and need not commute.
+The construction below uses an ordinary left inverse of a small matrix, followed by
+a predetermined number of sparse recovery sweeps. The sweep bound depends on
+the geometry, while the cost of each sweep also depends on the packet dimensions.
+Let H= H(a, β, τ) be an erased hyperplane, let S= D∩Hbe the missing source
+sites, and let U= P∖Hbe the surviving parity sites. Subtract all known source
+contributions from the packets on U. If H= P, then Sis empty and no source reconstruction is necessary. Otherwise, an active ray j∗identifies the missing source
+sites with U. After this column relabeling, the residual equation is
+r= Mx.
+The field operations in the following algorithm all take place in K. In particular,
+implementing the decoder does not require that Qbe a subfield of K.
+13.1 The additive translation algebra
+Lemma 13.1 (An explicit nilpotent ideal). Let Nbe an elementary abelian group
+of order pe, and suppose that char K= p. In its group algebra A= K[N], let ε∶A→K
+be augmentation: ε(∑v∈Ncv[v]) = ∑vcv. Then
+J= ker ε,
+J1+e(p−1) = 0.
+5 November 2026
+21
+
+
+--- Page 23 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. Choose an Fp-basis n1, ... , neof Nand put Xi= [ni] −1. Since [ni]p= 1 and the
+characteristic is p, Xp
+i= 0. These elements generate the group algebra, and the
+map
+K[X1, ... , Xe]/(Xp
+1, ... , Xp
+e) ⟶K[N]
+is surjective. Both sides have dimension peover K, so the map is an isomorphism.
+Under this isomorphism Jis the ideal generated by the Xi. A nonzero monomial
+has total degree at most e(p−1), proving the asserted nilpotence.
+A group-algebra element acts on functions f∶N→Kby translation, with [v]f(z) =
+f(z+ v). Constant functions are acted on by its augmentation. This observation
+gives both directions of the following rectangular lifting statement.
+Lemma 13.2 (Rectangular lifting from augmentation). Let Mbe an a0-by-b0 matrix
+over K[N], and put B0 = ε(M), applying augmentation entrywise. The induced map
+on vector-valued functions on Nis injective if and only if B0 has column rank b0
+over K. If D0B0 = Ib0 and C0 = M−B0, then
+L=
+ν−1
+∑
+j=0
+(−D0C0)jD0,
+LM= I,
+ν= 1 + e(p−1).
+(36)
+Proof. If B0v= 0 for a nonzero v∈Kb0, the constant function with value vis a
+nonzero kernel vector of M. Conversely, full column rank provides an ordinary left
+inverse D0 over K. Every entry of C0 lies in J, and thus every entry of D0C0 lies in J.
+A product of νsuch matrices has entries that are sums of products of νelements of
+J, so (D0C0)ν= 0 by Lemma 13.1. Because D0M= I+D0C0, the finite geometric sum
+in (36) is a left inverse. The argument does not require matrix commutation.
+13.2 Oblique cuts: a small radial matrix
+Suppose a≠0. Define γj= β+ a⋅wjand J(H) = {j∶γj≠0}, and choose j∗∈J(H).
+Choose u0, e∈Qdsuch that a⋅u0 = τand a⋅e= 1. Every live parity coordinate has a
+unique expression
+u= u0 + z−se,
+z∈ker a,
+s= τ−a⋅u∈Q×.
+After identifying ker awith Qd−1, the relative map associated with ray jis
+(z, s) ⟼(z+ svj, λjs),
+λj=
+γj∗
+γj
+,
+vj=
+wj−wj∗
+γj
++ (λj−1)e∈ker a.
+(37)
+To verify this formula, the source reached from uthrough ray jhas last coordinate
+s/γj. Its reference projection is u′ = u+ s(wj−wj∗)/γj. Consequently τ−a⋅u′ = λjs,
+and substitution gives the tangent coordinate in (37). In particular, the reference
+map is the identity.
+Stack the q−1 radial packets at each zinto one vector. Set
+ρ= q−1,
+n= qd−1,
+h= nρ.
+5 November 2026
+22
+
+
+--- Page 24 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+The recovery operator is a ρL-by-ρlmatrix over K[N], where N= (Qd−1, +).
+For
+s, t∈Q×, its packet block and its augmentation are
+Ms,t=
+∑
+j∈J(H)
+t=λjs
+Aj[svj],
+(B0)s,t=
+∑
+j∈J(H)
+t=λjs
+Aj.
+(38)
+Thus B0 has only ρLrows and ρlcolumns, whereas the full physical recovery matrix
+has Lhrows and lhcolumns.
+For completeness, the relation to the rank certificate is explicit. Over the compositum Ω = KQ, radial functions s↦sk, 0 ≤k≤q−2, form a basis. On the subspace skv,
+the matrix B0 acts by
+skv⟼sk⎛
+⎜
+⎝
+∑
+j∈J(H)
+λk
+jAj⎞
+⎟
+⎠
+v.
+Therefore B0 has full column rank exactly when these q−1 character matrices do.
+Rank does not change under field extension, so the required left inverse of B0 can
+be computed directly over K.
+Theorem 13.3 (Exact oblique packet iteration). Suppose the oblique recovery matrix satisfies the rank certificate. Choose any ordinary left inverse D0 of the matrix
+B0 in (38), and apply it separately at each tangent coordinate z.
+Starting from
+x(0) = 0, iterate
+x(t+1) = x(t) + D0(r−Mx(t)).
+(39)
+The missing source packets are recovered exactly after at most
+νobl = 1 + r(d−1)(p−1)
+iterations. The conclusion holds for every certified rectangular packet map, including noncommuting square maps.
+Proof. The additive group Nhas Fp-dimension r(d−1).
+The hypotheses and
+Lemma 13.2 therefore apply. If xis the true source and e(t) = x(t) −x, then
+e(t+1) = (I−D0M)e(t) = −D0(M−B0)e(t).
+The error operator has νoblth power zero, proving exact termination. The displayed
+recurrence is equivalent to x(t+1) = D0(r−(M−B0)x(t)), because D0B0 = I. Thus it
+need not form the difference operator explicitly.
+If the vectors vjspan a space of dimension ρ0 < d−1 over Q, the same proof uses
+that translation subgroup and improves the bound to 1 + rρ0(p−1). The full bound
+is a uniform guarantee; it need not be attained for every erasure orientation.
+13.3 Horizontal cuts
+For a source slab c= c0 ≠0, align columns using one reference ray wj∗. The relative
+translations are c0(wj−wj∗), and the augmentation is simply
+B0 =
+d
+∑
+j=0
+Aj
+with dimensions Lby l.
+5 November 2026
+23
+
+
+--- Page 25 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+The dnonzero relative directions of an affine basis are linearly independent over Q
+and hence over Fp. They generate an elementary abelian subgroup of rank d. The
+translation action decomposes into its cosets in Qd.
+Corollary 13.4 (Exact slab packet iteration). Suppose ∑jAjhas full column rank.
+Choose an ordinary left inverse D0 over K. The iteration (39), with D0 applied at
+each horizontal position, recovers the erased slab after at most
+νslab = 1 + d(p−1)
+sweeps.
+Proof. Apply Lemma 13.2 on each coset of the rank-dtranslation subgroup. The
+same left inverse and the same bound apply on every coset.
+For a larger collection of rays, replace din this slab bound by the Fp-dimension of
+the span of all relative translations. That dimension can be as large as rd. No such
+change is needed for the affine-basis construction.
+13.4 A complete implementation procedure and its cost
+The following procedure uses only finite-field arithmetic and permutations of
+known addresses.
+1. Identify a containing affine hyperplane and separate its missing source sites
+from its live parity sites. If only a subset of the hyperplane was erased, treat
+the additional source sites on it as virtual unknowns.
+2. Subtract the contributions of the known source packets. Then choose an active reference ray and form all relative maps.
+3. Form the small matrix B0. Select a full-rank square submatrix of rows, invert
+it, and insert zero columns in the complementary positions to obtain a left
+inverse D0. A failed rank check reports an uncertified cut.
+4. Set the aligned source array to zero and perform the prescribed number of
+updates x←x+ D0(r−Mx). The operator Muses the active sparse ray maps.
+5. Undo the reference column relabeling. Recompute the surviving equations
+and compare any virtually erased packets with their already known values.
+A received array can contain errors outside the promised erasure model. The final
+equation check detects inconsistency with the computed source; the theorem itself
+assumes that surviving packets are intact.
+Here are direct dense arithmetic bounds, so that the cost of the small left inverse
+is not hidden. Write kH= |J(H)|. For an oblique cut, eliminating a ρL-by-ρlfullcolumn-rank matrix costs
+O(ρ3Ll2)
+operations in K. One application of Mcosts O(kHhLl) with dense packet matrices.
+Applying D0 at the ntangent positions costs O(nρ2Ll) = O(hρLl). Consequently the
+solve, after preparation, uses
+O([1 + r(d−1)(p−1)] hLl(kH+ q−1))
+(40)
+5 November 2026
+24
+
+
+--- Page 26 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+field operations. The slab preparation costs O(Ll2) and its solve costs O([1 + d(p−
+1)]qdLl(d+ 2)). Sparse packet matrices or structured left inverses can reduce these
+arithmetic bounds.
+Besides the packet matrices and optional address tables, the oblique solver stores
+O(h(L+ l) + (q−1)2Ll) field elements. The preparation is reusable whenever the
+ray matrices and the hyperplane orientation are unchanged. These counts exclude
+forming the residual from surviving data, storage transfers, and address discovery.
+They are operation bounds, not throughput measurements. Although the number
+of sweeps is independent of packet length, a sweep is an operation on whole packets.
+13.5 Polynomial coefficients with a singular leading matrix
+A polynomial ray weight aj(T) = ∑
+L−1
+t=0 aj,tTtdefines the constant rectangular matrix
+(Aj)u,v= {aj,u−v,
+u≥v,
+0,
+u< v,
+0 ≤u< L,
+0 ≤v< l.
+Multiplication modulo TLon source polynomials of degree less than lis exactly
+this matrix map. Every certified polynomial encoder therefore falls within Theorem 13.3 and Corollary 13.4; no invertible leading coefficient is required.
+For example, take binary geometry with d= 1, a0(T) = 1, a1(T) = 1 + T, and L=
+l+ 1. The three nonzero binary combinations of the ray weights are 1, 1 + T, and T.
+Their convolution maps all have column rank l. On the source slab, the constant
+coefficient of the spatial recovery operator is singular, but the small augmentation
+matrix is convolution by Tfrom lsource coefficients to l+ 1 parity coefficients. A
+left inverse extracts output coefficients 1, ... , l. The packet iteration consequently
+recovers the slab in at most two sweeps, for every l. This example illustrates why
+injectivity on the permitted source space is the relevant requirement.
+13.6 When a Frobenius shortcut is valid
+Scalar convolution kernels over a commutative ring in characteristic p, on translations of exponent p, satisfy
+(∑
+j
+ajτj)
+p
+= (∑
+j
+aj)
+p
+I.
+If ∑jajis a unit, this identity supplies a short inverse. The same identity extends
+to square packet weights only when the summands commute. It is not an identity
+for arbitrary noncommuting matrix weights, and powers are not even defined for
+a rectangular map.
+For instance, over F2, take
+U= (0
+1
+0
+0) ,
+V= (0
+0
+1
+0) ,
+and let τbe a nonidentity translation of order two. Then (UI+ Vτ)2 = Iτ, whereas
+(U+ V)2I= I. The augmentation decoder above remains valid whenever its rank
+5 November 2026
+25
+
+
+--- Page 27 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+certificate holds, because its proof uses ideal nilpotence rather than a commutative
+power expansion.
+14 Commuting maps and a noncommutative separation
+This section fixes the standard d+1-ray incidence w0 = 0, wj= ej. The source packet
+at (v, c), c≠0, contributes Bjx(v,c) to parity at v−cwj. Thus a parity packet is
+yu= ∑
+c∈Q∗
+d
+∑
+j=0
+Bjx(u+cwj,c),
+Bj∈KL×l.
+(41)
+Here Q= Fpris the geometry field, K= Fpmis the coefficient field, and Ω = Fplcm(m,r)
+contains both. The matrix-pencil criterion for this incidence is
+rankΩ (
+d
+∑
+j=0
+λjBj) = l
+for every λ∈Qd+1 ∖{0}.
+(42)
+It is equivalent to recovery from every affine-hyperplane erasure. We determine
+exactly when square packet maps satisfying this criterion can commute, and then
+exhibit an optimal packet code beyond that class.
+14.1 Normalization and finite-field blocks
+Suppose L= l. Criterion (42) makes every Bjinvertible. Multiplying every parity
+packet by B−1
+0
+gives the equivalent normalized tuple
+C0 = Il,
+Cj= B−1
+0 Bj
+(1 ≤j≤d).
+We call the tuple normalized commuting when the Cjcommute pairwise. This prop
+erty is independent of the choices of source and parity bases: replacing Bjby UBjV
+replaces every Cjby V−1CjV.
+Put
+g= gcd(m, r),
+h= m/g,
+R= r/g,
+D= d+ 1.
+(43)
+For a positive integer n, define its field-block capacity by
+c(n) =
+mn
+gcd(mn, r) =
+hn
+gcd(n, R).
+(44)
+The second identity uses gcd(h, R) = 1.
+Lemma 14.1 (Regular field blocks). Let F= Fpmn, regarded as an n-dimensional
+vector space over K, and let ρ(α) be the matrix of multiplication by α∈F. Set
+En= F∩Q= Fpgcd(mn,r).
+For α0, ... , αD−1 ∈F, every nonzero Q-linear combination of their multiplication matrices is invertible over Ω if and only if the αjare linearly independent over En.
+Such a tuple exists exactly when D≤c(n), and it can be chosen with α0 = 1.
+5 November 2026
+26
+
+
+--- Page 28 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. Let U= FQbe the finite-field compositum. Finite fields are separable, so
+after extension from Kto U, the regular multiplication representation is simultaneously diagonalizable. Its diagonal entries are the conjugate embeddings σ∶F↪U
+fixing K. Consequently,
+det (∑
+j
+λjρ(αj)) =
+∏
+σ∶F↪U
+σ|K=1
+(∑
+j
+λjσ(αj))
+(λj∈Q).
+(45)
+If the αjare dependent over En, take a nonzero relation with coefficients in En⊆Q.
+The identity-embedding factor in (45) vanishes.
+Conversely, Fand Qare linearly disjoint over their intersection En. Independence
+over Entherefore implies independence over Qin U. Every conjugate tuple σ(αj) is
+also independent over En: the automorphism σpreserves the subfield En, although
+it need not fix that subfield pointwise. All factors in (45) are thus nonzero for every
+nonzero λ. Invertibility over Uis equivalent to invertibility over Ω, since the matrix
+has entries in Ω.
+Finally, [F∶En] = c(n). Independent tuples of the required size exist exactly when
+D≤c(n), and a basis of Fover Encan always be chosen to contain 1.
+14.2 The exact commuting existence law
+Theorem 14.2 (Additive-semigroup criterion for commuting packets). Define
+SD= {n≥1 ∶
+hn
+gcd(n, R) ≥D} .
+(46)
+A normalized commuting tuple of square l× lpacket maps satisfying (42) exists if
+and only if
+l= n1 + ⋯+ nt
+for some t≥1 and ni∈SD.
+(47)
+For any fixed commuting tuple, the exact recovery criterion is that its scalar images
+on every simple composition factor are independent over the intersection of that
+factor’s residue field with Q.
+Proof. Let V= Kl, and let Abe the unital commutative subalgebra of EndK(V) generated by the normalized maps C0, ... , CD−1.
+Choose a composition series of the
+A-module V:
+0 = V0 ⊂V1 ⊂⋯⊂Vt= V.
+Each simple quotient Vi/Vi−1 is one-dimensional over a residue field Fi= A/mi.
+Since Ais a finite K-algebra, this residue field is Fi≅Fpmnifor a positive integer ni.
+The quotient has dimension niover K, so
+t
+∑
+i=1
+ni= l.
+(48)
+Repeated isomorphic factors are counted with their multiplicities.
+On this quotient, Cjacts by multiplication by some αj,i∈Fi. In a K-basis adapted to
+the composition series, all Cjare block upper triangular, with these regular field
+representations as their diagonal blocks. The same block structure remains valid
+5 November 2026
+27
+
+
+--- Page 29 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+over Ω. A combination ∑jλjCjis invertible exactly when every diagonal block is
+invertible. Lemma 14.1 consequently gives the stated criterion for a fixed tuple. In
+particular, if the tuple is universally recovering, then D≤c(ni) for every i. Together
+with (48), this proves necessity of (47).
+For sufficiency, suppose a partition in (47) is given. For every i, choose Delements
+1 = α0,i, α1,i, ... , αD−1,i∈Fpmni
+independent over Fpgcd(mni,r). Let Cjbe the block diagonal direct sum, over i, of the
+K-linear multiplication matrices for αj,i. Then C0 = Iland the Cjcommute. Each
+nonzero Q-linear combination is invertible on every block by Lemma 14.1, so it is
+invertible on the whole packet space. Criterion (42) finishes the construction.
+The theorem includes products of field blocks and nonsemisimple commutative
+algebras. Nilpotent upper blocks cannot overcome a singular diagonal composition
+factor. When Q⊆K, one has R= 1 and SD= {n∶hn≥D}. In that case the existence
+law reduces to l≥⌈D/h⌉. For incompatible fields, the additive condition retains
+arithmetic information that a single dimension bound does not capture.
+14.3 A four-bit code that requires noncommuting maps
+Take Q= F4, K= F2, and d= 2. Thus D= 3, h= 1, R= 2, and
+S3 = {3} ∪{n∶n≥5}.
+(49)
+In particular, 4 is not a sum of members of S3. No normalized commuting four-bit
+tuple can therefore recover every affine hyperplane.
+Define instead
+C0 = I4,
+A= C1 =
+⎛
+⎜
+⎜
+⎜
+⎜
+⎝
+0
+0
+0
+1
+1
+0
+0
+1
+0
+1
+0
+0
+0
+0
+1
+0
+⎞
+⎟
+⎟
+⎟
+⎟
+⎠
+,
+B= C2 =
+⎛
+⎜
+⎜
+⎜
+⎜
+⎝
+0
+1
+1
+1
+1
+1
+1
+0
+1
+1
+0
+0
+1
+0
+0
+0
+⎞
+⎟
+⎟
+⎟
+⎟
+⎠
+.
+(50)
+These binary matrices do not commute. For example, (AB)12 = 0 while (BA)12 = 1.
+Proposition 14.3 (An anisotropic determinant over F4). Every nonzero F4-linear
+combination of I4, A, Bin (50) is invertible. Consequently these maps give a universally recovering code with four-bit source packets, four-bit parity packets, and
+exactly three parity updates for each changed source packet.
+Proof. Expanding the determinant over F2 gives
+D(x, y, z) = det(xI4 + yA+ zB)
+= x4 + x3z+ x2yz+ xy3 + xy2z+ xyz2
++ y4 + y3z+ y2z2 + yz3 + z4.
+(51)
+Write F4 = {0, 1, ω, ω+ 1} with ω2 = ω+ 1. Homogeneity means it suffices to evaluate
+one representative of each of the 21 points of PG(2, 4). For the 16 representatives
+5 November 2026
+28
+
+
+--- Page 30 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+with first coordinate 1, the complete table is
+D(1, y, z)
+z= 0
+z= 1
+z= ω
+z= ω+ 1
+y= 0
+1
+1
+1
+1
+y= 1
+1
+1
+ω
+ω+ 1
+y= ω
+ω
+1
+ω+ 1
+ω
+y= ω+ 1
+ω+ 1
+1
+ω+ 1
+ω
+(52)
+The five remaining representatives give
+z
+0
+1
+ω
+ω+ 1
+D(0, 1, z)
+1
+1
+ω+ 1
+ω
+D(0, 0, 1) = 1.
+(53)
+All entries are nonzero. Thus Dhas no nonzero zero over F4, proving the matrixpencil condition. The three rays 0, e1, e2 have distinct parity endpoints for every c≠
+0, and all three coefficient matrices are invertible. Every nonzero source change
+therefore changes exactly three parity packets.
+For clarity, the encoder is the explicit binary-vector rule
+yu= ∑
+c∈F∗
+4
+(x(u,c) + Ax(u+ce1,c) + Bx(u+ce2,c)) ,
+x(v,c), yu∈F4
+2.
+(54)
+It stores 48 source packets and 16 parity packets. An oblique affine hyperplane
+erases 12 source packets and 4 parity packets; the remaining 12 parity packets
+determine all 48 missing source bits. A source slab erases 16 source packets and
+leaves all 16 parity packets. Erasing the parity layer removes no source data.
+There is also a direct impossibility proof for commuting four-bit maps. Suppose
+a normalized commuting triple I4, A′, B′ satisfied the matrix-pencil condition. The
+matrix A′ could have no eigenvalue in F4. A reducible degree-four polynomial over
+F2 has a factor of degree one or two, whose roots lie in F4; hence the characteristic
+polynomial of A′ would be irreducible. Its centralizer would then be F2[A′] ≅F16.
+Commutativity puts B′ in this field as well. But [F16 ∶F16 ∩F4] = 2, so three such
+scalar coefficients are dependent over F4. Lemma 14.1 gives a singular combination, a contradiction. Thus the separation concerns every normalized commuting
+architecture, including all scalar four-bit field representations.
+The determinant tables are a finite exact certificate. The companion audit additionally evaluates all 63 nonzero coefficient triples using a permutation expansion,
+then constructs all 84 physical binary recovery matrices directly from (54). Every
+matrix has full column rank. These checks validate the determinant expansion and
+spatial indexing; the displayed tables and the matrix criterion supply the proof.
+14.4 The complete packet-length law in this geometry
+Theorem 14.4 (Every source length over binary packets and F4 geometry). Fix
+Q= F4, d= 2, and binary packet maps on the three standard rays. For every source
+length l≥1, the exact minimum parity length among all constant rectangular binary matrix weights is
+Lmin(l) = max(l, 3).
+(55)
+Equal source and parity lengths are possible exactly when l≥3. Among those
+lengths, normalized commuting weights are possible exactly when l≠4.
+5 November 2026
+29
+
+
+--- Page 31 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Proof. The full-column-rank condition implies L≥l. Fix a nonzero input vector
+v∈Fl
+4. The map
+F3
+4 ⟶FL
+4 ,
+(λ0, λ1, λ2) ⟼(
+2
+∑
+j=0
+λjBj) v
+is injective by (42). Therefore L≥3.
+For 1 ≤l≤3, choose F8 = F2[θ] with θ3 + θ+ 1 = 0. The three multiplication matrices
+for 1, θ, θ2 are binary 3×3 matrices. They satisfy the pencil criterion because F8∩F4 =
+F2 and these three elements are independent over that intersection. Restrict each
+matrix to its first lcolumns. Every nonzero combination remains injective on this
+l-dimensional source subspace, giving L= 3.
+For l= 4, use (50). For every l≥5,
+l
+gcd(l, 2) ≥3.
+Choose three elements of F2lindependent over F2gcd(l,2), and use their binary multiplication matrices.
+Lemma 14.1 gives a code with L= l.
+Concretely, if θhas
+degree lover F2, then 1, θ, θ2 suffice: the degree of θover the intersection field is
+l/ gcd(l, 2) ≥3.
+These constructions attain the lower bound for every l.
+Finally, (49) and Theorem 14.2 show that the possible commuting equal packet lengths are exactly 3 and
+all integers at least 5. The noncommuting four-bit construction fills the sole gap
+among feasible equal packet lengths.
+14.5 Relation to nonsingular matrix spaces
+Full-rank matrix spaces and their relation to semifields are classical objects in rankmetric coding [8]. In particular, Gordon, Lunardon and Shaw classified maximal
+normalized nonsingular binary subspaces of M4(F2) [9]. The binary span of (50)
+belongs to their class M′
+3: an exhaustive finite check finds no four-dimensional
+nonsingular binary extension, and its seven nonzero elements generate all 20 160
+elements of GL4(F2). Their Theorem 5.1 and Table 3 identify that class from these
+invariants.
+A separate reproducible audit records both checks.
+The additional
+property used here is nonsingularity after allowing all F4 coefficient combinations.
+Binary nonsingularity checks seven combinations of a three-dimensional space; the
+scalar-extension certificate checks all 63.
+Through (42), that stronger property
+becomes the exact affine-hyperplane recovery guarantee. The commuting classification and the four-bit example identify precisely where scalar and commuting
+packet models cease to describe all feasible matrix encoders.
+15 Constructive failure certificates and executable
+recovery
+The reference package implements both principal architectures using exact finitefield arithmetic.
+It includes the encoder, recovery planner, decoder, certificate
+checks, and separate audit programs. The default runtime needs Python 3.10 or
+5 November 2026
+30
+
+
+--- Page 32 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Source and parity packet length, in bits
+Normalized commuting maps
+Arbitrary binary matrix maps
+NO
+NO
+YES
+NO
+YES
+YES
+YES
+YES
+YES
+YES
+NO
+NO
+YES
+YES
+YES
+YES
+YES
+YES
+YES
+YES
+GF(4) geometry, three standard rays, equal packet widths
+Figure 3: The exact equal-width packet classification in F3
+4 with three standard
+rays. General binary packet maps close the four-bit gap left by every normalized
+commuting architecture.
+later and the standard library.
+Plot regeneration additionally uses NumPy and
+Matplotlib. The manuscript source uses XeLaTeX; the text fonts and their license
+are included.
+15.1 Every rejected moment certificate has a concrete obstruction
+The moment criterion supplies a source collision as well as a yes-or-no answer. This
+makes the necessity direction operational. If σ= 0, set every source symbol to one
+and erase the entire data layer. Every surviving parity value is σ= 0, exactly as
+for the zero source. The two sources are different and their surviving observations
+agree.
+Suppose σ≠0 but Q(a) = 0 for a nonzero binary normal a. Put b= Ra. If a≠b, choose
+any offset pair, for example β= τ= 0, and form the two-by-two augmented recovery
+table from Section 3. Its determinant vanishes, so choose a nonzero vector in its
+kernel over K. Assign its two coordinates as constant source values on the two
+missing-source cosets of ker a∩ker b, and assign zero outside the erased data half.
+Convolution acts on these constant functions by augmentation, so every surviving
+parity difference is zero. The surviving systematic difference is also zero.
+If a= b, at least one of the two kernel half-sums is zero. Choose βso that this
+half-kernel is the recovery operator, and put one at every missing data site and
+zero elsewhere. This again gives a nonzero invisible source difference. The implementation returns the bad hyperplane and the entire difference vector through
+TwistedCodec.obstruction(). The witnesses use the original coding field. No passage
+to an extension or probabilistic choice is required.
+15.2 Interfaces and physical coordinates
+twisted_codec.py represents u∈Fd
+2 by its d-bit integer label. A physical address is
+the pair (u, c), with c= 1 for data and c= 0 for parity. A hyperplane is specified by
+the triple (a, β, τ), where the binary dot product is the parity of the set bits in a& u.
+The primary methods have the following roles:
+5 November 2026
+31
+
+
+--- Page 33 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+• TwistedCodec.optimal(d, field) constructs the explicit alphabet-optimal family.
+Its general update count is ⌈3d/2⌉; the method name does not assert minimum
+support.
+• minimum_support_example(d) supplies the exact finite examples for 2 ≤d≤6 that
+attain both bounds.
+• certificate() evaluates the moment criterion; obstruction() supplies a collision
+when it fails.
+• encode(source) produces all systematic and parity values.
+decode(observed,
+plane) applies the sparse inverse. Omitting the plane asks the implementation to infer one from the erased addresses.
+matrix_codec.py implements arbitrary constant rectangular ray maps. It uses the
+small ordinary quotient matrix and the finite iteration of Section 13. It also exposes a direct rectangular Gaussian solve as a reference check. The polynomial
+constructor expands each scalar weight into its rectangular convolution matrix, so
+the finite packet decoder also handles certified weights whose leading coefficient
+matrix is singular.
+Input validation checks addresses, field labels, packet lengths, and the declared
+containing hyperplane. After reconstruction, the default decoder re-encodes the
+source and compares every supplied observation. This check detects inconsistent
+observations when sufficient redundant information remains. It is not a general
+error-correction or authentication guarantee: at an information-tight cut, changed
+observations can represent a different valid source.
+15.3 A complete byte-field example
+Set d= 16 and use the field
+K= F2[X]/(X8 + X4 + X3 + X2 + 1).
+Its polynomial-basis labels are ordinary bytes. The even-dimensional construction
+uses eight independent weights summing to one; in this representation they are
+(255, 2, 4, 8, 16, 32, 64, 128).
+Each weight is placed at the three nonzero points of its coordinate pair. The normal
+relabeling has eight blocks R(xi, yi) = (yi, xi+yi), and T= R−T. The kernel has exactly
+24 nonzero coefficients and augmentation one.
+Quantity
+Exact value
+Physical sites
+131,072
+Data sites / bytes
+65,536
+Parity sites / bytes
+65,536
+Payload width at every site
+8 bits
+Parity updates per changed source byte
+24
+Sites in every affine hyperplane
+65,536
+Possible affine hyperplanes
+262,142
+Moment normals checked for this implementation
+65,535
+5 November 2026
+32
+
+
+--- Page 34 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+The deterministic test generates 65,021 bytes with seed 506112026, then adds
+515 zero bytes to fill the data layer. It stores 65,536 parity bytes. The complete
+encoded array therefore occupies 131,072 bytes, excluding addresses and code
+parameters. The source hash is
+6107664657227d3b46e9842bdb2a7c657092291a44bbb6a2ab8f490dda289a54
+Two independent erasures were applied to that same encoded array:
+Erasure
+Missing data
+Missing parity
+Inverse layers
+Entire data layer
+65,536
+0
+1
+Oblique cut (a, β, τ) = (47453, 1, 0)
+32,768
+32,768
+3
+Both recoveries reproduced all source bytes and the displayed SHA-256 exactly.
+The general theorem covers every hyperplane; this payload test executes the two
+stated cuts, while the moment test evaluates every normal for the large instance.
+No claim of exhaustive large-payload testing of all 262,142 cuts is made.
+For this instance, the algebraic inverse on an oblique cut has |W| = 16, 384. The direct bounds from Section 6 give at most 1,212,416 field multiplications after residual formation and at most 1,605,632 including residual formation, apart from scalar
+setup.
+These counts describe an implementation that accumulates the sparse
+products as specified.
+The reference program also performs validation and reencoding, and uses Python dictionaries. Its recorded wall times are diagnostics,
+not a throughput comparison.
+15.4 The structured-erasure boundary is explicit
+Although every 65,536-site hyperplane is correctable, some much smaller unstructured erasures are not. Change one source byte by a nonzero value. Only that
+source site and its 24 parity neighbors change. Erasing those 25 sites makes the
+changed source indistinguishable from the original. The package constructs this
+exact collision and verifies that its support is not contained in a hyperplane.
+This distinction is part of the mathematical result. The code targets a specified
+geometric family; it is not a maximum-distance-separable code for arbitrary halfarray losses. Addresses, the field representation, the kernel, and the relabeling
+must remain available to the decoder. Unknown errors, arbitrary permutations of
+addresses, several unrelated erasure regions, and loss of encoding metadata are
+separate failure models.
+16 Verification and reproducibility
+The independent moment audit has its own field multiplication, rank routine, and
+physical matrix construction. It imports neither the proposed codec nor its moment
+implementation. It checks the all-data slab and every oblique cut for each tested
+encoder. In dimension two it enumerates every kernel and every invertible binary
+relabeling over both F2 and F4; larger tests use fixed-seed arbitrary kernels and
+transforms.
+5 November 2026
+33
+
+
+--- Page 35 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+Check
+Exact count
+Independent arbitrary encoders
+2,304
+Independent oblique physical recovery matrices
+45,568
+Independent full-data slab matrices
+2,304
+Discrepancies with the moment criterion
+0
+Explicit-family decoder roundtrips, every cut for d= 1, ... , 8
+2,024
+Separate physical Gaussian solutions for small explicit cases
+486
+Decoder roundtrips for 92 sampled certified arbitrary-kernel
+trials
+2,440
+Roundtrips for the minimum-support examples, d= 2, ... , 6
+486
+Whole-hyperplane inference checks
+238
+Partial-erasure recovery checks with inferred hyperplanes
+55
+Additional larger-field construction roundtrips
+18
+Nonzero F4 combinations of the noncommuting triple
+63
+Physical hyperplane ranks for that binary four-bit code
+84
+Complete source-coordinate basis checks for the packet
+decoder
+2,665
+Packet decoder full-hyperplane roundtrips
+359
+Packet decoder direct Gaussian comparisons
+36
+Packet decoder partial-hyperplane roundtrips
+9
+The arbitrary-kernel decoder trials are deterministic sampling and may repeat a
+small encoder. The independent exhaustive moment audit is separately identified.
+Negative controls reject insufficient alphabet choices, affinely spanning erasure
+sets, and inconsistent redundant observations. Three explicit collision witnesses
+cover zero augmentation, coincident normals, and independent normals.
+Raw
+JSON records state each test’s scope, parameters, seeds, and outcomes.
+To reproduce the main checks from the package root, run
+python src/verify.py
+python src/audits/independent_twist_audit.py
+python src/audits/binary_escape_audit.py
+python src/verify_matrix.py
+The first program also performs the byte-field payload experiment. The audit programs write their own result records.
+The matrix audit checks the finite error
+operator on complete coordinate bases and compares packet recovery with direct
+physical linear systems; its detailed configuration counts are included in the result
+file. The separate arithmetic and direct-matrix routes help detect shared indexing
+or representation errors.
+For the document and figures, run
+python src/make_figures.py
+xelatex -interaction=nonstopmode Aethra_Veylith_Sharp_Recovery_Law.tex
+xelatex -interaction=nonstopmode Aethra_Veylith_Sharp_Recovery_Law.tex
+The release includes the complete sources, generated figures, result records, font
+license, and a SHA-256 manifest. The small examples are exact finite certificates;
+5 November 2026
+34
+
+
+--- Page 36 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+the all-dimensional conclusions remain consequences of the proofs, with the computational checks serving as implementation validation.
+17 Classical ingredients and the precise scope of the
+results
+The main theorem concerns a specified spatial recovery problem. Source and parity sites occupy the two layers of Fd
+2 × F2, and the erased sites form an arbitrary
+affine hyperplane.
+Within this geometry, the encoder ranges over every kernel
+f∶Fd
+2 →F2mand every invertible binary linear relabeling Tin
+y(v) = ∑
+u∈Fd
+2
+f(v+ Tu)x(u).
+Its exact alphabet threshold follows from a reduction to a quadratic certificate
+in the hyperplane normal. The proof combines established algebraic ingredients
+with the specific incidence of the surviving parity and erased source halves. The
+following distinctions identify what each ingredient supplies.
+Affine incidence has long been used to organize erasure codes; Müller and Jimbo
+give a direct finite-affine-space construction and analyze its erasure configurations [11]. The appearance of affine geometry in an encoder is therefore not, by
+itself, a novelty claim.
+17.1 Dyadic matrices and group-ring codes
+The matrix Cf(v, u) = f(v+ u) is a dyadic matrix, also called a Walsh–Toeplitz group
+matrix. It is the regular matrix representation of an element of the group algebra F2m[(F2)d]. Group-ring encodings, including sparse and self-dual constructions,
+have a substantial history. Hurley and Hurley give the group-ring/matrix correspondence explicitly and identify the elementary-abelian binary case with Walsh–
+Toeplitz matrices [1].
+Recent work by Gómez-Fonseca, Matthews, Morris and Pllaha studies dyadic and
+quasi-dyadic codes through short cycles, absorbing sets, and classical and quantum low-density parity-check constructions [12]. This is a closely related algebraic
+setting, with different recovery conditions and decoding objectives. Here a twist
+means precisely the linear index change u↦Tuin the displayed encoder.
+The characteristic-two identity used in the decoder is also known. Banegas, Barreto, Persichetti and Santini state the dyadic formulas
+C2
+f= (∑
+w
+f(w))
+2
+I,
+C−1
+f
+= (∑
+w
+f(w))
+−2
+Cf,
+(56)
+whenever the sum is nonzero, and develop efficient inversion procedures for quasidyadic block matrices [2]. These formulas are the matrix form of the exponent-two
+group-algebra calculation: cross terms cancel and every group element squares to
+the identity.
+5 November 2026
+35
+
+
+--- Page 37 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+The geometric step in the present theorem is the reduction of each affine cut to a
+one-by-one or two-by-two matrix over a smaller dyadic algebra. Two independent
+binary normals have a common kernel of codimension two; each relevant half-space
+is a union of two cosets of that kernel. Taking the augmentations of these four
+blocks produces a two-by-two table whose determinant depends only on the zeroth,
+first and second moments of f. This yields the exact condition
+σ≠0,
+aT(σM+ μμT)T−Ta≠0
+(0 ≠a∈Fd
+2).
+The three-layer inverse combines this geometric reduction with (56) and the ordinary two-by-two adjugate formula. Its bounded number of sparse convolution
+layers follows from the size of the quotient system.
+There is a useful connection with self-duality. Normalize fso that σ= 1, and write
+the complete parity matrix as H= CfPT, where PTis the permutation induced by
+T. Since Cfis symmetric,
+HHT = CfPTPT
+TCT
+f= C2
+f= I.
+Thus the associated systematic linear code is Euclidean self-dual. This calculation
+places the construction within a familiar broad class of group-ring codes. The additional guarantee is that its particular spatial placement makes every prescribed
+affine hyperplane recoverable. A coordinate permutation preserves ordinary code
+parameters, but a relabeling of the source layer alone changes the erasure submatrices selected by the fixed physical geometry.
+The smallest binary example also illustrates the distinction between an abstract
+code and its spatial placement. For d= 2, its parity matrix is J+ PT, where Jis
+the all-ones matrix. A source of even weight khas parity weight k, and a source
+of odd weight khas parity weight 4 −k. The resulting binary code therefore has
+parameters [8, 4, 4] and weight enumerator 1 + 14z4 + z8.
+The spatial hyperplane
+guarantee is an additional statement about the placement of these coordinates.
+17.2 The polynomial obstruction and sharp attainment
+The alphabet converse is an application of the Chevalley–Warning principle [3, 4].
+Expand the field-valued quadratic certificate in a binary basis of F2m. Its vanishing
+becomes a system of mpolynomials of degree at most two in dbinary variables. If
+d> 2m, the number of common zeros is even. Since the origin is a zero, it cannot
+be the unique zero. Consequently m≥⌈d/2⌉.
+The elementary indicator-polynomial proof given here is the standard paritycounting mechanism behind that classical theorem. Its role is to turn the moment
+reduction into a converse valid for every kernel and every admissible linear twist,
+including dense kernels.
+The sparse constructions then realize an origin-only
+quadratic zero set through the required moment identities. Both parts are needed:
+an abstract anisotropic quadratic map alone does not specify an encoder with the
+stated support and physical incidence.
+The resulting optimum concerns the field degree.
+The constructions use ⌈3d/2⌉
+parity updates per source change for d≥2. This is a proved support size, rather
+than a claim that no other encoder in the class can use fewer updates. Encoding
+and recovery take O(d2d) field operations with O(2d) working field elements. The
+5 November 2026
+36
+
+
+--- Page 38 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+constant number of convolution layers does not mean constant total work; each
+layer acts on a spatial array.
+17.3 Prescribed submatrices and all-or-nothing transforms
+Linear all-or-nothing transforms provide a related language of invertible submatrices. D’Arco, Nasr Esfahani and Stinson give an explicit equivalence between their
+linear transform condition and the invertibility of selected input/output submatrices [5]. A standard t-all-or-nothing condition quantifies over arbitrary input and
+output index sets of the specified sizes.
+Here the missing source indices and surviving parity indices are coupled by a common affine hyperplane and the fixed twist T. Their relationship enables the small
+group-algebra quotient and the quadratic moment formula. The theorem therefore
+solves a structured submatrix problem. It neither replaces the arbitrary-subset
+condition for an MDS code nor supplies an unqualified all-or-nothing security guarantee. These distinctions explain why a small alphabet can protect the required
+spatial erasures even though many other erasure patterns of the same cardinality
+can be uncorrectable.
+17.4 The companion packet results
+The rectangular packet theorem fixes a different incidence: the standard d+ 1
+rays. Its matrix-pencil equivalence transfers that spatial problem to full-rank matrix spaces. The corresponding rank-metric dimension bound and extension-field
+multiplication construction are classical [6, 7]. The normal-p-subgroup reduction
+used in the companion decoder also belongs to the classical modular group-matrix
+framework [10]. The commuting composition-factor criterion records exactly how
+field intersections constrain every commutative block, while the four-bit example
+demonstrates a strict noncommutative separation at fixed packet size.
+Nonsingular binary spaces in M4(F2) already occur in the classification of Gordon,
+Lunardon and Shaw [9]. The explicit certificate used here establishes the
+stronger F4-coefficient condition and converts it into a physical
+hyperplane-recovery statement. The results are presented as exact theorems for
+their stated architectures. The literature comparisons identify the established
+tools and nearby constructions; they do not assert exhaustive priority for every
+formulation of the spatial problem.
+References
+[1] P. Hurley and T. Hurley, Codes from zero-divisors and units in group rings,
+International Journal of Information and Coding Theory 1(1) (2009), 57–87.
+doi:10.1504/IJICOT.2009.024047. Author preprint: https://arxiv.org/abs/0710.5893.
+[2] G. Banegas, P. S. L. M. Barreto, E. Persichetti and P. Santini, Designing Efficient
+Dyadic Operations for Cryptographic Applications, Journal of Mathematical
+Cryptology 14(1) (2020), 95–109. doi:10.1515/jmc-2015-0054. Author preprint:
+https://eprint.iacr.org/2018/650.
+5 November 2026
+37
+
+
+--- Page 39 ---
+
+ÆTHRA / VEYLITH
+SPARSE HYPERPLANE RECOVERY
+[3] C. Chevalley, Démonstration d’une hypothèse de M. Artin, Abhandlungen aus dem
+Mathematischen Seminar der Universität Hamburg 11 (1935), 73–75.
+doi:10.1007/BF02940714.
+[4] E. Warning, Bemerkung zur vorstehenden Arbeit von Herrn Chevalley,
+Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 11
+(1935), 76–83. doi:10.1007/BF02940715.
+[5] P. D’Arco, N. Nasr Esfahani and D. R. Stinson, All or nothing at all, Electronic
+Journal of Combinatorics 23(4) (2016), Paper 4.10. doi:10.37236/6370.
+[6] P. Delsarte, Bilinear forms over a finite field, with applications to coding theory,
+Journal of Combinatorial Theory, Series A 25(3) (1978), 226–241.
+doi:10.1016/0097-3165(78)90015-8.
+[7] E. M. Gabidulin, Theory of Codes with Maximum Rank Distance, Problems of
+Information Transmission 21(1) (1985), 1–12. Russian original: Problemy Peredachi
+Informatsii 21(1), 3–16. https://www.mathnet.ru/eng/ppi967.
+[8] J. de la Cruz, M. Kiermaier, A. Wassermann and W. Willems, Algebraic structures of
+MRD codes, Advances in Mathematics of Communications 10(3) (2016), 499–510.
+doi:10.3934/amc.2016021. https://arxiv.org/abs/1502.02711.
+[9] N. A. Gordon, G. Lunardon and R. Shaw, Linear sections of GL(4,2), Bulletin of the
+Belgian Mathematical Society–Simon Stevin 5(2–3) (1998), 287–311.
+doi:10.36045/bbms/1103409012.
+[10] L. E. Dickson, Modular Theory of Group-Matrices, Transactions of the American
+Mathematical Society 8(3) (1907), 389–398.
+doi:10.1090/S0002-9947-1907-1500793-3.
+[11] M. Müller and M. Jimbo, Erasure-resilient codes from affine spaces, Discrete
+Applied Mathematics 143(1–3) (2004), 292–297. doi:10.1016/j.dam.2004.02.005.
+[12] A. Gómez-Fonseca, G. L. Matthews, K. D. Morris and T. Pllaha, Combinatorial
+Analysis of Dyadic and Quasi-Dyadic Codes, arXiv:2605.01942v1, 3 May 2026.
+https://arxiv.org/abs/2605.01942.
+5 November 2026
+38

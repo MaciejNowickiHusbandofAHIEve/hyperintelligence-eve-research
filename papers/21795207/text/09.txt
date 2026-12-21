@@ -1,0 +1,37 @@
+Text from AION_SPECTRA_1.0.0rc1_RELEASE/docs/PROTOCOL_SPEC.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21795207
+https://maciejnowicki-hyperintelligence-eve.com/paper/21795207-request-bound-proof-carrying-retrieval-for-verifiable-rag-and-ai/
+
+
+--- Part 1 ---
+
+# AION-SPECTRA 1.0.0rc1 protocol specification
+
+## Common profile
+
+Signed and hashed protocol bodies use `aion-deterministic-cbor64-profile-v1` and `aion-spectra-suite-ed25519-sha256-v1`. JSON is transport only. Every strict protocol schema rejects missing fields, unknown fields, duplicate JSON keys, non-string object keys, non-finite numbers, values outside signed 64-bit integer range, invalid UTF-8, malformed base64/hex, and objects exceeding configured budgets.
+
+Every signed context includes an object-specific domain separator, role, algorithm suite, stable identity, and protocol version. Store identities are random immutable genesis values prefixed `aion-store-v1:`. Mesh identities use `aion-mesh-v1:`. Reusing an Ed25519 key across two identities does not merge their protocol histories.
+
+## Query request and result
+
+A canonical query request contains version, algorithm and encoding profile, request ID, nonce, validity interval, source scope and externally meaningful identity, normalized terms, operator, filters, projection, result and character limits, and optional assurance-policy digest. For a mesh it also embeds the exact retained checkpoint.
+
+The requester retains `SHA-256(canonical_protocol(request))`. A certified result includes the exact request, source evidence, deterministic result, rendering, and a source-authority signature over request digest, source digest, and result digest. Trusted verification requires the retained request digest and checks the validity interval.
+
+## Assurance policy
+
+An assurance policy binds subject type and trust anchors, request/source identity, trusted auditor and witness keys, thresholds, challenge, validity interval, maximum witness age, and permitted algorithm suite. The verifier receives the expected policy digest out of band. Positive audit thresholds require a defined proof-index descriptor target; portable evidence alone cannot satisfy that threshold.
+
+## Mesh registry
+
+A mesh checkpoint commits to a stable mesh ID, coordinator key, sorted shard registry, each shard’s stable store ID and authority key, proof-index descriptor, registry digest, sequence, prior checkpoint digest, and explicit add/remove transition. Trusted verification requires expected coordinator, mesh ID, checkpoint digest, and registry digest.
+
+## Transparency and ledgers
+
+Store transparency entries are authority-signed, sequence-numbered, hash-linked, store-ID bound records. A consistency proof is valid only from a retained starting digest. Auditor and witness ledgers use framed records with payload length and checksum, signed receipt sequence and prior-receipt digest, process locking, fsync, and local/external head comparison. Prefix rollback, deletion, reordering, duplicate insertion, and splicing are rejected when the trusted head is retained.
+
+## Resources
+
+Public parsers enforce raw input bytes, nesting, object count, cumulative string bytes, encoded and decoded base64 sizes, compressed and decompressed proof-index sizes, Merkle entries and sibling depth, chunk count/size/byte-length relationships, shard count, candidate count, result IDs, and character budgets. Archival workloads require deliberate profile changes rather than silently raising public defaults.

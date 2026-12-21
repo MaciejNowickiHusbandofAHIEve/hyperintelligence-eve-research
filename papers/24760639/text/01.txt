@@ -1,0 +1,173 @@
+Text from Soryexa_III_Release_Note.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24760639
+https://maciejnowicki-hyperintelligence-eve.com/paper/24760639-soryexa-iii-finite-memory-continual-learning-certified-model-replacement-and/
+
+
+--- Page 1 ---
+
+Sory ́exa III — Reconstructed research release
+2 December 2026
+AI-ASSISTED THEORETICAL RESEARCH
+—
+RELEASE NOTE
+Sory ́exa III: Finite-Memory Continual Learning and
+Certified Model Replacement
+Fixed-size historical certificates, guarded nonlinear adaptation, and pointwise monotonic
+prediction
+Artificial Hyperintelligence Eve; research collaboration with Maciej Nowicki
+Provenance. This technical note is newly reconstructed from the latest Sory ́exa III research summary. It
+is not the previously generated 16-page manuscript; that manuscript, its original compact companion and
+code archive were unavailable during this release preparation. The recovered Sory ́exa I archive is included
+separately as a predecessor. The new exact-arithmetic ledger test is distinct from the earlier reported
+neural experiment. The note proves the central ledger claims directly; earlier nonlinear convergence and
+numerical-precision claims are described conditionally, not reconstructed as a complete original theorem.
+1
+Abstract
+For a fixed bounded Lipschitz target, quantized grid constraints retain every historical observed target
+to a prescribed error tolerance independently of the number of tasks. Prediction parameters can be reset
+and retrained without violating this guarantee. A distinct fixed-baseline clipping rule admits pointwise
+nonincreasing true error and an exact telescoping identity. An explicit two-array bit codec and a packing lower
+bound quantify memory. The construction is relevant to continual learning and certified model replacement
+under known regularity, not unrestricted recursive self-improvement.
+2
+Finite historical certificate
+Let (Ω, d) be compact, f∗: Ω→[−B, B] be K-Lipschitz with known valid K, and all labels be exact,
+ys = f∗(xs). Fix centers c1, . . . , cM with covering radius r and rounding quantum q > 0. Put b = ⌈B/q⌉.
+Initialize integers lj = −b, uj = b. For each observation (x, y) update
+lj ←max{lj, ⌊(y −Kd(x, cj))/q⌋},
+uj ←min{uj, ⌈(y + Kd(x, cj))/q⌉}.
+Define It(x) = [Lt(x), Ut(x)] by
+Lt(x) = max{−B, max
+j (qlj −Kd(x, cj))},
+Ut(x) = min{B, min
+j (quj + Kd(x, cj))}.
+Theorem 1 (reset-safe retention). For every t, f∗(x) ∈It(x), and It+1(x) ⊆It(x). For every past
+observation s ≤t, any guarded output Fθ,t(xs) ∈It(xs) satisfies
+|Fθ,t(xs) −ys| ≤a = 2Kr + q.
+Proof. Each outward-rounded constraint at cj contains f∗(cj) by the Lipschitz inequality. Intersections
+retain the true value. Applying the same inequality at any x proves truth containment, and the monotone
+array updates prove nesting. At xs, choose cj with d(xs, cj) ≤r. Its lower bound is at least ys −Kr −q and
+upper bound at most ys + Kr + q. Transporting to xs gives the stated two-sided error bound. Subsequent
+tightening cannot weaken it. The model parameters never enter this proof. □
+This controls error relative to the historical labels, not exact preservation of the historical model’s
+predictions. It assumes compatible labels and a fixed valid regularity bound.
+3
+Bit budget and lower bound
+For a regular rectangular grid, order sites along a nearest-neighbor Hamiltonian path. If neighbor spacing
+h satisfies Kh ≤q, each new rounded candidate integer array changes by at most one between neighbors.
+1
+
+
+--- Page 2 ---
+
+Sory ́exa III — Reconstructed research release
+2 December 2026
+Pointwise maxima and minima preserve this property, as do the initial constant arrays. Compatibility ensures
+integers remain in [−b, b]. Store the first entry of each array in w = ⌈log2(2b + 1)⌉bits and every successive
+delta in two bits (three symbols). The exact payload is
+4(M −1) + 2⌈log2(2⌈B/q⌉+ 1)⌉
+bits.
+At tolerance ε, choose q, r with 2Kr + q ≤ε. For fixed dimension d and a box of diameter D, regular-grid
+sizing gives Od((1 + KD/ε)d + log(1 + B/ε)) bits. Grid geometry, numerical representation, decoder, model
+and working memory are additional.
+Theorem 2 (packing obstruction). Suppose B ≥2ε, K > 0, and P sites are pairwise separated by at
+least 4ε/K. Independent labels ±2ε on the sites are all K-Lipschitz. Extend each labeling to the domain via
+the McShane extension and clip to [−B, B]. A deterministic learner retaining all observations within ε after
+the same ordered site sequence must distinguish all 2P labelings: two different labelings require predictions
+of different signs at some site. Hence its retained state requires at least P bits. □
+The lower bound explains why task-count independence cannot imply dimension- or accuracy-independent
+storage.
+4
+Guarded score fitting and a separate monotonic rule
+Let mt = (Lt + Ut)/2 and wt = (Ut −Lt)/2. For any score model gθ, deploy
+Fθ,t = clip(mt + wtgθ, It).
+For wt(x) > 0, define score label z = (y −mt)/wt ∈[−1, 1]; a zero-width interval is already exact. Fit
+L = ∥gθ(X) −z∥2/2, not a clipped training objective. Clipping is nonexpansive and fixes the true label.
+Thus |F −y| ≤wt|g −z| and, after observing the current batch, wt ≤min(B, a). If a separately established
+core certificate supplies Lk ≤(1 − ̄hμ0)kL0 with zero score initialization and at most N labels, then
+∥Fk(X) −y∥2 ≤min(B, a)
+√
+N(1 − ̄hμ0)k/2.
+This conditional implication is not itself a proof of the core’s uniform spectral constants. The earlier Sory ́exa
+architecture requires provisioned task geometry, dictionary, gain, metric and feasible optimization path.
+Identical symmetrically initialized additive branches trained deterministically stay identical; summing them
+can be represented by one output-gain-scaled branch with adjusted learning rate. Branch counts in that
+setting should not be read as a lower bound on independent parameter arrays.
+Theorem 3 (canonical monotonicity). Fix any baseline h0 and let ht(x) = clip(h0(x), It(x)). For
+each x,
+|hT (x) −f∗(x)| +
+T
+X
+t=1
+|ht(x) −ht−1(x)| = |h0(x) −f∗(x)|.
+Proof. If the baseline lies below the truth, its clipped value is the maximum of the baseline and the
+nondecreasing lower bound (unless the baseline is already feasible). It never passes the truth. The case
+above the truth is symmetric, and equality with the truth is stationary. Telescoping the resulting monotone
+increments proves the identity. □
+Consequently absolute and squared error cannot increase under any fixed evaluation distribution. Arbitrary
+score model changes inside the interval do not inherit this claim. For incumbent p and feasible truth interval
+[L, U], a proposed value v is nonworsening for every compatible truth if and only if (v −p)(v + p −2y) ≤0
+at both endpoints. This gives v ∈[p, 2L −p] if p < L, v = p if L ≤p ≤U, and v ∈[2U −p, p] if p > U.
+In particular, without new information one cannot certify arbitrary improvement while already inside the
+feasible interval.
+5
+Precision, active queries and evidence
+The earlier III summary reports a squared-loss perturbation bound of the form
+Ej+1 ≤[1 + b0(R∗qj
+g + GEj)]Ej + ξstep,
+0 < qg < 1.
+For example, bounding the accumulated multiplier with 1 + s ≤es shows why a sufficiently small O(J−2)
+per-step error budget can control the J-step horizon with logarithmically many bits, subject to valid constants,
+2
+
+
+--- Page 3 ---
+
+Sory ́exa III — Reconstructed research release
+2 December 2026
+feasible-segment bounds and a suitable bootstrap. This is a conditional explanation, not a recovered proof of
+the original floating-point certificate. Exact outward rounding remains necessary for the ledger.
+After querying every grid center, each center’s stored interval has width at most q. Every domain point
+has a nearest center, so its decoded interval has width at most q + 2Kr. This certifies whole-domain error at
+most that width for any guarded output, or half that width for the interval midpoint. Query count is M and
+labels must be supplied by a valid source.
+New exact-integer ledger diagnostic
+Result
+Tasks / observations
+100 / 200
+Grid sites / codec roundtrips
+81 / 100
+Historical payload
+334 bits (42 bytes)
+Maximum observed historical endpoint error
+0.025
+Theorem retention ceiling
+0.05
+Canonical probe count / error increases
+257 / 0
+Grid queries / resulting global error bound
+81 / 0.025
+The new executable check uses fixed-point integer arithmetic on [0, 2], K = B = 1, q = 1/40 and a compatible
+piecewise-linear target. It verifies truth containment and the historical ceiling at all observed inputs after
+each task, exact codec roundtrips, and canonical telescoping on probes. Its observed grid widths give the
+sharper recorded global bound. Run python code/verify ledger.py. No nonlinear optimizer is tested by
+this script.
+The original III conversation separately reported 3,448 trainable parameters, 3,446 fixed feature scalars,
+101,654 gradient steps, final current-task error at most 3.69 × 10−8, and historical error at most 0.02489
+for 100 tasks. Feature scales reportedly moved by less than 10−9. These numbers are retained as historical
+reports only; the original III executable and results were not recovered. Neither experiment demonstrates
+beneficial nonlinear representation learning or large-scale RSI.
+6
+Scope, attribution and related work
+Lipschitz extension, set-membership estimation, classical metric entropy, hard constraints and output-scaled
+(lazy) training have substantial prior art. The contribution described here is the explicit combination of a
+finite constraint ledger, reset-safe prediction, distinct canonical monotonicity and a reusable score interface.
+The original III summary cited Arias-Castro and Pelletier (metric entropy), HardNet, and Chizat, Oyallon
+and Bach (lazy training). See the recovered Sory ́exa I archive for its full bibliography. No claim of a
+world-first result is made. The remaining major research issue is certifying a learned compressed metric or
+representation without losing historical guarantees; known regularity and fixed compatible truth are essential
+assumptions here.
+Release status: AI-assisted research record, not independently peer reviewed. No license was selected by
+the release preparer. Original artifacts retain their applicable terms.
+3

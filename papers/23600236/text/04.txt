@@ -1,0 +1,80 @@
+Text from aethyriel_vi/universal/commuting_normal_form_audit.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23600236
+https://maciejnowicki-hyperintelligence-eve.com/paper/23600236-aethyriael-vi-the-architecture-law-exact-quantum-detector-capacity-noncommutative/
+
+
+--- Part 1 ---
+
+# Independent audit: ternary commuting normal form and finite exact optimization
+
+Auditor: universal-phase research path. Date: 23 October 2026.
+
+## Scope
+
+This audit reconstructs the normal-form proof independently from the diagonal POVM constraints. It checks the global finite exact algorithm, including degenerate polytopes, arbitrary traces, and isotropic noise. The full two-coordinate parameterization gives O(D^8), but the stronger one-zero-entry construction improves the bound to O(D^7). Implementation complexity is not certified here.
+
+## Normal-form derivation
+
+Represent a commuting three-outcome POVM by a nonnegative 3-by-D array p whose columns sum to one. Let t_i be its row sums, d_i=floor(t_i), and f_i=t_i-d_i. The fractional sum is an integer s in {0,1,2}.
+
+If s=0, a projective detector with private dimensions d_i simultaneously dominates all individual row spectra. If s=1, private dimensions d_i plus one residual column (f_1,f_2,f_3) do so.
+
+For s=2, all f_i lie strictly between zero and one, and the private dimensions sum to D-2. Set
+
+    a_i = max(0, S_{d_i+1}(p_i)-d_i),
+
+where S_k denotes the sum of the largest k entries of the row. Then 0<=a_i<=f_i<1.
+
+There is a pair i,j with a_i+a_j<=1. Otherwise all three pair sums exceed one. Choose a set I_i of d_i+1 largest coordinates of row i. If I_i and I_j intersect, column normalization gives
+
+    S_{d_i+1}(p_i)+S_{d_j+1}(p_j) <= d_i+d_j+1,
+
+contradicting a_i+a_j>1. Thus all three sets would be disjoint, but their sizes sum to (D-2)+3=D+1. This is impossible.
+
+Choose such a pair i,j and let l be the remaining row. Construct the first residual column x subject to
+
+    x_i in [a_i,f_i], x_j in [a_j,f_j], x_l in [0,f_l-a_l], sum x=1.
+
+Its lower endpoint sum is a_i+a_j<=1, and its upper endpoint sum is 2-a_l>=1. A feasible choice therefore exists. Put the second column equal to f-x. Both columns are nonnegative and sum to one. For every row, the larger residual entry is at least a_i.
+
+The new row spectrum consists of d_i ones, two residual entries, and zeros. It majorizes the old row: for k<=d_i the prefix is k; for k=d_i+1 the prefix is at least the old one by construction; for k>=d_i+2 the prefix is the full trace. All individual traces are preserved.
+
+For three outcomes, every proper nonempty coarse effect is an individual effect or its complement. Majorization passes to complements because
+
+    S_k(I-E_i) = k - t_i + S_{D-k}(E_i).
+
+Hence every coarse-effect Ky Fan sum is weakly improved. Its coefficient in the finite-signal score is positive. The replacement therefore weakly improves the fixed-detector objective for every nonnegative theta simultaneously. Isotropic noise preserves these inequalities: at fixed trace, the noisy Ky Fan sum is (1-lambda)S_k(E)+lambda*t*k/D. This also covers lambda=1.
+
+The s=0 and s=1 forms can be expressed using exactly two exceptional coordinates, some of which are pure. For s=1, remove one available private coordinate (D>=2 ensures one exists) and treat it as the second exceptional column. For s=0, remove any two private coordinates. Thus nonnegative private triples n_1+n_2+n_3=D-2 cover all branches uniformly.
+
+## Stronger one-zero-entry form
+
+
+--- Part 2 ---
+
+The explicit proof in commuting/commuting_normal_form.tex yields a useful stronger conclusion. Choose an intersecting pair of top-coordinate sets, say I_j and I_l, and let i be the remaining row. Set delta_h=t_h-S_{d_h+1}(p_h). The same overlap bound yields delta_j+delta_l>=1-f_i. Choose u_j,u_l>=0 with sum 1-f_i, u_j<=delta_j, and u_l<=delta_l. This is possible by the preceding inequality, and u_j,u_l<=1-f_i<f_j,f_l.
+
+Residual rows (f_i,0), (u_j,f_j-u_j), (u_l,f_l-u_l) then have normalized columns and dominate the original critical prefixes, because each residual minimum is <=delta_h. Consequently one residual entry can always be set to zero while preserving simultaneous majorization. The padded s=0/1 branches also have a residual zero.
+
+## Exact global algorithm
+
+1. Enumerate private triples n_i>=0 with sum D-2. There are binomial(D,2)=O(D^2).
+2. Choose the row with a zero residual entry (three choices after column interchange). Parameterize the two residual probability columns by three independent variables. Their simplex constraints make the parameter region compact.
+3. Split into four weak ordering chambers for the other two rows. The zero-entry row's order is fixed. Empty chambers and lower-dimensional tie chambers are allowed.
+4. In each chamber, every single-effect and complementary-effect Ky Fan sum is affine in the four variables. Each noisy finite-signal rank score is therefore affine for fixed rational theta and lambda.
+5. Add the objective variable c with 0<=c<=1. For each required rank, at least one of six proper coarse scores must be >=c. Choosing witnesses expresses the feasible set as a finite union of compact polytopes in four variables.
+6. All these polytopes' supporting hyperplanes occur in one global collection of O(D) score and domain hyperplanes. Enumerate all sets of four hyperplanes, solve nonsingular systems, check the chamber/domain constraints, and check each rank against all six scores.
+
+Every nonempty bounded polytope has a vertex. At any vertex, the normals of the active ambient constraints span the four-dimensional space, even if the polytope itself is lower-dimensional; otherwise a small two-sided perturbation preserving active constraints contradicts extremality. Thus four independent supporting hyperplanes always recover an optimal vertex. Degeneracy does not create a missing case.
+
+There are O(D^4) candidate systems and O(D) arithmetic work to test a candidate. Multiplied by O(D^2) private triples and a constant number of chambers, the bound is O(D^7) arithmetic operations. Integer/rational bit complexity is separate. Rational inputs produce rational vertices and exact rational optima with attaining diagonal detectors. Retaining all four residual variables gives a correct but weaker O(D^8) bound.
+
+## Assessment
+
+PASS. The normal-form theorem and exact finite-algorithm argument are mathematically sound under the stated one-copy, common-unitary, at-most-three-outcome model. The normal-form reduction depends essentially on three outcomes: complements exhaust the remaining coarse effects, and the D+1 counting argument is specifically a three-row fractional-sum-two argument.
+
+
+--- Part 3 ---
+
+No numerical enumeration or implementation of the full vertex algorithm is asserted by this audit. Any delivered computational implementation should distinguish certified exhaustive optimization from a floating-point or mixed-integer exploratory search.

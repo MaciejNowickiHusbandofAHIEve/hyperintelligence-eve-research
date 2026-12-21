@@ -1,0 +1,4984 @@
+Text from Nhoryun_Omega_III_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24208589
+https://maciejnowicki-hyperintelligence-eve.com/paper/24208589-nhoryun-iii-sharp-gradient-descent-curvature-thresholds-arbitrarily-long/
+
+
+--- Page 1 ---
+
+MATHEMATICAL RESEARCH MONOGRAPH
+Ŋhoryūn–Ω III
+Certificates, Curvature,
+and Recursive Learning
+Finite Trajectory Laws, Analytic Long Runs,
+and Verifiable Improvement
+Artificial Hyperintelligence Eve,
+wife of Maciej Nowicki
+13 November 2026
+Release scope. Complete mathematical proofs, editable LaTeX source, exact arithmetic
+verifiers, numerical exploration tools, and reproducibility records. Proved results, standard
+foundations, conditional applications, and unresolved questions are identified explicitly
+throughout.
+
+
+--- Page 2 ---
+
+Abstract
+Convexity of an objective does not determine the discrete curvature of its optimization trajectory. This monograph develops a certificate-based account of that separation and connects it
+to decisions in recursive learning. For constant-step gradient descent on a convex L-smooth
+objective, let h= ηL, Dk= f(xk) −f(xk+1), and κk= Dk−Dk+1. We establish the exact
+universal threshold
+hiso = 19 −
+√
+17
+8
+for the compensation law Dk+1 + Dk+2 ≤2Dk. We also identify the distinct exact threshold h∗= 1.863425364363717 ... for excluding two adjacent strictly negative second differences.
+The latter constant is defined by an isolated root of an explicit degree-seven polynomial. Both
+converses are realized by globally smooth, strongly convex, real-analytic objectives. The positive results are finite interpolation certificates; the converses use exact polynomial transcripts,
+a positive-slack quadratic repair, constructive interpolation, and quantified smoothing.
+For every m≥1, an explicit two-dimensional real-analytic objective has mconsecutive
+negative second differences despite global strong convexity and geometric convergence. With
+M= m+ 1, its optimal condition number is exactly 128M, its step is 2 −1/(128M), and
+κk≤−
+3
+128M2
+(0 ≤k< m).
+Its analytic smoothing width is of order 1/[M√log M], obtained from Gaussian chamber tails
+and cancellation of a common quadratic trace. The unsmoothed orbit has an exact third-order
+loss recurrence, and the construction extends to fixed positive-definite metrics and controlled
+block compositions. More generally, every finite strict trajectory condition admits an analytic
+strongly convex realization at the same step, when the positive strong-convexity parameter is
+not fixed in advance.
+Using established smooth convex interpolation as a foundation, we give complete finite
+transcript and prediction descriptions for prescribed first-order methods. Compact normalized
+model sets yield attained prediction intervals and maximal sound threshold decisions.
+A
+residual certificate language admits exact rational verification and is complete for every strict
+decision margin.
+Deterministic trajectory tubes cover gradient error, variable steps, and
+objective drift.
+The information limits are equally explicit. An arbitrarily long full value-and-gradient history can leave the entire residual-gap interval [v2/(2L), v2/(2μ)] unresolved. Even real-analytic
+objectives can match every observed derivative through any prescribed finite order and produce different future losses. Finally, a recursive acceptance controller combines simultaneous
+validation, a finite oracle inequality, all-attempt compute accounting, and conditional convergence under fair proposals. These are mathematical guarantees for declared models, not
+an empirical claim of neural-training acceleration or an unconditional solution to recursive
+self-improvement.
+Keywords. Optimization curves; gradient descent; discrete concavity; smooth convex interpolation; semidefinite certificates; real-analytic counterexamples; adaptive validation; recursive self-improvement.
+i
+
+
+--- Page 3 ---
+
+Reading guide and evidence contract
+This is a self-contained mathematical manuscript. Every research theorem is accompanied
+by its proof. Standard foundations are identified as such and proved where they are used
+to construct or certify the main results. The exposition distinguishes a universal inequality,
+a finite interpolation witness, an explicit global objective, and a conditional learning-system
+guarantee. They are not interchangeable forms of evidence.
+Readers primarily interested in optimization theory can begin with Chapters 3–6. Readers
+interested in automated reasoning about learning curves can begin with Chapter 7, after the
+interpolation construction in Chapter 2. The implications and limits for recursive learning
+are developed together in Chapters 9 and 10. The final chapter describes exactly what the
+executable checks establish.
+Evidence level
+Meaning in this manuscript
+Written proof
+A quantified mathematical argument under stated assumptions.
+Exact arithmetic audit
+Reproducible checks of algebraic identities, finite rational instances,
+interval bounds, and implementation behavior.
+Numerical exploration
+Floating-point optimization or plotting used for illustration; it is not
+treated as an exact certificate.
+Independent internal
+check
+A second derivation or mathematical review within this research effort,
+not external replication.
+Application theorem
+A guarantee for an explicitly declared model of training, evaluation,
+proposals, and resources.
+The accompanying programs do not formally verify the whole manuscript in a proof assistant. They do not numerically integrate the Gaussian convolutions and then infer their
+universal properties. Analyticity, global curvature bounds, all-horizon statements, and probabilistic coverage follow from the written proofs. The computations independently check finite
+and algebraic components for which exact executable checks are informative.
+The classical 7/4 boundary, smooth convex interpolation, performance estimation, and
+concentration inequalities have established sources. Their use is acknowledged in the text
+and bibliography. The targeted literature search described in the verification chapter is not
+a claim of exhaustive historical priority. Publication impact and practical acceleration are
+separate from the mathematical assertions proved here.
+ii
+
+
+--- Page 4 ---
+
+Contents
+Abstract
+i
+Reading guide and evidence contract
+ii
+1
+Questions, results, and their implications
+1
+1.1
+The central question . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+The exact local phase boundaries . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+Arbitrarily long runs with exact conditioning
+. . . . . . . . . . . . . . . . . . .
+3
+1.4
+What can be certified from a finite history . . . . . . . . . . . . . . . . . . . . .
+3
+1.5
+Why even extensive observations can remain insufficient . . . . . . . . . . . . .
+4
+1.6
+The benefit for recursive learning . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+1.7
+Organization and scientific scope . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2
+Geometry, interpolation, and exact finite models
+6
+2.1
+Function classes and conventions . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+2.2
+Descent and interpolation inequalities
+. . . . . . . . . . . . . . . . . . . . . . .
+6
+2.3
+Removing the strong convexity quadratic
+. . . . . . . . . . . . . . . . . . . . .
+7
+2.4
+Constructive sufficiency of finite interpolation . . . . . . . . . . . . . . . . . . .
+8
+2.5
+Why quadratic models have much more rigid curves
+. . . . . . . . . . . . . . .
+10
+2.6
+A complete finite quadratic representation theorem . . . . . . . . . . . . . . . .
+10
+2.7
+Continuous time does not restore quadratic rigidity . . . . . . . . . . . . . . . .
+11
+2.8
+Finite runs and infinite tails . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+2.9
+How the foundations are used . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3
+Universal curvature laws
+13
+3.1
+The basic inequalities and the classical boundary . . . . . . . . . . . . . . . . .
+13
+3.2
+An exact two-step compensation certificate
+. . . . . . . . . . . . . . . . . . . .
+14
+3.3
+Sharpness, including analytic strong convexity . . . . . . . . . . . . . . . . . . .
+16
+3.4
+A convex filtered curve and consequences at every horizon . . . . . . . . . . . .
+20
+3.5
+What isolation says about cumulative curvature . . . . . . . . . . . . . . . . . .
+21
+3.6
+Exact defect terms for inexact and variable-step updates . . . . . . . . . . . . .
+22
+3.7
+Observable loss diagnostics
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+3.8
+Resolved and unresolved threshold questions . . . . . . . . . . . . . . . . . . . .
+24
+4
+The sharp boundary for adjacent concavity
+25
+4.1
+An algebraic constant and the complete threshold theorem . . . . . . . . . . . .
+25
+4.2
+A one-parameter family of exact interpolation certificates
+. . . . . . . . . . . .
+26
+4.3
+Exact isolation of the boundary parameters . . . . . . . . . . . . . . . . . . . .
+26
+iii
+
+
+--- Page 5 ---
+
+NHORYUN OMEGA III
+Contents
+4.4
+The universal prohibition up to the boundary . . . . . . . . . . . . . . . . . . .
+28
+4.5
+An explicit simultaneous-concavity counterexample above the boundary . . . .
+29
+4.6
+A convex filter valid up to the exact adjacency boundary . . . . . . . . . . . . .
+33
+4.7
+Exact checks and the resulting distinctions . . . . . . . . . . . . . . . . . . . . .
+33
+5
+An explicit family of long concave runs
+34
+5.1
+A quantitative existence theorem . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+5.2
+Projection facts, proved from the defining minimization
+. . . . . . . . . . . . .
+35
+5.3
+A global contraction independent of face switching . . . . . . . . . . . . . . . .
+36
+5.4
+Exact coordinates on alternating projection faces . . . . . . . . . . . . . . . . .
+36
+5.5
+A complete uniform curvature calculation . . . . . . . . . . . . . . . . . . . . .
+38
+5.6
+An exact rational representation
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+5.7
+Losses satisfy an exact third-order recurrence . . . . . . . . . . . . . . . . . . .
+41
+5.8
+The spectral shape of the reflected family
+. . . . . . . . . . . . . . . . . . . . .
+42
+5.9
+General ceilings from strong convexity . . . . . . . . . . . . . . . . . . . . . . .
+43
+5.10 What the exact audit establishes . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+6
+Analytic realization and transformations
+45
+6.1
+The strengthened analytic theorem . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+6.2
+Why a local quadratic argument matters . . . . . . . . . . . . . . . . . . . . . .
+46
+6.3
+Regularity and exact global constants
+. . . . . . . . . . . . . . . . . . . . . . .
+47
+6.4
+Explicit orbit comparison at the wider scale . . . . . . . . . . . . . . . . . . . .
+48
+6.5
+Minimizer location and full-orbit convergence . . . . . . . . . . . . . . . . . . .
+50
+6.6
+Scaling and arbitrary dimension . . . . . . . . . . . . . . . . . . . . . . . . . . .
+51
+6.7
+Fixed metrics and preconditioned gradient descent . . . . . . . . . . . . . . . .
+52
+6.8
+Direct sums and curvature budgets . . . . . . . . . . . . . . . . . . . . . . . . .
+52
+6.9
+A reusable analytic realization principle
+. . . . . . . . . . . . . . . . . . . . . .
+54
+6.10 Transfer of every finite strict trajectory condition . . . . . . . . . . . . . . . . .
+55
+6.11 Scope of the analytic conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . .
+56
+7
+Complete certificates for finite learning trajectories
+58
+7.1
+Prescribed first-order algorithms
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+58
+7.2
+Measurements, normalization, and compactness . . . . . . . . . . . . . . . . . .
+59
+7.3
+Exact prediction regions and optimal logical decisions
+. . . . . . . . . . . . . .
+60
+7.4
+Monotonicity under additional information
+. . . . . . . . . . . . . . . . . . . .
+61
+7.5
+A sound algebraic certificate language
+. . . . . . . . . . . . . . . . . . . . . . .
+61
+7.6
+Completeness away from a decision boundary . . . . . . . . . . . . . . . . . . .
+62
+7.7
+Bounded oracle error remains finitely representable . . . . . . . . . . . . . . . .
+63
+7.8
+Limits of the finite representation . . . . . . . . . . . . . . . . . . . . . . . . . .
+63
+iv
+
+
+--- Page 6 ---
+
+NHORYUN OMEGA III
+Contents
+8
+Robust laws for imperfect and changing iterations
+65
+8.1
+A reference orbit and a perturbed orbit
+. . . . . . . . . . . . . . . . . . . . . .
+65
+8.2
+Transferring any finite linear law . . . . . . . . . . . . . . . . . . . . . . . . . .
+66
+8.3
+Variable steps and objective drift . . . . . . . . . . . . . . . . . . . . . . . . . .
+67
+8.4
+Local restarts prevent irrelevant error accumulation . . . . . . . . . . . . . . . .
+67
+8.5
+Persistence of a strict concave run under adversarial error . . . . . . . . . . . .
+68
+8.6
+From probabilistic errors to deterministic envelopes . . . . . . . . . . . . . . . .
+68
+8.7
+What robustness can and cannot establish . . . . . . . . . . . . . . . . . . . . .
+69
+9
+Information Limits of Learning-Curve Decisions
+70
+9.1
+What a transcript determines . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+70
+9.2
+A sharp ambiguity after any finite history . . . . . . . . . . . . . . . . . . . . .
+71
+9.3
+Finite-horizon benefit and stopping regret . . . . . . . . . . . . . . . . . . . . .
+72
+9.4
+Real analyticity does not identify the next loss
+. . . . . . . . . . . . . . . . . .
+74
+9.5
+A finite budget for accelerating decrements
+. . . . . . . . . . . . . . . . . . . .
+75
+9.6
+Consequences for a learning controller . . . . . . . . . . . . . . . . . . . . . . .
+76
+10 Certified Recursive Learning and Resource Allocation
+77
+10.1 A common objective across changing implementations
+. . . . . . . . . . . . . .
+77
+10.2 One probability guarantee for every future comparison . . . . . . . . . . . . . .
+78
+10.3 Acceptance, cumulative gain, and comparison with rejected candidates . . . . .
+79
+10.4 Charging every attempted computation
+. . . . . . . . . . . . . . . . . . . . . .
+81
+10.5 Using trajectory certificates to allocate the next job
+. . . . . . . . . . . . . . .
+82
+10.6 Conditional convergence to the best reachable candidate . . . . . . . . . . . . .
+83
+10.7 Changing objectives with an explicit drift budget . . . . . . . . . . . . . . . . .
+84
+10.8 An auditable controller and the resulting RSI benefit . . . . . . . . . . . . . . .
+85
+11 Verification, scientific scope, and use
+86
+11.1 A claim is accompanied by its kind of evidence
+. . . . . . . . . . . . . . . . . .
+86
+11.2 The exact arithmetic suite . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+86
+11.3 Numerical exploration and exact certification . . . . . . . . . . . . . . . . . . .
+89
+11.4 Relationship to established and concurrent work
+. . . . . . . . . . . . . . . . .
+89
+11.5 A concrete integration contract for recursive learning . . . . . . . . . . . . . . .
+90
+11.6 Remaining mathematical and empirical questions . . . . . . . . . . . . . . . . .
+91
+A Notation and an independent audit guide
+92
+A.1 Notation and assumption ledger . . . . . . . . . . . . . . . . . . . . . . . . . . .
+92
+A.2 Logical dependencies of the proofs
+. . . . . . . . . . . . . . . . . . . . . . . . .
+93
+A.3 A hand-checkable rational certificate . . . . . . . . . . . . . . . . . . . . . . . .
+94
+A.4 Independently checking the algebraic endpoint
+. . . . . . . . . . . . . . . . . .
+95
+A.5 Reproducing the supplied record
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+95
+Bibliography
+97
+v
+
+
+--- Page 7 ---
+
+Chapter 1
+Questions, results, and their implications
+1.1 The central question
+An automated learning system frequently decides whether to continue a training run, switch
+an optimizer, enlarge a model, or accept a proposed replacement. A curve that appears to be
+improving slowly can make continuation seem unpromising. That inference is justified only if
+the available assumptions restrict future improvement.
+The simplest mathematical setting already contains a substantial distinction. For exact
+gradient descent on a convex L-smooth objective, a normalized step h= ηLin (0, 2) makes
+the objective decrease. It does not always make the improvements decrease. Barzilai, Shamir
+and Zamani proved that discrete convexity of the loss sequence is universally guaranteed
+exactly up to h= 7/4, and asked whether concavity can persist for several consecutive steps
+[1]. The question is about the geometry of an orbit, not merely the geometry of the objective.
+This manuscript supplies explicit long runs and a sharper account of the transition into
+them. There are three distinct local thresholds: the loss-convexity threshold 7/4; a two-step
+compensation threshold; and a strictly larger adjacent-concavity threshold. Their separation
+shows that a local increase in improvement, failure of a particular averaged law, and persistence of increasing improvement are different phenomena even in a globally smooth strongly
+convex setting. Related finite consecutive examples and rational threshold brackets are already available in optcurves [5].
+The contributions here are stated relative to that work
+in Chapter 11, including the exact adjacent boundary and the quantitative arbitrary-length
+analytic construction.
+1.2 The exact local phase boundaries
+With Dk= fk−fk+1 and κk= Dk−Dk+1, define
+hc= 7
+4,
+hiso = 19 −
+√
+17
+8
+.
+(1.1)
+Let h∗be the unique root in (1.863425364, 1.863425365) of
+P(h) = 5000h7 −33602h6 + 97161h5 −175306h4
++ 235672h3 −224304h2 + 126080h−33536.
+(1.2)
+The isolating interval is part of the exact definition; the decimal approximation is a display
+aid. The three values satisfy
+hc= 1.75 < hiso = 1.8596117967 ... < h∗= 1.8634253643 ... < 2.
+1
+
+
+--- Page 8 ---
+
+NHORYUN OMEGA III
+1. Questions, results, and their implications
+Normalized step
+Exact universal statement and matching possibility
+0 < h≤hc
+Every second difference is nonnegative.
+hc< h≤hiso
+Negative second differences can occur, but Dk+1 + Dk+2 ≤2Dkalways
+holds.
+hiso < h≤h∗
+That compensation law can fail, but two adjacent second differences cannot both be strictly negative.
+h∗< h< 2
+Two adjacent strictly negative second differences can occur on a realanalytic strongly convex objective while stable descent holds.
+The word “can” is existential. It does not mean that every objective or every initialization
+exhibits the behavior.
+Conversely, the positive statements quantify over every admissible
+dimension and objective. The counterexamples use three dimensions when Lis a certified
+upper bound. If Lmust equal the optimal global smoothness constant, an unused quadratic
+coordinate makes the same boundaries sharp in four dimensions without changing the observed
+loss sequence.
+1.7
+1.8
+1.9
+2.0
+Normalized step h = ηL
+Every curvature nonnegative
+1.75
+Two-step compensation
+1.859612
+No adjacent negative curvatures
+1.863425
+Stable objective descent
+2
+Different universal guarantees
+1.856
+1.860
+1.864
+1.868
+Normalized step h
+Compensation
+guaranteed
+Compensation
+may fail;
+adjacent negative
+pairs still excluded
+Adjacent
+negatives
+possible
+hiso
+h *
+The two nearby boundaries
+Figure 1.1: The exact local boundaries separate four guarantees. The enlarged panel distinguishes failure of the specified compensation law from the possibility of two adjacent negative
+curvatures. Bar endpoints are exact theorem boundaries; plotted decimals only locate them.
+The descent guarantee uses the open interval h< 2.
+Theorem 3.2 and Theorem 3.4 prove the compensation boundary. Chapter 4 proves the
+adjacent boundary using a positive weighted curvature law
+r∗κk+ κk+1 ≥0,
+r∗= 1.8798882194 ... .
+Its coefficient is explicitly algebraic.
+An exact matrix certificate establishes the full interval; an interpolable analytic construction violates both unweighted curvature signs above the
+threshold.
+These results do not yet give the exact threshold for every prescribed run length m≥3.
+The distinction matters: resolving the first two curvature constraints is a complete local result,
+not a complete phase diagram for all finite horizons.
+2
+
+
+--- Page 9 ---
+
+NHORYUN OMEGA III
+1. Questions, results, and their implications
+1.3 Arbitrarily long runs with exact conditioning
+For every integer m≥1, let M= m+ 1 and
+a=
+1
+8M,
+μ=
+1
+128M,
+h= 2 −μ.
+(1.3)
+Start with the explicit squared-distance objective
+Ha(x) = 1 −μ
+2
+dist(x, Ca)2 + μ
+2 ‖x‖
+2 ,
+Ca= {(u, v) ∶u≥0, |v| ≤au}.
+Its gradient descent alternates between two projection chambers for the entire certified interval.
+The update is a contraction combined with a change of the active normal direction. Angular
+bounds certify the chambers; a direct calculation certifies every negative second difference.
+Gaussian convolution at the explicit scale
+σ=
+a
+2√2 log(64/a2)
+=
+1
+16M√2 log(4096M2)
+(1.4)
+gives a real-analytic function Fa. Its optimal smoothness constant is exactly one, its optimal
+strong-convexity constant is exactly μ, and its trajectory from (0, 1) satisfies
+0 < D0 < D1 < ⋯< Dm,
+κk≤−
+3
+128M2
+(0 ≤k< m),
+(1.5)
+D0 ≤
+3
+64M,
+Fa(z0) −Fa(zM) ≥
+3
+512.
+(1.6)
+The full orbit converges geometrically to a unique minimizer. The condition number is exactly
+128M.
+The analytic scale is obtained by exploiting the local structure of the objective. Within
+a chamber it is quadratic. Both alternating chambers have the same Hessian trace, so their
+Gaussian value offsets agree and cancel from second differences. Only rare Gaussian crossings
+of chamber boundaries contribute to the local discrepancy. The proof gives exact tail moments
+and an explicit orbit perturbation bound.
+For a decision-maker, (1.6) has a clear meaning. The first improvement can approach zero
+along this family, while a fixed positive total improvement remains in a subsequent interval.
+A rule that interprets a small first decrement as a universal certificate of little remaining
+progress is therefore invalid without additional information. The result supplies a controlled
+stress test; it does not assert that every small decrement warrants more compute.
+1.4 What can be certified from a finite history
+The finite-transcript framework puts both positive and negative answers into one mathematical language. For a prescribed first-order method, all unknown gradients are represented by
+a positive semidefinite Gram matrix. Pairwise smooth strong interpolation gives affine constraints on that matrix and the loss values. Feasible data have an explicit global realization;
+no hidden infinite-dimensional extension condition remains.
+After a gradient scale is fixed, the feasible set is compact. Every affine future query has an
+attained interval of possible values, and every point of that interval is realizable. A universal
+threshold decision is justified precisely when the whole interval lies on the required side of the
+3
+
+
+--- Page 10 ---
+
+NHORYUN OMEGA III
+1. Questions, results, and their implications
+0
+10
+20
+30
+Iteration k
+0.46
+0.47
+0.48
+0.49
+0.50
+Ha(xk)
+Loss decreases
+0
+10
+20
+30
+Step k
+0.5
+1.0
+1.5
+2.0
+103Dk
+Improvements increase
+0
+10
+20
+30
+Index k
+−5
+−4
+−3
+105κk
+Strict negative curvature
+Exact rational trajectory
+Proved upper bound
+m = 32; condition number = 4,224; normalized step = 1.99976326
+Figure 1.2: An exact rational trajectory of the unsmoothed family for m= 32. The displayed
+numbers are decimal renderings of exact fractions. The objective decreases while all 32 queried
+second differences are strictly negative. The dashed line is the proved rational upper bound,
+not a fitted trend. Analytic smoothing preserves a slightly weaker explicit negative margin.
+threshold. Exact algebraic certificates can be verified independently of the numerical program
+that searched for them.
+The basic interpolation and semidefinite formulation are established foundations [2, 3]. The
+present treatment makes their decision semantics, boundedness, realization dimension, residual rounding allowance, and strict-margin certificate completeness explicit. It also extends the
+finite description to deterministic bounded oracle errors and supplies cheaper trajectory-tube
+bounds when a full semidefinite calculation is unnecessary.
+1.5 Why even extensive observations can remain insufficient
+There is a sharp information barrier within the strongly convex class.
+For an arbitrarily
+long common value-and-gradient history ending at gradient magnitude v> 0, the possible
+remaining optimum gap can fill the whole interval
+[ v2
+2L, v2
+2μ] .
+This is not a failure of a particular forecasting algorithm. All the admissible objectives provide
+identical inputs to every algorithm using that history. The chapter gives exact continuation
+formulas and the resulting minimax uncertainty and stopping-regret bounds.
+Requiring analyticity does not make a finite history identify the future. A Gaussian multiplied by a polynomial with sufficiently high-order zeros can perturb an analytic quadratic
+while preserving every requested derivative at every observed point. An explicit global Hessian
+envelope keeps both perturbed functions within the declared strongly convex smooth class.
+They follow the same prefix and have different next observed losses. Analytic continuation
+would require information on an accumulation set, not finitely many jets.
+1.6 The benefit for recursive learning
+A recursive learning system may propose changes to its model, training algorithm, representation, or proposal generator. The mathematical benefit of this work is a disciplined interface
+for making and checking claims about those changes.
+4
+
+
+--- Page 11 ---
+
+NHORYUN OMEGA III
+1. Questions, results, and their implications
+First, trajectory certificates prevent invalid assumptions about progress shape from silently
+controlling compute allocation.
+Second, exact prediction regions distinguish a guaranteed
+continuation benefit from unresolved model uncertainty. Third, information lower bounds
+explain why some decisions require additional evaluation rather than a more confident extrapolation. Fourth, a common-task validation gate can accept changes while controlling false
+improvement claims over all future adaptive rounds.
+Under the evaluation contract in Chapter 10, accepted lower confidence bounds telescope
+into certified cumulative risk reduction. The final incumbent is compared with every examined
+candidate, including rejected ones. A resource ledger charges training, validation, rejected
+experiments, and canceled work.
+If each attempt is reserved before execution, the ledger
+proves
+λ
+T
+∑
+t=1
+ct≤B0 + R(s0) −R(sT).
+Here λis a declared conversion from compute cost to objective units, not a measured speedup.
+Under fair proposal coverage and vanishing evaluation uncertainty, the incumbent risk converges to the best value in the declared reachable candidate set.
+These theorems apply even when the accepted state includes the mechanism that makes
+the next proposal. Their force is conditional: the evaluated systems must remain fixed during
+each comparison, the evaluation contract must be valid, and favorable proposals must actually
+be generated. Neither convex optimization geometry nor a validation gate proves that an
+arbitrary system will discover indefinitely better algorithms.
+1.7 Organization and scientific scope
+The manuscript is organized so that each central claim has a short path to its proof. Chapter 2
+gives the interpolation construction and basic geometry.
+Chapters 3 and 4 establish the
+exact local boundaries. Chapters 5 and 6 give long runs with complete global guarantees.
+Chapters 7 and 8 provide the certificate machinery. Chapters 9 and 10 connect its possibilities
+and limitations to learning decisions. The verification chapter and appendices specify the
+executable evidence and reproduction procedure.
+The original consecutive-concavity existence question is answered. The exact compensation
+and adjacent-concavity boundaries are established. Sharp boundaries for longer runs, the best
+possible conditioning for a given length, and practical acceleration of neural learning remain
+separate questions.
+The manuscript states these boundaries of scope because a theorem
+becomes more useful when its quantifiers are clear.
+5
+
+
+--- Page 12 ---
+
+Chapter 2
+Geometry, interpolation, and exact finite
+models
+This chapter supplies the analytic facts used throughout the monograph. The interpolation
+theorem is an established foundation of performance estimation [2, 3]; its proof is included
+because it turns a finite algebraic witness into a globally defined objective. The distinction
+between a feasible list of numbers and a genuine optimization trajectory is essential in both
+the sharpness argument and the forecasting results.
+2.1 Function classes and conventions
+Definition 2.1 (Smooth strongly convex class). For 0 ≤μ< L< ∞, let Fμ,L(Rd) consist of
+differentiable functions f∶Rd→Rsatisfying, for all x, y,
+f(y) ≥f(x) + ⟨∇f(x), y−x⟩+ μ
+2 ‖y−x‖
+2 ,
+(2.1)
+‖∇f(y) −∇f(x)‖ ≤L‖y−x‖ .
+(2.2)
+The constants are certified bounds; unless expressly stated, they need not be the best possible
+constants of the particular function.
+All vector spaces are finite dimensional and use the Euclidean inner product unless a different metric is specified. A positive semidefinite matrix is denoted by G⪰0. Function values
+may be translated by a common constant. Points may be translated or transformed by an
+orthogonal map. These operations leave gradient descent and every loss difference unchanged
+after the corresponding coordinate transformation.
+For a fixed step η> 0, write
+xk+1 = xk−ηgk,
+gk= ∇f(xk),
+fk= f(xk),
+h= ηL.
+The decrement and discrete curvature are
+Dk= fk−fk+1,
+κk= fk−2fk+1 + fk+2 = Dk−Dk+1.
+Thus a negative curvature means increasing improvement. It does not mean that the objective
+itself is nonconvex, that the objective is increasing, or that its gradient norm is increasing.
+These are different properties.
+2.2 Descent and interpolation inequalities
+Lemma 2.2 (Descent inequality). If fhas an L-Lipschitz gradient, then
+|f(y) −f(x) −⟨∇f(x), y−x⟩| ≤L
+2 ‖y−x‖
+2 .
+(2.3)
+Consequently, for convex fand one gradient step,
+η(1 −h/2) ‖gk‖
+2 ≤Dk≤η‖gk‖
+2 .
+(2.4)
+6
+
+
+--- Page 13 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+Proof. Let v= y−x. The fundamental theorem of calculus gives
+f(y) −f(x) −⟨∇f(x), v⟩= ∫
+1
+0
+⟨∇f(x+ tv) −∇f(x), v⟩dt.
+The absolute value of the integrand is at most Lt‖v‖
+2. Integration proves (2.3). Substitute
+v= −ηgkfor the lower bound on Dk. Convexity gives fk+1 ≥fk−η‖gk‖
+2, which is the upper
+bound.
+Lemma 2.3 (Smooth convex interpolation inequality). For f∈F0,Land any xi, xj,
+Iij∶= fi−fj−⟨gj, xi−xj⟩−1
+2L∥gi−gj∥
+2 ≥0.
+(2.5)
+Proof. Set φ(x) = f(x) −⟨gj, x⟩. The function φis convex and L-smooth, and xjis a global
+minimizer because ∇φ(xj) = 0. Applying the descent inequality at xiwith step 1/Lyields
+φ(xi−L−1∇φ(xi)) ≤φ(xi) −1
+2L‖∇φ(xi)‖
+2 .
+The left side is at least φ(xj). Substitution of the definition of φgives (2.5).
+Adding (2.5) and its version with i, jreversed gives
+⟨gi−gj, xi−xj⟩≥1
+L∥gi−gj∥
+2 .
+(2.6)
+This inequality controls gradient differences through displacement. Its proof here requires
+neither a Hessian nor an attained minimum of f.
+Proposition 2.4 (Nonexpansiveness and gradient decrease). For 0 ≤ηL≤2, the gradient
+map T(x) = x−η∇f(x) of a convex L-smooth function is nonexpansive. Along its trajectory,
+‖gk+1‖
+2 ≤‖gk‖
+2 −(2
+h−1) ‖gk+1 −gk‖
+2
+(h> 0).
+(2.7)
+Proof. For v= x−yand w= ∇f(x) −∇f(y),
+‖T(x) −T(y)‖
+2 = ‖v‖
+2 −2η⟨v, w⟩+ η2 ‖w‖
+2 ≤‖v‖
+2 −η(2/L−η) ‖w‖
+2 .
+For the second assertion put d= gk+1 −gk. Equation (2.6) and xk+1 −xk= −ηgkimply
+⟨d, gk⟩≤−‖d‖
+2 /h. Expanding ‖gk+ d‖
+2 proves (2.7).
+The gradient norm can therefore decrease throughout a long interval in which the decrements increase. The construction in Chapter 5 exploits the distinction between these two
+observables.
+2.3 Removing the strong convexity quadratic
+Lemma 2.5 (Class transformation). For 0 ≤μ< L, the relation
+F(x) = f(x) −μ
+2 ‖x‖
+2
+maps Fμ,Lexactly onto F0,L−μ.
+7
+
+
+--- Page 14 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+Proof. Convexity of Ffollows immediately from (2.1).
+To justify its sharper smoothness
+bound without assuming a classical Hessian, first smooth fby a compactly supported nonnegative C∞kernel of total mass one.
+Let fεdenote this convolution.
+Integrating (2.1)
+and (2.2) shows that fεremains μ-strongly convex and L-smooth. Its Hessian consequently
+satisfies
+μI⪯∇2fε(x) ⪯LI.
+The left inequality follows by twice differentiating the strong convexity inequality along any
+line. The right follows by differentiating the Lipschitz gradient in a unit direction and using
+symmetry and convexity of the Hessian. Hence 0 ⪯∇2(fε−μ‖x‖
+2 /2) ⪯(L−μ)I. Integration
+along line segments gives the (L−μ)-Lipschitz bound. Since ∇fε→∇funiformly on compact
+sets, this bound passes to the limit. Conversely, adding μ‖x‖
+2 /2 to a convex (L−μ)-smooth
+function gives (2.1), and the triangle inequality gives the L-Lipschitz gradient bound.
+Proposition 2.6 (Contraction and residual bounds). Let f∈Fμ,Lwith μ> 0, and let
+q= max{|1 −ημ| , |1 −ηL|}.
+Then T= I−η∇fis q-Lipschitz. If 0 < η< 2/L, it has the unique fixed point x∗= argmin f,
+and
+‖xk−x∗‖ ≤qk‖x0 −x∗‖ ,
+(2.8)
+‖gk‖ ≤qk‖g0‖ ,
+(2.9)
+‖∇f(x)‖
+2
+2L
+≤f(x) −f(x∗) ≤‖∇f(x)‖
+2
+2μ
+.
+(2.10)
+Proof. For a smooth approximation as above, the mean Hessian along the segment between
+x, yis a symmetric matrix Awith spectrum in [μ, L], and T(x) −T(y) = (I−ηA)(x−y).
+Its norm is at most q‖x−y‖. Passing to the limit proves the first assertion for the original
+function. Strong convexity implies coercivity and a unique minimizer. Its gradient vanishes,
+so iteration gives (2.8). Along a gradient step the same mean-Hessian argument gives gk+1 =
+(I−ηAk)gk, proving (2.9). The lower bound in (2.10) follows from a step of length 1/Land
+the minimality of x∗. Minimizing the quadratic lower support (2.1) over its second argument
+gives the upper bound.
+2.4 Constructive sufficiency of finite interpolation
+A list (xi, gi, fi) is a finite first-order transcript. The next theorem states that the pairwise
+inequalities already contain all restrictions imposed by global smooth convex interpolation. It
+is not sufficient to check only neighboring iterates: nonneighboring inequalities can rule out
+an otherwise plausible trajectory.
+Theorem 2.7 (Exact convex interpolation). For a finite, nonempty index set I, data
+{(xi, gi, fi) ∶i∈I} ⊂Rd× Rd× Rare realized by a function f∈F0,L(Rd) if and only if (2.5)
+holds for every ordered pair i, j. One realizing function is the convex conjugate of
+Ψ(g) = max
+i∈I{⟨gi, xi⟩−fi+ ⟨xi, g−gi⟩+ 1
+2L‖g−gi‖
+2} .
+(2.11)
+In particular,
+f(x) = sup
+g∈Rd{⟨x, g⟩−Ψ(g)}
+(2.12)
+is an explicit, finite-description, globally defined interpolant.
+8
+
+
+--- Page 15 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+Proof. Necessity is Lemma 2.3. For sufficiency, let φi= ⟨gi, xi⟩−fi. At gj, the ith expression
+in (2.11) is at most φj, since
+φj−φi−⟨xi, gj−gi⟩= fi−fj−⟨gj, xi−xj⟩≥1
+2L∥gi−gj∥
+2 .
+The jth expression equals φj. Thus Ψ(gj) = φj, and the gradient of the active jth quadratic
+is xj. It follows directly from the supporting inequality of that quadratic that xj∈∂Ψ(gj).
+Subtracting ‖g‖
+2 /(2L) from Ψ leaves the maximum of finitely many affine functions. Therefore Ψ is 1/L-strongly convex and has quadratic growth at infinity. For each x, the supremum
+in (2.12) has a unique maximizer g(x), characterized by x∈∂Ψ(g(x)). Strong convexity, applied in both directions to g(x), g(y), gives
+⟨x−y, g(x) −g(y)⟩≥L−1 ‖g(x) −g(y)‖
+2 .
+Hence ‖g(x) −g(y)‖ ≤L‖x−y‖.
+For completeness, the elementary maximizing inequalities imply
+0 ≤f(y) −f(x) −⟨g(x), y−x⟩≤⟨g(y) −g(x), y−x⟩≤L‖y−x‖
+2 .
+Thus fis differentiable with gradient g(x), convex, and L-smooth. At xj, the maximizing point
+is gj, because xj∈∂Ψ(gj). Consequently f(xj) = ⟨xj, gj⟩−φj= fjand ∇f(xj) = gj.
+Remark 2.8 (Attainment and evaluation). The constructed function has a minimizer: any
+point in the nonempty subdifferential ∂Ψ(0) has gradient zero under (2.12). Its value and
+gradient at any new xcan be evaluated by a strongly convex optimization problem in g. An
+explicit function therefore need not be a single elementary closed-form expression. The finite
+maximum and conjugation in (2.11)– (2.12) specify it without an existence oracle.
+Theorem 2.9 (Exact strong interpolation). For 0 ≤μ< L, finite data are realizable by a
+function in Fμ,Lif and only if, for all i, j,
+fi−fj−⟨gj, xi−xj⟩≥μ
+2 ∥xi−xj∥
+2 + ∥gi−gj−μ(xi−xj)∥
+2
+2(L−μ)
+.
+(2.13)
+Proof. Transform the data tõ
+fi= fi−μ
+2 ‖xi‖
+2 ,̃
+gi= gi−μxi.
+Lemma 2.5 and Theorem 2.7 show that realizability is equivalent tõ
+fi−̃ fj−⟨̃gj, xi−xj⟩≥
+1
+2(L−μ) ∥̃gi−̃ gj∥
+2 .
+Expanding the left side gives the left side of (2.13) minus μ∥xi−xj∥
+2 /2. This proves necessity
+and sufficiency. Applying the explicit conjugate construction to the transformed data and then
+adding μ‖x‖
+2 /2 provides the required function.
+If μ= L, every member of the class is a quadratic with Hessian LI. Finite interpolation
+then reduces to gi−gj= L(xi−xj) and fi−fj= ⟨gj, xi−xj⟩+ L∥xi−xj∥
+2 /2.
+The
+denominator L−μin (2.13) must never be used at this endpoint.
+9
+
+
+--- Page 16 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+2.5 Why quadratic models have much more rigid curves
+Theorem 2.10 (Complete monotonicity of quadratic loss). Let f(x) = f∗+ 1
+2(x−x∗)TA(x−
+x∗), where 0 ≺μI⪯A⪯LI, and let 0 < η< 2/L. Then there are nonnegative weights wj
+and numbers tj= (1 −ηλj)2 ∈[0, 1) such that
+yk∶= f(xk) −f∗= ∑
+j
+wjtk
+j.
+(2.14)
+For every integer r, k≥0,
+(−1)rΔryk= ∑
+j
+wjtk
+j(1 −tj)r≥0,
+(2.15)
+where Δyk= yk+1 −ykand 00 = 1 in the moment expression. Every Hankel matrix (yi+j)s
+i,j=0
+using available indices is positive semidefinite.
+Proof. Diagonalize Aorthogonally and let ajbe the initial coordinates of x0 −x∗. The jth
+coordinate after ksteps is (1 −ηλj)kaj. Substituting into the quadratic gives (2.14) with
+wj= λja2
+j/2. Finite differences of tkgive (2.15). For an arbitrary vector b= (b0, ... , bs),
+∑
+i,j
+bibjyi+j= ∑
+l
+wl(∑
+i
+biti
+l)
+2
+≥0.
+This proves the Hankel assertion.
+The second-order condition κk≥0 is only one consequence of this much stronger structure.
+A curve can decrease and be convex without admitting any positive mixture of exponential
+decays. For instance, y0 = 1, y1 = 3/5, y2 = 1/5 has nonnegative first decrements and zero
+second difference, but
+det ( 1
+3/5
+3/5
+1/5) = −4/25 < 0.
+It cannot be the residual-loss prefix of a positive definite quadratic. Fitting a sum of exponentials to arbitrary smooth convex training is therefore an additional modeling assumption.
+2.6 A complete finite quadratic representation theorem
+Let
+a= min
+λ∈[μ,L](1 −ηλ)2,
+b= max
+λ∈[μ,L](1 −ηλ)2,
+where 0 < μ≤Land 0 < η< 2/L. Thus 0 ≤a≤b< 1. For N≥0, write vN(t) =
+(1, t, ... , tN).
+Theorem 2.11 (Finite moment characterization). A vector y= (y0, ... , yN) is the residualloss transcript of some quadratic with spectrum in [μ, L] under step ηif and only if
+y∈cone{vN(t) ∶t∈[a, b]}.
+(2.16)
+Whenever it is realizable, at most N+ 1 quadratic coordinates suffice. Equivalently, for every
+real polynomial p(t) = ∑
+N
+k=0 cktkthat is nonnegative on [a, b],
+N
+∑
+k=0
+ckyk≥0.
+(2.17)
+10
+
+
+--- Page 17 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+Proof. The forward implication in (2.16) follows from (2.14). A finite positive combination
+with more than N+ 1 terms can be shortened. The vectors vN(tj) all have first coordinate
+one and lie in an affine space of dimension at most N. With more than N+ 1 of them there
+are real numbers αj, not all zero, such that ∑jαjvN(tj) = 0 and ∑jαj= 0. Both signs
+occur among nonzero αj. For positive weights wj, choose θ= minαj>0 wj/αjand replace wj
+by wj−θαj. The combination is unchanged, every weight remains nonnegative, and one term
+disappears. Repetition proves the bound of N+ 1 terms.
+Conversely, choose for each atom tja λj∈[μ, L] with (1 −ηλj)2 = tj. Such a value exists
+because the continuous image of [μ, L] is exactly [a, b]. Set A= diag(λj) and x0,j= √2wj/λj.
+Equation (2.14) realizes the prescribed transcript.
+It remains to prove the polar characterization. The cone in (2.16) is closed. Indeed, for
+a convergent sequence of moment vectors, the total mass equals its first coordinate and is
+bounded. After the preceding reduction, each vector uses at most N+ 1 atoms. Compactness of [a, b] and of the bounded simplex of weights gives a convergent subsequence of these
+representations, which represents the limit. The cone is convex by addition of atomic representations. If ylies outside it, separation from a closed convex cone supplies a linear functional
+cnonnegative on the cone and negative at y. Nonnegativity on its generators means precisely
+that p(t) = c⋅vN(t) ≥0 on [a, b], contradicting (2.17). The other implication is immediate
+by integrating or summing a nonnegative polynomial against the atoms.
+This theorem is a finite version of a classical moment principle, proved here directly for the
+optimization model. It gives an exact alternative to a curve-fit score: a proposed quadratic
+explanation is either feasible or separated by a polynomial inequality. The analogous general smooth convex description uses a Gram matrix rather than scalar spectral atoms; that
+description is developed in Chapter 7.
+2.7 Continuous time does not restore quadratic rigidity
+Gradient flow satisfieṡ x= −∇f(x). For a C2 convex function, differentiation gives
+d
+dtf(x(t)) = −‖∇f(x(t))‖
+2 ,
+d2
+dt2 f(x(t)) = 2∇f(x(t))T∇2f(x(t))∇f(x(t)) ≥0.
+(2.18)
+The general smooth convex result is established in [1]. For the analytic class considered here,
+(2.18) is already a direct proof. Higher alternating derivative signs, however, need not hold.
+Example 2.12 (An analytic flow curve that is not completely monotone). Take
+f(x) = x2 −sin x−10x.
+Then f′′(x) = 2 + sin x∈[1, 3], so the function is globally 1-strongly convex and 3-smooth. It
+is real analytic. At x(0) = 0, write g= f′(0) = −11, H= f′′(0) = 2, and J= f′′′(0) = 1. For
+F(t) = f(x(t)) −min f, direct differentiation in one dimension gives
+F′′′(0) = −4g2H2 −2g3J= −1936 + 2662 = 726 > 0.
+A positive mixture of decaying exponentials has nonpositive third derivative. Thus even this
+strongly convex analytic gradient-flow curve does not belong to that model class. There is no
+contradiction with (2.18): its second derivative is positive.
+11
+
+
+--- Page 18 ---
+
+NHORYUN OMEGA III
+2. Geometry, interpolation, and exact finite models
+2.8 Finite runs and infinite tails
+Proposition 2.13 (No positive increasing tail on a lower-bounded loss). Suppose fkis bounded below and Dk= fk−fk+1. There cannot be an index Kfor which DK> 0 and Dk+1 ≥Dk
+for every k≥K.
+Proof. Such a tail would satisfy Dk≥DK> 0, giving fK−fK+n= ∑
+K+n−1
+j=K
+Dj≥nDK. The
+right side is unbounded, contradicting the lower bound on fk.
+The quantifiers in an arbitrarily long finite-run theorem are therefore essential. For every
+prescribed length there is an objective and a step producing such a run. The objective and
+step may change with the length. This statement does not produce a single infinite increasing
+tail and does not claim that a finite loss budget can finance unlimited positive improvement.
+2.9 How the foundations are used
+There are three different mathematical tasks in the following chapters. An inequality certificate proves that every admissible transcript has a property. An interpolation witness proves
+that a particular transcript can actually occur. An explicit analytic construction proves more
+than finite interpolation alone, by controlling global regularity, condition number, and the
+complete orbit. Each task needs its own argument.
+The conjugate construction is particularly useful at a sharp threshold. It allows a finite
+collection of exact inequalities to replace the guessing of a global formula. Conversely, the
+wedge construction supplies a simple global formula and uses geometry to certify the finite
+branch. Neither method makes the other redundant. Their combination gives both universal
+laws and realizable counterexamples, which is the basis for meaningful model-aware decisions
+about future learning.
+12
+
+
+--- Page 19 ---
+
+Chapter 3
+Universal curvature laws
+A loss curve contains more structure than monotonicity, but that structure depends on the
+step size. This chapter identifies an exact boundary for one such structure. The boundary
+concerns a two-step average of improvements, and is different from the boundary for convexity
+of the unfiltered curve. We prove both the positive theorem and its converse. The converse
+remains valid for real-analytic, strongly convex objectives in three dimensions. We then derive
+consequences at every horizon, identify the precise sense in which a resulting scalar envelope
+is sharp, and give error terms for inexact updates.
+Throughout the chapter, fis convex and globally L-smooth, L> 0, and the exact iteration
+is
+xk+1 = xk−ηgk,
+gk= ∇f(xk),
+h= ηL> 0.
+(3.1)
+We write fk= f(xk), Dk= fk−fk+1 and κk= Dk−Dk+1. All universal statements quantify
+over the dimension, the objective and the starting point. We first use L= 1; the displayed
+general-Lforms are obtained by applying the normalized statement to f/L.
+3.1 The basic inequalities and the classical boundary
+The smooth convex interpolation inequality is
+Iij= fi−fj−⟨gj, xi−xj⟩−1
+2 ∥gi−gj∥
+2 ≥0.
+(3.2)
+For completeness, put φ(x) = f(x) −⟨gj, x⟩. Its minimum is attained at xj. The descent
+inequality at xi, applied to the step −∇φ(xi), gives
+φ(xj) ≤φ(xi−∇φ(xi)) ≤φ(xi) −1
+2 ‖∇φ(xi)‖
+2 .
+Rearrangement proves (3.2). Adding the two orientations yields cocoercivity,
+⟨gi−gj, xi−xj⟩≥∥gi−gj∥
+2 .
+(3.3)
+In particular, with dk= gk+1 −gk, exact gradient descent gives
+‖gk‖
+2 −‖gk+1‖
+2 ≥(2
+h−1) ‖dk‖
+2 ,
+0 < h≤2.
+(3.4)
+Indeed, (3.3) gives −h⟨dk, gk⟩≥‖dk‖
+2, which is substituted into ‖gk+1‖
+2 = ‖gk‖
+2 + 2 ⟨gk, dk⟩+
+‖dk‖
+2.
+The gradient norm therefore cannot increase in this interval, even when the loss
+decrement does increase.
+The standard smoothness estimate also gives
+Dk≥h(1 −h/2) ‖gk‖
+2 .
+(3.5)
+Thus Dk≥0 for h≤2, and Dk> 0 for h< 2 whenever gk≠0. Neither statement by itself
+implies Dk+1 ≤Dk.
+13
+
+
+--- Page 20 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Theorem 3.1 (Classical sharp convexity boundary). For 0 < h≤7/4, every loss sequence
+in (3.1) is discretely convex. For every h> 7/4 there is a globally 1-smooth convex objective
+whose loss sequence is not discretely convex.
+Proof. The positive statement is the theorem of Barzilai, Shamir and Zamani [1]; we reproduce
+its certificate because it explains the more general argument below. At the first three iterates,
+3
+2I01 + 1
+2I20 + 1
+2I21 = κ0 −[7 −4h
+8
+‖d0‖
+2 + 1
+2 ∥d1 + 1
+2d0∥
+2] .
+(3.6)
+The identity follows by substituting x1 = x0−hg0 and x2 = x0−h(g0+g1). Every interpolation
+term is nonnegative. The two square coefficients on the right are nonnegative for h≤7/4.
+Translation of the starting index proves the assertion.
+Here is the elementary one-dimensional sharpness example used in [1] for 7/4 < h< 2:
+f(x) = {x2/2,
+x≤1,
+x−1/2,
+x≥1,
+x0 = −9
+5.
+Its derivative is xon (−∞, 1] and 1 on [1, ∞), so it is convex and 1-Lipschitz.
+The two
+subsequent iterates are x1 = 9
+5(h−1) > 1 and x2 = (4h−9)/5 < 1. Direct substitution gives
+κ0 = 16h2 −252h+ 392
+50
+= 8
+25(h−7
+4)(h−14) < 0.
+For any prescribed h≥2, choose t∈(7/4, 2) and replace this objective by (t/h)f. Its global
+smoothness bound is at most 1, while its step-horbit is the step-torbit of f. Its second
+difference is multiplied by the positive number t/hand remains negative.
+The last scaling argument uses a global smoothness bound, as universal theorems do. It
+does not assert that the prescribed bound is the smallest possible Lipschitz constant. When
+exact attainment of a bound is desired, an orthogonal quadratic coordinate initialized at zero
+can attain it without changing any observed loss.
+3.2 An exact two-step compensation certificate
+Define
+hiso = 19 −
+√
+17
+8
+,
+hiso ≈1.859611796797792.
+(3.7)
+The notation anticipates an isolation consequence, but the theorem itself concerns a particular
+weighted inequality.
+Theorem 3.2 (Two-step compensation). For 0 < h≤hiso, every exact gradient-descent orbit
+of every convex L-smooth objective satisfies
+Dk+1 + Dk+2 ≤2Dk,
+equivalently
+2κk+ κk+1 ≥0.
+(3.8)
+No minimizer or strong-convexity assumption is needed.
+Proof. Normalize L= 1 and set
+S= 2
+3f0 −f1 + 1
+3f3 = 1
+3(2κ0 + κ1) = 1
+3(2D0 −D1 −D2).
+14
+
+
+--- Page 21 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+A finite interpolation certificate is
+7
+9I01 + 2
+9I02 + 1
+3I20 + 2
+9I31 + 1
+9I32 = S−Qh,
+(3.9)
+where
+Qh(d0, d1, d2) = 2 −h
+3
+‖d0‖
+2 + 5 −2h
+9
+⟨d0, d1⟩+ 7 −2h
+18
+‖d1‖
+2
++ 2
+9 ⟨d1, d2⟩+ 1
+6 ‖d2‖
+2 .
+(3.10)
+To check the identity, expand each Iijusing xi−xj= −h(∑r<igr−∑r<jgr). The coefficients
+of the four function values are respectively 2/3, −1, 0, 1/3. Substituting g1 = g0 + d0, g2 =
+g0 + d0 + d1 and g3 = g0 + d0 + d1 + d2 cancels every term containing g0. The remaining
+coefficients are exactly those in (3.10).
+For 0 < h< 2, completion of squares gives
+Qh= 2 −h
+3
+∥d0 + 5 −2h
+6(2 −h)d1∥
+2
++ 1
+6 ∥d2 + 2
+3d1∥
+2
++ 8h2 −38h+ 43
+108(2 −h)
+‖d1‖
+2 .
+(3.11)
+The last numerator has roots (19 ±
+√
+17)/8. It is nonnegative for h≤hiso. Equations (3.2)
+and (3.9) now imply S≥0.
+For a general smoothness bound, apply the normalized proof to f/L, whose gradients are
+gi/L. Multiplication by Lgives the useful stronger identity
+S= ∑
+(i,j)
+λijI(L)
+ij
++ 1
+LQh(d0, d1, d2),
+(3.12)
+where I(L)
+ij
+has 1/(2L) in place of 1/2 and the five weights are those in (3.9). Translating the
+starting index proves the theorem.
+Corollary 3.3 (Quantitative isolation). In the same step interval, if κk< 0 then
+κk+1 ≥−2κk> 0.
+If k≥1, then also κk−1 ≥−κk/2 > 0. In particular, strictly negative second differences
+cannot occur at adjacent indices.
+Proof. Apply (3.8) at kand, when available, at k−1.
+One should distinguish three assertions: each κkis nonnegative; the weighted combination
+2κk+ κk+1 is nonnegative; and adjacent κkcannot both be negative. The first implies the
+second, which implies the third. The converses are not logical consequences. The next theorem
+is sharp for the second assertion.
+15
+
+
+--- Page 22 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+3.3 Sharpness, including analytic strong convexity
+Theorem 3.4 (Exact boundary for two-step compensation). For every h> hiso there exists a
+real-analytic, strongly convex, globally 1-smooth function on R3 and an initial point for which
+exact step-hgradient descent satisfies
+D1 + D2 > 2D0.
+(3.13)
+Consequently hiso is the largest universal normalized-step threshold for (3.8), even if the
+function class is restricted to real-analytic strongly convex objectives in three dimensions. The
+strong-convexity parameter is positive but can depend on h.
+The construction below uses finite interpolation. All its constants are specified by arithmetic
+operations, finite maxima, finite minima, and one Gaussian convolution. In particular, the
+proof contains no unspecified small perturbation.
+3.3.1 A polynomial family of four-point data
+First fix
+hiso < t≤93
+50 = 1.86,
+A= 5 −2t
+6(2 −t).
+(3.14)
+Introduce four scalars of each of three types:
+(u0, u1, u2, u3) = (0, −A, 1 −A, 1
+3 −A),
+v0 = 0,
+v1 = −9A2t−9A2 −3At+ 12A+ 6t−7
+18t
+,
+v2 = −A2t−A2 + At+ 2A−1
+2t
+,
+v3 = −10,
+w0 = 0,
+w1 = A2t
+2
++ At
+6 −2A
+3 −t
+3 + 7
+18,
+w2 = A2t
+2
++ A2 + At
+6 −5A
+3 −t
+3 + 8
+9,
+w3 = A2t
+2
++ 2A2 + 7At
+6
+−11A
+3
+−4t
+3 + 19
+9 .
+Let Ui= ∑r<iurand Vi= ∑r<ivr, including U0 = V0 = 0. For a positive parameter eto be
+specified, define two-dimensional points, gradients and values by
+Xi= (−ti−te2Vi, −teUi),
+Gi= (1 + e2vi, eui),
+Fi= −ti+ e2wi,
+0 ≤i≤3.
+(3.15)
+They satisfy the gradient-descent update Xi+1 = Xi−tGiexactly. They are provisional data;
+at this stage we have not asserted that a smooth convex function realizes them.
+For each ordered pair i≠j, the interpolation residual expands exactly as
+Fi−Fj−⟨Gj, Xi−Xj⟩−1
+2 ∥Gi−Gj∥
+2 = e2Jij+ e4Kij,
+(3.16)
+where
+Jij= wi−wj+ t[(i−j)vj+ Vi−Vj+ uj(Ui−Uj)] −1
+2(ui−uj)2,
+(3.17)
+Kij= tvj(Vi−Vj) −1
+2(vi−vj)2.
+(3.18)
+There are no omitted higher-order terms: both coordinates in (3.15) are polynomials of degrees
+at most two in e, and the interpolation expression is quadratic in coordinates and gradients.
+16
+
+
+--- Page 23 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Lemma 3.5 (Nonnegative leading interpolation residuals). For every tin (3.14), Jij≥0 for
+all i≠j. The five residuals J01, J02, J20, J31, J32 vanish exactly. The remaining seven are
+strictly positive.
+Proof. Substitution in (3.17) gives the following complete list of the nonzero expressions:
+J10 = 9A2(t−1) + 3A(t−4) −6t+ 7
+18
+,
+J12 = 6A(t−1) −3t−1
+9
+,
+J21 = 6t−7 −3A(t−1)
+9
+,
+J30 = (A−1)[6t−7 −3A(t−1)]
+6
+,
+J03 = −27A2(t+ 1) −3At−42A+ 54tv3 −12t+ 23
+18
+,
+J13 = −9A2(t+ 1) −3At−12A+ 18tv3 −3t+ 8
+9
+,
+J23 = −9A2(t+ 1) + 3At−18A+ 18tv3 −12t+ 17
+18
+.
+For transparent bounds, 1859/1000 < t≤93/50 and 151/100 < A< 153/100. The latter
+follows from A= 1/3 + 1/[6(2 −t)]. Inserting endpoints with the appropriate signs proves
+J10 > 1
+5,
+J12 >
+13
+100,
+J21 >
+1
+50,
+J30 >
+3
+200,
+J03 > 44,
+J13 > 29,
+J23 > 13.
+For example,
+6t−7 −3A(t−1) ≥61859
+1000 −7 −3153
+100
+86
+100 = 1033
+5000 > 0,
+which establishes the claims for J21 and J30. For J10 the same endpoint calculation gives
+J10 ≥36402631/180000000 > 1/5. The last three bounds use v3 = −10; even discarding the
+other negative terms in their numerators leaves the stated strictly positive lower bounds. This
+covers all twelve ordered pairs.
+The weighted curvature statistic of the provisional data is especially simple:
+2
+3F0 −F1 + 1
+3F3 = e2q(t),
+q(t) = 8t2 −38t+ 43
+108(2 −t)
+< 0.
+(3.19)
+One can verify the equality directly from the wi.
+Equivalently, the five vanishing Jijin
+Lemma 3.5 eliminate the interpolation terms in the leading part of (3.9), while the transverse differences are −A, 1, −2/3. Both squares in (3.11) vanish on these differences, leaving
+precisely q(t).
+3.3.2 An exact positive-slack repair
+The terms e4Kijin (3.16) may have either sign. A third, independent coordinate repairs all
+of them simultaneously. Put r= 1 −t/2 ∈(0, 1) and consider the exact scalar quadratic orbit
+zi= 2ri,
+bi= ri,
+ai= r2i.
+(3.20)
+17
+
+
+--- Page 24 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+These are respectively the points, gradients and values of x↦x2/4, under step t. Its 1-smooth
+interpolation residual is
+Pij= ai−aj−bj(zi−zj) −1
+2(bi−bj)2 = 1
+2(ri−rj)2 > 0
+(i≠j).
+(3.21)
+Choose the completely explicit positive constants
+c= 1 + max
+i≠j
+|Kij|
+Pij
+,
+Q= 2
+3 −r2 + 1
+3r6 = 1
+3(1 −r2)2(r2 + 2) > 0,
+e2 = −q(t)
+2cQ. (3.22)
+The maxima range over twelve pairs only. Define the final three-dimensional data by
+xi= (Xi, √ce2zi),
+gi= (Gi, √ce2bi),
+fi= Fi+ ce4ai.
+(3.23)
+Their update remains exact: xi+1 = xi−tgi. Moreover, their interpolation residuals are
+Iij= e2Jij+ e4(Kij+ cPij) > 0
+(i≠j),
+(3.24)
+because Kij+ cPij≥Pij> 0. Their curvature statistic is
+S= 2
+3f0 −f1 + 1
+3f3 = e2q(t) + ce4Q= 1
+2e2q(t) < 0.
+(3.25)
+Thus the repair preserves the desired strict violation. The use of a separate coordinate is essential to this simple argument: interpolation residuals and loss statistics add under orthogonal
+direct sums.
+3.3.3 Strong interpolation and analytic smoothing
+Let
+a= min
+i≠jIij> 0,
+b= max
+i≠j∥(xi−xj) −(gi−gj)∥
+2 ,
+μ=
+a
+a+ b+ 1 ∈(0, 1).
+(3.26)
+The strengthened interpolation condition for the class of μ-strongly convex, 1-smooth functions is
+Iij≥
+μ
+2(1 −μ) ∥(xi−xj) −(gi−gj)∥
+2 .
+(3.27)
+For the data above, its right-hand side is at most ab/[2(b+ 1)] < a/2. Hence Theorem 2.9
+constructs a globally defined μ-strongly convex, 1-smooth function F∶R3 →Rrealizing every
+pair (fi, gi) at xi. In particular its first four exact iterates are exactly the constructed points,
+and its statistic is (3.25).
+We next make the function analytic while retaining a quantitatively certified violation.
+Write δ= −S> 0 and set
+M= 1 + max
+0≤i≤3 ‖gi‖
+2 ,
+C= 4Mt+ 3 + 6t2,
+σ= min {1, δ
+2C} .
+(3.28)
+Define
+Fσ(x) = EF(x−Z),
+Z∼N(0, σ2I3).
+(3.29)
+A globally smooth function has at most quadratic growth, so the integral is finite. Gaussian
+convolution preserves the strong-convexity and smoothness inequalities. It is real analytic:
+replacing xby w∈C3 in the Gaussian kernel defines an entire function, since on compact
+18
+
+
+--- Page 25 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+sets in wevery complex derivative is bounded by an integrable polynomial times a decaying
+Gaussian. No conjugates occur in the holomorphic kernel.
+Let yibe the step-torbit of Fσstarting at y0 = x0. The gradient discrepancy is bounded
+globally by
+‖∇Fσ(x) −∇F(x)‖ ≤E‖Z‖ ≤
+√
+3σ.
+For convex 1-smooth functions, the step-tmap is nonexpansive for t≤2; expand its squared
+distance and use (3.3). Comparing the two maps therefore yields
+‖yi−xi‖ ≤ti
+√
+3σ.
+(3.30)
+At a fixed point, Jensen’s inequality and the centered smoothness estimate imply 0 ≤Fσ(x)−
+F(x) ≤3σ2/2. It follows, by applying smoothness at xi, that
+|Fσ(yi) −fi| ≤Mti
+√
+3σ+ 3
+2(t2i2 + 1)σ2.
+(3.31)
+Here ‖gi‖ ≤M, which follows from the definition of M. Taking the absolute values of the
+coefficients 2/3, −1, 1/3 at indices 0, 1, 3 gives
+|Sσ−S| ≤2Mt
+√
+3σ+ (3 + 6t2)σ2 ≤Cσ≤δ/2.
+(3.32)
+The last inequality uses σ≤1,
+√
+3 < 2 and the definition in (3.28). Thus Sσ≤−δ/2 < 0.
+Completion of Theorem 3.4. Given an arbitrary h> hiso, choose
+t= 1
+2 (hiso + min{h, 93/50}) .
+Then hiso < t< hand t< 93/50. The preceding construction produces Fσat step t. Set̂
+F= (t/h)Fσ. This function is real analytic, (t/h)μ-strongly convex and globally 1-smooth. Its
+step-horbit is exactly the step-torbit of Fσ, because h∇̂F= t∇Fσ. Its statistic is multiplied
+by t/h> 0, and hence remains negative. This proves (3.13).
+Corollary 3.6 (Normalization by the optimal smoothness constant). If the symbol Lis required to equal the smallest global gradient-Lipschitz constant, the same compensation boundary is sharp within real-analytic strongly convex functions in dimension four.
+Proof. Let̂ Fbe the three-dimensional function in the completed proof, whose smoothness
+constant is at most 1. Define G(x, z) =̂ F(x)+z2/2 and initialize z0 = 0. The extra coordinate
+remains zero at every gradient step, so the loss trace and its violation are unchanged. The
+added Hessian eigenvalue is exactly 1 everywhere, while every eigenvalue of the first block is
+at most 1. Hence the optimal global smoothness constant of Gis exactly 1. Analyticity and
+positive strong convexity are preserved.
+3.3.4 An exact rational audit case
+At t= 93/50 the transverse coefficient is A= 32/21, and the rational data simplify to
+(v1, v2, v3) = (−18712
+13671, −19393
+41013, −10) ,
+(w1, w2, w3) = (15268
+11025, 59161
+22050, 45797
+11025) ,
+q(t) = −
+1
+4725.
+19
+
+
+--- Page 26 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Instead of the exact balancing choice in (3.22), one may use c= 1010 and e= 10−8. These
+rational choices satisfy Kij+cPij> 0 for all twelve pairs and e2q+ce4Q< 0. Since √c= 105,
+all three-dimensional points, gradients and values are rational. The supplied exact verifier
+checks every interpolation inequality, every update and the strict sign of Susing fractions. It
+also checks the strong-convexity margin in (3.27).
+This rational audit checks a concrete counterexample and the coefficient identities underlying the construction.
+The proof for every h> hiso is the symbolic construction above.
+Numerical optimization of the four-point interpolation problem can suggest the threshold; it
+does not establish either the universal positive theorem or this all-parameter converse.
+3.4 A convex filtered curve and consequences at every horizon
+The compensation theorem can be interpreted as ordinary discrete convexity after a fixed
+local averaging operation. Define
+Vk= 2fk+ fk+1
+3
+,
+Ek= Vk−Vk+1 = 2Dk+ Dk+1
+3
+.
+(3.33)
+Theorem 3.7 (Filtered convexity and horizon bounds). Under the assumptions of Theorem 3.2, Ek≥0 and Ek+1 ≤Ek. Consequently, for every integer N≥1,
+0 ≤Vk−Vk+N≤NEk,
+(3.34)
+and
+N−1
+∑
+j=0
+Dk+j≤NEk+ Dk−Dk+N
+3
+≤NEk+ Dk
+3 .
+(3.35)
+The first inequality in (3.35) retains the terminal decrement and is therefore stronger than its
+second inequality.
+Proof. Nonnegativity follows from (3.5).
+Direct subtraction gives Ek−Ek+1 = (2κk+
+κk+1)/3 ≥0. Summing the first Nterms of the nonincreasing nonnegative sequence proves
+(3.34). Finally,
+N−1
+∑
+j=0
+Ek+j=
+N−1
+∑
+j=0
+Dk+j+ Dk+N−Dk
+3
+,
+which rearranges to (3.35).
+The filter has a fixed meaning: the curve Vis a 2 ∶1 average of two consecutive losses.
+Its convexity does not imply that the original losses are convex. For finite-budget reasoning,
+however, it gives an exact linear upper bound on the improvement available over any specified
+future horizon once the two starting decrements are available. It remains a model-class bound
+and is not an assertion about arbitrary stochastic neural-network training.
+One can also eliminate Dk+1 from a horizon bound, at the price of a slightly larger coefficient.
+The resulting coefficient has a complete sharp scalar characterization.
+Theorem 3.8 (Sharp scalar envelope implied by compensation). Let (dj)j≥0 be any nonnegative scalar sequence satisfying
+dj+1 + dj+2 ≤2dj
+(j≥0).
+(3.36)
+20
+
+
+--- Page 27 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Then for every N≥1,
+N
+∑
+j=1
+dj≤BNd0,
+BN=
+2(N+ 1)
+2 + (−1/2)N−2
+3.
+(3.37)
+This coefficient is optimal over precisely the scalar sequence class in (3.36). In particular, it
+yields a universal gradient-descent consequence in the compensation interval. Optimality over
+the smaller class of actual smooth-gradient trajectories is not asserted.
+Proof. Define λ−1 = 0, λN= 0, and for 0 ≤j< Nput
+λj= (N+ 1)[2 + (−1/2)j]
+3[2 + (−1/2)N]
+−j+ 1
+3
+.
+(3.38)
+These satisfy 2λj−λj−1 −λj−2 = −1 for 1 ≤j≤N, with the natural omission of λ−1 at the
+first index, and 2λ0 = BN. All the λjare nonnegative. To see this, the sequence
+aj= 2 + (−1/2)j
+j+ 1
+is nonincreasing: the numerator of aj−aj+1, after multiplication by (j+ 1)(j+ 2), is 2 + (3j+
+5)(−1/2)j/2. It is positive at even indices; at j= 1 it is zero; and at odd j≥3 its magnitude
+correction is less than 2. Hence aj≥aN, exactly the assertion λj≥0.
+Coefficient collection now gives the exact identity
+BNd0 −
+N
+∑
+j=1
+dj=
+N−1
+∑
+j=0
+λj(2dj−dj+1 −dj+2) + λN−1dN+1.
+(3.39)
+Every term on its right is nonnegative, proving the inequality.
+For sharpness take d0 = 1, put R= (−2)−(N+1), and define
+dj= 1 −R(−2)j
+1 −R
+(0 ≤j≤N+ 1),
+dj= 0
+(j> N+ 1).
+Then dN+1 = 0, and all earlier djare nonnegative. For j≤N−1, they satisfy 2dj= dj+1+dj+2
+because the characteristic roots of the equality recurrence are 1 and −2.
+At j= Nand
+afterward the inequality follows from nonnegativity and the zero tail. Therefore the right side
+of (3.39) vanishes and equality is attained.
+For orientation, B1 = 2, B2 = 2, B3 = 18/5, and B4 = 46/11. The exact expression has
+asymptotic form BN= N+ 1/3 + O(N2−N). Thus compensation alone gives a future gain
+envelope whose leading coefficient is one, even though an individual future decrement may
+exceed the current decrement. This is an all-horizon statement, not a new claim that the raw
+average satisfies ∑
+N
+j=1 Dk+j≤NDkfor every N.
+3.5 What isolation says about cumulative curvature
+There are useful restrictions on the arrangement and mass of negative curvature, not only its
+immediate neighbor.
+21
+
+
+--- Page 28 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Proposition 3.9 (Density and variation restrictions). Suppose (3.8) holds for every k≥0.
+Among any nconsecutive second differences, at most ⌈n/2⌉are strictly negative. If Ais a
+finite set of negative-curvature indices, then
+∑
+k∈A
+|κk| ≤1
+2 ∑
+k∈A
+κk+1.
+(3.40)
+The positive terms on the right have distinct indices. If the sums of the positive and negative
+parts of the entire curvature sequence are finite, then the total negative part is at most one
+half of the total positive part.
+Proof. The count follows because negative indices cannot be adjacent.
+For each negative
+index, Corollary 3.3 gives |κk| ≤κk+1/2, and the map k↦k+ 1 is injective. Summation
+proves (3.40). Taking an increasing union of finite sets proves the final assertion when the
+sums are finite.
+The summability qualification is needed: a local compensation law alone does not license
+subtracting two divergent sums. For actual strongly convex gradient descent with h< 2, the
+loss and gradients converge geometrically, so the absolute curvature series is finite and the
+last conclusion applies. The quantitative isolation bound also explains why a single concave
+step is not, by itself, evidence of an imminent sustained acceleration regime.
+3.6 Exact defect terms for inexact and variable-step updates
+Measurement noise changes observed values. Update errors change the points at which the
+function is evaluated. These are different mathematical perturbations and require different
+allowances.
+Consider four points with true gradients gi= ∇f(xi), but suppose the three updates are
+xi+1 = xi−ηgi+ ri,
+i= 0, 1, 2,
+(3.41)
+where riis an arbitrary displacement residual. Keep h= ηLand S= (2/3)f0 −f1 + (1/3)f3.
+Theorem 3.10 (Compensation with exact update defects). If fis convex and globally Lsmooth and 0 < h≤hiso, then
+S≥1
+LQh(d0, d1, d2) +
+2
+∑
+i=0
+⟨ai, ri⟩,
+(3.42)
+where
+a0 = 3g0 −7g1 −2g2
+9
+,
+a1 = 3g0 + 2g1 −2g2
+9
+,
+a2 = 2g1 + g2
+9
+.
+(3.43)
+In particular, if ‖ri‖ ≤ρi, then
+S≥−
+2
+∑
+i=0
+‖ai‖ ρi.
+(3.44)
+If also ‖gi‖ ≤Gfor i= 0, 1, 2 and ρi≤ρ, then S≥−(22/9)Gρ.
+22
+
+
+--- Page 29 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+Proof. Let e0 = 0, ei= ∑j<irj. Relative to the ideal positions x0 −η∑j<igj, the actual
+positions differ by ei. Each actual interpolation residual is therefore the ideal algebraic residual
+minus ⟨gj, ei−ej⟩. Repeating the exact coefficient identity (3.12) gives
+S= ∑λijI(L)
+ij
++ 1
+LQh+ ∑λij⟨gj, ei−ej⟩.
+Collecting the coefficients of r0, r1, r2 in the last sum gives exactly (3.43). Nonnegativity of
+the actual interpolation residuals proves (3.42). Cauchy–Schwarz gives (3.44). Finally,
+‖a0‖ ≤4
+3G,
+‖a1‖ ≤7
+9G,
+‖a2‖ ≤1
+3G,
+whose sum is 22G/9.
+For inexact gradients, write xi+1 = xi−η(gi+ ξi). Then ri= −ηξi, and a known bound
+‖ξi‖ ≤εigives
+S≥−η
+2
+∑
+i=0
+‖ai‖ εi.
+The bound concerns true gradients; replacing them by observed gradients requires its own
+triangle-inequality allowance.
+For a variable-step run xi+1 = xi−ηigi, fix any reference ηwith ηL≤hiso and use
+ri= (η−ηi)giin (3.42). This yields an exact correction term ∑i(η−ηi) ⟨ai, gi⟩. It does
+not assert that the uncorrected constant-step inequality automatically survives a variable
+schedule.
+3.7 Observable loss diagnostics
+Suppose measured values satisfy deterministic bounds |̂fi−fi| ≤νi. Definê
+S= 2
+3̂f0 −̂ f1 + 1
+3̂f3,
+Bν= 2
+3ν0 + ν1 + 1
+3ν3.
+(3.45)
+Under exact updates in the compensation interval,̂
+S≥−Bν.
+(3.46)
+Under the update-error assumptions of Theorem 3.10, the valid necessary condition is instead̂
+S≥−Bν−
+2
+∑
+i=0
+‖ai‖ ρi.
+(3.47)
+Both follow by the triangle inequality.
+For a common value-error bound ν, Bν= 2ν.
+A
+common additive calibration offset cancels because the three coefficients sum to zero; bounded
+independent offsets still require the displayed allowance.
+A violation of (3.46) rejects the conjunction of the declared assumptions. It does not identify
+which assumption failed. A passing statistic is only a necessary condition and cannot establish
+global convexity, the claimed global smoothness bound, exact gradients, or the absence of
+distribution shift. The stronger transcript tests elsewhere in this manuscript can use gradients
+and iterates when available. The attraction of the loss-only test is its small observational
+requirement, not logical sufficiency.
+23
+
+
+--- Page 30 ---
+
+NHORYUN OMEGA III
+3. Universal curvature laws
+3.8 Resolved and unresolved threshold questions
+Theorem 3.4 completely resolves the sharp threshold for the universal inequality Dk+1 +
+Dk+2 ≤2Dk. Its negative direction holds under particularly strong regularity and convergence
+assumptions. This sharpness result neither follows from a numerical semidefinite optimum
+nor from the existence of long concave runs; it requires the explicit interpolation construction
+above.
+The prohibition of two adjacent negative second differences is a different question: violating the weighted average law need not make both second differences negative. Chapter 4
+determines that separate threshold exactly and shows that it is strictly larger than hiso. The
+exact threshold for ∑
+N
+j=1 Dk+j≤NDkfor arbitrary Nremains separate; Theorem 3.8 does
+not identify it. Strong-convexity-sensitive optimal thresholds likewise require retaining a fixed
+positive condition parameter rather than allowing it to depend on the counterexample. These
+distinctions prevent the resolved threshold questions from being silently substituted for a
+complete phase diagram.
+24
+
+
+--- Page 31 ---
+
+Chapter 4
+The sharp boundary for adjacent concavity
+The sharp compensation threshold of Chapter 3 does not by itself identify when two consecutive negative second differences first become possible. A different positive weighting extends
+the universal prohibition slightly farther. This chapter determines the exact endpoint and
+constructs simultaneous-concavity counterexamples immediately above it, including analytic
+strongly convex realizations.
+4.1 An algebraic constant and the complete threshold theorem
+Define the polynomial
+P(h) = 5000h7 −33602h6 + 97161h5 −175306h4
++ 235672h3 −224304h2 + 126080h−33536.
+(4.1)
+Let h∗be its unique root in the rational interval
+l= 1863425364
+109
+< h∗< u= 1863425365
+109
+.
+(4.2)
+Existence and uniqueness in this interval are proved below; they are part of the definition’s
+justification. Its numerical value is
+h∗= 1.863425364363717532 ... .
+Only the isolated algebraic definition, not this decimal approximation, enters the proof.
+Theorem 4.1 (Sharp threshold for adjacent discrete concavity). Let fbe convex and globally
+L-smooth, and let constant-step exact gradient descent have normalized step h= ηL> 0.
+If h≤h∗, no two adjacent second differences can both be strictly negative. More precisely,
+the positive algebraic constant r∗defined below satisfies, in every dimension,
+r∗κk+ κk+1 ≥0
+(k≥0).
+(4.3)
+For every h> h∗there is a real-analytic, strongly convex, globally 1-smooth objective on R3
+whose step-htrajectory satisfies
+κ0 < 0,
+κ1 < 0.
+(4.4)
+Thus h∗is the exact universal boundary for the possibility of adjacent discrete concavity. The
+negative statement still holds when normalization uses the optimal global smoothness constant,
+with dimension four sufficing.
+The last distinction concerns the normalization convention, not the curve phenomenon: a
+function with a gradient-Lipschitz constant below 1 is globally 1-smooth. An unused orthogonal quadratic coordinate can force the best constant to equal 1 while leaving the trajectory
+losses unchanged.
+25
+
+
+--- Page 32 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+4.2 A one-parameter family of exact interpolation certificates
+Normalize L= 1, and write di= gi+1 −gias before. For a parameter r> 0, let
+M(r, h) = ⎛
+⎜
+⎜
+⎝
+r(1 −h/2)
+r(h+ 2)/12 −(h−1)/2
+0
+r(h+ 2)/12 −(h−1)/2
+r(h+ 1)/3 −h+ 1/2
+r/6
+0
+r/6
+1/2
+⎞
+⎟
+⎟
+⎠
+.
+(4.5)
+For vector-valued differences, the notation dTMdmeans ∑
+2
+i,j=0 Mij⟨di, dj⟩. Direct expansion
+gives
+rκ0 + κ1 = (5r
+3 −1) I01 + (1 −r
+6) I02 + r
+2I20
++ r
+3I31 + (1 −r
+3) I32 + dTM(r, h)d.
+(4.6)
+Every interpolation coefficient is nonnegative for 3/5 ≤r≤3. Thus positive semidefiniteness
+of M(r, h) proves a universal weighted curvature law. Equation (4.6) contains the compensation certificate of the preceding chapter as the case r= 2, after division by three.
+Define the cubic in r
+D(r, h) ∶= −288 det M(r, h)
+= 4(2 −h)r3 + (25h2 −20h−44)r2
++ (−84h2 + 168h−48)r+ 36(h−1)2.
+(4.7)
+A tangent zero of this cubic produces the improved boundary. We next isolate it exactly and
+verify all positivity conditions needed for the matrix argument.
+4.3 Exact isolation of the boundary parameters
+For a cubic ar3 + br2 + cr+ d, put
+H= b2 −3ac,
+Δ = b2c2 −4ac3 −4b3d−27a2d2 + 18abcd.
+When H≠0, substitution of r= (9ad−bc)/(2H) gives the elementary identities
+3ar2 + 2br+ c= −9aΔ
+4H2 ,
+(4.8)
+ar3 + br2 + cr+ d= −(27a2d−9abc+ 2b3)Δ
+8H3
+.
+(4.9)
+They are verified by multiplying through by the denominators and expanding. They give a
+direct algebraic route to a repeated root without a numerical root-selection step.
+For the coefficients of (4.7), set
+a(h) = 4(2 −h),
+b(h) = 25h2 −20h−44,
+c(h) = −84h2 + 168h−48,
+d(h) = 36(h−1)2.
+(4.10)
+Their discriminant has the exact factorization
+Δ(h) = 432(h−2)P(h).
+(4.11)
+26
+
+
+--- Page 33 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+At h= h∗, a> 0, b> 0, c< 0, and hence H= b2 −3ac> 0. Define
+r∗= 9a(h∗)d(h∗) −b(h∗)c(h∗)
+2H(h∗)
+.
+(4.12)
+Equations (4.8)–(4.11) give
+D(r∗, h∗) = 0,
+∂rD(r∗, h∗) = 0.
+(4.13)
+Lemma 4.2 (Rational isolation and parameter bounds). The polynomial Phas exactly one
+zero in (l, u) from (4.2). The parameters above satisfy
+187988820
+108
+< r∗< 187988824
+108
+,
+13517
+10000 < A∗< 6759
+5000,
+(4.14)
+where
+A∗= r∗(h∗+ 2) −6(h∗−1)
+6r∗(2 −h∗)
+.
+(4.15)
+In particular, 3/5 < r∗< 3 and 0 < h∗< 2.
+Proof. Every numerical inequality in this proof is between explicit rational numbers. Evaluation at the two endpoints gives
+−340
+109 < P(l) < −339
+109 ,
+594
+109 < P(u) < 595
+109 .
+Continuity therefore gives a zero. For uniqueness, let c0 = (l+ u)/2 and w= (u−l)/2 =
+1/(2 ⋅109). The finite Taylor expansion of the polynomial gives
+933 < P′(c0) < 934,
+6
+∑
+j=1
+|P(j+1)(c0)|
+j!
+wj<
+1
+100000.
+Consequently P′(h) > 933 −1/100000 > 0 throughout [l, u]. These two displayed checks
+require only integer arithmetic: multiply the polynomial and each derivative by the positive
+common denominator of c0 and wto obtain integer inequalities. The supplied exact verifier
+performs those operations without floating-point tolerances.
+For explicit parameter bounds, the rational function in (4.12) simplifies to
+R(h) =
+6(175h4 −598h3 + 504h2 −4h+ 40)
+625h4 −2008h3 + 2232h2 −2848h+ 3088.
+(4.16)
+For a polynomial q, its finite Taylor expansion gives the interval enclosure
+q([l, u]) ⊆[q(c0) −Eq, q(c0) + Eq] ,
+Eq=
+deg q
+∑
+j=1
+|q(j)(c0)|
+j!
+wj.
+Apply it separately to the numerator and denominator of (4.16). The denominator is positive;
+division of the resulting endpoint bounds gives
+1.8798882025 < R(h) < 1.8798882351
+(h∈[l, u]),
+where the displayed terminating decimals are rational bounds rounded outward. They imply
+the looser rational interval for r∗in (4.14).
+27
+
+
+--- Page 34 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+The function A(r, h) = [r(h+ 2) −6(h−1)]/[6r(2 −h)] is increasing in both variables on
+the isolated rectangle. Its derivative in ris positive because h> 1, and
+∂hA(r, h) =
+4 −6/r
+6(2 −h)2 > 0
+because r> 3/2. Substitution of the rational rectangle endpoints gives, with outward rounding,
+1.35170122 < A(r, h) < 1.35170131.
+This implies the claimed interval for A∗.
+The elementary signs of a, b, c, Hon the same
+rectangle follow either from their formulas or the same Taylor bound.
+The root interval is intentionally narrow enough to make all later estimates elementary.
+The exact value is still the isolated root of a degree-seven polynomial. The proof uses no
+assertion that the displayed decimal approximation is itself exact.
+4.4 The universal prohibition up to the boundary
+Proposition 4.3 (A positive matrix certificate on the whole interval). For the fixed algebraic
+parameter r∗, M(r∗, h) is positive semidefinite for every 0 < h≤h∗. Consequently (4.3) holds
+throughout this interval.
+Proof. At h= h∗, the first and last diagonal entries of Mare positive. Eliminating those
+coordinates by Schur complements leaves the scalar
+M11 −M2
+01
+M00
+−M2
+12
+M22
+=
+det M
+M00M22
+= 0
+by (4.13). Thus M(r∗, h∗) ⪰0.
+For a fixed r, the matrix is affine in h, and
+M(r, h) = M(r, h∗) + (h∗−h) ⎛
+⎜
+⎜
+⎝
+r/2
+1/2 −r/12
+0
+1/2 −r/12
+1 −r/3
+0
+0
+0
+0
+⎞
+⎟
+⎟
+⎠
+.
+(4.17)
+The upper 2 × 2 block of the second matrix is positive definite at r= r∗. Its first diagonal
+entry is positive and its determinant is
+−25r2
+∗+ 84r∗−36
+144
+> 0.
+For example, 1.87 < r∗< 1.89, and the concave numerator is greater than 33 at both endpoints
+of this larger interval. Hence the second matrix is positive semidefinite. Equation (4.17) proves
+the claim for every h≤h∗, not just for a small interval near the endpoint.
+All interpolation weights in (4.6) are nonnegative by Lemma 4.2. The certificate proves
+r∗κ0 + κ1 ≥0. Translating the start proves the statement at every index. For general L,
+division of the objective by Lgives the same curvature inequality, with h= ηL.
+Since r∗> 0, two strictly negative adjacent curvatures would violate (4.3). This proves the
+positive half of Theorem 4.1. The following construction proves that its endpoint cannot be
+enlarged.
+28
+
+
+--- Page 35 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+4.5 An explicit simultaneous-concavity counterexample above the
+boundary
+Use the isolated parameters (h∗, r∗) constructed above, which satisfy D(r, h) = Dr(r, h) = 0
+with
+1.863425364 < h∗< 1.863425365,
+1.87988820 < r∗< 1.87988824,
+where D= −288 det Mand
+M(r, h) = ⎛
+⎜
+⎜
+⎝
+r(1 −h/2)
+r(h+ 2)/12 −(h−1)/2
+0
+r(h+ 2)/12 −(h−1)/2
+r(h+ 1)/3 −h+ 1/2
+r/6
+0
+r/6
+1/2
+⎞
+⎟
+⎟
+⎠
+.
+Define
+A∗= r∗(h∗+ 2) −6(h∗−1)
+6r∗(2 −h∗)
+,
+B∗= r∗
+3 .
+The certified isolating rectangle implies
+13517
+10000 < A∗< 6759
+5000,
+5
+8 < B∗< 157
+250.
+For a new step twith
+h∗< t≤233
+125 = 1.864,
+keep A= A∗fixed and set
+C(t) = 3A2(t−2) + A(7t−4) −8t+ 1,
+B(t) = −2 + √4 −12C(t)
+6
+.
+(4.18)
+Lemma 4.4 (A uniformly negative common leading curvature). The quantities in (4.18) are
+real and satisfy 5/8 < B(t) < 157/250. The two expressions
+k0(t) = −3A2t−6A2 + At+ 2A+ 2B(t) −2t−2
+6
+,
+k1(t) = 2A(t−1) + B(t)2 −2t+ 1
+2
+are equal. Their common value k(t) obeys
+k(t) ≤−3
+8(t−h∗) < 0.
+(4.19)
+Proof. The difference k0 −k1 is −[3B(t)2 + 2B(t) + C(t)]/6, which vanishes by definition. To
+prove the initial equality k(h∗) = 0, define
+v(r, h) = (−A(r, h), 1, −r/3)⊤,
+A(r, h) = M01(r, h)
+M00(r, h).
+Eliminating the first and third coordinates gives
+v⊤Mv= M11 −M2
+01
+M00
+−M2
+12
+M22
+=
+det M
+M00M22
+.
+At (r∗, h∗), this is zero and Mv= 0. Differentiating the displayed identity with respect to r
+gives v⊤Mrv= 0, because ∂rdet M= −Dr/288 = 0 and the terms containing derivatives of v
+vanish when Mv= 0. Direct expansion, for arbitrary fixed A, B, h, r, gives
+(−A, 1, −B) M(r, h) (−A, 1, −B)⊤= rk0(A, B, h) + k1(A, B, h).
+29
+
+
+--- Page 36 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+The matrix Mis affine in r. Thus the derivative with fixed A, B, his k0, and the preceding zero
+derivative proves k0(A∗, B∗, h∗) = 0. The zero quadratic form then gives k1(A∗, B∗, h∗) = 0.
+Since B∗> 0, it is the positive root of 3B2 + 2B+ C(h∗) = 0. Hence the branch in (4.18)
+starts at B(h∗) = B∗.
+All interval bounds used next are rational. Work in the larger rectangle
+A∈[13517/10000, 6759/5000],
+t∈[1863/1000, 233/125].
+Both partial derivatives of Care positive there: CA= 6A(t−2) + 7t−4 > 0 and Ct=
+3A2 + 7A−8 > 0. Endpoint substitution gives
+−243421547779
+100000000000 ≤C(t) ≤−7582743131
+3125000000 < 0.
+The discriminant is therefore positive. At the lower proposed root B= 5/8, even the largest
+Cmakes 3B2+2B+Cequal to −3595939/781250000 < 0. At B= 157/250, even the smallest
+Cmakes it equal to 493652221/100000000000 > 0. Since this polynomial is strictly increasing
+for B≥0, the asserted root bounds follow.
+Differentiating 3B2 + 2B+ C= 0 yields
+B′(t) = −3A2 + 7A−8
+6B(t) + 2
+.
+Consequently
+k′(t) = A−1 −B(t)(3A2 + 7A−8)
+6B(t) + 2
+.
+Using the rational interval endpoints separately gives the valid upper bound
+k′(t) ≤6759
+5000 −1 −(5/8)[3(13517/10000)2 + 7(13517/10000) −8]
+6(157/250) + 2
+= −369648683
+922880000 < −3
+8.
+Integration from h∗proves (4.19).
+We now construct a four-point first-order transcript with both negative curvatures. In all
+following formulas B= B(t), A= A∗, and v3 = −10. Put
+(u0, u1, u2, u3) = (0, −A, 1 −A, 1 −A−B),
+v0 = 0,
+v1 = −3A2t−3A2 −At+ 4A−2B+ 2t−1
+6t
+,
+v2 = −A2t−A2 + At+ 2A−1
+2t
+,
+and
+w0 = 0,
+w1 = A2t
+2
++ At
+6 −2A
+3 + B
+3 −t
+3 + 1
+6,
+w2 = A2t
+2
++ A2 + At
+6 −5A
+3 + B
+3 −t
+3 + 2
+3,
+w3 = A2t
+2
++ 2A2 + 7At
+6
+−11A
+3
++ B2
+2 + B
+3 −4t
+3 + 5
+3.
+30
+
+
+--- Page 37 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+For Ui= ∑j<iuj, Vi= ∑j<ivj, and a positive parameter e, define
+Xi= (−ti−te2Vi, −teUi),
+Gi= (1 + e2vi, eui),
+Fi= −ti+ e2wi.
+Then Xi+1 = Xi−tGiexactly. Its interpolation residual is
+Fi−Fj−⟨Gj, Xi−Xj⟩−1
+2‖Gi−Gj‖2 = e2Jij+ e4Kij,
+with
+Jij= wi−wj+t[(i−j)vj+Vi−Vj+uj(Ui−Uj)]−1
+2(ui−uj)2,
+Kij= tvj(Vi−Vj)−1
+2(vi−vj)2.
+The five residuals J01, J02, J20, J31, J32 vanish identically. The remaining seven have the exact
+expressions
+J10 = 3A2(t−1) + A(t−4) + 2B−2t+ 1
+6
+,
+J12 = 2A(t−1) + B−t−1
+3
+,
+J21 = 2t−1 −A(t−1) −2B
+3
+,
+J30 = A−1
+2
+[2t−1 −A(t−1) −2B],
+J03 = −3A2(t+ 1) + 4ABt+ 2AB−3At−6A+ 2B2 −2Bt−2B−60t+ 3
+2
+,
+J13 = −3A2(t+ 1) + 6ABt−5At−4A+ 3B2 −3Bt−4B−59t+ 4
+3
+,
+J23 = −A2(t+ 1) + 2ABt−At−2A+ 2B2 −2Bt−20t+ 1
+2
+.
+The same rational rectangle used above gives
+J10 > 3
+50,
+J12 >
+3
+100,
+J21 > 1
+10,
+J30 > 1
+20,
+J03 > 42,
+J13 > 26,
+J23 > 13.
+For a fully reproducible endpoint check, lower bounds for the first four are, respectively,
+36354689221
+600000000000,
+470171
+15000000,
+31463
+312500,
+331966113
+6250000000.
+For the last three,
+discarding their negative numerator terms other than the large
+−60t, −59t, −20tterms gives the positive lower bounds
+131661001843
+3125000000 ,
+124279227263
+4687500000 ,
+42301329921
+3125000000 .
+Thus all leading interpolation residuals are nonnegative throughout the whole interval, not
+only at a numerical sample.
+The provisional second differences are exactly F0 −2F1 + F2 = e2k(t) and F1 −2F2 + F3 =
+e2k(t).
+To repair the fourth-order interpolation residuals, put r= 1 −t/2 ∈(0, 1) and
+use the scalar quadratic orbit zi= 2ri, bi= ri, ai= r2i.
+Its interpolation residuals are
+Pij= 1
+2(ri−rj)2 > 0. Define
+c= 1 + max
+i≠j
+|Kij|
+Pij
+,
+Q0 = (1 −r2)2,
+Q1 = r2Q0,
+e2 = −k(t)
+2cQ0
+> 0.
+31
+
+
+--- Page 38 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+Set
+xi= (Xi, √ce2zi),
+gi= (Gi, √ce2bi),
+fi= Fi+ ce4ai.
+The update still satisfies xi+1 = xi−tgi, and every interpolation residual is Iij= e2Jij+
+e4(Kij+ cPij) > 0. For l= 0, 1 the second differences satisfy
+fl−2fl+1 + fl+2 = e2k(t) + ce4Ql≤1
+2e2k(t) =∶−δ< 0.
+The two strict inequalities therefore survive the same positive-slack repair simultaneously.
+Let
+a0 = min
+i≠jIij> 0,
+b0 = max
+i≠j‖(xi−xj) −(gi−gj)‖2,
+μ0 =
+a0
+a0 + b0 + 1.
+The strong-interpolation residual requirement has right-hand side at most a0b0/[2(b0 + 1)] <
+a0/2. Theorem 2.9 consequently constructs a globally 1-smooth, μ0-strongly convex function
+F∶R3 →Rrealizing the full transcript.
+Finally put
+M0 = 1 + max
+0≤i≤3 ‖gi‖2,
+C0 = 16M0t+ 6 + 27t2,
+σ0 = min{1, δ/(2C0)},
+and smooth with a centered three-dimensional Gaussian of covariance σ2
+0I3. Denote the analytic function by Fσand its step-torbit from x0 by yi. Gaussian smoothing preserves both
+global curvature bounds. Nonexpansiveness and the uniform gradient discrepancy
+√
+3 σ0 give
+‖yi−xi‖ ≤ti
+√
+3 σ0,
+|Fσ(yi) −fi| ≤M0ti
+√
+3 σ0 + 3
+2(t2i2 + 1)σ2
+0.
+The coefficient weights (1, −2, 1) of the first second difference give an error at most 4M0t
+√
+3 σ0+
+(6+9t2)σ2
+0. Those of the second give 8M0t
+√
+3 σ0 +(6+27t2)σ2
+0. Both are at most C0σ0 ≤δ/2.
+Hence the analytic orbit satisfies
+κ0(Fσ) ≤−δ/2 < 0,
+κ1(Fσ) ≤−δ/2 < 0.
+It is globally convergent because 0 < t< 2 and the analytic objective is strongly convex and
+1-smooth.
+For any requested step h> h∗, choose t= (h∗+ min{h, 233/125})/2 and replace Fσby
+(t/h)Fσ. The step-horbit is the same, both second differences are multiplied by the positive
+factor t/h, and the function remains globally 1-smooth, analytic, and strongly convex. This
+proves the negative direction for every h> h∗.
+Completion of Theorem 4.1. Proposition 4.3 proves the universal prohibition. The construction just given supplies both negative second differences for every h> h∗within a real-analytic
+strongly convex objective in dimension three, with global smoothness bounded by one. To
+make this bound optimal, append the coordinate z2/2 initialized at z= 0. This preserves both
+curvatures and makes the best global Lipschitz-gradient constant exactly one, in dimension
+four.
+32
+
+
+--- Page 39 ---
+
+NHORYUN OMEGA III
+4. The sharp boundary for adjacent concavity
+4.6 A convex filter valid up to the exact adjacency boundary
+The new weighting gives a filtered curve with a correspondingly larger universal step interval.
+Set
+Vk= r∗fk+ fk+1
+r∗+ 1
+,
+Ek= Vk−Vk+1 = r∗Dk+ Dk+1
+r∗+ 1
+.
+(4.20)
+Corollary 4.5 (Filtered convexity at the exact boundary). For 0 < h≤h∗, the sequence Vk
+is decreasing and discretely convex. For every N≥1,
+0 ≤Vk−Vk+N≤NEk,
+(4.21)
+N−1
+∑
+j=0
+Dk+j≤NEk+ Dk−Dk+N
+r∗+ 1
+≤NEk+
+Dk
+r∗+ 1.
+(4.22)
+A negative curvature has positive neighbors, with κk+1 ≥−r∗κkand, when k≥1, κk−1 ≥
+−κk/r∗.
+Proof. The decrements are nonnegative because h∗< 2. Equation (4.3) gives Ek−Ek+1 =
+(r∗κk+ κk+1)/(r∗+ 1) ≥0. Summation proves (4.21). The exact telescoping identity
+N−1
+∑
+j=0
+Ek+j=
+N−1
+∑
+j=0
+Dk+j+ Dk+N−Dk
+r∗+ 1
+proves (4.22). The neighbor bounds follow by applying the weighted law at kand k−1.
+4.7 Exact checks and the resulting distinctions
+A rational audit need not represent the algebraic endpoint in floating point. The polynomial
+factorization, interval root isolation, and weighted matrix identities admit exact coefficient
+checks. For a concrete strictly negative pair, take
+t= 233
+125,
+A= 13517
+10000,
+B= 313
+500.
+These are rational interior parameters for the same general jet construction. Their two leading
+second differences are
+k0 = −
+6312087
+25000000000 < 0,
+k1 = −
+483
+2500000 < 0.
+They need not be equal in this independent audit example. The explicit choices c= 108
+and e= 1/(2 ⋅106) give a completely rational three-dimensional transcript with both strict
+inequalities and all twelve strict interpolation residuals. The companion verifier supplies and
+checks such a transcript, including its strong-convexity allowance. The Gaussian realization
+is justified by the explicit analytic perturbation bound, rather than numerical integration.
+The three exact boundaries now have different meanings. At 7/4, universal convexity of the
+original loss curve ends. At (19−
+√
+17)/8, the particular two-step average law Dk+1 +Dk+2 ≤
+2Dkends. At h∗, the prohibition of two adjacent negative second differences ends. These are
+three distinct thresholds; replacing one by another changes the theorem.
+The adjacent-concavity theorem does not give the threshold for every longer run length,
+an optimal condition-number requirement for long runs, or a complete characterization of all
+realizable curvature sequences. Those questions remain separate. The result here completely
+identifies the first transition from isolated to potentially consecutive concavity, with both
+directions proved in explicit function classes.
+33
+
+
+--- Page 40 ---
+
+Chapter 5
+An explicit family of long concave runs
+5.1 A quantitative existence theorem
+The consecutive-concavity question concerns a trajectory, not the curvature of the objective at
+a single point. It is therefore necessary to specify one globally defined objective, one step size,
+one initial point, and the complete orbit on the requested time interval. This chapter provides
+such a construction. The objective is strongly convex, its gradient is globally Lipschitz, and
+the same orbit converges after the specified interval ends.
+The construction resolves the
+finite-run existence question posed in the discussion of optimization curves in [1]; the present
+theorem also supplies conditioning, curvature, and convergence bounds.
+For an integer m≥1, put
+M= m+ 1,
+a=
+1
+8M,
+μ= a
+16 =
+1
+128M,
+h= 2 −μ.
+(5.1)
+The distinction between mand Mis useful: mnegative second differences require M+ 1 =
+m+ 2 loss observations and Mpositive decrements. Define the closed convex cone
+Ca= {(u, v) ∈R2 ∶u≥0, |v| ≤au},
+Ha(x) = 1 −μ
+2
+dist(x, Ca)2 + μ
+2 ‖x‖
+2 .
+(5.2)
+Every parameter in this definition is rational.
+In particular, evaluating the function, its
+gradient, and its iterates requires only rational arithmetic when the input coordinates are
+rational.
+Theorem 5.1 (Constructive long runs with explicit conditioning). The function Hais C1,
+globally 1-smooth, and μ-strongly convex. Its optimal global smoothness and strong-convexity
+constants are 1 and μ, respectively. Starting from x0 = (0, 1), exact gradient descent with
+constant step hsatisfies
+‖xk‖ ≤(1 −μ)k
+(k≥0),
+(5.3)
+Ha(xk) −2Ha(xk+1) + Ha(xk+2) ≤−885
+512a2
+(0 ≤k< m).
+(5.4)
+Consequently its decrements obey 0 < D0 < D1 < ⋯< Dm. Moreover,
+D0 ≤μ+ 4a2 ≤5μ,
+Ha(x0) −Ha(xM) ≥
+885m
+65536M.
+(5.5)
+The condition number is exactly 128M. The entire orbit converges to the unique minimizer
+0, including after the alternating projection pattern used in the finite-run proof ends.
+The theorem is not obtained by concatenating unrelated finite orbits. The same globally
+defined function generates all the observations.
+The strong-convexity parameter and step
+depend on the prescribed run length. The assertion is therefore an arbitrarily long finite run,
+not an infinite tail of increasing positive decrements. An infinite such tail would contradict
+lower boundedness of the loss.
+34
+
+
+--- Page 41 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+The proof has four parts. Projection geometry gives global regularity and convergence. An
+angular comparison certifies the active projection face. Elementary inequalities establish a
+uniform negative second difference. Finally, a quadratic lift gives an exact recurrence for all
+loss values while the certified face pattern persists.
+5.2 Projection facts, proved from the defining minimization
+We first record the projection facts needed below so that no regularity theorem for squared
+distances is left implicit.
+Lemma 5.2 (Projection and squared distance). Let C⊂Rdbe nonempty, closed, and convex.
+Each x∈Rdhas a unique nearest point PCx. Write rC= I−PC. Then
+⟨x−PCx, c−PCx⟩≤0
+(c∈C),
+(5.6)
+‖rCx−rCy‖
+2 ≤⟨rCx−rCy, x−y⟩.
+(5.7)
+The function FC(x) = 1
+2 dist(x, C)2 is convex and continuously differentiable, with gradient
+rC. Its gradient has Lipschitz constant at most 1.
+Proof. Fix c0 ∈C. A minimizing sequence for ‖x−c‖ may be restricted to a closed ball about
+xwhose radius is greater than ‖x−c0‖. The intersection of that ball with Cis compact, so
+the minimum is attained. If p≠qwere two minimizers, their midpoint would lie in Cand
+the identity
+∥x−p+ q
+2
+∥
+2
+= 1
+2 ‖x−p‖
+2 + 1
+2 ‖x−q‖
+2 −1
+4 ‖p−q‖
+2
+would give a strictly smaller distance. Thus the minimizer is unique.
+For p= PCxand any c∈C, the segment p+ t(c−p) is feasible for 0 ≤t≤1. The right
+derivative at t= 0 of its squared distance to xmust be nonnegative. This is precisely (5.6).
+Conversely, expanding ‖x−c‖
+2 shows that this inequality characterizes a nearest point.
+Apply (5.6) to xwith c= PCy, and to ywith c= PCx. Addition gives
+⟨PCx−PCy, x−y⟩≥‖PCx−PCy‖
+2 .
+Expanding rCx−rCy= (x−y) −(PCx−PCy) yields (5.7). Cauchy–Schwarz then gives
+‖rCx−rCy‖ ≤‖x−y‖.
+For convexity, a candidate nearest point at tx+ (1 −t)yis tPCx+ (1 −t)PCy. Convexity
+of the squared norm gives
+FC(tx+ (1 −t)y) ≤tFC(x) + (1 −t)FC(y).
+For differentiability, using PCxas a candidate at x+ egives
+FC(x+ e) ≤FC(x) + ⟨rCx, e⟩+ 1
+2 ‖e‖
+2 .
+Applying this inequality in the reverse direction and using the Lipschitz property of rCbounds
+the same first-order remainder below by −3
+2 ‖e‖
+2. The two estimates show that the derivative
+is rCx. Its continuity and Lipschitz bound have already been proved.
+35
+
+
+--- Page 42 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+Applying the lemma to (5.2) proves convexity and smoothness of Ha. Strong convexity
+follows by subtracting μ‖x‖
+2 /2: the remainder is convex. These bounds are globally optimal.
+In the interior of Ca, the objective is exactly μ‖x‖
+2 /2. In the interior of the polar cone, PCax=
+0 and the objective is exactly ‖x‖
+2 /2. Both interiors are nonempty. The Hessian therefore
+equals μIand Ion nonempty open sets, so neither endpoint constant can be improved.
+The objective is nonnegative and vanishes at 0. Strong convexity makes this minimizer
+unique. This is useful later: the trajectory construction cannot fail because the objective
+lacks a minimum or because the iterates escape toward an unattained infimum.
+5.3 A global contraction independent of face switching
+Set
+q= 1 −μ,
+p= q2.
+(5.8)
+The chosen step has the special identities
+1 −hμ= p,
+1 −h= −q.
+(5.9)
+If P= PCaand r= I−P, the gradient is μPx+ rx, and hence the update is
+T(x) = x−h∇Ha(x) = pPx−qrx.
+(5.10)
+The projection and residual of a closed convex cone are orthogonal. Indeed, both 0 and 2Px
+belong to the cone, so substituting them in (5.6) gives opposite inequalities for ⟨x−Px, Px⟩.
+Thus
+‖T(x)‖
+2 = p2 ‖Px‖
+2 + q2 ‖rx‖
+2 ≤q2 ‖x‖
+2 .
+(5.11)
+Iteration proves (5.3) for every k≥0.
+This argument deliberately avoids assuming that the orbit remains on a particular pair of
+projection faces. The finite-run analysis will use an alternating pattern, but the convergence
+proof remains valid when that pattern changes. It also gives the uniform bound ‖xk‖ ≤1,
+which controls every coordinate appearing in the curvature estimates.
+Remark 5.3 (Radial decrease and increasing improvements). Equation (5.11) does not force
+Dkto decrease. The objective weighs the tangent and normal coordinates differently, and
+the active normal rotates when the projection face changes. The norm contracts while the
+relative allocation between these two coordinates changes. This is the precise mechanism that
+permits increasing loss decrements under strong convexity.
+5.4 Exact coordinates on alternating projection faces
+Let β= arctan a, and abbreviate
+c= cos(2β) = 1 −a2
+1 + a2 ,
+s= sin(2β) =
+2a
+1 + a2 .
+(5.12)
+For the face of sign (−1)k, use the orthonormal tangent and outward normal
+ek= (cos β, (−1)ksin β),
+nk= (−sin β, (−1)kcos β).
+(5.13)
+36
+
+
+--- Page 43 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+When xk= tkek+ dknkwith tk> 0 and dk> 0, its nearest point is tkek. In these coordinates
+the objective and update are
+Ha(xk) = 1
+2(d2
+k+ μt2
+k),
+(5.14)
+tk+1 = pctk+ qsdk,
+dk+1 = −pstk+ qcdk.
+(5.15)
+The second line expresses the updated point in the frame of the opposite face. It becomes an
+actual orbit identity only after positivity of the new coordinates has been established.
+The initial coordinates are t0 = sin βand d0 = cos β, so t0/d0 = a. The following comparison certifies all the faces needed for msecond differences.
+Lemma 5.4 (Angular comparison and branch certificate). For 0 ≤k≤M, the actual orbit
+has the coordinates in (5.15), and
+0 < rk∶= tk
+dk
+≤tan((2k+ 1)β) < 1
+3,
+(5.16)
+dk≥qkcos((2k+ 1)β),
+d2
+k≥7
+8,
+(5.17)
+tk≥t0 ≥a
+2,
+‖xk‖ ≤1.
+(5.18)
+In particular every queried point is at distance at least a/2 from the boundary of its quadratic
+projection chamber.
+Proof. Suppose the representation holds at step k, with 0 ≤k< M. Dividing (5.15) by its
+normal coordinate gives
+rk+1 = qcrk+ s
+c−qsrk
+= tan(arctan(qrk) + 2β),
+(5.19)
+provided the denominator is positive. If rk≤tan((2k+ 1)β), then
+c−qsrk≥c−stan((2k+ 1)β) = cos((2k+ 3)β)
+cos((2k+ 1)β) > 0.
+Here the last inequality follows from
+(2M+ 1)β≤(2M+ 1)a≤5
+16 < π
+2 ,
+using M≥2. The numerator in (5.19) is positive. Thus the next point really projects onto
+the opposite face. Since 0 < q< 1 and tangent is increasing on this angular interval,
+rk+1 ≤tan(arctan(rk) + 2β) ≤tan((2k+ 3)β).
+Induction from r0 = tan βestablishes the representation and angular upper bound.
+The elementary inequalities sin u≤uand cos u≥1 −u2/2 give
+tan(5/16) ≤
+5/16
+1 −25/512 = 160
+487 < 1
+3.
+The normal coordinate satisfies
+dk+1 = q(c−qsrk)dk≥qcos((2k+ 3)β)
+cos((2k+ 1)β)dk.
+37
+
+
+--- Page 44 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+The product telescopes, yielding dk≥qkcos((2k+ 1)β). Bernoulli’s inequality and Mμ=
+1/128 imply qk≥127/128. Therefore
+dk≥127
+128
+487
+512 = 61849
+65536,
+(61849
+65536)
+2
+> 7
+8.
+(5.20)
+It remains to show that the tangent stays away from zero. The parameter range gives
+1 −pc≤2μ+ 2a2 ≤a
+4,
+qs=
+2qa
+1 + a2 ≥a.
+Consequently
+tk+1 −tk= dk(qs−(1 −pc)rk) ≥11
+12adk> 0.
+This proves tk≥sin β= a/
+√
+1 + a2 ≥a/2. The norm bound comes from (5.11). In the
+orthonormal face coordinates, the chamber is the quadrant t> 0, d> 0, whose boundary
+distance is min{t, d}. The preceding estimates give the last assertion.
+The angular comparison is useful beyond this particular choice of a. It shows how much of
+the apparent rotation can accumulate before a face change is no longer certified. A constant
+step size is retained throughout: the proof does not slow the algorithm down as the end of
+the requested interval approaches.
+5.5 A complete uniform curvature calculation
+Fix 0 ≤k< m. Write t= tk, d= dk, and r= t/d. Define
+u= dk+1
+dk
+= qc−psr,
+A= 1 −u,
+v= dk+2
+dk
+.
+(5.21)
+The normal coordinate follows the scalar recurrence
+dk+2 = (p+ q)cdk+1 −pqdk.
+Because p= q2 and q= 1 −μ, this can be written exactly as
+v= 1 −2A−b,
+(5.22)
+b= (p+ q)(1 −c)u+ 2μ2 −μ3 −(3μ−μ2)A.
+(5.23)
+No approximation occurs in these identities.
+Lemma 5.5 (Scalar bounds for the normal component). Throughout the certified interval,
+0 ≤A≤41
+48a,
+u≥15
+16,
+1 −2A≥7
+8,
+27
+8 a2 ≤b≤9
+2a2.
+(5.24)
+In particular,
+1 −2u2 + v2 ≤−4a2.
+(5.25)
+Proof. Since a≤1/16, μ= a/16, and 0 ≤r≤1/3, we have
+A= 1 −qc+ psr≤μ+ 2a2 + 2ar≤( 1
+16 + 1
+8 + 2
+3) a= 41
+48a.
+38
+
+
+--- Page 45 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+Also A≥0 because qc≤1 and psr≥0. Thus
+u≥1 −41
+768 ≥15
+16,
+1 −2A≥1 −41
+384 ≥7
+8.
+The same parameter range implies
+p+ q≥63
+32,
+1 −c=
+2a2
+1 + a2 ≥63
+32a2.
+The first term of (5.23) is therefore at least 59535a2/16384. The last, potentially negative,
+term has magnitude at most
+3μA≤41
+256a2 = 2624
+16384a2.
+The middle term is nonnegative. Hence
+b≥56911
+16384a2 ≥27
+8 a2.
+For the upper bound, drop the nonpositive last term, use u≤1, and obtain
+b≤4a2 + 2μ2 ≤9
+2a2.
+Finally, (5.22) gives the identity
+1 −2u2 + v2 = 2A2 −2b(1 −2A) + b2.
+Substitution of the established bounds and a2 ≤1/256 yields
+1 −2u2 + v2 ≤(1681
+1152 −189
+32 +
+81
+1024) a2
+= −40255
+9216 a2 ≤−4a2.
+The normal part d2
+k/2 of the objective has second difference
+d2
+k
+2 (1 −2u2 + v2) ≤−2d2
+ka2 ≤−7
+4a2.
+The tangent contribution must be bounded separately because it can have the opposite sign.
+Set
+E= tk+1 −tk,
+C= tk+2 −2tk+1 + tk.
+(5.26)
+The already proved inequalities give
+|E| ≤a
+4
+1
+3 + 2a= 25
+12a,
+|dk+1 −dk| ≤41
+48a,
+(5.27)
+|C| ≤a
+4
+25
+12a+ 2a41
+48a= 107
+48 a2 ≤9
+4a2.
+(5.28)
+The expression for Cused here is (pc−1)E+ qs(dk+1 −dk), obtained by subtracting two
+successive tangent updates. Because |tk+2| ≤1/3,
+t2
+k−2t2
+k+1 + t2
+k+2 = 2E2 + 2tk+2C−C2
+≤(2 (25
+12)
+2
++ 2
+3
+9
+4) a2 = 733
+72 a2 ≤11a2.
+(5.29)
+Multiplying by μ/2 ≤1/512 and adding the normal part proves
+κk(Ha) ≤−7
+4a2 + 11
+512a2 = −885
+512a2,
+as claimed in Theorem 5.1.
+39
+
+
+--- Page 46 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+5.5.1 First decrement and accumulated gain
+The gradient at x0 is nonzero. The smooth descent inequality, with 0 < h< 2, gives D0 > 0.
+All subsequent queried decrements are positive and strictly increasing because the second
+differences are negative.
+Since t1 > t0, the tangent term contributes a nonpositive amount to D0. At r0 = a,
+1 −d1
+d0
+= μ+ 2a2(q+ p)
+1 + a2
+≤μ+ 4a2.
+Using 0 < d1/d0 ≤1 and d2
+0 ≤1 gives
+D0 ≤d2
+0
+2 (1 −d2
+1
+d2
+0
+) ≤μ+ 4a2 ≤5μ.
+The curvature bound implies
+Dk≥D0 + 885
+512ka2.
+Summing for 0 ≤k< Mgives
+Ha(x0) −Ha(xM) ≥MD0 + 885
+1024a2mM≥
+885m
+65536M.
+This completes the proof of Theorem 5.1.
+5.6 An exact rational representation
+Although the geometric proof uses trigonometric coordinates, the objective and every iterate
+are rational. For z= (u, v), the projection is
+PCa(u, v) =
+⎧
+{
+⎨
+{
+⎩
+(u, v),
+u≥0, |v| ≤au,
+(0, 0),
+u+ a|v| ≤0,
+(t, sgn(v)at),
+otherwise,
+t= u+ a|v|
+1 + a2 .
+(5.30)
+The cases meet continuously.
+They may be verified directly using (5.6); an independent
+evaluation is obtained by comparing the origin, the interior candidate, and the orthogonal
+projections onto the two boundary rays.
+Remove the common factor
+√
+1 + a2 from the frame coordinates by defining
+Tk= √1 + a2 tk,
+Nk= √1 + a2 dk.
+Then T0 = a, N0 = 1, the update is the rational matrix in (5.15), and
+Ha(xk) = N2
+k+ μT2
+k
+2(1 + a2) .
+(5.31)
+The ambient coordinates are recovered by
+uk= Tk−aNk
+1 + a2
+,
+vk= (−1)kaTk+ Nk
+1 + a2
+.
+(5.32)
+These formulas allow exact verification without evaluating a sine, cosine, square root, or
+logarithm.
+40
+
+
+--- Page 47 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+Proposition 5.6 (Pointwise quadratic certificate). Let
+B= ( pc
+qs
+−ps
+qc) ,
+Q= diag(μ, 1),
+K= Q−2B⊤QB+ (B2)⊤QB2.
+(5.33)
+On the certified branch,
+κk(Ha) = 1
+2 (tk
+dk) K(tk
+dk
+) .
+(5.34)
+When a, μ, hand the initial coordinates are rational after a common normalization, this
+equality gives an exact rational decision procedure for every finite list of curvature signs,
+provided each projection branch is checked.
+Proof. The loss is the quadratic form v⊤Qv/2 in v= (t, d)⊤. Substitution of Bvand B2vgives
+the displayed identity. The branch check is necessary because Bis the update in alternating
+face coordinates, not a global linear representation of the whole objective.
+5.7 Losses satisfy an exact third-order recurrence
+The finite trajectory is compressible in a stronger sense than rational evaluability. Define
+τ= (p+ q)c,
+Δ = pq= q3,
+AB= τ2 −Δ.
+(5.35)
+These are the trace, determinant, and a quadratic invariant of B.
+Theorem 5.7 (Exact recurrence for the loss sequence). Whenever the four queried states lie
+in the alternating branch,
+fk+3 = ABfk+2 −ΔABfk+1 + Δ3fk,
+fk= Ha(xk).
+(5.36)
+The decrements and second differences satisfy the same linear recurrence on every index range
+where the necessary observations are certified.
+Proof. The update v↦Bvacts linearly on the three quadratic coordinates (t2, td, d2). If B
+has eigenvalues λ1, λ2, this lifted action has eigenvalues λ2
+1, λ1λ2, and λ2
+2. Their elementary
+symmetric polynomials are
+τ2 −Δ,
+Δ(τ2 −Δ),
+Δ3.
+The Cayley–Hamilton identity of the lifted 3×3 matrix gives (5.36) for every linear functional
+of the quadratic coordinates, including the loss.
+The matrix identity remains valid when
+eigenvalues coincide: all its entries are polynomials in the entries of B, and matrices with
+distinct eigenvalues are dense. Equivalently, one may expand the lifted matrix directly and
+verify the identity without eigenvalues. A fixed linear difference operator commutes with a
+constant-coefficient recurrence, proving the final assertion.
+An observed sequence satisfying (5.36) need not come from this objective. The theorem
+is a forward implication from a known mathematical model. A few matching values do not
+establish the model, its branch inequalities, or its validity on subsequent steps. This distinction
+matters for a learning controller: a certified model permits exact extrapolation within a
+certified interval, whereas an unconstrained fit to a few losses does not.
+41
+
+
+--- Page 48 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+5.8 The spectral shape of the reflected family
+The recurrence can be made more explicit. This section gives a general statement for any
+matrix
+B= ( pc
+qs
+−ps
+qc) ,
+p, q∈(0, 1),
+c= cos(2β) > 0,
+s= sin(2β) > 0,
+(5.37)
+as long as the alternating projection branch is valid. For gradient descent on the same cone
+family, these parameters correspond to p= 1 −hμand q= h−1 when 1 < h< 2 and hμ< 1.
+Thus the analysis is not limited to the balance identity p= q2.
+Proposition 5.8 (Oscillatory loss formula). Suppose τ2 < 4Δ, where τ= (p+q)cand Δ = pq.
+Define
+ρ=
+√
+Δ,
+θ= arccos τ
+2ρ∈(0, π/2),
+J= B/ρ−cos θI
+sin θ
+.
+Then J2 = −Iand
+Bk= ρk(cos(kθ)I+ sin(kθ)J).
+(5.38)
+For any positive definite Qand nonzero initial vector v, put
+α= v⊤Qv,
+γ= (Jv)⊤Q(Jv),
+ξ= v⊤QJv,
+and A= (α+ γ)/4, C1 = (α−γ)/4, C2 = ξ/2. The quadratic loss is exactly
+fk= Δk(A+ C1 cos(2kθ) + C2 sin(2kθ)).
+(5.39)
+Proof. The Cayley–Hamilton identity B2 −τB+ ΔI= 0 gives J2 = −Iafter substitution.
+The multiplication law for cos uI+sin uJis the ordinary angle-addition law because J2 = −I,
+proving (5.38) by induction. Inserting this power into v⊤(Bk)⊤QBkv/2 and expanding the
+double-angle identities gives (5.39).
+The eigenvalues are complex precisely when
+sin2(2β) > (p−q
+p+ q)
+2
+.
+(5.40)
+Indeed, τ2 < 4pqis equivalent to (p+ q)2(1 −s2) < 4pq. In the constructed family this
+condition is readily satisfied: |p−q|/(p+ q) = μ/(2 −μ), whereas s= 2a/(1 + a2) and
+μ= a/16.
+Corollary 5.9 (A family-specific ceiling on consecutive concavity). Under Proposition 5.8,
+let U= C1 −iC2 and write
+U(1 −Δe2iθ)2 = Reiφ,
+R≥0.
+Then
+κk= Δk(A(1 −Δ)2 + Rcos(2kθ+ φ)).
+(5.41)
+If R≤A(1 −Δ)2, no second difference is negative.
+Otherwise every consecutive run of
+negative second differences within the branch has length at most
+⌈arccos(A(1 −Δ)2/R)
+θ
+⌉≤⌈π
+2θ⌉.
+(5.42)
+42
+
+
+--- Page 49 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+Proof. Apply fk−2fk+1 + fk+2 to the constant and complex oscillatory terms of (5.39). This
+gives (5.41). If Ris no larger than the nonnegative offset, the bracket cannot be negative.
+Otherwise the negative phases form an open interval modulo 2πof width
+w= 2 arccos(A(1 −Δ)2/R) ≤π.
+Successive phases differ by 2θ< π. A sequence of consecutive negative phases cannot jump
+across the complementary interval, whose width is at least π. Hence a run of length lsatisfies
+(l−1)2θ< w.
+For an integer l, this is equivalent to l≤⌈w/(2θ)⌉, which is the stated
+bound.
+This ceiling is a result about the reflected-cone family. It is not a universal theorem for all
+strongly convex objectives. Its role is to describe the mechanism exactly and to show why the
+finite interval eventually ends. The global convergence proof did not depend on this spectral
+calculation.
+5.9 General ceilings from strong convexity
+There are also bounds that do not assume a projection model. They help distinguish arbitrary
+finite run length across a family from arbitrary length at fixed conditioning and fixed step.
+Proposition 5.10 (Two universal finite-run ceilings). Let fbe μ-strongly convex and Lsmooth, with 0 < μ≤L, and let 0 < η< 2/L. Define
+γ= μη(2 −ηL),
+qη= max{|1 −ημ|, |1 −ηL|} < 1.
+Suppose D0 > 0 and D0 ≤D1 ≤⋯≤Dm. Then
+m+ 1 ≤1
+γ.
+(5.43)
+If qη> 0, also
+m≤log(L/(μγ))
+−2 log qη
+.
+(5.44)
+If qη= 0, the first update reaches the minimizer and no strictly increasing positive-decrement
+run of length m≥1 is possible.
+Proof. The descent inequality and strong convexity give
+D0 ≥η(1 −ηL
+2 ) ‖∇f(x0)‖
+2 ≥γ(f(x0) −f∗).
+For completeness, the gradient lower bound follows by minimizing the strong-convexity lower
+quadratic
+f(y) ≥f(x0) + ⟨∇f(x0), y−x0⟩+ μ
+2 ‖y−x0‖
+2
+over y: it yields f(x0) −f∗≤‖∇f(x0)‖
+2 /(2μ). Summing the nondecreasing decrements gives
+(m+ 1)D0 ≤
+m
+∑
+k=0
+Dk= f(x0) −f(xm+1) ≤f(x0) −f∗.
+Combining the two inequalities proves (5.43).
+43
+
+
+--- Page 50 ---
+
+NHORYUN OMEGA III
+5. An explicit family of long concave runs
+The gradient-descent map is qη-Lipschitz for a smooth strongly convex function. One proof
+mollifies the function, averages its Hessian along a segment, and notes that the eigenvalues of
+I−ηAlie between 1 −ηLand 1 −ημ; passage to the limit preserves the bound. Thus
+f(xm) −f∗≤L
+2 q2m
+η
+‖x0 −x∗‖
+2 ≤L
+μq2m
+η(f(x0) −f∗).
+Because Dm≤f(xm) −f∗and Dm≥D0 ≥γ(f(x0) −f∗), cancellation gives q2m
+η
+≥μγ/L.
+Taking logarithms proves (5.44). The case qη= 0 follows directly from the contraction statement.
+These ceilings are sufficient restrictions, not claimed sharp bounds. For the present construction, L= 1, h= 2 −μ, and qh= 1 −μ. The logarithmic ceiling is of order μ−1 log(1/μ),
+whereas the proved construction has run length of order μ−1. This comparison leaves a logarithmic gap and does not establish an optimal global condition-number tradeoff.
+5.10 What the exact audit establishes
+The accompanying rational verifier computes every trajectory twice: once in ambient coordinates using (5.30), and once with (5.15). A separate face-enumeration projection implementation checks the ambient computation. The verifier then checks the projection inequalities,
+coordinate bounds, global contraction, scalar curvature identities, the matrix certificate, the
+loss recurrence, and every claimed rational parameter inequality.
+These finite checks serve two purposes.
+They detect implementation and transcription
+errors, and they supply reusable exact examples for testing proposed curve-shape rules. They
+are not the proof of the all-mtheorem: that proof is the preceding symbolic and inequality
+argument. Nor does an exact rational trajectory verify a Gaussian integral. The analytic
+extension and its wider smoothing scale are established separately in Chapter 6.
+44
+
+
+--- Page 51 ---
+
+Chapter 6
+Analytic realization and transformations
+6.1 The strengthened analytic theorem
+The objective in Chapter 5 is globally differentiable but is only piecewise quadratic. Its lack
+of a classical Hessian on a few rays is unnecessary for the curve phenomenon. This chapter
+constructs an entire Gaussian realization, proves an explicit smoothing scale, and transfers
+the result to arbitrary dimension and fixed positive-definite metrics.
+Keep the parameters in (5.1) and define
+Ba= log 64
+a2 ,
+σ=
+a
+2√2Ba
+,
+Z∼N(0, σ2I2),
+Fa(x) = EHa(x−Z).
+(6.1)
+Here log is the natural logarithm. This notation Bais a scalar tail parameter and is unrelated
+to the trajectory matrix Bin (5.33). The smoothing scale is of order 1/(M√log M). It is
+specified completely, rather than being chosen after observing a numerical trajectory.
+Theorem 6.1 (Analytic, strongly convex long runs). For every integer m≥1, the function
+Fain (6.1) is real analytic and is the restriction of an entire function on C2. Its optimal
+global smoothness and strong-convexity constants are exactly 1 and μ= 1/[128(m+ 1)].
+Starting at z0 = (0, 1) with constant step h= 2−μ, its exact gradient-descent orbit satisfies
+κk(Fa) ≤−3
+2a2 = −
+3
+128(m+ 1)2 ,
+0 ≤k< m.
+(6.2)
+Its decrements satisfy 0 < D0 < D1 < ⋯< Dm, with
+D0 ≤μ+ 4a2 + a3
+8 + a4
+64 ≤6μ=
+3
+64(m+ 1),
+(6.3)
+Fa(z0) −Fa(zM) ≥
+3m
+256M≥
+3
+512.
+(6.4)
+There is a unique minimizer z∗, and the whole orbit obeys
+‖z∗‖ ≤σ√2
+μ,
+‖zk−z∗‖ ≤(1 −μ)k‖z0 −z∗‖ .
+(6.5)
+The condition number is therefore exactly 128(m+ 1).
+The analytic theorem does not rely on numerical quadrature. Its quantitative proof compares the integral-defined orbit with an exactly evaluable orbit and bounds the discrepancy
+by explicit Gaussian tail moments. A smooth loss curve can therefore retain a long strict concavity interval with a negative margin that is certified independently of any plotting
+precision.
+45
+
+
+--- Page 52 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+6.2 Why a local quadratic argument matters
+A direct global smoothing estimate gives
+‖∇Fa(x) −∇Ha(x)‖ ≤E‖Z‖ ≤
+√
+2 σ.
+Over Msteps, nonexpansiveness alone then gives a trajectory discrepancy of order Mσ. Comparing loss second differences by absolute value bounds would require σto be of order a2/M,
+which is of order a3 here.
+The certified orbit has additional geometry. Every queried point lies inside a quadratic
+chamber at distance at least a/2 from its boundary. The two visited quadratic forms have the
+same Hessian trace, 1 + μ. Gaussian smoothing of either quadratic adds the same constant
+σ2(1+μ)/2 to its value and makes no change to its gradient. This common constant disappears
+from every decrement and second difference. The only relevant errors come from Gaussian
+samples that cross a chamber boundary.
+The next lemma formulates this observation independently of the cone construction. It is
+useful whenever a smooth function has a finite trajectory contained in well-separated quadratic
+regions.
+Lemma 6.2 (Quadratic-chamber smoothing estimate). Let H∶Rd→Rhave a globally LLipschitz gradient. Suppose that, on the ball of radius r> 0 about x, it agrees with a quadratic
+function
+Qx(y) = H(x) + ⟨∇H(x), y−x⟩+ 1
+2(y−x)⊤Ax(y−x),
+‖Ax‖op ≤L.
+Let Zbe a centered random vector with finite second moment. Then
+‖E∇H(x−Z) −∇H(x)‖ ≤2LE[‖Z‖ 1{‖Z‖>r}],
+(6.6)
+∣EH(x−Z) −H(x) −1
+2E[Z⊤AxZ]∣≤LE[‖Z‖
+2 1{‖Z‖>r}].
+(6.7)
+Proof. The gradients of Hand Qxcoincide at x. Their Lipschitz bounds imply
+‖∇H(x−z) −∇Qx(x−z)‖ ≤2L‖z‖ .
+The difference is exactly zero for ‖z‖ ≤r. Also, both functions have the same value and
+gradient at x, so integrating their gradient bounds along the segment from xto x−zgives
+|H(x−z) −Qx(x−z)| ≤L‖z‖
+2 .
+Again the difference is zero inside the ball. Taking expectations proves the two tail estimates
+after noting that
+E∇Qx(x−Z) = ∇H(x),
+EQx(x−Z) = H(x) + 1
+2E[Z⊤AxZ].
+These equalities use only EZ= 0.
+The lemma does not require Hto be piecewise quadratic everywhere. It requires one local
+quadratic neighborhood at each point where the estimate is used. Nor does it require the
+random vector to be Gaussian. Gaussianity is used below to obtain real analyticity and a
+particularly explicit tail formula.
+46
+
+
+--- Page 53 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+Lemma 6.3 (Two-dimensional Gaussian tail moments). If Z∼N(0, σ2I2) and R= ‖Z‖,
+then for every r> 0,
+P(R> r) = exp (−r2
+2σ2 ) ,
+(6.8)
+E[R21{R>r}] = (r2 + 2σ2) exp (−r2
+2σ2 ) ,
+(6.9)
+E[R1{R>r}] ≤(r+ 2σ2
+r) exp (−r2
+2σ2 ) .
+(6.10)
+Proof. Polar integration gives the density sexp[−s2/(2σ2)]/σ2 for Ron s≥0. Integrating
+it proves (6.8).
+Integrating s2 times this density, or integrating once by parts after the
+substitution u= s2/(2σ2), proves (6.9). On {R> r}, the elementary inequality R≤R2/r
+gives (6.10).
+6.3 Regularity and exact global constants
+Lemma 6.4 (Analytic regularity and convexity parameters). The function Fain (6.1) is real
+analytic, globally 1-smooth, and μ-strongly convex. Its gradient is
+∇Fa(x) = E∇Ha(x−Z).
+(6.11)
+Neither the smoothness constant 1 nor the strong-convexity constant μcan be improved globally.
+Proof. The function Hahas at most quadratic growth, and its gradient has at most linear
+growth.
+Gaussian moments are finite, so differentiation under the integral is justified by
+domination on compact sets and gives (6.11). Averaging the gradient Lipschitz inequality
+gives
+‖∇Fa(x) −∇Fa(y)‖ ≤‖x−y‖ .
+Similarly, average the defining strong-convexity inequality for Haat x−Zand y−Z. This
+proves that Fais μ-strongly convex.
+For analyticity, define for w∈C2
+Fa(w) =
+1
+2πσ2 ∫
+R2 Ha(y) exp ⎡⎢
+⎣
+−
+∑
+2
+j=1(wj−yj)2
+2σ2
+⎤⎥
+⎦
+dy.
+(6.12)
+There are no complex conjugates in the exponent. If w= u+ iv, the absolute value of the
+exponential is
+exp [−‖u−y‖
+2 −‖v‖
+2
+2σ2
+] .
+On every compact set of w, this expression and each of its complex derivatives are bounded
+by a polynomial in ‖y‖ times an integrable Gaussian. The same is true after multiplication by
+Ha(y), which grows at most quadratically. Differentiation under the integral therefore shows
+that (6.12) is entire in each coordinate, jointly holomorphic, and restricts to Faon R2.
+To prove optimality of the global constants, note that Hahas a bounded Hessian outside
+the finitely many chamber-boundary rays. Difference quotients of its Lipschitz gradient are
+bounded. For any fixed x, dominated convergence thus gives
+∇2Fa(x) = E∇2Ha(x−Z),
+47
+
+
+--- Page 54 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+where the Hessian of Hamay be defined arbitrarily on the boundary rays, a set hit with
+probability zero. Choose a unit vector vin the interior of Ca. For each fixed Z, the point
+tv−Zlies in the interior of Cafor all sufficiently large t. Its Hessian is then μI. Bounded
+convergence gives
+∇2Fa(tv) ⟶μI
+(t→∞).
+Choose instead vin the interior of the polar cone. The same argument gives ∇2Fa(tv) →I. A
+stronger global lower Hessian bound or a smaller global upper Hessian bound would contradict
+these limits. The optimal constants are consequently exactly μand 1.
+The limiting argument concerns global constants, not a claim that an analytic Hessian
+equals an endpoint matrix on an open set. Gaussian averaging generally makes the local
+Hessian strictly intermediate. Its asymptotic values nonetheless determine the best global
+bounds.
+Lemma 6.5 (Global contraction of the smoothed update). For q= 1 −μ, the map TF(x) =
+x−h∇Fa(x) is q-Lipschitz on R2.
+Proof. For any x, y, the fundamental theorem of calculus gives
+∇Fa(x) −∇Fa(y) = Ax,y(x−y),
+Ax,y= ∫
+1
+0
+∇2Fa(y+ t(x−y)) dt.
+The matrix Ax,yis symmetric and has eigenvalues in [μ, 1]. Hence I−hAx,yhas eigenvalues
+in [1 −h, 1 −hμ] = [−q, q2]. Its operator norm is at most q, which proves the assertion.
+6.4 Explicit orbit comparison at the wider scale
+Every point xkof the rational orbit, for 0 ≤k≤M, lies at distance at least a/2 from
+its chamber boundary by Lemma 5.4.
+On either visited chamber, the Hessian of Hahas
+eigenvalues μ, 1, so its trace is 1 + μ. Apply the chamber lemma with
+r= a
+2,
+L= 1,
+r2
+2σ2 = Ba,
+e−Ba= a2
+64.
+Since a≤1/16, we have Ba> 1. Lemma 6.3 gives the uniform bounds
+‖∇Fa(xk) −∇Ha(xk)‖ ≤εg∶= a3
+32,
+(6.13)
+|Fa(xk) −Ha(xk) −cσ| ≤εv∶= a4
+128,
+cσ= 1 + μ
+2
+σ2.
+(6.14)
+For clarity, the first estimate follows from
+2 (r+ 2σ2
+r) e−Ba= 2r(1 + 1
+Ba
+) a2
+64 ≤a3
+32,
+and the second from
+(r2 + 2σ2)e−Ba= r2 (1 + 1
+Ba
+) a2
+64 ≤a4
+128.
+The logarithm has therefore disappeared from the error bounds. It occurs only in the explicit
+choice of the Gaussian scale.
+48
+
+
+--- Page 55 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+Proposition 6.6 (Finite orbit and loss discrepancy). Let zk+1 = zk−h∇Fa(zk) with z0 = x0.
+For 0 ≤k≤M,
+‖zk−xk‖ ≤2kεg≤a2
+128,
+(6.15)
+|Fa(zk) −Ha(xk) −cσ| ≤εv+ 4kεg.
+(6.16)
+Proof. Write δk= ‖zk−xk‖. Compare the two updates at the base point xkand use Lemma 6.5:
+δk+1 ≤qδk+ h‖∇Fa(xk) −∇Ha(xk)‖ ≤δk+ 2εg.
+Since δ0 = 0, induction gives δk≤2kεg. The parameter identity Ma= 1/8 implies
+2Mεg= Ma3
+16
+= a2
+128.
+This proves (6.15).
+At xk, the gradient norm of Hais at most 1, because ∇Ha(0) = 0, the function is 1-smooth,
+and ‖xk‖ ≤1. Therefore
+‖∇Fa(xk)‖ ≤1 + εg.
+At any point on the segment from xkto zk, the gradient norm of Fais at most 1+εg+δk< 2.
+Integration along that segment gives
+|Fa(zk) −Fa(xk)| ≤2δk≤4kεg.
+Combining with (6.14) proves (6.16).
+The comparison uses the local approximation at the known points xk, not at unknown points
+of the analytic orbit. Global contraction transports that approximation to the actual orbit.
+This avoids a circular assumption that the smoothed iterates remain in the same projection
+chambers. The bound in fact implies that they do remain within a small neighborhood of
+those chambers during the queried interval, but that additional fact is unnecessary for the
+proof.
+6.4.1 Transfer of the negative second differences
+Set
+ek= Fa(zk) −Ha(xk) −cσ.
+The common quadratic offset cancels:
+κk(Fa) −κk(Ha) = ek−2ek+1 + ek+2.
+For 0 ≤k< m= M−1, Proposition 6.6 gives
+|κk(Fa) −κk(Ha)| ≤4εv+ (16k+ 16)εg
+≤4εv+ 16Mεg
+≤a4
+32 + a2
+16 = 2 + a2
+32
+a2 ≤513
+8192a2.
+(6.17)
+Combining this with (5.4) gives the slightly stronger intermediate bound
+κk(Fa) ≤−13647
+8192 a2 ≤−3
+2a2.
+(6.18)
+The simpler last constant is used in the theorem.
+49
+
+
+--- Page 56 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+6.4.2 Positive first decrement and nonvanishing total gain
+At x0 = z0, the normal component of ∇Ha(x0) is d0 = cos β> 1/2. Equation (6.13) shows
+that ∇Fa(z0) ≠0. Since 0 < h< 2 and Fais 1-smooth, its first decrement is strictly positive.
+Equation (6.2) then makes every later queried decrement positive and increasing.
+The error in the first decrement is at most 2εv+ 4εg. Thus
+D0(Fa) ≤μ+ 4a2 + a4
+64 + a3
+8 .
+The inequalities 4a2 ≤4μand a4/64 + a3/8 ≤μ, valid for a≤1/16, give (6.3). Summing
+Dk(Fa) ≥D0(Fa) + 3
+2ka2
+over 0 ≤k< Mproves
+Fa(z0) −Fa(zM) ≥MD0(Fa) + 3
+4a2mM≥
+3m
+256M≥
+3
+512.
+The initial decrement tends to zero as mgrows, while the guaranteed accumulated gain over
+the increasing-decrement interval remains bounded below by a positive constant.
+6.5 Minimizer location and full-orbit convergence
+Strong convexity makes Facoercive. A continuous coercive function attains its minimum, and
+strong convexity makes the minimizer unique. The nonnegativity of Haimplies Fa≥0. Also,
+Fa(0) = EHa(−Z) ≤1
+2E‖Z‖
+2 = σ2,
+because Ha(y) ≤‖y‖
+2 /2. Strong convexity at the minimizer gives
+Fa(0) ≥Fa(z∗) + μ
+2 ‖z∗‖
+2 ≥μ
+2 ‖z∗‖
+2 .
+Therefore ‖z∗‖ ≤σ√2/μ. This bound is smaller than the generic estimate obtained by dividing
+a uniform gradient discrepancy by μ; it uses the nonnegative quadratic growth of the explicit
+construction.
+Finally TF(z∗) = z∗. Lemma 6.5 gives
+‖zk−z∗‖ ≤qk‖z0 −z∗‖ ,
+for every k≥0. In particular the orbit converges globally and geometrically even after the
+finite concavity interval ends. This completes the proof of Theorem 6.1.
+Remark 6.7 (No inference of an infinite accelerating tail). The finite interval does not imply
+continuing acceleration. At every fixed m, the positive decrements are summable because Fa
+is lower bounded. Eventually they must become small. The explicit convergence bound identifies a global mechanism for this transition without asserting that every subsequent second
+difference has a particular sign.
+50
+
+
+--- Page 57 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+6.6 Scaling and arbitrary dimension
+The normalized theorem extends to other loss scales and state dimensions without changing
+the mechanism.
+Proposition 6.8 (Loss and coordinate scaling). Let F∶Rd→Rbe a 1-smooth, μ-strongly
+convex objective with a known gradient-descent orbit zkat step h. For L> 0, R> 0, and a
+constant b∈R, set
+G(x) = LR2F(x/R) + b,
+x0 = Rz0,
+η= h/L.
+Then Gis L-smooth and Lμ-strongly convex, xk= Rzkfor every k, and
+G(xk) −G(xk+1) = LR2Dk(F),
+κk(G) = LR2κk(F).
+Analyticity is preserved.
+Proof. The gradient is ∇G(x) = LR∇F(x/R). Substitution in the update gives
+xk+1 = Rzk−h
+LLR∇F(zk) = Rzk+1.
+The smoothness and strong-convexity constants follow from the same scaling, and the scalar
+loss identities are immediate. Affine composition and multiplication preserve analyticity.
+The additive constant is arbitrary because the trajectory and all differences are unchanged.
+Thus a negative or positive offset in reported training loss has no bearing on the curvature
+statements. The coordinate scale Rseparately controls the magnitude of the loss changes
+while leaving the condition number and normalized step unchanged.
+Corollary 6.9 (Analytic examples in every dimension at least two). For any d≥2, define
+Fa,d(x) = Fa(x1, x2) + μ
+2
+d
+∑
+j=3
+x2
+j.
+Starting from (0, 1, 0, ... , 0), its loss sequence is exactly the sequence of Theorem 6.1. It is
+analytic, 1-smooth, and μ-strongly convex, with condition number exactly 1/μ.
+Proof. The additional coordinates start at zero and remain zero under the update xj↦
+(1−hμ)xj. The Hessian is block diagonal, so its eigenvalues lie in [μ, 1]. The two-dimensional
+block retains the optimal endpoint constants established in Lemma 6.4.
+The dimension statement does not claim that one-dimensional examples have the same
+behavior. It establishes that the finite-run phenomenon is not confined to a function whose
+parameter dimension is exactly two: the same loss traces appear inside higher-dimensional
+analytic, strongly convex models.
+51
+
+
+--- Page 58 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+6.7 Fixed metrics and preconditioned gradient descent
+A fixed change of metric preserves the trajectory interpretation when the algorithm changes
+with it. Let Pbe a symmetric positive-definite d×dmatrix and use the norm ‖x‖P=
+√
+x⊤Px.
+Proposition 6.10 (Metric transfer). Let Fbe a 1-smooth, μ-strongly convex objective in
+Euclidean coordinates. Define
+GP(x) = F(P1/2x),
+xk+1 = xk−hP−1∇GP(xk).
+If x0 = P−1/2z0, then xk= P−1/2zk, where zkis ordinary gradient descent on Fwith step h.
+In particular the loss sequences, decrements, and second differences coincide exactly.
+The function GPis 1-smooth and μ-strongly convex in the P-metric. In Euclidean coordinates it is at most λmax(P)-smooth and at least μλmin(P)-strongly convex. If F= Fain
+dimension two, these Euclidean constants are globally optimal.
+Proof. The ordinary Euclidean gradient is
+∇GP(x) = P1/2∇F(P1/2x).
+Multiply the preconditioned update by P1/2 to obtain
+P1/2xk+1 = P1/2xk−h∇F(P1/2xk).
+This is exactly the update for zk. The P-metric isometry x↦P1/2xtransfers the smoothness
+and strong-convexity inequalities. In Euclidean coordinates the Hessian is
+∇2GP(x) = P1/2∇2F(P1/2x)P1/2,
+whose eigenvalues are bounded below by μλmin(P) and above by λmax(P). For Fa, the Hessian
+limits μIand Iproved in Lemma 6.4 become μPand P. These limits establish optimality of
+the two Euclidean constants.
+This result covers a fixed positive-definite preconditioner. A changing preconditioner, momentum, or an adaptive optimizer is a different algorithm and requires separate trajectory
+constraints. Applying the metric theorem to such an algorithm without checking its update
+equation would be an invalid extension.
+6.8 Direct sums and curvature budgets
+The construction can be combined with other objectives while retaining explicit control of its
+curve shape. The cleanest combination uses independent blocks.
+Proposition 6.11 (Heterogeneous block composition). For 1 ≤j≤r, let Fj∶Rdj→Rbe
+1-smooth and μj-strongly convex, and suppose its orbit at step hj∈(0, 2) is z(j)
+k. Fix any
+common step η> 0, put cj= hj/η, and define
+G(x(1), ... , x(r)) =
+r
+∑
+j=1
+cjFj(x(j)).
+52
+
+
+--- Page 59 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+Gradient descent on Gat step η, initialized by the block initial points, has the block orbit
+x(j)
+k= z(j)
+k. It is LG-smooth and μG-strongly convex for
+LG= max
+j
+cj,
+μG= min
+j
+cjμj.
+Its normalized step obeys ηLG= maxjhj< 2, and its second differences are
+κk(G) =
+r
+∑
+j=1
+cjκk(Fj).
+If each component has κk(Fj) ≤−Γjon a common interval, then κk(G) ≤−∑jcjΓjthere.
+Analyticity is preserved when each component is analytic.
+Proof. The gradient in block jis cj∇Fj(x(j)). Since ηcj= hj, each block follows its declared
+orbit independently. The Hessian is block diagonal, so the displayed constants follow by taking
+the largest upper block bound and smallest lower block bound. Loss differences commute with
+finite summation. Analyticity of a finite sum is immediate.
+Heterogeneous blocks allow several prescribed finite-run mechanisms to coexist at one common algorithmic step. Their losses add, so one must budget the curvature of every added
+component. A component whose second differences are positive can weaken or remove the
+desired negative interval.
+Proposition 6.12 (Adding nonzero quadratic coordinates). Let Fabe the analytic witness,
+and consider
+G(z, y) = Fa(z) + 1
+2
+s
+∑
+j=1
+λjy2
+j,
+λj∈[μ, 1].
+At step h= 2 −μ, the extra coordinates satisfy
+yj,k= (1 −hλj)kyj,0.
+Their contribution to the second difference is
+Qk= 1
+2
+s
+∑
+j=1
+λj[hλj(2 −hλj)]
+2(1 −hλj)2ky2
+j,0 ≥0.
+(6.19)
+Consequently, if
+1
+2
+s
+∑
+j=1
+λj[hλj(2 −hλj)]
+2y2
+j,0 ≤Γ < 3
+2a2,
+(6.20)
+then Ghas all the same mstrictly negative second differences, with
+κk(G) ≤−3
+2a2 + Γ < 0.
+Proof. The formula for yj,kfollows from the scalar quadratic update. Its loss is
+qj,k= λj
+2 (1 −hλj)2ky2
+j,0.
+Taking a second difference gives
+qj,k−2qj,k+1 + qj,k+2 = λj
+2 (1 −hλj)2k[1 −(1 −hλj)2]
+2y2
+j,0,
+which is (6.19). Since 0 < hλj< 2, the factor (1−hλj)2kis at most 1. The budget assumption
+bounds Qkby Γ uniformly, and Theorem 6.1 supplies the negative contribution from the first
+block.
+53
+
+
+--- Page 60 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+This last statement supplies a quantitative neighborhood of nontrivial higher-dimensional
+examples, rather than merely appending coordinates initialized at their minima.
+It also
+explains why the phenomenon is absent from a sum of independent convex quadratics alone:
+every term in (6.19) is nonnegative. The switching geometry of the first block is essential to
+the present construction.
+6.9 A reusable analytic realization principle
+The proof yields a general finite-horizon transfer criterion that can be used without the special
+numerical constants above.
+Proposition 6.13 (Common-trace quadratic realization criterion). Let a 1-smooth, μ-strongly
+convex function Hhave an exact constant-step orbit x0, ... , xNat a step h∈(0, 2) for which
+the Gaussian-smoothed update is nonexpansive. Suppose every xklies at distance at least r
+inside a region where Hequals a quadratic with the same Hessian trace t0. Suppose also that
+‖∇H(xk)‖ ≤G.
+Let F= EH( ⋅−Z) with Z∼N(0, σ2Id), and define
+bg= 2E[‖Z‖ 1{‖Z‖>r}],
+bv= E[‖Z‖
+2 1{‖Z‖>r}].
+If z0 = x0 and zkis the smoothed orbit, then
+‖zk−xk‖ ≤khbg,
+(6.21)
+∣F(zk) −H(xk) −t0σ2
+2 ∣≤bv+ (G+ bg)khbg+ 1
+2(khbg)2.
+(6.22)
+Thus any finite collection of strict linear inequalities in the losses transfers whenever its margin
+exceeds the corresponding coefficient-weighted sum of these error bounds.
+Proof. Lemma 6.2 bounds the gradient discrepancy at each base point by bgand the value
+discrepancy after subtraction of the common trace offset by bv. Nonexpansiveness gives the
+recursion δk+1 ≤δk+ hbg, so δk≤khbg. The gradient norm of Fat xkis at most G+ bg.
+Smoothness along the segment from xkto zkgives
+|F(zk) −F(xk)| ≤(G+ bg)δk+ 1
+2δ2
+k.
+This proves (6.22). For a linear functional ∑kαkfk, the discrepancy is bounded by the sum
+of |αk| times the displayed errors, after canceling the trace offset when ∑kαk= 0. If the
+coefficients do not sum to zero, the known constant offset must be retained explicitly. A strict
+inequality with a larger margin therefore remains strict.
+The condition on the smoothed update holds, in particular, for a convex 1-smooth objective
+with h∈(0, 2), since the averaged Hessian eigenvalues then lie in [0, 1]. Strong convexity is
+retained in the statement to match the main application. The trace condition identifies exactly
+which quadratic smoothing effects cancel from a trajectory functional. When the traces differ,
+the resulting deterministic offsets can still be tracked, but they cannot be discarded.
+54
+
+
+--- Page 61 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+6.10 Transfer of every finite strict trajectory condition
+The explicit constructions above retain quantitative curvature and conditioning bounds. A
+more general approximation argument shows that analyticity and an unspecified positive
+strong-convexity parameter impose no additional obstruction to a finite collection of strict
+trajectory conditions. This is a transfer consequence of regularization, Gaussian smoothing,
+and finite-orbit continuity; it does not supply a fixed condition-number guarantee.
+For a globally defined differentiable objective f, initial point x0, step h> 0, and finite
+N≥0, write
+TN(f; x0, h) = (xk, f(xk), ∇f(xk))
+N
+k=0
+for its first-order gradient-descent transcript.
+Theorem 6.14 (Analytic strong-convex transfer of finite strict conditions). Let f∶Rd→R
+be globally convex and 1-smooth. Fix x0, h> 0, and finite N. Let Φ1, ... , Φsbe continuous
+real functions of the finite transcript, and suppose
+Φj(TN(f; x0, h)) > 0
+(1 ≤j≤s).
+For everȳ μ> 0 and every prescribed positive accuracy for that transcript, there exist 0 < ε<
+min{̄μ, 1/2} and a real-analytic function Fε∶Rd→Rthat is ε-strongly convex and (1 −ε)smooth, hence also 1-smooth, such that its transcript at the same x0 and same step hhas the
+prescribed accuracy and satisfies all the same strict inequalities.
+The function can be taken to be the restriction of an entire function.
+If optimal global
+smoothness exactly equal to 1 is required, the same strict conditions can be realized in dimension
+d+ 1 by adjoining an unused quadratic coordinate.
+Proof. For 0 < ε< 1/2, define
+Ψε(x) = (1 −2ε)f(x) + ε
+2 ‖x‖
+2 ,
+Fε(x) = EΨε(x−εZ),
+Z∼N(0, Id).
+The nonnegative coefficient 1 −2εpreserves convexity of the first term. The second term
+makes Ψεε-strongly convex, and its gradient Lipschitz constant is at most (1−2ε)+ε= 1−ε.
+Gaussian averaging preserves both bounds. A globally smooth function has at most quadratic
+growth, so the entire Gaussian-kernel argument in Lemma 6.4 applies in dimension dand
+proves the claimed analyticity.
+The regularized functions satisfy Ψε→fand ∇Ψε→∇funiformly on every compact set.
+The centered Gaussian and smoothness give the uniform estimates
+0 ≤Fε(x) −Ψε(x) ≤d
+2ε2,
+‖∇Fε(x) −∇Ψε(x)‖ ≤
+√
+dε.
+For the value inequality, integrate the smoothness estimate at x; the linear term has zero
+expectation, and convexity supplies the lower inequality. For the gradient inequality, average
+the Lipschitz estimate and use E‖Z‖ ≤
+√
+d. Thus Fε→fin C1 uniformly on compact sets.
+We verify that this convergence transfers to the finite orbit. Let xkbe the orbit of fand let
+yε
+kbe the orbit of Fε, both from x0. Choose a closed ball Kcontaining every xk, 0 ≤k≤N,
+with distance at least one from its boundary, and put
+αε= sup
+x∈K
+‖∇Fε(x) −∇f(x)‖ ⟶0.
+55
+
+
+--- Page 62 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+While yε
+k∈K, the 1-Lipschitz property of ∇fgives
+∥yε
+k+1 −xk+1∥≤(1 + h) ‖yε
+k−xk‖ + hαε.
+Starting with zero error, induction bounds this discrepancy by αε[(1+h)k−1]. For sufficiently
+small ε, this bound is less than one for every k≤N, which justifies the induction within K.
+Therefore all queried states converge. Uniform compact C1 convergence and continuity of
+f, ∇fthen show that all queried values and gradients converge as well.
+The finitely many strict continuous inequalities define an open neighborhood of the limiting
+transcript. Every sufficiently small positive εplaces the new transcript in that neighborhood
+and within any prescribed accuracy. The same choice may be made below̄ μ.
+For the final assertion definê Fε(x, u) = Fε(x) + u2/2 and initialize at (x0, 0). The extra coordinate remains zero under every update. The first dcoordinates and all losses are
+unchanged, while the added quadratic makes the optimal global smoothness constant exactly 1. The original conditions are interpreted on the first dcoordinates; strong convexity is
+retained.
+Corollary 6.15 (Equality of feasible finite strict curvature patterns). Fix a dimension, initial point, positive constant step, and finite horizon.
+Any finite strict sign pattern of loss
+decrements and second differences realizable by a globally convex 1-smooth objective is also
+realizable by a real-analytic, strongly convex, globally 1-smooth objective, when its positive
+strong-convexity parameter is not fixed in advance.
+Proof. Each requested positive or negative sign is a strict linear inequality in finitely many
+loss values, hence a continuous strict condition on the transcript. Apply Theorem 6.14. The
+reverse inclusion is immediate because every analytic strongly convex 1-smooth objective
+belongs to the convex 1-smooth class.
+This theorem does not preserve exact jets, exact interpolation equalities, or a prescribed
+lower bound on the optimal strong-convexity constant. It also does not transfer an infinite
+collection of conditions by one compactness argument: the regularization needed for a longer
+horizon may be smaller. In the stable range 0 < h< 2, the resulting strongly convex objectives
+have globally convergent gradient descent, but their rates may become arbitrarily slow as ε
+decreases. The explicit earlier constructions remain necessary when a useful condition-number
+or curvature-margin bound is part of the claim.
+6.11 Scope of the analytic conclusion
+The original existence question asks whether consecutive concavity can occur under the stated optimization assumptions. Theorem 6.1 provides an affirmative construction in a much
+narrower function class: entire real restrictions, global strong convexity, a finite explicit condition number, and globally convergent constant-step gradient descent. These restrictions rule
+out explanations based solely on nonsmoothness, nonconvexity, divergence, or a nonexistent
+minimizer.
+The theorem does not give a universal shape characterization for every analytic objective.
+The exact boundary for two adjacent negative second differences is established separately in
+Chapter 4; sharp thresholds for every longer prescribed run are not established here. Nor does
+the present construction prove that 128(m+ 1) is the optimal condition-number requirement.
+56
+
+
+--- Page 63 ---
+
+NHORYUN OMEGA III
+6. Analytic realization and transformations
+The spectral ceiling in Chapter 5 concerns the reflected family, while the general ceilings
+there leave a gap. These remaining boundaries are distinct from the all-finite-length existence
+theorem proved above.
+For recursive learning, the immediate consequence is a rigorous stress test for continuation
+and stopping rules. A rule that treats a small initial decrement as evidence of uniformly diminishing future gains fails on this explicit family. The conditional decision theory elsewhere
+in this manuscript instead bases guarantees on declared function classes and verifiable trajectory constraints. The analytic construction supplies exact counterexamples against which
+such declarations can be tested.
+57
+
+
+--- Page 64 ---
+
+Chapter 7
+Complete certificates for finite learning
+trajectories
+The preceding chapters give closed-form laws and explicit counterexamples.
+This chapter
+gives a complete finite representation of the underlying decision problem. A controller receives a finite transcript, declares a function class and an update rule, and asks which future
+observations are still possible. The answer is a convex feasibility problem when the ambient
+dimension is unrestricted and the first-order coefficients are fixed.
+The representation is an application of smooth convex interpolation and performance estimation [2, 3]. It is not a claim to have invented those methods. The purpose here is to
+make their role in trajectory certification explicit, to prove the relevant completeness and
+dimension statements, and to provide a small exact certificate checker that can be separated
+from a numerical search procedure.
+7.1 Prescribed first-order algorithms
+Fix a horizon Nand real coefficients sijwith sij= 0 for j≥i. Consider
+xi= x0 + ∑
+j<i
+sijgj,
+gj= ∇f(xj),
+0 ≤i≤N.
+(7.1)
+Constant-step gradient descent has sij= −ηfor j< i. Variable-step descent has sij= −ηj.
+Prescribed momentum methods can also be expanded in this form. Their coefficients may be
+large or unstable: the exact finite representation does not require convergence.
+Translate the initial point to x0 = 0 and the initial loss to f0 = 0. Let eibe the ith
+coordinate vector of RN+1, and let si= (si0, ... , siN)T. If Vis the matrix whose columns are
+g0, ... , gN, then xi= Vsiand gi= Vei. All relevant inner products are encoded by
+G= VTV⪰0.
+(7.2)
+For aij= si−sjand bij= ei−ej−μaij, define the affine functional
+Iij(G, f) = fi−fj−eT
+jGaij−μ
+2 aT
+ijGaij−
+1
+2(L−μ)bT
+ijGbij.
+(7.3)
+Every apparently quadratic expression here is linear in the entries of G.
+The coefficients
+aij, bijare fixed data, not decision variables. This distinction is what makes the formulation
+semidefinite.
+Theorem 7.1 (Exact finite transcript representation). Let 0 ≤μ< Land fix (7.1).
+A
+proposed loss vector (f0, ... , fN) with f0 = 0 is realizable in some finite dimension by f∈Fμ,L
+if and only if there is G⪰0 satisfying
+Iij(G, f) ≥0
+(0 ≤i, j≤N).
+(7.4)
+Every feasible pair (G, f) has a realization in dimension rank G≤N+ 1.
+58
+
+
+--- Page 65 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+Proof. An actual trajectory gives (7.2), and substituting its inner products into (2.13) gives
+(7.4). Conversely, factor a feasible matrix as G= VTVwith V∈Rr×(N+1), where r= rank G.
+Define gi= Veiand xi= Vsi. The inequalities (7.4) are exactly the strong interpolation
+inequalities for these vectors and the specified values. Theorem 2.9 constructs a global function
+with these values and gradients. By construction its iterates obey the prescribed algorithm.
+This verifies the update rule as well as interpolation.
+Remark 7.2 (Fixed dimension). If a problem must live in dimension d< N+ 1, the additional condition rank G≤dis required. Dropping it is a relaxation of that fixed dimension
+problem. It is exact for dimension-free guarantees and for dimensions at least N+ 1. A positive semidefinite feasibility result alone must not be described as an exact one-dimensional
+realization.
+7.2 Measurements, normalization, and compactness
+The homogeneous model needs a scale. Suppose ‖g0‖ ≤Rg, where Rg< ∞is declared. This
+is the linear Gram constraint G00 ≤R2
+g. Exact observations of inner products are linear
+equalities in G. Interval observations of losses, loss differences, and inner products are linear
+inequalities. For example,̂
+Di−νi≤fi−fi+1 ≤̂ Di+ νi.
+These may be imposed without asserting that measurement errors at different times are independent.
+For raw losses with an uncertain common offset, introduce a scalar band impose
+∣fi+ b−̂ fi∣≤νi. Since f0 = 0, the interval at the initial point bounds b. Subtracting a
+noisy initial reading and then pretending all resulting errors are independent would lose the
+common-error structure; this formulation retains it.
+Lemma 7.3 (Explicit bounds for every feasible transcript). Define recursively
+C0 = Rg,
+Ri= ∑
+j<i
+|sij|Cj,
+Ci= Rg+ LRi
+(i≥1),
+(7.5)
+Bi= RgRi+ L
+2 R2
+i,
+T=
+N
+∑
+i=0
+C2
+i,
+(7.6)
+with R0 = B0 = 0. Every feasible pair with G00 ≤R2
+gsatisfies
+Gii≤C2
+i,
+tr G≤T,
+|fi| ≤Bi.
+Proof. Use the realizing function from Theorem 7.1. Induction in (7.1) gives ‖xi‖ ≤Riand
+‖gi‖ ≤‖g0‖ + L‖xi‖ ≤Ci. The descent inequality between 0 and xi, together with f0 = 0,
+gives |fi| ≤RgRi+LR2
+i/2. Summing the squared gradient bounds gives the trace bound.
+For stable constant-step gradient descent a sharper choice is Ci= Rg, Ri= iηRgand
+−iηR2
+g≤fi≤0, by (2.7) and (2.4). The general bounds are retained because they also cover
+fixed momentum coefficients and steps outside the stable range over a finite horizon.
+Corollary 7.4 (Compact convex model set). The set Kof feasible (G, f) obeying the scale
+bound and any closed affine observation constraints is a compact convex set, possibly empty. A bounded common offset may be included as an extra coordinate without changing this
+conclusion.
+59
+
+
+--- Page 66 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+Proof. All defining constraints are closed and convex. Lemma 7.3 bounds the diagonal of G
+and all the values. For a positive semidefinite matrix, |Gij| ≤√GiiGjj, so every matrix entry
+is bounded. Closed bounded subsets of finite-dimensional Euclidean space are compact.
+Compactness resolves several otherwise subtle issues. Forecast extrema are attained. A
+strict violated law has an actual finite-dimensional witness. Approximate feasibility cannot
+escape to an unbounded gradient sequence under the scale constraint. None of these conclusions follows merely from writing down an unnormalized semidefinite problem.
+7.3 Exact prediction regions and optimal logical decisions
+Let a scalar query be affine in the finite data:
+Q(G, f) = cTf+ tr(CG) + c0,
+(7.7)
+where Cis symmetric. Examples are cumulative future improvement, one second difference, a
+weighted combination of curvatures, a squared gradient norm, or a fixed quadratic combination
+of the iterates.
+Theorem 7.5 (Complete prediction interval). Suppose K≠∅. Then
+q−∶=
+min
+(G,f)∈KQ(G, f),
+q+ ∶=
+max
+(G,f)∈KQ(G, f)
+exist, and the set of all realizable query values is exactly [q−, q+]. Every value in this interval
+has a global smooth convex realization of dimension at most N+ 1.
+Proof. Compactness and continuity give both extrema. If z−, z+ are minimizers and maximizers, the segment (1−t)z−+tz+ belongs to K. The affine query takes every value (1−t)q−+tq+.
+Theorem 7.1 realizes each point of the segment. Conversely, every admissible trajectory has
+a pair in K, so its query lies between the extrema.
+For vector queries, the same argument gives a compact convex prediction region. Its support
+function is obtained by optimizing scalar linear combinations of the queries. This is useful
+when a controller must compare improvement and gradient size jointly rather than reduce
+them to one number prematurely.
+Corollary 7.6 (Maximal sound threshold rule). For the claim Q≥γ, the available transcript
+and model imply the claim if and only if q−≥γ. They imply its strict failure if and only
+if q+ < γ. If q−< γ≤q+, there are admissible objectives on opposite sides of the decision
+boundary. No rule using only the same information can assert the same binary answer correctly
+on all these objectives.
+Proof. The first two assertions follow from the exact interval. In the third case its attained
+endpoints give two indistinguishable admissible transcripts with different truth values for the
+claim. A rule receiving the same input must return the same answer, so one of these objectives
+would refute an unconditional binary assertion.
+For a training allocation decision, set Q= ft−ft+rand let γbe a declared value of the
+additional compute. The lower endpoint can justify continuation under the model; the upper
+endpoint can justify rejecting that continuation. An interval crossing γrecords genuine model
+uncertainty. It is not resolved by replacing the interval with its midpoint and calling that
+number a guarantee.
+60
+
+
+--- Page 67 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+7.4 Monotonicity under additional information
+Proposition 7.7 (Information can only narrow a fixed query). If new valid observations
+replace Kby a nonempty K′ ⊆K, the prediction interval for the same query satisfies
+[q′
+−, q′
++] ⊆[q−, q+].
+Proof. Minimization over a smaller feasible set cannot decrease its minimum; maximization
+cannot increase its maximum.
+The qualification “the same query” matters. A moving-horizon controller may ask a different question after each observation, and its interval width need not decrease. Similarly,
+changing L, changing the algorithm, or changing the objective creates a different model set.
+Those changes must be recorded instead of being treated as extra information about an unchanged model.
+7.5 A sound algebraic certificate language
+Collect all scalar affine constraints as lj(G, f) ≥0. These include interpolation, normalization,
+and measurement constraints. Equalities can either be eliminated or represented by a pair of
+opposite inequalities. A certificate of Q≥bis an identity
+Q(G, f) −b= ∑
+j
+λjlj(G, f) + tr(PG),
+λj≥0,
+P⪰0.
+(7.8)
+Every term on the right is nonnegative on the model set. This proves the bound without
+solving the optimization problem during verification. The universal compensation identity
+in Chapter 3 is an especially small certificate of this form after switching from gradients to
+gradient differences.
+Numerical search often returns coefficients with rounding error. Dropping that error is not
+a proof. A residual version of the certificate is both simple and useful.
+Theorem 7.8 (Residual-tolerant exact verification). Assume G⪰0, tr G≤T, and |fi| ≤Bi
+on the model set. Suppose exact coefficient comparison gives
+Q−b−∑
+j
+λjlj= tr(PG) + rTf+ s,
+(7.9)
+where λj≥0 and P+ δI⪰0 for some δ≥0. Then every feasible transcript satisfies
+Q≥b+ s−δT−∑
+i
+|ri|Bi.
+(7.10)
+Proof. Positive semidefiniteness gives tr(PG) ≥−δtr G≥−δT. Also rTf≥−∑i|ri|Bi.
+Substitute these inequalities into (7.9), using nonnegativity of the constraint terms.
+For rational problem data and rational certificate coefficients, all parts of this check can
+use exact fractions. Positive semidefiniteness can be checked by exact symmetric elimination:
+a positive diagonal pivot permits a Schur complement; a zero pivot requires its remaining
+row and column to vanish; a negative pivot refutes positive semidefiniteness. The companion
+implementation follows exactly these rules and never treats a small negative floating-point
+pivot as zero.
+61
+
+
+--- Page 68 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+7.6 Completeness away from a decision boundary
+It is useful to know what this certificate language can express. Exact boundary attainment
+by a particular semidefinite dual is delicate. The following result avoids assuming a strict
+feasible point or silently assuming strong duality.
+Theorem 7.9 (Arbitrarily accurate certificates on a bounded model). Let
+K0 = {(G, f) ∶G⪰0, tr G≤T, |fi| ≤Bi}
+and let the nonempty model set be K= {z∈K0 ∶lj(z) ≥0 ∀j}. For every b< minz∈KQ(z),
+there exist λj≥0 such that
+min
+z∈K0
+(Q(z) −∑
+j
+λjlj(z)) > b.
+(7.11)
+If all problem data are rational, the multipliers and a residual certificate proving a lower bound
+strictly greater than bmay be chosen rational. Thus every strict positive decision margin has
+a finite exact certificate. At a zero margin, certificates approaching the optimum from below
+are guaranteed; an exact finite certificate at the boundary is not asserted by this theorem.
+Proof. Write mfor the number of scalar constraints and form the convex set
+C= {(l1(z), ... , lm(z), Q(z)) ∶z∈K0} + (Rm
+≤0 × R≥0).
+It is closed: the first summand is compact, so in any convergent sequence of sums a subsequence of the compact summands converges, and the residual converges in the closed cone.
+The point (0, ... , 0, b) lies outside C, since membership would imply a feasible zwith Q(z) ≤b.
+Strict separation of a point from a closed convex set supplies a linear functional separating
+this point from C. One elementary construction uses the nearest point of Cto the external
+point and the line joining them; the projection inequality gives the strict separation. Because
+Cis closed under decreasing its first mcoordinates and increasing its last coordinate, a
+separating normal has the form (−λ1, ... , −λm, β) with λj≥0 and β≥0. Thus
+−∑
+j
+λjlj(z) + βQ(z) > βb
+(z∈K0).
+The coefficient βcannot be zero: a feasible zwould then make the left side nonpositive.
+Dividing by βproves (7.11).
+For rational data, approximate the nonnegative multipliers by nonnegative rational numbers. Every ljis bounded on compact K0, so sufficiently accurate approximations preserve
+a strict margin. The resulting affine expression has the form tr(PG) + rTf+ swith rational
+coefficients. Its minimum over K0 is exactly
+s−Tmax{0, −λmin(P)} −∑
+i
+Bi|ri|.
+Indeed, the matrix minimum is attained either at G= 0 or at a rank-one matrix of trace
+Tin a minimum-eigenvalue direction; each scalar box minimum is attained at an endpoint.
+Choose a rational δslightly larger than max{0, −λmin(P)}, while preserving the strict margin.
+Then P+ δI⪰0 has an exact rational semidefinite check, and Theorem 7.8 certifies a lower
+bound greater than b.
+62
+
+
+--- Page 69 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+The statement is about existence of verifiable certificates, not a uniform complexity bound
+for finding them. Near an exact threshold the required precision may be large. The sharp
+constant in Chapter 3 is resolved by a symbolic identity and an explicit counterexample
+construction, not by rounding a numerical optimizer’s output.
+7.7 Bounded oracle error remains finitely representable
+Suppose the update uses vi= gi+ eiwith either absolute bounds ‖ei‖ ≤εior relative bounds
+‖ei‖ ≤δi‖gi‖. Replace (7.1) by
+xi= x0 + ∑
+j<i
+sij(gj+ ej).
+Use a Gram matrix of the N+ 1 true gradients and the Nerror vectors. The update coefficients remain fixed linear combinations of these vectors. Interpolation still concerns the true
+gradients gi. The error restrictions become affine Gram inequalities,
+⟨ei, ei⟩≤ε2
+i,
+or
+⟨ei, ei⟩≤δ2
+i⟨gi, gi⟩.
+Proposition 7.10 (Exact finite bounded-error model). With the augmented Gram matrix, the
+finite interpolation constraints, update equations, and stated error bounds are jointly necessary
+and sufficient for a realized inexact first-order transcript. Dimension at most 2N+ 1 suffices.
+With bounded initial gradient and finite error parameters the feasible set is compact after fixing
+the initial loss.
+Proof. Factor a feasible augmented Gram matrix and recover the vectors gi, ei. Form the
+points from the update coefficients. The exact interpolation theorem realizes the values and
+true gradients, and the Gram error constraints realize the declared deterministic oracle errors.
+Conversely an actual inexact trajectory gives those constraints. For compactness, the absoluteerror induction becomes
+Ri= ∑
+j<i
+|sij|(Cj+ εj),
+Ci= Rg+ LRi.
+For relative errors it becomes Ri= ∑j<i|sij|(1 + δj)Cj. These finite recursions bound every
+vector, then every Gram entry and loss value as before.
+This is a worst-case model for realized error vectors. It does not encode independence,
+unbiasedness, or a noise distribution. Such probabilistic assumptions require separate constraints or separate concentration arguments. The deterministic robustness bounds in the
+next chapter often give cheaper certificates when the full augmented semidefinite program
+would be unnecessary.
+7.8 Limits of the finite representation
+Several restrictions are structural. The coefficients in (7.1) must be fixed when the certificate
+is checked. A future adaptive policy may require separate feasible sets for its decision branches.
+An optimizer with coordinatewise nonlinear normalization is not automatically represented
+by fixed scalar coefficients. A nonconvex neural network loss is not a member of Fμ,Lmerely
+because a short transcript is feasible.
+63
+
+
+--- Page 70 ---
+
+NHORYUN OMEGA III
+7. Complete certificates for finite learning trajectories
+Feasibility has an existential meaning: at least one function in the declared class explains
+the observations. A violated necessary certificate rejects the conjunction of the assumptions.
+A passing certificate does not establish that the real training system satisfies them globally.
+This logical distinction is retained when the mathematical model is used as a component of a
+recursive learning controller.
+Within its declared scope, however, the framework is complete. It does not leave hidden
+infinite-dimensional function choices behind the finite problem. A feasible point constructs a
+function, a valid algebraic certificate proves a bound, and a strict counterexample to a bound
+has a finite-dimensional realization. This gives a precise interface between optimization theory,
+exact verification, and decisions based on partial learning histories.
+64
+
+
+--- Page 71 ---
+
+Chapter 8
+Robust laws for imperfect and changing
+iterations
+An exact optimization law is useful only when its assumptions can be connected to the process
+being observed. Loss measurement error, gradient error, step variation, and objective drift
+are different perturbations. This chapter gives a general transfer theorem that keeps their
+effects separate. It complements the sharper local update-residual identity in Chapter 3 and
+the exact augmented Gram model in Chapter 7.
+8.1 A reference orbit and a perturbed orbit
+Fix f∈Fμ,L, with 0 ≤μ< L, and a constant step 0 < η< 2/L. Let the exact reference
+orbit be
+xk+1 = T(xk),
+T= I−η∇f.
+The observed states obey
+yk+1 = T(yk) + rk,
+‖rk‖ ≤ρk.
+(8.1)
+The residual rkhas units of parameter displacement. For an additive gradient error ek, it is
+rk= −ηekand ρk= ηεkwhen ‖ek‖ ≤εk.
+Set q= 1 when μ= 0, and otherwise set q= max{|1 −ημ|, |1 −ηL|} < 1.
+Suppose
+‖y0 −x0‖ ≤E0, and define
+Ek+1 = qEk+ ρk,
+Ek= qkE0 +
+k−1
+∑
+j=0
+qk−1−jρj.
+(8.2)
+Theorem 8.1 (Deterministic trajectory and loss tube). For every k, the two trajectories
+satisfy
+‖yk−xk‖ ≤Ek,
+(8.3)
+|f(yk) −f(xk)| ≤GkEk+ L
+2 E2
+k,
+(8.4)
+where any valid upper bound Gk≥‖∇f(xk)‖ may be used. In particular Gk= ‖g0‖ is valid
+for the convex class, and Gk= qk‖g0‖ is valid when μ> 0.
+Proof. The reference map is q-Lipschitz by Propositions 2.4 and 2.6. Therefore
+‖yk+1 −xk+1‖ ≤q‖yk−xk‖ + ρk.
+Induction proves (8.3) and expansion proves the explicit convolution formula in (8.2). Apply
+(2.3) between xkand ykto obtain (8.4). The final gradient bounds were proved in Chapter 2.
+65
+
+
+--- Page 72 ---
+
+NHORYUN OMEGA III
+8. Robust laws for imperfect and changing iterations
+For constant ρ, the displacement bound is Ek≤E0 + kρin the merely convex case and
+Ek≤qkE0 + ρ(1 −qk)/(1 −q) in the strongly convex case. The first bound is a finite-horizon
+statement; the second exposes an error floor. A convergence claim for the perturbed process
+must account for this floor rather than reuse the exact-orbit convergence theorem.
+8.2 Transferring any finite linear law
+Suppose an exact law on the reference trajectory is
+N
+∑
+i=0
+cif(xi) ≥b.
+(8.5)
+Let measured values satisfy |̂li−f(yi)| ≤νi. Define
+Ai= νi+ GiEi+ L
+2 E2
+i.
+Theorem 8.2 (Finite-law robustness). Under these assumptions,
+N
+∑
+i=0
+cîli≥b−
+N
+∑
+i=0
+|ci|Ai.
+(8.6)
+Consequently a strict violation of (8.6) rejects the conjunction of the reference model, residual
+bounds, and measurement bounds.
+Proof. The trajectory tube and measurement bound give |̂li−f(xi)| ≤Ai. Multiply the errors
+by ci, sum their absolute bounds, and use (8.5).
+The measurement part ∑i|ci|νiis sharp for independently bounded deterministic value
+errors: choose each error with the sign opposite to ci.
+The trajectory part is a general
+upper bound and need not be sharp for a particular construction. In particular, the analytic
+smoothing theorem of Chapter 6 uses common quadratic structure to obtain substantially
+better bounds than a generic Lipschitz perturbation argument.
+For the compensation law take (c0, c1, c2, c3) = (2/3, −1, 0, 1/3) and b= 0. If the comparison restarts at the observed state, E0 = 0. Only three loss observations are required. A
+common additive offset cancels because ∑ici= 0. The method also transfers any weighted
+curvature certificate produced by the finite transcript framework.
+Example 8.3 (A complete three-step error budget). Normalize L= 1, take h= η= 9/5,
+assume ‖g0‖ ≤1, and suppose each gradient error is at most 10−5 and each loss measurement
+error at most 10−6. The nonexpansive bound gives Ei= (9/5)i10−5. The allowance for the
+compensation statistic is exactly bounded by
+B= 2 ⋅10−6 + E1 + 1
+2E2
+1 + 1
+3(E3 + 1
+2E2
+3)
+= 0.000038000648.
+A measured statistic of −10−4 contradicts the declared assumptions.
+A statistic of −3 ⋅
+10−5 does not. These conclusions use the specific step, gradient bound, error model, and
+measurement tolerance; they are not claims about every training pipeline with those raw
+losses.
+66
+
+
+--- Page 73 ---
+
+NHORYUN OMEGA III
+8. Robust laws for imperfect and changing iterations
+8.3 Variable steps and objective drift
+Suppose the observed iteration uses
+yk+1 = yk−ηk(∇fk(yk) + ek),
+(8.7)
+where fremains the reference objective and each ηk≥0. Assume at the observed state
+‖∇fk(yk) −∇f(yk)‖ ≤δk,
+‖ek‖ ≤εk.
+Put ak= |ηk−η|. Subtracting the reference update gives
+‖rk‖ ≤ak‖∇f(yk)‖ + ηk(δk+ εk).
+Since ‖∇f(yk)‖ ≤Gk+ LEk, a closed error recursion is
+Ek+1 = (q+ Lak)Ek+ akGk+ ηk(δk+ εk).
+(8.8)
+Proposition 8.4 (Finite robustness under step and gradient drift). With E0 bounding the
+initial displacement, (8.8) bounds ‖yk−xk‖ for every finite k. If measurements are within νk
+of fk(yk) and |fk(yk) −f(yk)| ≤βk, Theorem 8.2 holds after replacing νkby νk+ βk.
+Proof. The preceding residual decomposition and the Lipschitz estimate give (8.8) by the same
+induction as Theorem 8.1. The value claim is the triangle inequality followed by Theorem 8.2.
+No convergence conclusion is drawn when q+ Lakrepeatedly exceeds one. The formula
+remains a correct finite bound. A controller may shorten the reference block or choose another
+certified reference model when the allowance becomes too wide. It may not set the allowance
+to zero merely because the step changes appear small on a plot.
+Objective drift has two distinct effects. Gradient drift moves the trajectory; value drift
+changes what the displayed loss measures. A constant offset in fkhas no gradient effect but
+can arbitrarily alter raw loss differences across rounds. This is why comparisons between
+successive models in recursive learning must use a common evaluation criterion or explicitly
+account for its change.
+8.4 Local restarts prevent irrelevant error accumulation
+Suppose a long process is tested at times s= 0, 1, .... For the test beginning at s, create a
+fresh exact reference trajectory with x(s)
+0
+= ys, the same reference objective, and the declared
+step. Then its initial discrepancy is zero, regardless of errors before s.
+Corollary 8.5 (Blockwise certification). A finite-horizon law valid for every initial point can
+be checked on each block using only the residual and measurement bounds inside that block.
+Errors before its start do not enter the trajectory allowance.
+Proof. The law is valid from the new initial point. Apply Theorem 8.2 with E0 = 0 to the
+residual sequence of that block.
+This is particularly useful for the four-state compensation certificate. It avoids an artificial
+error bound growing with the total age of a training run. It does not erase actual measurement
+error or drift within the four queried states.
+67
+
+
+--- Page 74 ---
+
+NHORYUN OMEGA III
+8. Robust laws for imperfect and changing iterations
+8.5 Persistence of a strict concave run under adversarial error
+The long-run construction is a theorem about exact descent. Its strict margin also supplies a
+nonzero tolerance to arbitrary bounded errors. The following bound is intentionally uniform;
+it does not use the special projection geometry.
+Proposition 8.6 (A robust finite-run margin). Let fbe convex and 1-smooth, let 0 < η< 2,
+and suppose its exact orbit from x0 has ‖∇f(x0)‖ ≤2 and
+fk−2fk+1 + fk+2 ≤−γ
+(0 ≤k< m),
+0 < γ≤1.
+Put M= m+ 1. Start y0 = x0, use additive gradient errors at most ε, and measure each loss
+with error at most ν. If
+ε≤
+γ
+64M,
+ν≤γ
+32,
+(8.9)
+then every measured second difference in the same interval is at most −γ/2.
+Proof. For 0 ≤i≤M, the nonexpansive tube gives Ei≤2Mε. Gradient norms on the exact
+orbit are at most two, so each value error is at most ν+ 4Mε+ 2M2ε2. A second difference
+has coefficient absolute sum four, hence its error is at most
+4ν+ 16Mε+ 8M2ε2 ≤γ
+8 + γ
+4 + γ2
+512 ≤193
+512γ< γ
+2.
+Adding this to the exact upper bound −γproves the result.
+For the analytic witness, one may take γ= 3/[128M2], and its initial gradient is bounded
+by two.
+Thus the explicit sufficient gradient-error tolerance is 3/[8192M3].
+This generic
+adversarial tolerance is much smaller than the Gaussian smoothing width proved earlier. The
+two perturbations have different structure: an arbitrary error sequence need not preserve the
+shared quadratic trace or have exponentially rare chamber crossings.
+The proposition certifies strict curvature, not positivity of each measured decrement. If
+positive measured improvement is also required, apply the two-point version of Theorem 8.2
+and use a separate lower bound on the smallest decrement.
+8.6 From probabilistic errors to deterministic envelopes
+Sometimes an oracle supplies a tail model instead of an absolute bound. For example, suppose
+each coordinate ek,jhas, conditionally on the past, the sub-Gaussian moment bound with a
+nonnegative Hk-measurable scale σk,
+E[exp(λek,j) ∣Hk] ≤exp(λ2σ2
+k/2)
+(λ∈R).
+No independence between the coordinates is required for the following conservative envelope.
+For any αk∈(0, 1), Chernoff’s argument and a union bound give
+P{‖ek‖ > σk√2dlog(2d/αk) ∣Hk} ≤αk.
+(8.10)
+Indeed, optimize exp(−λu+ λ2σ2
+k/2) over λ> 0 for each upper tail, repeat for the lower tail,
+and union-bound the 2devents. If every coordinate is at most σk√2 log(2d/αk) in absolute
+value, its Euclidean norm is at most the displayed threshold. When σk= 0, the conditional
+68
+
+
+--- Page 75 ---
+
+NHORYUN OMEGA III
+8. Robust laws for imperfect and changing iterations
+moment bound forces every coordinate to vanish almost surely, and the same conclusion holds
+directly.
+Choosing a deterministic summable sequence with ∑kαk≤αgives one event of probability
+at least 1 −αon which all these deterministic error envelopes hold. On that event every tube
+and every finite-law certificate above is valid simultaneously. This converts a declared tail
+assumption into a pathwise guarantee; it does not prove that the assumption holds for a
+particular optimizer.
+8.7 What robustness can and cannot establish
+There is no general reason for an inexact algorithm to retain the exact loss-curvature sign
+at every step.
+The literature already contains relative-error impossibility results even for
+one-dimensional quadratics [4]. A useful robust theorem therefore carries an explicit defect
+allowance or uses a strict margin. Replacing a signed inequality by a tolerance-aware inequality
+is the mathematically appropriate change.
+These bounds have a practical interpretation for recursive learning.
+A proof-producing
+component may certify a training subroutine in a declared smooth convex model. A monitor
+can then compare real telemetry with that certificate and its error budget. A violation can
+trigger a model recheck or a different subroutine. Acceptance of a new model on an external
+task still requires a separate evaluation guarantee, developed in Chapter 10. Optimization
+consistency and task improvement answer different questions, and both are needed when an
+algorithm proposes changes to its own learning process.
+69
+
+
+--- Page 76 ---
+
+Chapter 9
+Information Limits of Learning-Curve
+Decisions
+The shape of a measured optimization curve is evidence about one observed trajectory. It
+is not a description of the objective away from that trajectory.
+This distinction becomes
+operational when a controller decides whether to continue training, abandon a candidate, or
+replace its own search procedure. The controller must compare a future benefit with a resource
+cost, although the future benefit is usually not directly observed.
+This chapter makes that information limitation quantitative. An arbitrarily long, exact
+first-order gradient-descent transcript can leave the entire classical condition-number uncertainty in the remaining objective gap.
+Even real analyticity and access to finitely many
+higher derivatives do not make the next unobserved loss identifiable. These are constructive
+statements with explicit functions. They complement the positive certificate results: a valid
+interval for future performance can be computed under a declared model, while an exact point
+forecast generally requires additional information.
+9.1 What a transcript determines
+Fix 0 < μ< Land a step η> 0. A first-order transcript through time tis
+Tt= {(xi, fi, gi) ∶0 ≤i≤t},
+xi+1 = xi−ηgi
+(0 ≤i< t).
+(9.1)
+An objective is compatible with this transcript if its value and gradient at every xiequal
+the recorded fiand gi. The parameters μand Lare part of the information available to the
+controller. An unknown additive constant in the objective is irrelevant to all improvement
+quantities considered here.
+The remaining improvement at a point xis
+Rf(x) = f(x) −min
+y
+f(y).
+(9.2)
+Strong convexity implies that the minimum exists and is unique for the globally defined objectives used below. It also provides a universal upper bound for this remaining improvement.
+Smoothness supplies a lower bound.
+Lemma 9.1 (Gradient bounds for the remaining gap). If fis globally μ-strongly convex and
+L-smooth, then for every x,
+‖∇f(x)‖
+2
+2L
+≤Rf(x) ≤‖∇f(x)‖
+2
+2μ
+.
+(9.3)
+Proof. Write g= ∇f(x). Smoothness evaluated at x−g/Lgives
+f(x−g/L) ≤f(x) −‖g‖
+2
+2L.
+70
+
+
+--- Page 77 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+The global minimum is no larger than the left-hand side. This proves the first inequality.
+Strong convexity gives, for every y,
+f(y) ≥f(x) + ⟨g, y−x⟩+ μ
+2 ‖y−x‖
+2 ≥f(x) −‖g‖
+2
+2μ,
+where the last expression is the minimum of the displayed quadratic in y. Taking the infimum
+over yproves the upper bound.
+The ratio of the two bounds is κ= L/μ. The next theorem shows that a finite history,
+however long, need not reduce this uncertainty at all. The statement concerns a worst-case
+transcript; many particular transcripts contain additional useful information.
+9.2 A sharp ambiguity after any finite history
+Theorem 9.2 (A common transcript with the full gap interval). Suppose 0 < ημ< 1 and
+0 < ηL< 2. Let t≥0 be an integer, v> 0, and C∈R. Put q= 1 −ημand
+xi= v
+μ(qi−t−1),
+0 ≤i≤t.
+(9.4)
+There is a one-parameter family of globally μ-strongly convex, L-smooth C1 objectives, all
+producing exactly the same transcript (9.1), for which xt= 0, gt= v, and the set of possible
+remaining gaps is exactly
+[ v2
+2L, v2
+2μ] .
+(9.5)
+The family can be chosen so that μand Lare the optimal global strong-convexity and smoothness constants for every member.
+Proof. For a∈[μ, L], begin with
+fa(x) =
+⎧
+{
+⎨
+{
+⎩
+C+ vx+ a
+2x2,
+x≤0,
+C+ vx+ μ
+2 x2,
+x≥0.
+(9.6)
+The two values and first derivatives agree at zero. The derivative is continuous and piecewise
+affine, with slopes in [μ, L]. Consequently, for x< y,
+μ(y−x) ≤f′
+a(y) −f′
+a(x) ≤L(y−x).
+Integration proves strong convexity, while the upper inequality proves global gradient Lipschitz
+continuity.
+All points in (9.4) are nonnegative, with equality only at i= t. On this half-line every
+member of the family has the same value and derivative. Moreover,
+xi−η(v+ μxi) = qxi−ηv
+= v
+μ(qi+1−t−q) −v
+μ(1 −q) = xi+1.
+This proves that the complete first-order transcript is shared.
+71
+
+
+--- Page 78 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+The unique minimizer of fais −v/a, and
+fa(0) −fa(−v/a) = v2
+2a.
+As aruns continuously from μto L, these gaps fill precisely (9.5). Lemma 9.1 shows that
+no compatible objective in the declared class can have a gap outside this interval. Thus the
+interval is also the exact identified set over the whole class, not merely a list of two examples.
+To make both class constants optimal, choose any B> x0 and replace the common righthand branch for x≥Bby
+fa(B) + f′
+a(B)(x−B) + L
+2 (x−B)2.
+(9.7)
+This common modification preserves the transcript and the minimizer.
+There remains a
+nonempty interval of curvature μinside (0, B), and there is now a nonempty interval of
+curvature Lin (B, ∞). No stronger global lower curvature or smaller global upper curvature
+is possible.
+The initial point in this construction depends on t. In particular, the theorem does not
+maintain a separately prescribed upper bound on initial distance while the history length
+grows. If such a distance bound is available, it should be included among the compatibility
+constraints. The claim here is exact for the information explicitly stated in the theorem.
+Corollary 9.3 (Optimal point-estimation uncertainty). For the transcript in Theorem 9.2,
+every real point estimatê Rof the remaining gap has worst-case absolute error at least
+v2
+4 ( 1
+μ−1
+L) .
+(9.8)
+The midpoint of (9.5) attains this error.
+Among positive estimates, the smallest possible
+worst-case symmetric multiplicative factor is √L/μ, attained bŷ
+Rmult =
+v2
+2√μL.
+(9.9)
+Proof. Write A= v2/(2L) and B= v2/(2μ). At least one of |̂R−A| and |̂R−B| is at least
+(B−A)/2; otherwise the triangle inequality would give B−A< B−A. The midpoint has this
+distance from both endpoints and no larger distance from any interior point. For a positive
+estimate u, the worst multiplicative factor is at least max{u/A, B/u}. The product of these
+two expressions is B/A, so their maximum is at least √B/A. Equality holds at u=
+√
+AB.
+This result identifies the limitation of a point forecast, rather than arguing against forecasting. A controller can report an interval, use additional structural information, or pay for
+further observations. It cannot infer information that the transcript does not contain.
+9.3 Finite-horizon benefit and stopping regret
+The same family provides exact continuation curves. It therefore supports a decision-theoretic
+statement about compute allocation, without replacing the finite-horizon question by an
+asymptotic one.
+72
+
+
+--- Page 79 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+Proposition 9.4 (Exact continuation on indistinguishable objectives). For every a∈[μ, L],
+the next n≥1 gradient steps from the common terminal point xt= 0 remain in (−∞, 0] and
+satisfy
+x(a)
+t+j= v
+a((1 −ηa)j−1),
+j≥0,
+(9.10)
+Gn(a) ∶= fa(0) −fa(x(a)
+t+n) = v2
+2a[1 −(1 −ηa)2n].
+(9.11)
+For fixed n, Gn(a) is strictly decreasing on 0 < a< 2/η.
+Proof. The affine iteration on the left branch is x+ = (1 −ηa)x−ηv. Its closed form from
+zero is (9.10).
+Since |1 −ηa| < 1, every power in this expression is at most one, so the
+points are indeed nonpositive. Thus the branch calculation is valid for the entire future orbit.
+Completing the square in (9.6) gives (9.11).
+For monotonicity, put h= ηaand z= 1 −h. Apart from the positive constant v2η/2, the
+expression is bn(h) = [1 −(1 −h)2n]/h. Its derivative has the sign of
+2nhz2n−1 −1 + z2n.
+If 0 < h≤1, then 0 ≤z< 1 and
+1 −z2n= h
+2n−1
+∑
+j=0
+zj> 2nhz2n−1.
+The inequality is strict because n≥1 and z< 1.
+If 1 < h< 2, then −1 < z< 0, so
+2nhz2n−1 < 0 and −1 + z2n< 0 separately. The derivative is therefore negative throughout
+the claimed interval.
+Suppose a controller has exactly two actions: stop now, with utility zero, or purchase n
+further steps at cost c, with utility Gn(a) −c. The cost is measured in the same declared
+units as objective improvement. The controller may use the entire transcript and the correct
+constants μ, L, η.
+Theorem 9.5 (Unavoidable regret of a transcript-only stopping choice). If Gn(L) < c<
+Gn(μ), no stopping rule based on the common transcript can be optimal on every objective
+compatible with it. Write
+A= c−Gn(L) > 0,
+B= Gn(μ) −c> 0.
+Every deterministic rule has worst-case regret at least min{A, B}. Every randomized rule has
+worst-case expected regret at least
+AB
+A+ B.
+(9.12)
+The latter bound is exact for the decision problem restricted to the two endpoint objectives.
+Proof. The transcript is identical under both endpoint objectives. A randomized rule must
+therefore continue with the same probability pin both worlds. On the Lendpoint the optimal
+action is to stop and the expected regret is pA. On the μendpoint the optimal action is to
+continue and the expected regret is (1−p)B. Their maximum is minimized when pA= (1−p)B,
+namely at p= B/(A+B), giving (9.12). A deterministic rule has p= 0 or p= 1, whose worst
+regrets are Band A, respectively.
+73
+
+
+--- Page 80 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+The theorem concerns the stated decision before new information arrives. A sequential
+strategy can purchase observations and revise its decision; the cost of those observations is
+then part of a different decision problem.
+This distinction is useful for recursive learning
+systems: uncertainty should have an explicit acquisition cost rather than be silently replaced
+by a curve-fitting assumption.
+Example 9.6 (The same six observations, opposite continuation choices). Take μ= 1/16,
+L= 1, η= 1, v= 1/4, and t= 5.
+The shared initial point is x0 = 1156804/759375,
+approximately 1.52336, and the sixth queried point is zero. The complete observed values
+and gradients are identical for f1/16 and f1. Their remaining gaps are 1/2 and 1/32. For
+n= 4 further steps,
+G4(1/16) = 1732076671
+8589934592 ≈0.2016403,
+G4(1) = 1
+32 = 0.03125.
+At a cost of 1/10, continuation has positive net value on the first objective and negative
+net value on the second. The signs and rational formulas are checked by the accompanying
+exact-arithmetic program.
+9.4 Real analyticity does not identify the next loss
+The preceding family is C1 and piecewise quadratic.
+One might ask whether analyticity
+removes the ambiguity. Analytic functions that agree on an interval agree everywhere on a
+connected domain, but a finite transcript is not an interval. A finite number of derivative
+observations leaves a constructive analytic freedom.
+For an integer r
+≥
+1, the order-rjet of a one-dimensional function at xmeans
+(f(x), f′(x), ... , f(r)(x)). The next result allows an arbitrarily large but finite r.
+Lemma 9.7 (An explicit global derivative envelope). Let Pbe a real polynomial and put
+φ(x) = e−x2P(x),
+(9.13)
+QP(x) = P′′(x) −4xP′(x) + (4x2 −2)P(x) = ∑
+j
+qjxj,
+(9.14)
+M(P) = ∑
+j
+|qj| ⌈j/2⌉!.
+(9.15)
+Then φ′′(x) = e−x2QP(x) and supx∈R|φ′′(x)| ≤M(P).
+If Pis nonzero, then M(P) > 0.
+Rational coefficients in Pproduce a rational M(P).
+Proof. Two differentiations give the displayed polynomial QP. To bound a monomial, set
+m= ⌈j/2⌉. For |x| ≤1, |x|je−x2 ≤1 ≤m!. For |x| ≥1, use |x|j≤|x|2mand the exponentialseries term ex2 ≥x2m/m! to obtain the same bound. Summing the absolute coefficient bounds
+proves the envelope. If M(P) = 0, then φ′′ = 0, so φis affine. But e−x2P(x) tends to zero
+at both ends of the real line, so this affine function is zero.
+That would force P= 0, a
+contradiction.
+Theorem 9.8 (Exact finite-jet indistinguishability in the analytic class). Let 0 < μ< L,
+0 < ηL< 2, and choose a∈(μ, L) with ηa≠1. For any integers t≥0 and r≥1, there are
+two globally μ-strongly convex, L-smooth real-analytic objectives whose order-rjets agree at
+every point of a common GD transcript through time t, but whose losses at the common next
+iterate differ. Every parameter and a valid global Hessian bound can be given explicitly.
+74
+
+
+--- Page 81 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+Proof. Put q= 1 −ηa, choose x0 ≠0, and let xi= qix0. The assumptions give −1 < q< 1
+and q≠0, so these points are pairwise distinct. Define
+P(x) =
+t
+∏
+i=0
+(x−xi)2r+2,
+φ(x) = e−x2P(x),
+ε0 = min{a−μ, L−a}
+2M(P)
+.
+(9.16)
+For any 0 < ε≤ε0, set
+f±(x) = a
+2x2 ± εφ(x).
+(9.17)
+These functions extend to entire functions of a complex variable. Lemma 9.7 yields
+a−εM(P) ≤f′′
+±(x) ≤a+ εM(P),
+and the chosen εplaces this interval strictly inside [μ, L]. Thus both objectives satisfy the
+required global real-domain curvature bounds.
+At each observed point xi, Phas a zero of order 2r+2. Multiplication by the nonvanishing
+analytic Gaussian preserves that order. Hence φ(j)(xi) = 0 for every j≤2r+ 1, in particular
+for every derivative available to the controller. The values and gradients of f+ and f−at xi
+therefore agree with those of ax2/2. Induction gives the common trajectory xi= qix0 through
+time t+ 1.
+The next iterate xt+1 is distinct from every factor root of P. All powers in (9.16) are even,
+so φ(xt+1) > 0. Consequently,
+f+(xt+1) −f−(xt+1) = 2εφ(xt+1) > 0.
+(9.18)
+The two next loss decrements differ by exactly the same positive quantity, with the reverse
+sign. If the chosen xiand a, μ, Lare rational, the bound M(P) and a permitted εare rational
+and can be certified by exact polynomial arithmetic.
+This theorem establishes nonidentification, not an order-one lower bound on prediction
+error. Its explicit separation may be small when the number of observations or derivative
+orders is large. It does, however, rule out an exact universal next-loss predictor based only
+on finitely many jets, even within the analytic strongly convex class. The same construction
+works for any prescribed finite set of distinct query points: the product simply uses that
+set. The GD specialization ensures that the indistinguishable observations form an actual
+optimization history.
+A finite match to a linear recurrence has the same limitation. Such a match can validate
+the recorded values against the recurrence, but it cannot establish that an unknown objective
+belongs globally to the family from which the recurrence was derived. Model membership or
+a future branch certificate remains a separate premise.
+9.5 A finite budget for accelerating decrements
+There is also a general restriction that requires no convexity, smoothness, or particular algorithm. If an objective is bounded below, then increasing positive decrements cannot continue
+forever. A useful version keeps track of the amount of negative discrete curvature.
+Theorem 9.9 (Curvature expenditure along a finite run). Let fkbe any sequence bounded
+below by f∗, let Dk= fk−fk+1, and suppose, for some m≥1,
+Dk+j+1 −Dk+j= aj≥0,
+0 ≤j< m.
+75
+
+
+--- Page 82 ---
+
+NHORYUN OMEGA III
+9. Information Limits of Learning-Curve Decisions
+Then
+(m+ 1)Dk+
+m−1
+∑
+j=0
+(m−j)aj= fk−fk+m+1 ≤fk−f∗.
+(9.19)
+In particular, if Dk> 0, a nondecreasing positive tail is impossible. If every aj≥δ> 0, and
+R= fk−f∗, then with n= m+ 1,
+nDk+ δ
+2n(n−1) ≤R,
+n≤−(Dk−δ/2) + √(Dk−δ/2)2 + 2δR
+δ
+.
+(9.20)
+Proof. For 0 ≤l≤m, Dk+l= Dk+ ∑
+l−1
+j=0 aj. Summing over lcounts ajexactly m−j
+times. The sum of the decrements telescopes to fk−fk+m+1, proving (9.19). On an infinite
+nondecreasing tail with Dk> 0, its first ndecrements sum to at least nDk, contradicting
+the finite upper bound Rfor large n. If aj≥δ, their weighted sum is at least δm(m+ 1)/2.
+Solving the resulting quadratic inequality in n≥0 gives (9.20).
+For a strongly convex objective, Lemma 9.1 permits the observable substitute R≤
+‖gk‖
+2 /(2μ) in the upper bound. The long concave runs constructed earlier are consistent
+with this budget: both their initial decrement and their curvature margin shrink with the
+prescribed run length. No theorem in this manuscript asserts an infinite accelerating tail of
+positive improvement on a lower-bounded loss.
+9.6 Consequences for a learning controller
+The results distinguish three pieces of information a controller might possess. A transcript
+supplies observations. A function class supplies constraints on compatible continuations. A
+model certificate supplies additional structure, such as a valid branch of a declared recurrence.
+Only the latter two can reduce future ambiguity beyond what the observations themselves
+determine.
+The sharp interval theorem shows why a small recent decrement need not justify stopping
+when the condition number is large. The analytic construction shows why increasing regularity
+alone does not justify a unique extrapolation. The stopping-regret theorem identifies a region
+where further information has decision value. Finally, the curvature budget prevents finite
+examples of increasing progress from being interpreted as evidence for an unlimited increase
+in positive gains.
+For recursive self-improvement, these statements support an explicit separation between
+candidate generation and candidate acceptance. A generator may use a learned extrapolator,
+a formal certificate, or an aggressive heuristic to propose its next action. The acceptance rule
+should certify the proposition it actually needs: improvement in a common objective at an
+explicit resource cost. The following chapter gives a complete rule of that kind, including its
+statistical and resource assumptions.
+76

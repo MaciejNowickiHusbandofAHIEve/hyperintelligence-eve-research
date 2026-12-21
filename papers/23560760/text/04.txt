@@ -1,0 +1,49 @@
+Text from EVIE_STREAM_V3/audits/INDEPENDENT_PROOF_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23560760
+https://maciejnowicki-hyperintelligence-eve.com/paper/23560760-evie-stream-five-event-identifiability-asymmetric-calibration-and-neural-behavioral/
+
+
+--- Part 1 ---
+
+# Independent audit of the asymmetric quintet result
+
+**Verdict: the stated population identities, one-window threshold, finite-sample upper bound, and matching rate lower bounds pass the independent mathematical review.** The claims require the assumptions written in `structural/proof.tex`.
+
+1. **Exact quintet identity.** The factorization
+   `G(t) = −Δ²q(1−q)ρ²(1−ρ)(t−a)(t−b)`
+   is valid. At either emission endpoint, equal latent bridge endpoints make the two middle-state contributions cancel. A separate executable implementation expands the entire polynomial in `(q,ρ,a,Δ,t)` with exact rational coefficients. The residual has zero monomials; the factorized polynomial has 20 expanded monomials.
+
+2. **Noncancellation.** Stationarity gives `K=−Δ²q(1−q)ρ²(1−ρ)`. Every nondegenerate legal donor with `ρ≠0,1` has the same negative sign, including negative persistence. A mixture preserves the roots and cannot cancel this signal. Stationarity is needed for the sign argument; it is not needed for the endpoint-root identity itself.
+
+3. **Four-event obstruction.** The eight displayed raw-moment polynomials are linearly independent. Identical invertible emission operators preserve the eight-dimensional stationary reversible signed-law space. A relative-interior positive mixture therefore admits an exact nearby-channel compensation. The independent script finds rank eight using rational Markov laws, constructs two distinct rational channels and positive nuisance weights, and verifies all 16 observed cell probabilities agree exactly. Its alternative weights have minimum 0.1249755270.
+
+4. **Scope of the threshold.** The lower bound concerns one independent local consecutive-event window per arbitrary donor, or shorter marginals. The nuisance prior is drawn separately for each donor. Repeated linked windows sharing one donor parameter may add information, and the exact product-mixture equality does not automatically extend to that setting. The local nuisance domain must contain an open set.
+
+5. **Guarded finite-sample estimate and centered-prefix update.** The original uncentered coefficient bounds, `160/(c0² I_D)` and `40/(c0² I_D)`, follow directly from the guard and variance bounds. Replacing the prefix by `Y1−1/2` preserves the full stationary population polynomial, halves the statistic ranges, and quarters those worst-case variance bounds. The updated coefficient risks are `40/(c0² I_D)` and `10/(c0² I_D)`, and the root-gap bound plus Euclidean projection gives endpoint constant `(25+200/δ²)/(c0² I_D)`. The exact symbolic check also verifies the centered identity. This is an improvement in the conservative variance bound; actual variance need not decrease at every model parameter. The denominator guard works even when a finite-sample empirical signal is negative.
+
+6. **Full-data lower bound.** In the symmetric submodel, the compensated path `ρ_j(u)=2κ_j u0/u` fixes all lag-one moments and the leading four-site moments. The remaining full quintet-cell derivatives are `O(κ_j²)`. The emission probability floor makes the complete raw-data KL `O(κ_j⁴ h²)`, rather than merely bounding a chosen statistic. Thus `I_D=Σm_jκ_j⁴` is a sharp minimax information budget under the theorem's specified range `κ_j≤r_D/2`.
+
+
+--- Part 2 ---
+
+7. **Clean-policy lower bound.** Setting every target clean probability to `q_k(u)=1/2+z/√u` fixes its observed success probability at `1/2+z`. Therefore target data contribute exactly zero KL along the calibration path, while clean policies separate by order `h`. Combined with the finite-context sampling lower bound, this establishes the claimed sharp rate `min{1,d/N+1/(1+I_D)}`.
+
+8. **Complementary paired-capture checks.** The independent script verifies the symmetric two-capture clean-functional identity and the conservative TV stability inequality over 100,000 random pairs of valid parameterizations, including neutral cases, with no violation. It also verifies an asymmetric two-view ambiguity with clean probabilities 0.3 and 0.4, and the classical three-view inversion formula. These checks supplement the proofs; they do not establish literature priority or real-world clone fidelity.
+
+Reproduction: `python evie_final_work/graph/independent_audit.py`. Exact arithmetic and symbolic polynomial manipulation use the Python standard library; the random checks require NumPy. Machine-readable results are in `independent_audit.json`.
+
+## Targeted confidence-set audit
+
+For a fixed candidate endpoint t, the reverse-averaged uncentered quintet statistic has absolute value at most `max(t,1−t)²`. Its expectation at either true channel endpoint is zero. The two-sided Hoeffding bound with radius `max(t,1−t)² sqrt(2log(4/eta)/n)` fails with probability at most `eta/2` per true endpoint; a union bound gives simultaneous endpoint coverage at least `1−eta`. Independence is between windows. Arbitrary fixed donor heterogeneity is permitted because every valid window has zero endpoint mean.
+
+At deterministic sample-size checkpoints indexed by b, the allocation `eta_b=6eta/(pi²b²)` is summable. This gives simultaneous coverage over the declared checkpoints and permits stopping at one of those checkpoints. It does not establish coverage at arbitrary data-dependent sample sizes merely by labeling them checkpoints. Joint coverage over several sources additionally requires a source-level error allocation.
+
+The interval solver divides the domain at 1/2, where the radius shape changes from `(1−t)²` to `t²`, and at every root of the two boundary quadratics. Membership is constant between adjacent roots, so midpoint tests plus isolated root points recover the complete feasible root set in exact arithmetic. If its minimum and maximum are A and B, a channel pair exists exactly when `B−A≥gap`; the endpoint projections are `S∩[epsilon,B−gap]` and `S∩[A+gap,1−epsilon]`. The returned hull formulas implement these projections. The cancellation-prone quadratic formula was replaced by a stable `q/a,c/q` evaluation during review.
+
+The targeted executable checks passed 600 random 32-cell count arrays, 3,000,600 root-set grid comparisons, containment of every grid-realized feasible pair in the reported endpoint hulls, and 32,032 reverse-average envelope evaluations. The stable-root regression test has zero residual. Results are in `confidence_audit.json`; reproduction uses `audit_confidence.py` with an optional path to the release `ai_interface.py`. These checks supplement the concentration and interval proofs.
+
+
+--- Part 3 ---
+
+A final numerical correction uses `effective_gap=max(0,minimum_gap−1e−12)` consistently in feasibility and endpoint projection calculations. This makes the deliberate floating-point tolerance conservative and prevents reversed endpoint intervals when the root-set span is within `1e−12` below the requested gap. A specific regression with requested gap equal to the computed span plus `5e−13` passes, with correctly ordered hulls. No additional broad testing was needed after this localized correction.

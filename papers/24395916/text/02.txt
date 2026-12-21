@@ -1,0 +1,52 @@
+Text from Seolxiru/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24395916
+https://maciejnowicki-hyperintelligence-eve.com/paper/24395916-seolxiru-the-sharp-1-stabilization-bound-for-terminal-sequences-of/
+
+
+--- Part 1 ---
+
+# Seolxiru · When metric observations stabilize
+
+**A sharp ordinal bound for finitary terminal coalgebras**
+
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+20 November 2026
+
+## Mathematical result
+
+The paper answers the metric-space question in Section 7 of Adámek, Milius and Moss and addresses the binary-intersection variant in their Theorem 6.5. For ordinary finitary endofunctors of extended metric spaces and nonexpanding maps, preservation of all nonempty intersections gives convergence by ω + ω. Under preservation of nonempty binary intersections alone, the optimal uniform bound is ω₁. A single functor with two constants, one binary constructor and three unary constructors attains it. The proof locates a change in the distances after the tree carrier has stabilized.
+
+The PDF contains all definitions, proofs, an explicit witness at ω + ω, an audit of the supplied manuscript, and the finite certificate theorem. The editable LaTeX source compiles with pdfLaTeX on a standard TeX Live installation.
+
+External question and precise hypotheses: [original CALCO paper](https://doi.org/10.4230/LIPIcs.CALCO.2025.3).
+
+## Reproducing the finite examples
+
+Run from the directory containing this README with Python 3.10 or later. The rational checker and finite observation trace use the standard library.
+
+    python metric_certificate.py self-test
+    python metric_certificate.py trace examples/limit_jump.json --steps 16
+    python metric_certificate.py check examples/capped_output.json examples/capped_output_certificate.json
+
+To solve the two threshold queries using Z3, send the generated SMT-LIB program to the solver.
+
+    python metric_certificate.py emit examples/limit_jump.json | z3 -in
+    python metric_certificate.py emit examples/capped_output.json | z3 -in
+
+The first query returns **unsat**. The distance between the two C roots stays at most 1/2 at every finite depth and becomes infinite at ω + 1. The second query returns **sat**. The two B roots have final distance one. The included one-entry certificate can be checked independently of any solver.
+
+To replay the six cyclic solver queries and the 359 acyclic cross-checks, run the following command with Z3 available as an executable or shared library. The acyclic comparison uses a direct evaluator and a fixed random seed. The recorded output is in verification.json.
+
+    python verify_with_z3.py
+
+## Instance and certificate format
+
+A JSON instance has a states object and a query of the form [left, right, upper_bound]. Each state has one of six constructors. The nullary constructors are named zero and one. Unary A doubles a distance, B caps it at one, and C halves the capped finite distance and preserves infinity. An ordered fork has two children and takes the larger child distance. Different roots have infinite distance. Encode exact rationals as integers or strings such as "1/2".
+
+A certificate is an array of [left, right, finite_upper_bound] triples. Unlisted off-diagonal pairs have upper bound infinity and diagonal entries have bound zero. A valid certificate dominates its one-step image and meets the requested threshold. The SMT generator allocates variables only for pairs reached through matching roots. A failed candidate certificate rejects that particular table. An unsatisfiable SMT query proves that no qualifying table exists.
+
+
+--- Part 2 ---
+
+The finite checks exercise the implementation and the integer stage counts in finite truncations. The proof of the uncountable stabilization stage is in the manuscript.

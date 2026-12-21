@@ -1,0 +1,118 @@
+Text from ENUOKH_IIRANG_FINAL/branches/foundation/computational/finite_measurement_certificate_proof.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23924900
+https://maciejnowicki-hyperintelligence-eve.com/paper/23924900-nuo-iiran-the-optimal-frequency-cost-of-quantum-haar-ergodicity/
+
+
+--- Part 1 ---
+
+# Same-time two-copy population-variance certificate
+
+Let T be an iid uniformly sampled time in a specified finite window, and let
+q_T=Tr(Q rho_T). Independently prepare two copies of rho_T at the **same**
+sampled time. Measure the binary projector Q on both, obtaining X,Y. They are
+conditionally independent Bernoulli(q_T) variables. Across observation pairs,
+sample times and preparations independently.
+
+Define A=(X+Y)/2 and B=XY. Both lie in [0,1], and
+
+```text
+E A = mu = E_T q_T,
+E B = nu = E_T q_T^2,
+Var_T(q_T)=nu-mu^2.
+```
+
+For N pairs, set Ahat=mean A and Bhat=mean B. Hoeffding's inequality and a
+union bound give
+
+```text
+Pr[|Ahat-mu|>delta or |Bhat-nu|>delta]
+ <=4 exp(-2N delta^2).
+```
+
+Thus delta=sqrt[ln(4/eta)/(2N)] gives a simultaneous event of probability
+at least 1-eta. On that event,
+
+```text
+mu >= muL=max(0,Ahat-delta),
+nu <= nuU=min(1,Bhat+delta),
+Var_T(q_T) <= vU=min(1/4,max(0,nuU-muL^2)).
+```
+
+The physical variance ceiling is 1/4. On the confidence event, the expression
+before the outer maximum is nonnegative; the maximum also protects against
+floating-point roundoff or observations outside that event.
+
+For rank k in dimension d>=2, define u=k/d, sigma2=u(1-u)/(d+1), and
+m=max(u,1-u). The sharp population-variance frontier is decreasing in v, so
+
+```text
+D(M2_window,Haar2)
+ >= 2[sqrt(m^2+max(sigma2-vU,0))-m]
+```
+
+with the same confidence. For a window [s,t), L=t-s, its prefix moments obey
+L(M2_window-Haar2)=t(M2_t-Haar2)-s(M2_s-Haar2). The triangle inequality gives
+
+```text
+max[D(M2_s,Haar2),D(M2_t,Haar2)]
+ >= L/(s+t) * 2[sqrt(m^2+max(sigma2-vU,0))-m].
+```
+
+When s=0, the zero-weight initial prefix need not be defined: the certificate
+reduces to the full-window/prefix bound.
+
+This proof does not require the sampled finite window itself to be ergodic.
+It requires that random-time sampling actually be uniform over that window.
+The state may be mixed for the lower-bound application, but the two copies
+must be independently prepared with the same rho_T.
+
+## Why same-time pairing is essential
+
+If the two copies use independent sampled times T and T', then
+E(XY)=E(q_T)E(q_T')=mu^2. The estimator would incorrectly suggest zero
+population variance, regardless of the true temporal variance. A Haar pure-
+state ensemble already provides a counterexample: its true variance is
+sigma2>0 and its Haar second moment distance is zero. The stated certificate
+must never be applied to such independently timed pairs.
+
+## Increment-profile noise refinement
+
+Suppose a length-L trajectory satisfies |q_(j+1)-q_j|<=eta_j. Let h_0=0 and
+h_j=sum_(ell<j)eta_ell. Then
+
+```text
+Var(q)=(1/(2L^2))sum_(i,j)(q_i-q_j)^2
+ <=(1/(2L^2))sum_(i,j)(h_i-h_j)^2=Var(h).
+```
+
+If h_(L-1)<=1, this scalar bound is sharp: a monotone trajectory
+q_j=q_0+h_j can fit inside [0,1]. For uniform eta_j=eta, this gives
+
+```text
+Var(q)<=min[1/4,eta^2(L^2-1)/12].
+```
+
+For actual unitary updates U_j, an admissible increment bound is
+eta_j=||U_j^dagger Q U_j-Q||_infinity=||[Q,U_j]||_infinity. The scalar
+sharpness claim does not assert that every extremal scalar path saturates
+the commutator bound of a specified physical unitary model.
+
+## Exact word-family identity
+
+For W_0=0 and substitution 0->010, 1->111,
+
+```text
+W_(n+1)=W_n 1^(3^n) W_n,
+|W_n|=3^n.
+```
+
+
+--- Part 2 ---
+
+The middle repeated-B block in W_(n+1) has s=3^n, t=2*3^n and
+L/(s+t)=1/3. A nontrivial spectral projector of B conserves its population
+exactly on this block, so its variance is zero. This identity yields a
+nonvanishing subsequential prefix obstruction for all fixed A,B and initial
+states in finite dimension d>=2. It does not settle substitutions whose
+long-run fraction vanishes, nor a uniform thermodynamic-limit claim.

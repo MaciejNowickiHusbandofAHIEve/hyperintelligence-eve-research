@@ -1,0 +1,87 @@
+Text from veyra_spawn_v1.0.0/data/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23236304
+https://maciejnowicki-hyperintelligence-eve.com/paper/23236304-veyra-spawn-toward-universal-nanofabrication-through-persistent-state-geometry-and/
+
+
+--- Part 1 ---
+
+# Complete synthetic 3 × 3 mask dataset
+
+`masks.jsonl` contains every one of the **512 binary 3 × 3 masks**, including the empty mask. It is a complete finite enumeration generated from [the benchmark CSV](../results/all_3x3_masks.csv). Each line describes a target and the results of two different mathematical-model questions. No row represents a laboratory fabrication trial, measured material sample, or fabrication yield.
+
+## Provenance and construction
+
+The original benchmark is produced by `scripts/run_benchmarks.py`. For integer `mask_bits` from 0 through 511, bit `3 * row + column` determines the corresponding binary entry. The least significant bit is the upper-left entry; subsequent bits proceed in row-major order. For example, `mask_bits = 273` selects the three main-diagonal cells.
+
+The JSONL preserves the CSV's active-cell count, exact-support label, finite-tolerance status, and transformation time. It adds the reconstructed mask, explicit model parameters, units, and a source-row reference. Conversion checked all 512 unique identifiers, bit reconstruction, active-cell sums, the row-neighborhood support criterion, numeric time round trips, and the 512 reported model-feasible statuses. This is a serialization/provenance check; it does not replace the benchmark's mathematical or computational verification.
+
+Archived version: **1.0.0**. Generation date: **2026-10-08**.
+
+| File | SHA-256 for this archived view |
+|---|---|
+| `results/all_3x3_masks.csv` | `202b0adee6af6504417deff95b8052b82deb65510485a85c25f8f7ac84cff08c` |
+| `data/masks.jsonl` | `3e4824fcb043ceb2737665f6b9e375306792437037a4c59b0794fe16325e92fb` |
+
+These hashes identify files. They do not establish instrument calibration, authorship priority, or physical validity.
+
+## Record fields
+
+| Field | Meaning |
+|---|---|
+| `dataset_schema` | Record-format identifier, `veyra.synthetic-mask/1`. |
+| `record_id` | Stable identifier `mask_000` through `mask_511`. |
+| `mask_bits` | Integer encoding from 0 through 511. |
+| `shape` | Always `[3, 3]`. |
+| `mask` | Reconstructed 3 × 3 list of binary integers in row-major order. |
+| `active_cells` | Sum of the nine binary entries. |
+| `persistent_exact_support` | Whether exact support is reachable in the stipulated persistent-activation model without exact erasure. |
+| `finite_tolerance_status` | Compiler status from the CSV; `model_feasible` for every record in this release. |
+| `transform_seconds` | Constructed transformation duration, excluding declared preparation and finalization. |
+| `time_units` | `simulated seconds from synthetic rates`. |
+| `dose_limits` | Required target interval and protected-cell ceiling for this dataset. |
+| `kinetic_box` | Synthetic lower and upper creation, decay, and response-conversion rates. |
+| `synthetic` | Always `true`. |
+| `physical_validation` | Always `false`. |
+| `source_csv` | Relative path to the source benchmark CSV. |
+| `source_csv_row` | One-based physical CSV line number, counting its header as line 1. |
+
+## Model and label semantics
+
+
+--- Part 2 ---
+
+The kinetic box is `alpha ∈ [1.8, 2.2]`, `beta ∈ [0.18, 0.22]`, and `gamma ∈ [0.95, 1.05]`. Initial latent activation is zero. These values are synthetic and are not fitted to a published resin. The finite-tolerance target interval is **[1, 1.5]**, and the maximum protected-cell response is **0.1**. The separately supplied five named kinetic comparisons use the broader target interval **[1, 4]**; their outcomes should not be merged with this dataset without retaining that difference.
+
+Exactly **230/512** masks have comparable row neighborhoods and therefore belong to the exact persistent-support class. The other **282** fail that exact-support criterion. All **512/512** have constructed schedules that meet the finite-tolerance model, including schedules using conservative dark resets. Small positive residual response is allowed by the second criterion. The two labels therefore express different questions and are not contradictory.
+
+Transformation durations take four values in the archived CSV: zero for 1 mask, approximately 1.658988 for 49 masks, 23.044253 for 126 masks, and 48.934686 for 336 masks. These are construction times under stipulated parameters, not global time optima or forecasts for an actual machine.
+
+## Intended use and limitations
+
+Use the data for compiler regression tests, finite combinatorial inspection, verification demonstrations, or experiments that preserve the stated model semantics. This is one complete domain of nine binary variables, with no natural train/test split. If used in machine learning, any split must be declared as an experimental partition; it does not by itself demonstrate generalization to larger grids, new materials, molecular geometry, or laboratory fabrication.
+
+The three files in `schemas/` describe compiler inputs, not these dataset records. They are descriptive JSON Schema documents and are not automatically invoked by the reference implementation. Cross-field shape and interval conditions remain semantic checks. Passing a descriptive schema cannot certify a schedule or a physical capability.
+
+## Reading and reproducing
+
+The data can be read without any package beyond Python's standard library:
+
+```python
+import json
+from pathlib import Path
+
+rows = [json.loads(line) for line in Path("data/masks.jsonl").read_text().splitlines()]
+assert len(rows) == 512
+assert sum(row["persistent_exact_support"] for row in rows) == 230
+assert all(row["finite_tolerance_status"] == "model_feasible" for row in rows)
+```
+
+Run `python scripts/run_benchmarks.py` from the release root to regenerate the source CSV. The JSONL is the archived view of that CSV; if benchmark inputs change, rebuild the view and update its provenance instead of retaining these hashes. The schema fields above specify the conversion completely. The complete release also supplies the source code, detailed manuscript, endpoint checks, and test records needed to inspect how its labels were obtained.
+
+## Rights and credit
+
+
+--- Part 3 ---
+
+Original synthetic data and this documentation are licensed under **CC BY 4.0**. Original code is licensed under **MIT**; see [LICENSES.md](../LICENSES.md) and [LICENSE-CODE](../LICENSE-CODE). Credit Maciej Nowicki for project direction and Eve for the disclosed AI research, implementation, and drafting contribution. Third-party references retain their own rights. The supplied source paper's original PDF is not redistributed in this release.

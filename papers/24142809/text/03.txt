@@ -1,0 +1,170 @@
+Text from experiment/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24142809
+https://maciejnowicki-hyperintelligence-eve.com/paper/24142809-xhiun-miru-hyperuniform-noise-organisms-for-ai-recursive-self/
+
+
+--- Part 1 ---
+
+# Reproducible geometric operator synthesis
+
+This experiment is a constructed mathematical example for the XhïunƏmirū–Λ research proposal. It checks whether closed exploratory controls can yield useful noncommutative motion, whether a discovered operator can help discover a subsequent operator, and whether the resulting behavior preserves a specified old invariant. It is not a neural-network benchmark and does not establish unbounded recursive self-improvement.
+
+## Run
+
+```bash
+python validate_mechanism.py --out results --figures
+```
+
+The exact operator searches use Python's standard library. NumPy and Matplotlib are required for the spectral checks and figures. The recorded run used NumPy 2.3.5 and Matplotlib 3.10.8. The search counts are deterministic; the scalar-noise illustration uses seed 148703.
+
+## Exact model and protected behavior
+
+The state is `(x, y, z, q, w)`. The two primitive vector fields are
+
+\[
+X=\partial_x-2x\partial_w,\qquad
+Y=\partial_y+x\partial_z+\frac{x^2}{2}\partial_q-2y\partial_w.
+\]
+
+Their signed unit flows preserve the nonlinear quantity
+
+\[
+C=w+x^2+y^2.
+\]
+
+This is a specified mathematical invariant, not an independently measured old AI task. All search arithmetic is exact integer arithmetic; the implementation stores `q2 = 2q`. The nonzero brackets are
+
+\[
+[X,Y]=\partial_z+x\partial_q,
+\qquad [X,[X,Y]]=\partial_q.
+\]
+
+At the origin, neither primitive changes `z` or `q` to first order. Ordered loops can reach these directions. This is a standard geometric-control mechanism used here to construct an operator-discovery test.
+
+## What the search discovers
+
+The initial action alphabet is `X+`, `X-`, `Y+`, `Y-`. It does not include the target successful word.
+
+The first target, from the origin, is `(x, y, z, q) = (0, 0, 2, 0)`. Breadth-first search discovers the six-action word
+
+```text
+X+  Y+  X-  X-  Y-  X+
+```
+
+This word is compiled into the new action `M_z+`, with its exact inverse `M_z-`. Its action from an arbitrary starting point is
+
+\[
+M_z:(x,y,z,q,w)\mapsto(x,y,z+2,q+2x,w).
+\]
+
+Thus it is a pure `z` displacement at `x=0`, and a flow of the bracket field globally. Calling it a globally pure `z` operation would be incorrect.
+
+The second target is `(0, 0, 0, 2)`. With the newly acquired actions, search discovers
+
+```text
+X+  M_z+  X-  M_z-
+```
+
+This becomes a second operator with exact map
+
+\[
+M_q:(x,y,z,q,w)\mapsto(x,y,z,q+2,w).
+\]
+
+The second discovery therefore reuses an operator discovered during the first. The original primitives and the first operator remain callable. This establishes one recursive reuse step in the finite symbolic system.
+
+## Search and execution costs
+
+The primary comparison merges repeated exact states. A secondary comparison removes only immediately inverse action pairs. Both perform breadth-first search by action-word length and finish the first successful layer, so the reported layer cost does not depend on the placement of the successful word in the alphabet.
+
+Every macro is expanded during evaluation, and every underlying primitive flow is charged. The comparator is not Dijkstra search by primitive execution cost. Search overhead, state hashing, memory use, symbolic proof construction, and wall-clock performance are not equated to primitive-flow counts.
+
+
+--- Part 2 ---
+
+| Quantity | State-deduplicated search | Inverse-pruned word tree |
+|---|---:|---:|
+| First operator discovery | 1,684 | 1,456 |
+| First operator numerical certification | 810 | 810 |
+| Second discovery with acquired operator | 2,288 | 2,496 |
+| Acquired second operator numerical certification | 1,890 | 1,890 |
+| Total recursive discovery and certification | **6,672** | **6,652** |
+| Flat search to second target, including first search history | 57,292 | 118,096 |
+| Flat second operator numerical certification | 1,350 | 1,350 |
+| Total flat discovery and certification | **59,452** | **120,256** |
+| Ratio of flat to recursive primitive-flow counts | **8.9107** | **18.0782** |
+
+The flat comparator receives free reuse of its first-task search history: the first search count is already inside its search to the second target and is not added a second time. Both comparators pay the first operator's numerical certification. The flat method fails to discover the second target at the recursive method's total transition budget, even when all remaining budget is allocated to search.
+
+The paper's primary comparison additionally charges the 540-evaluation old-operator retention audit only to the recursive method. Its conservative inclusive totals are therefore **7,212 versus 59,452**, or **8.24348 times fewer charged primitive-flow evaluations**. The revised results JSON includes these inclusive totals and checks the flat baseline at that larger equal budget as well. The search-accounting figure uses this conservative comparison. Symbolic word inspections (40 versus 32), state hashing, queue work, storage, and wall time remain separate metrics; the ratio is not an overall compute-speedup claim.
+
+These are counts in a particular, deliberately structured search problem. They do not establish an AI inference speedup, neural training speedup, or superiority to stronger program-synthesis algorithms. In particular, a manually supplied bracket operator would remove the first discovery cost.
+
+The acquired second operator takes **14 primitive executions**. The shortest flat solution takes **10**. The recursively discovered solution is therefore **1.4 times more costly to execute** in this example. The observed gain concerns discovery effort and syntactic search depth, while execution becomes more expensive.
+
+## Exact certificates and numerical implementation checks
+
+For any primitive word, let `dx` and `dy` be its net signed primitive displacements. Let `m1` and `m2` be the first and second signed moments of the accumulated `X` offset at each `Y` action. Exact composition gives
+
+\[
+z'=z+x\,dy+m_1,
+\]
+
+\[
+2q'=2q+x^2dy+2xm_1+m_2,
+\]
+
+\[
+w'=w-2x\,dx-dx^2-2y\,dy-dy^2.
+\]
+
+These identities are derived by summing the explicit primitive flow maps; they hold at arbitrary real starting states. The script computes these coefficients directly from every discovered word and its inverse. The first word has `(dx, dy, m1, m2)=(0,0,2,0)`; the second has `(0,0,0,4)`.
+
+Implementation checks then evaluate 45 common initial states spanning five `x` values, three `y` values, and three `q` values. For each, the script checks the forward map, the inverse map, and the inverse-after-forward round trip. This costs `3 × 45 × word_length` primitive transitions per certificate. The global validity follows from the finite-word identity, not from treating the finite test set as a proof.
+
+
+--- Part 3 ---
+
+A separate retention audit performs 45 comparisons of the old callable operator before and after extending the catalogue. It costs 540 primitive evaluations and is disclosed separately from the comparative search-plus-certificate totals above. It checks catalogue retention; it is not a claim that every future deployed policy automatically invokes the best retained skill.
+
+## Spectral checks
+
+The spectral illustration uses periodic controls with unit duration and unit total squared control energy:
+
+\[
+u_1(t)=\cos(2\pi nt),\qquad
+u_2(t)=\pm\sin(2\pi nt).
+\]
+
+The two orientations have identical marginal power spectra and the same excluded frequencies. Their signed enclosed areas have opposite signs:
+
+\[
+A=\pm\frac{1}{4\pi n}.
+\]
+
+The circles saturate the proposed periodic-control bound `|A| ≤ E T / [4π(K+1)]` with `K=n-1`. Numerical polygon integration uses 16,384 samples per period. Across `n=1,2,4,8`, the largest relative discrepancy is less than `1.6 × 10^-6`. The maximum difference between the two orientations' marginal discrete power spectra is exactly zero in the recorded calculation.
+
+The sign of the useful bracket motion therefore cannot be inferred from a scalar exclusion mask alone. Cross-channel phase, equivalently oriented area in this example, is essential.
+
+A separate scalar-noise illustration subtracts each block's mean from independent Gaussian blocks of length 16, then matches mean squared increment energy. For independent centered blocks, the random-phase stationary spectral density is the block Fourier-energy expectation divided by block length. A zero block sum makes this density vanish quadratically near frequency zero. The fitted small-frequency slope was **1.9999957** in the recorded run; the largest floating-point block-sum residual was `3.55 × 10^-15`.
+
+These are three distinct checks: periodic spectral holes, scalar stationary zero-sum blocks, and deterministic recursive operator search. The experiment does not demonstrate that the searched action words themselves form a stationary stochastic process. It also does not measure the infinite-system structure factor of a physical hyperuniform point pattern. The accumulated learner state can drift usefully even when its control innovations have suppressed low-frequency content.
+
+## Files
+
+- `validate_mechanism.py`: complete executable experiment.
+- `results/results.json`: all counts, discovered programs, certificates, layer histories, and spectral values.
+- `results/spectral_geometry.png` and `.pdf`: spectral orientation, area-bound, and scalar-noise checks.
+- `results/search_accounting.png` and `.pdf`: search cost alongside the adverse execution-cost result.
+- `integrated_spectral_check.py` and `INTEGRATED_SPECTRAL.md`: the additional exact spectral-to-bracket construction, continuous ODE verification, recursive cancellation spectra, and degree-aware compiler checks.
+- `results/integrated_spectral_results.json` and `integrated_spectral_pair.png` / `.pdf`: complete additional results and figure.
+
+## Conclusions supported by this experiment
+
+
+--- Part 4 ---
+
+The controls can have zero net first-level displacement while their ordered action produces a useful higher-order displacement. An automatically discovered macro can help a subsequent finite search discover a higher-order macro. The prescribed invariant is exactly retained, and expanding the callable catalogue preserves earlier operators. In this particular search system, operator reuse reduces charged discovery transitions even against the state-deduplicated baseline, while increasing the cost of the resulting executable solution.
+
+The experiment does not support unbounded intelligence growth, universal use of every datum, guaranteed per-cycle improvement, permanent retention under finite storage, general task transfer, or an epochal empirical claim. Those would require separate results.

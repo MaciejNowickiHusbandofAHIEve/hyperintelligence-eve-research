@@ -1,0 +1,55 @@
+Text from VrunoeXa_One_EMN_R5/baseline_R4/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24896590
+https://maciejnowicki-hyperintelligence-eve.com/paper/24896590-nuclear-photonic-chip-vrunoexa-one-emn-an-integrated-57fe-nuclear/
+
+
+--- Part 1 ---
+
+# Vruñœxa One - EMN R4
+
+**Four-aperture nuclear X-ray spectroscopy** · 6 December 2026. Artificial Hyperintelligence Eve, design and analysis. Maciej Nowicki, research direction.
+
+Simulated prototype of a stable-iron chip for tracking a calibrated resonance and measuring optical fluctuation power independently of a static coherent pedestal. The first experiment uses three detunings to fit the shift and reserves a fourth to detect a changed line shape. The report presents the results and the compact Markdown file carries the equations, key numbers, assumptions, buried-film design and implementation details.
+
+## Run the detectors
+
+Use Python 3.12. The supplied raw arrays have detector channels in ascending transverse angle. The code converts them to internal Fourier indexing. No measured specimen data are included.
+
+```sh
+python reproduce.py --verify-only
+python -m pip install -r requirements.txt
+python read_detector.py blank data/blank_example.npz blank_fit.json
+python read_detector.py track data/tracker_shift_example.npz shift.json --template data/tracker_template.csv --threshold 0.00915778929350021
+python read_detector.py track data/tracker_satellite_example.npz added_line.json --template data/tracker_template.csv --threshold 0.00915778929350021
+python read_detector.py fluctuation data/fluctuation_example.npz excess.json --energy 15 --systematic 0.00002
+python read_detector.py fluctuation data/fluctuation_example.npz interval.json --energy 15 --systematic 0.00002 --blur-band .465 .492
+python read_detector.py spectrum data/raw_example.npz spectrum.csv
+```
+
+The tracker reports its fourth-energy residual. For an illustration at the exact simulated 3M dose, take `cases[3].check_threshold` from `data/tracker.json` and pass it using `--threshold`. A fresh experiment requires independent threshold, energy, optics and template calibration. The default illustrative template uses the baseline isotope model. A user-supplied CSV must have `energy_neV,real,imag` and cover the full search interval around all four colors. The fixed shift range is −10…+10 neV. A shape failure invalidates the translation-only interpretation. A passing result has the tested sensitivity to anomalies at the withheld energy.
+
+For fluorescence or polarization leakage, transfer blur, or electronic drift, state an optical systematic budget supported by measurements. `--systematic` is a bound per real demixed coordinate, in units of normalized optical intensity. `--beta` applies a separately measured Gaussian-blur parameter at 65 µm separation. With `--blur-band`, the conservative lower bound covers the stated interval. A negative variance estimate or lower bound is retained. An unresolved interval is reported as null. The ordinary fluctuation point estimate uses pooled rectangular references, while the interval lower bound uses the unpooled measurements. The default direct-closure modes assume the nominal Fourier-plane pupil. The spectrum mode optionally accepts known transverse residual `--curvature` in units of free propagation over 12 m.
+
+
+--- Part 2 ---
+
+`image_counts` has shape (number of energies,2048), with `energy_neV`, scalar `incident_per_target`, `quantum_efficiency` and `background_counts`. For full spectra, add `wing_counts` (4,2048), `wing_energy_neV` (−2D,−D,D,2D), and `incident_per_wing`. Exposures are equal among target frames and among wings. The reference blank uses `counts` (2048), `incident`, `efficiency`, `background`. A dose is incident on the 80 µm-wide illuminated footprint before the mask. Expected signal counts incorporate the mask, film, and detector. The synthetic spectra and shape tests use independent seeds from the algebra checks.
+
+## Rebuild
+
+```sh
+python reproduce.py --report
+```
+
+Run the rebuild in a working copy. It regenerates optical simulations, photon trials, calibrated telescope transfer, finite-region checks, the isotope and pupil artwork, figures, examples and illustrated report. Numerical and geometry assertions are separate from archive hashes. Generated file metadata and library versions may change binary hashes when rebuilding. Intermediate estimates and runnable decoders are in `analysis/` and `data/`. The retained `baseline_R3/` is complete and has its original manifest. It contains the supplied Aelyxéa archive and the earlier chip and carrier drawings.
+
+| Asset | Function |
+|---|---|
+| `design/R4_coupon.{gds,dxf,csv}` | Chip coating artwork, die outline and alignment marks. Positive layers 25/55/70/85 give iron isotope fractions. Layer 100/101 is annotation/fiducials. |
+| `design/R4_image_plane_pupil.{gds,dxf,csv}` | Four clear openings on an external image-plane mask. Its horizontal drawing axis is the transverse optical direction. |
+| `analysis/hologram.py`, `certificate.py`, `interval_blur.py` | Fringe products, exact cancellation and finite-count lower bounds with known or interval-qualified blur. |
+| `analysis/tracker.py`, `pooled_fit.py`, `commission.py` | Sparse shift/shape readout, full-spectrum fit, transfer calibration and curvature correction. |
+| `data/optical_results.json`, `tracker.json`, `certificate.json`, `interval_blur.json`, `count_spectra.json` | Full numerical comparisons and count budgets. `stress.json` records physical failure modes. |
+
+Worldwide priority and performance on fabricated hardware remain open. The carrier illustration is a mechanical concept render. The optical transfer, references, nuclear excitation and pixel noise must all be qualified on a beamline before a physical measurement can be interpreted.

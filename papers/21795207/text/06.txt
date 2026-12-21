@@ -1,0 +1,181 @@
+Text from AION_SPECTRA_1.0.0rc1_RELEASE/audit/ORIGINAL_PUBLICATION_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21795207
+https://maciejnowicki-hyperintelligence-eve.com/paper/21795207-request-bound-proof-carrying-retrieval-for-verifiable-rag-and-ai/
+
+
+--- Part 1 ---
+
+# AION-SPECTRA v1.0 Publication Readiness Audit
+
+**Audit date:** 2026-08-04  
+**Artifact:** `aion-spectra-prototype-v1.0.zip`  
+**Decision:** **Not ready for publication as a finalized v1.0 security/research release.** It is close to being publishable as an explicitly experimental research prototype after correcting three trust-binding defects, one destructive-script issue, and the corresponding claims.
+
+## Executive verdict
+
+AION-SPECTRA is a serious and unusually well-documented prototype. The source compiles, all 144 collected tests pass when the 20 test files are run separately, the wheel builds and imports in isolation, and the retained 1,600-page benchmark can be reproduced successfully. The project is useful as a research platform for exact, proof-carrying text retrieval and bounded revisitable memory.
+
+However, three verifier semantics are weaker than the documents imply:
+
+1. Certified-query verification binds only to the query contract embedded in the bundle, not to the requester’s intended contract.
+2. Assurance verification binds only to the policy embedded in the unsigned/re-hashable envelope, not to a relying party’s required policy.
+3. Public verification accepts authority keys embedded in the evidence itself; there is no mandatory external trust anchor.
+
+These are not primitive cryptographic breaks. They are request, policy, and identity binding failures. Under a bundle-substitution adversary, they allow a different internally valid statement to be presented as though it were the expected statement. The current “filter tampering after outer rehashing” and threshold-enforcement claims therefore need correction or stronger APIs.
+
+## What was validated
+
+- ZIP extraction safety: no path traversal entries were found.
+- Static syntax check: all Python modules compiled.
+- Basic dangerous-code scan: no obvious `eval`, dynamic `exec`, hidden network calls, or `shell=True` path was found in the core package.
+- Test collection: 144 tests across 20 test files.
+- Test execution: all 20 files completed successfully when run separately. The monolithic run exceeded the available execution window because the suite contains slow integration/storage tests, not because a failure was observed.
+- Coverage: the project’s reported 76% target-module coverage was reproduced for the v1.0 test target. This is moderate, not high assurance.
+- Packaging: a wheel built successfully and passed an isolated import and console-entry-point smoke test.
+- Benchmark: the 4-shard, 1,600-page, 24-query benchmark reproduced with 24/24 certified queries and 24/24 assurance envelopes verifying, 4/4 audit receipts verifying, and the advertised basic falsification checks rejecting.
+- Performance: results were materially slower than the retained numbers on this machine, confirming that the timings are environment-specific rather than universal.
+
+## Critical findings
+
+### P0-1 — Certified queries are not bound to requester intent
+
+`verify_certified_query(value)` accepts only the bundle. It recomputes the answer for the contract inside that bundle, but it has no `expected_contract`, request identifier, or externally supplied contract digest.
+
+A concrete reproducer changed the authenticated filter from `stream_in=["alpha"]` to `stream_in=["beta"]`, recomputed the result, rendering, and unsigned outer hash, and the verifier returned `True`.
+
+This means the verifier proves:
+
+
+--- Part 2 ---
+
+> “This answer is correct for the contract carried inside this bundle.”
+
+It does not prove:
+
+> “This is the answer to the contract the requester originally issued.”
+
+Relevant implementation: `python/aion_context/query_contract.py`, especially lines 302–336.
+
+**Required fix:** define a canonical request object and require an externally supplied expected request digest or expected contract in the verifier. Bind a nonce/session/request ID when replay or cross-request substitution matters. Add tests that alter a contract, recompute every derived unsigned field, and require rejection against the pinned expected request.
+
+### P0-2 — Assurance policy can be downgraded and rehashed
+
+The assurance policy is stored in the envelope and protected only by an ordinary SHA-256 over the same envelope. `verify_assurance_envelope` uses the embedded policy as its own trust requirement.
+
+A concrete reproducer started with one required auditor and one required witness, then replaced the policy with empty trusted-key lists and zero thresholds, removed all receipts, recomputed `bundle_sha256`, and the verifier returned `True`.
+
+Relevant implementation: `python/aion_context/assurance.py`, lines 394–424 and 427–513.
+
+**Required fix:** the relying party must supply or pin the expected policy (or policy digest). Alternatively, sign the policy with a separately trusted policy authority and require that authority out of band. Zero-threshold envelopes should be named and displayed as unassured/self-consistent bundles rather than ordinary assurance envelopes.
+
+### P0-3 — Authority identity is self-asserted unless callers add undocumented pinning
+
+Most public verifier functions receive only a bundle and obtain the Ed25519 authority key from that same bundle. This establishes internal signature consistency, but not the identity of the authority expected by the relying party. An attacker can generate a separate internally valid store and evidence under the attacker’s own embedded key.
+
+**Required fix:** all top-level public verification APIs should accept trusted authority key(s), a trust-store callback, certificate/policy identity, or an expected authority fingerprint. The distinction between “self-consistent” and “authenticated to a known authority” must be explicit in names, return types, and documentation.
+
+### P0-4 — Destructive demo path
+
+`run_demo.sh` performs `rm -rf "$STORE"` without validating the user-supplied first argument (`run_demo.sh`, line 8). A mistaken dangerous path can cause destructive deletion.
+
+**Required fix:** refuse empty paths, `/`, the home directory, the repository root, and non-temporary or pre-existing paths unless an explicit destructive flag is supplied. Prefer `mktemp -d` and cleanup only directories created by the script.
+
+## High-priority findings
+
+### P1-1 — “Public verifiers are resource bounded” is too broad
+
+Some caps exist, but representative gaps remain:
+
+- `fact_key_in` string lengths are not capped.
+- `metadata_equals` key-name lengths are not capped.
+- Some Merkle bucket entry collections lack a direct verifier cap.
+- Shard identifiers lack a practical maximum and character policy.
+- A 16 GiB uncompressed-size ceiling is not a useful safe default for a public verifier, and compressed input limits are incomplete.
+
+
+--- Part 3 ---
+
+A reproducer confirmed that 5,000-character fact keys and metadata key names are accepted. Relevant code: `query_contract.py`, lines 72–77 and 96–105.
+
+**Required fix:** impose explicit byte-based caps at every decoding boundary, including nested collections and identifiers; provide conservative defaults and configurable higher limits; fuzz oversized and deeply nested inputs.
+
+### P1-2 — Claims matrix overstates two guarantees
+
+The claims that changed filters after outer rehashing are rejected and that assurance policies enforce thresholds are only true relative to the contract and policy embedded in the same modified bundle. They are not true relative to an externally intended request or policy.
+
+**Required fix:** change the claims now, then restore the stronger wording only after request and policy pinning are implemented and tested.
+
+### P1-3 — Publication/reproducibility package is incomplete
+
+- The reproducibility guide references `AION_SPECTRA_V1_0_SHA256SUMS.txt`, but the file is absent.
+- The final report recommends distributing a source and wheel, but the wheel is absent from the ZIP.
+- `pyproject.toml` lacks author, license expression, project URLs, classifiers, README metadata, and optional development/test dependencies.
+- The Apache file is a short notice rather than a full bundled copy of Apache License 2.0.
+- There is no lock file or frozen environment, CI workflow, conventional SPDX/CycloneDX SBOM, or dependency hashes.
+- `SECURITY.md` asks for private disclosure but supplies no contact address.
+- There is no citation file, release provenance/attestation, or independent verifier implementation.
+
+These do not invalidate the prototype, but they weaken a “final reproducible release” label.
+
+## Breakthrough assessment
+
+**Status: not established.** The project’s own report is appropriately cautious in several places, but the project-side 6.8/10 “breakthrough” score has no independent scientific meaning.
+
+Authenticated inverted indexes, signed Merkle roots, proof-carrying keyword intersections, and authenticated keyword search have substantial prior art. Recent work also addresses verifiable retrieval for RAG. AION-SPECTRA’s plausible contribution is therefore the system-level composition: bounded revisitable context, portable evidence, an exact query contract, shard-universe completeness, full-scan auditor receipts, witnesses, and continuity/erasure machinery.
+
+That combination may be publishable and potentially novel in scope or engineering, but “breakthrough” requires a systematic related-work comparison, clearly isolated new theorem/protocol/system contribution, independent security review, external replication, and benchmark comparison against relevant memory/retrieval systems.
+
+## Correctness assessment
+
+- **Functional correctness for the tested bounded workflows:** strong.
+- **Internal consistency of evidence and signatures:** generally strong in the exercised paths.
+- **Correctness relative to an external requester’s intended query, assurance policy, and authority identity:** currently insufficient.
+- **Formal/provable security:** not established by tests alone.
+- **Production correctness under crashes, hostile concurrency, key compromise, malformed inputs, and operational recovery:** not established.
+
+
+--- Part 4 ---
+
+The cryptographic primitives selected are conventional, but this audit was not a formal cryptanalysis or a replacement for a professional security review.
+
+## Usefulness assessment
+
+AION-SPECTRA is useful for research and prototypes requiring exact, auditable text-memory operations, deterministic Boolean term queries, portable provenance, shard completeness, and explicit erasure/history semantics. The documentation’s separation between approximate routing and exact evidence is a good architectural choice.
+
+It is not currently a solution for universal semantic recall, private search/access patterns, provable dense ANN ranking, unrestricted natural-language answer correctness, or production handling of sensitive secrets. Those limitations are mostly acknowledged by the project and should remain prominent.
+
+## Publication recommendation
+
+### Do not publish yet as
+
+- a finalized v1.0 security architecture;
+- a production-ready package;
+- a confirmed breakthrough;
+- a verifier that authenticates requester intent or relying-party assurance policy without external pinning.
+
+### Publish after revision as
+
+- an experimental research prototype;
+- a preprint/artifact for external replication and red-team review;
+- a candidate system contribution with narrowly stated claims.
+
+### Minimum release gate
+
+1. Add expected request/contract binding.
+2. Add expected assurance-policy binding.
+3. Add explicit authority trust anchors to all top-level verifiers.
+4. Fix the destructive demo script.
+5. Add complete parser/resource caps and adversarial tests.
+6. Correct the claims matrix, threat model, API reference, report, and scorecards.
+7. Add checksums, wheel/source artifacts, complete licensing and package metadata, frozen dependencies, CI, a real security contact, and a standard SBOM.
+8. Obtain at least one independent verifier implementation and an external security review.
+9. Perform systematic prior-art and comparative benchmark work before any novelty or breakthrough wording.
+
+## Suggested status label
+
+> **AION-SPECTRA v1.0-rc1 — experimental research artifact; functionally validated internally; external trust binding and independent security validation pending.**
+
+## Audit limitations
+
+This review included source inspection, adversarial API reproducers, tests, packaging, and benchmark reproduction. It did not include formal verification, full dependency-CVE analysis, coverage-guided fuzzing, long-duration concurrency testing, crash/power-loss injection, 100,000-page re-execution, independent infrastructure, patent search, or professional legal review.

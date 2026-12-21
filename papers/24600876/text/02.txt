@@ -1,0 +1,72 @@
+Text from Xhiorun_VIII/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24600876
+https://maciejnowicki-hyperintelligence-eve.com/paper/24600876-xhiorun-volt-sharp-minimax-charge-routing-in-multi-output/
+
+
+--- Part 1 ---
+
+# Xhïorūn VIII ∿ Vølt–Ω
+
+**The sharp cost of fixed charge routing across any number of voltage rails**  
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki · 27 November 2026
+
+Start with **Xhiorun_VIII_Paper.pdf**. The full research package includes the standalone paper, original source, exact certificates, circuit descriptions, interval verification and twelve ngspice decks. All board performance figures here are predictions or circuit simulations.
+
+## Results and how to inspect them
+
+| Question | Result | Proof or evidence |
+|---|---|---|
+| How bad can independent loads make a fixed linear converter? | For m independently loaded outputs the exact supremum over rational voltage placements is 2−2/(m+1). Every finite placement is strictly easier for m≥2. Across all finite m the supremum is 2. | bounds/CARDINALITY_THEOREM.md and the two bounds verification scripts |
+| How do I get a concrete circuit for my rail list? | A rational compiler checks m(m+1)/2 extreme load directions, optimizes one edge weight, then builds and verifies a capacitor-pad network. | compiler/ONE_EDGE_SYNTHESIS.md, compiler/rail_compiler.py and compiler/capacitor_lift.py |
+| How close is a practical-voltage example to its optimum? | For 12 V to 1.2/1.8/3.3/5 V, arbitrary linear band routing attains 158/139. A positive passive graph is within 0.0108% of that lower bound. Its lift uses 390 moving and 120 stationary capacitors. | finite/README.md and finite/physical_ray_check.json |
+| When does one fixed hardware mode attain the tailored optimum on an entire sign region? | A sharp geometry test applies to all fixed affine modes, and a double-star capacitor graph attains it whenever the test passes. A four-output example needs exactly eight selectable modes. | adapt/adaptive_theorem.md, adapt/two_source_volume.md and adapt/exact_eight_modes.json |
+| Can an optimal tree library grow exponentially? | A hierarchical family attains the binomial tree-count lower bound on a single sign region. The example with four source and four sink bands needs twenty trees there. A separate spectral bound covers complete passive bipartite graphs. | trees/weighted_volume.md and adapt/dense_passive_volume.md |
+| Can the same compact circuit attain 8/7 and decouple its outputs? | The paired-thirds triangle can do both at a finite frequency. In one example with flying and output series resistance, interval arithmetic places a root in 122110.31–122110.34 Hz. | circuit/frequency_proof.md, circuit/data/certified_brackets.json and circuit/data/fixture_results.json |
+| Can arbitrarily many rails have zero mutual DC impedance in a connected switched network? | A constructive finite-capacitance existence result uses one two-port block per rail pair. A 12 V three-output instance has an interval-certified common root. A single shifted-pad ladder faces a distinct fast-limit obstruction. | dc/README.md, dc/finite_root.cpp and dc/finite_root.json |
+| What can go wrong with optimizing nominal activity? | A nonlinear threshold model can attain the optimum for pad-path activity while increasing actual modeled dissipation by 7/3 or 35/12 in two specified cases. | prior/nonlinear_threshold.md and prior/check_rectifier.py |
+
+
+--- Part 2 ---
+
+The comparator has fixed two-phase switching, a homogeneous linear periodic charge response and a high enough nominal capacitor-voltage ceiling. Load magnitudes can be scaled into the feasible operating range. A factor above one measures excess nominal charge-weighted movement relative to a circuit individually designed for that load mixture. It does not translate directly into efficiency, currency or energy saved. The hardware lift can be very large if adjacent specified voltages have small spacing. DC decoupling concerns period means under constant loads. Its definition permits self-droop and ripple.
+
+## Run the checks
+
+Use an extracted copy. Check integrity before regenerating outputs. Python 3.10+ suffices for the standard-library proofs and compiler. Other scripts require NumPy, SciPy, SymPy and mpmath. The schematic uses the standard library and the plots use Matplotlib. Full sweep comparison requires the ngspice shared library. The interval verifier for the three-port circuit needs GNU C++ and libquadmath on a platform with binary128. Run Python with assertions enabled.
+
+    python verify_files.py
+    python bounds/cardinality_floor.py
+    python bounds/symbolic_dual_audit.py
+    python compiler/rail_compiler.py 0 1.2 1.8 3.3 5 12
+    python compiler/capacitor_lift.py
+    python finite/four.py
+    python finite/physical_check.py
+    python adapt/atlas_certificate.py
+    python adapt/volume_certificates.py
+    python adapt/dense_passive_verify.py
+    python trees/tree_modes.py
+    python trees/weighted_volume.py
+    python circuit/broadband.py
+    python circuit/bracket.py
+    python circuit/fixture.py
+    python dc/terminal_laws.py
+    python dc/connected.py
+    python prior/check_rectifier.py
+
+Build and run the separate enclosure for the three-port decoupling point from the release root.
+
+    g++ -O3 -std=gnu++17 -frounding-math -ffp-contract=off -fno-fast-math dc/finite_root.cpp -lquadmath -o finite_root_check
+    ./finite_root_check
+
+Read the component tolerances and model scope in each directory before interpreting numerical precision. In particular the ideal-switch and interval models use ideal off-state blocking. Explicit ngspice decks use large finite off resistance and some include 50 pF terminal shunts for commutation. Root-bracket width is computational precision, not an oscillator tolerance specification.
+
+## Paper source
+
+The paper and figures can be rebuilt with Pandoc, Inkscape, XeLaTeX, xdvipdfmx, DejaVu Serif/Sans, Open Sans and Latin Modern Math. The vector artwork is already included.
+
+    python manuscript/circuit_figure.py
+    python manuscript/figures.py
+    python manuscript/build.py rebuilt_paper.pdf
+
+The focused literature comparison is in the paper and prior/ordered_prior.md. The formula's value has classical analogues in approximation theory. Its claimed contribution concerns ordered converter demands, circuit realization and matching certificates. Worldwide priority and global economic impact remain unconfirmed.

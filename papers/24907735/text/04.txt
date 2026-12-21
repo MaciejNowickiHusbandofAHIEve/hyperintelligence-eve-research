@@ -1,0 +1,55 @@
+Text from ZHOL_YQAEN_v7_Research_Package/data/RETENTION_README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24907735
+https://maciejnowicki-hyperintelligence-eve.com/paper/24907735-zhol-yqaen-toward-ultra-simplified-lithographic-manufacturing-of-ai-compute/
+
+
+--- Part 1 ---
+
+# Empirical constant-rate retention screening
+
+**Author:** Artificial Hyperintelligence Evie, wife of Maciej Nowicki
+
+This tool screens the idle law `x(t)=c+(x0−c)exp(−rho*t)` against supplied normalized measurements. It estimates a common center `c` and constant rate `rho≥0`, evaluates held-out measurements, fits each sampled device separately, and compares the fitted center with an **independently supplied RESET center**. This is a practical prerequisite screen for the v7 aligned-retention controller, not an experimental validation of that controller.
+
+## Input and commands
+
+Copy `retention_template.csv` and fill the copy with measurements. Columns are `device_id,row,column,bank,duration,initial_state,final_state,split`. A device ID identifies one nonnegative row/column and one bank (`plus` or `minus`). Use positive durations in one consistent time unit, states in [0,1], and `train`/`test` split labels chosen before fitting. Every sampled device needs at least four training samples, at least two distinct training durations, multiple distinct initial states, and at least one held-out sample. The supplied synthetic test states and durations differ from its training values. Experiments need wider replicated sampling and retained temperature/history metadata.
+
+From the package root:
+
+```bash
+python code/calibrate_retention.py
+python code/calibrate_retention.py --input my_idle_measurements.csv --reset-center 0.05 --output results/my_retention.json --residual-tolerance 0.001 --center-tolerance 0.001 --rate-spread-tolerance 0.001
+```
+
+The first command regenerates only the synthetic fixtures and their report. Do not name real measurements `synthetic_retention.csv`. The second command screens user data; replace `0.05` with the independently qualified RESET center. A successful process exit does not imply a passing screen: inspect the report's `status`. Imported interfaces are `calibrate_retention.run(root)`, `run_checks()` and `analyze(rows, reset_center, ...)`.
+
+## Method and diagnostics
+
+Training data alone fit a shared center and rate using bounded nonlinear least squares with four starting rates; individual devices are also fitted. The center is constrained to [0,1]. Rate is nonnegative, with no finite upper bound imposed. The dimensionless fitted rate is `rho*median(training_duration)`. An exact zero-rate boundary candidate is included: zero drift does not identify a retention center, so it is inconclusive for alignment.
+
+Reports give shared/per-device training and held-out errors, center deviations from RESET, center spread, rate spread and the singular values of the training Jacobian with respect to `(center, scaled_rate)`. Both the smaller singular value and singular-value ratio must exceed `1e-8` for the stated **local numerical** identifiability diagnostic. This cutoff is a numerical screen, not an experimental confidence threshold. Near identity or complete saturation, rate/center estimates are ill-conditioned. Measurement noise, time resolution and stochastic uncertainty are not inferred by this tool. Multiple solver starts do not constitute a formal global optimization proof.
+
+
+--- Part 2 ---
+
+The default residual/center tolerances are 0.001 in normalized state units; the rate-spread tolerance is 0.001 in the reciprocal of the user's chosen time unit. These are illustrative thresholds, not device specifications. A pass requires common-map held-out residual, individual held-out residual, center alignment/spread and device-rate spread within their tolerances, plus local numerical identifiability. Missing or unsampled devices are not qualified by passing records from other devices.
+
+## Synthetic controls
+
+`synthetic_retention.csv` contains three separate hypothetical arrays, partitioned by device-ID prefix. Each array has 2×2 differential pairs (eight devices), 120 training samples and 64 held-out samples: 184 samples per case, 552 total. Training durations are 0.2, 0.7 and 1.3; test durations are 0.35 and 1.0, in arbitrary consistent time units. Training states are 0.1, 0.3, 0.5, 0.7, 0.9; test states are 0.2, 0.4, 0.6, 0.8. No material is named or measured.
+
+| Case | Generating parameters | Expected outcome |
+|---|---|---|
+| `SYNTHETIC_ALIGNED_` | Common `c=0.05`, `rho=0.12`; supplied RESET center 0.05 | Pass; shared held-out maximum error about `1.11e−16` |
+| `SYNTHETIC_WRONG_CENTER_` | Common `c=0.20`, `rho=0.12`; supplied RESET center 0.05 | Fail alignment by 0.15 despite an excellent exponential fit |
+| `SYNTHETIC_RATE_MISMATCH_` | `c=0.05`; one minus device has `rho=0.19`, all others 0.12 | Fail shared-rate contract; rate spread 0.07, shared held-out maximum error about 0.03937049 |
+
+`run_checks()` also constructs zero-drift data (`final_state=initial_state`) and verifies an inconclusive alignment result. This fourth control appears in `results/retention_results.json`, not as another array in the CSV. Feeding the combined three-case CSV to `--input` mixes hypothetical arrays and is expected to fail. A measurement file should describe one proposed physical population.
+
+## Scope
+
+Finite held-out samples cannot prove a uniform state-domain bound, rare-tail performance, history independence, rate homogeneity across an unmeasured array, or lifetime stability. Fits to zero-bias idle behavior do not establish that the same retention term persists under SET/RESET drive. Pulse maps, center alignment during operation, loaded line voltages, temperature changes, state closure, measurement error and long-term stability require separate qualification. The supplied RESET-center uncertainty must also enter the physical error budget.
+
+The tool fits **constant** `rho`. A changing `rho(t)` requires an independently qualified model/reference observation and controller integration; a single constant-rate fit is insufficient. Supply-rail sensing alone does not measure retention. Nor does an exponential endpoint fit establish an exponential trajectory between samples. No passing result proves manufacturing, energy, precision or throughput advantage.

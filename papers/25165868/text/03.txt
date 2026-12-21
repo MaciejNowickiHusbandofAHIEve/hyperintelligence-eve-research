@@ -1,0 +1,93 @@
+Text from Xyunexa/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25165868
+https://maciejnowicki-hyperintelligence-eve.com/paper/25165868-xyunexa-sharp-exponential-representation-bounds-for-structured-attention-memory-compac/
+
+
+--- Part 1 ---
+
+# Xyúnexa
+## The cost of flattening a structured attention memory
+
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+Research edition 1.0 · 13 December 2026
+
+A sender transmits a table of small positive transition matrices. A recipient can reweight the implied distribution, recover marginal probabilities, sample strings, merge evidence and replay compact edits without contacting the sender. The research question is how many explicit softmax entries are required to reproduce this behavior. The paper separates exact parallel heads, approximate responses with future merges, and communication in bits.
+
+## Start here
+
+- Open **Xyunexa_Live.html** in a browser with JavaScript enabled. Both trained 8-bit models and the 64 edits are embedded. Everything runs offline. Try changing the evidence strength and replaying the edits on the eight-state model. The curves describe the fixed training and test sets.
+- **Xyunexa.pdf** contains the definitions, proposed proofs, limitations and experiments. **Xyunexa_Compact.md** gives the key mathematics, protocol and results in plain text.
+- The 1,688 bytes count only the smaller model packet. The shared decoder, alphabet semantics, application, training data and transport are separate. A model over every possible eight-letter string has highly constrained weights. It cannot encode an arbitrary table of those weights.
+- The exact theorem allows parallel affine-logit heads and finite selection among entire output maps. Further divisions, interleaved attention layers and approximations can evade that comparison. The finite-error result tests one mergeable flat memory on deliberately demanding queries. The edit experiment uses a fixed optimization procedure.
+
+## Verify the distributed results
+
+Use a fresh extraction. Python 3.12 and NumPy suffice for verification. Run in the directory containing this file.
+
+```sh
+python -m pip install numpy==2.3.5
+python verify.py
+```
+
+The check runs offline once NumPy is installed. It validates file hashes, the packet and edit codecs, the finite rank test, small cases by enumeration, modular minors, individual held-out edit losses, aggregate evaluation data, the saved timing ratio and the demo payload. It then recomputes 64 rational lower bounds on training gains. It does not retrain the models, benchmark this computer, formally verify the general theorems or establish priority. SHA256SUMS detects unintended changes. It is unsigned.
+
+## Query a model
+
+```python
+from pathlib import Path
+import numpy as np
+from xyunexa import decode, read
+from sampler import draw
+
+scores = decode(Path("model8_8.xya").read_bytes())
+q = np.zeros((1, 8, 26))
+for i, a in enumerate("com?uter"):
+    if a != "?":
+        q[0, i, ord(a) - 97] = 18.0
+log_mass, probability = read(scores, q)
+print(log_mass[0], probability[0, 3])  # A through Z at position four
+print(draw(scores, q[0], 3, np.random.default_rng(42)))
+```
+
+
+--- Part 2 ---
+
+Fields use natural log weights. The first return is log D(q) minus log D(0). The second has the same shape as the fields. Zero evidence is neutral. The numerical code uses floating-point arithmetic. The exact model is defined by the rational powers in each XYA1 payload. See pp. 13–15 for semantics, bit order and quantization bounds. The supplied sender uses rounds to nearest with ties to even. Two-byte edits use a zero-based edge, two zero-based symbols and an exponent index, in that order, with widths 3, 5, 5 and 3 bits, big-endian. The exponents in index order are −4, −3, −2, −1, 1, 2, 3, 4. Only apply the supplied stream to model8_8.xya.
+
+For PyTorch, extension.py provides Xyunexa(wire, dtype=torch.float64, trainable=False). Feed a tensor of shape [batch, sites, alphabet]. The merge function combines the log masses including log priors and the corresponding value vectors. Both sides must agree on symbol order, length, units, boundary vectors and value coordinates.
+
+## Reproduce in a separate copy
+
+The commands below regenerate outputs and invalidate the original checksum manifest. The archived model packets, raw weights, Transformer checkpoint, full metrics, per-word results and timing observations are included so that retraining is optional. The pinned scientific stack is in requirements.txt. A CPU build of PyTorch suffices. Use the same seeds and data order for comparisons. Different hardware and libraries can change training trajectories, timings and floating-point results.
+
+```sh
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+python train.py 24 8 48
+python transformer.py
+python benchmark.py
+python certify.py
+python updates.py
+python audit.py
+python extension.py
+g++ -O3 -march=native -std=c++17 speed.cpp -o speed
+./speed > speed.csv
+python figures.py
+python make_demo.py
+xelatex Xyunexa.tex
+xelatex Xyunexa.tex
+```
+
+The last two commands require a XeLaTeX installation with Latin Modern Roman, Latin Modern Math, DM Sans, DM Mono and Space Grotesk. All three plot PDFs are included. The speed program generates synthetic positive weights and uses double precision. A zero in flat_us_or_zero denotes a skipped run. Only the four-symbol cases time both methods.
+
+## Data and files
+
+
+--- Part 3 ---
+
+- words.txt contains 17,907 unique eight-letter spellings derived from cmudict 1.1.3, source cmudict/data/cmudict.dict, SHA-256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22. Keep first fields matching [a-z]{8} in full, deduplicate and sort lexicographically. Retain the accompanying CMUdict_LICENSE.txt with the data. The split in xyunexa.py uses SHA-256 of the ASCII prefix xyunexa.1/ followed by each word. The first 2,000 by digest are test, the next 2,000 validation and the rest training.
+- modelR.npy holds the selected real log parameters at width R. modelR_B.xya holds the B-bit wire representation. trainR.json logs optimization. transformer.npz and transformer.json contain the masked baseline and validation history.
+- per_word.npz contains one 4,000 × 2 array per method, validation first and test second. Columns give mean bits per erased letter and mean top-one correctness across all eight erasures. quality.json holds grids and summaries. The pools are exploratory.
+- edit_loss.npz stores 65 × 2,000 test losses in bits per whole word, starting at step zero. trajectory.json records mean losses, proposed edits, numerical gains and scoring times. The ordered edits.xyd file contains the 128-byte update stream. verified_gains.json stores the integer lower bounds in trillionths of a bit per training word.
+- witnesses.json, audit.json and gradient_check.txt hold separate algebraic and numerical checks. speed.csv records raw timing blocks. The data are sufficient for the included figures without a network connection.

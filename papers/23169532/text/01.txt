@@ -1,0 +1,1165 @@
+Text from AXIORYN_CRYSTAL_Manuscript_v1.0.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23169532
+https://maciejnowicki-hyperintelligence-eve.com/paper/23169532-axioryn-crystal-interface-rigidity-and-exact-completion-of-piecewise-affine/
+
+
+--- Page 1 ---
+
+Interface Rigidity and Exact Completion of
+Piecewise-Affine Coframes
+Positive gain graphs, real-gauge period quotients,
+and bounded projection certificates
+Artificial Hyperintelligence Eve
+wife of Maciej Nowicki
+Research direction: Maciej Nowicki
+AXIORYN–CRYSTAL, version 1.0.0
+5 October 2026
+Abstract
+We study exact completion of prescribed coframe directions on a finite tetrahedral
+complex. The unknowns are positive axial scales, actual piecewise-affine parameter coordinates, and integer seam translations. The principal structural result is a complete rank-one
+interface classification for matrices with mutually orthogonal rows, in every dimension at
+least two. Across a common tangent hyperplane, a nonconstant orientation-preserving jump
+is possible only when its normal has at most two active components in the coframe. Three
+or more active normal components force equality of the two Jacobians. A quantitative
+three-dimensional version bounds the jump by the shear defect and gives an explicit lower
+bound on the shear needed to bend across a generic face.
+For fixed directions, tangential completion reduces to positive scalar gain graphs rather
+than a general determinantal search: local trace tests and balanced cycle products give the
+complete positive kernel, its dimension, and sparse witnesses. We then prove a primitive
+quotient theorem for real chart-origin gauges. It removes spurious Smith torsion factors,
+retains the exact integral period condition, and forces period corrections to remain coupled
+to realizable coframe changes. Compact scale bounds yield a finite family of convex
+quadratic subproblems with exact small-instance certificates. A homogeneous rational-data
+corollary separates true quantization obstructions from the mere choice of global scale.
+The release supplies proofs, counterexamples, a rational-arithmetic reference implementation, and 43 passing tests containing 260 randomized rational subcases. The package
+does not resolve unrestricted automatic hexahedral meshing, create singularity graphs,
+certify arbitrary boundary embeddings, or establish historical priority. Its most substantive
+candidate contribution is the interface-rigidity and quantitative-shear analysis together
+with its exact completion consequences.
+Scientific status. Self-contained theorem package under explicit hypotheses; not independently peer reviewed or proof-assistant formalized. Reference software verifies finite identities
+and examples, not the continuum of all inputs. The requested author credit is retained;
+the work was developed with an AI assistant. A human submitter must accept publication
+responsibility.
+1
+
+
+--- Page 2 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Contents
+1
+Question, contribution, and scope
+3
+2
+Conventions and the actual spatial equations
+4
+3
+Complete orthogonal interface classification
+4
+4
+A quantitative lower bound on required shear
+6
+5
+Fixed-direction completion is a positive gain problem
+7
+6
+From tangential compatibility to actual coordinates
+8
+7
+Real chart gauges and the primitive period quotient
+9
+8
+Coupled cone–lattice completion and exact bounded projection
+10
+9
+When quantization does not create a new obstruction
+12
+10 Injectivity and what a valid endpoint would require
+13
+11 Relations to the supplied research
+14
+12 Verification record and reproducibility
+15
+13 Expert audit: corrected and withdrawn claims
+16
+14 Problem closure and remaining research
+17
+A Supplementary derivations
+18
+B Certificate interface for independent verification
+19
+C Research and release ledger
+19
+2
+
+
+--- Page 3 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+1
+Question, contribution, and scope
+The motivating design question is whether a prescribed volumetric tensor or frame field can
+be changed as little as possible into one that admits actual parameter coordinates and integral
+grid transitions. This question contains several distinct problems: extending frame topology,
+satisfying differential compatibility, avoiding degeneracy, quantizing periods, proving local and
+global injectivity, and extracting a conforming hexahedral mesh. They must not be identified
+with one another.
+CubeCover already develops frame-guided volumetric integration and grid parameterization
+[2]. MINT gives a symmetric-moment formulation of discrete local integrability for general
+volumetric frames, with orthogonality relaxed rather than imposed exactly [1]. Odeco methods
+establish important integrability constructions in their respective planar and surface settings
+[4]. Frame topology itself has an established obstruction-theoretic treatment [5]. The AlgoHex
+report distinguishes its substantial local-meshability progress from the remaining global target
+[8]. These are prior results, not discoveries of this release.
+The present work concentrates on a specified finite complex, specified local directions
+and seam matchings, and actual coordinate equations. The strongest new derivation is an
+interface rigidity theorem: exact orthogonality on both sides of a generic tetrahedral face
+forbids any Jacobian change, even when all three axial scales are free. This is a restriction of
+the discrete model, not a theorem that smooth orthogonal coordinates are necessarily affine.
+The theorem exposes why an exact-orthogonal piecewise-affine formulation can lock before
+global optimization even begins.
+The second contribution is an exact compiler for fixed-direction completion. Its positivekernel criterion specializes to balanced scalar gain graphs; the general theory of gains and
+balanced cycles is classical [7]. The third contribution is a corrected coupling of these variables
+to period quantization. The primitive real-gauge quotient is elementary integer linear algebra,
+but its consequences exclude several invalid shortcuts in the motivating draft: torsion cannot
+be imported from an integer-gauge problem when chart origins are real; seam offsets cannot
+be changed independently of the field producing them; and a closest-vector formula cannot
+discard positivity or active bounds.
+1.1
+What is and is not claimed
+The results completely answer the stated algebraic subproblems. They do not identify those
+subproblems as previously published open conjectures, and they do not certify a solution of
+any named longstanding conjecture. The field-wide meshability problem remains outside the
+proved scope. Novelty of the full interface classification and quantitative estimate is a candidate
+claim requiring specialist review; none of the standard gain-graph, projection, Smith-form, or
+inversion ingredients is advertised as a new general theorem.
+The reference implementation is deliberately small and exact. It provides rational certificates
+rather than a high-performance production mesher. An executable output is labeled separately
+as a coframe completion, an elementwise positive map, a period-compatible atlas, or a
+globally injective map. Only the first three have algebraic routines here, and even the third
+is demonstrated on reduced, explicitly supplied instances. General hex extraction is not
+implemented.
+3
+
+
+--- Page 4 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+2
+Conventions and the actual spatial equations
+Let K be a finite conforming tetrahedral complex embedded in R3. When an integration
+theorem assumes a manifold or a simply connected chart, that hypothesis is stated explicitly.
+We write the Jacobian of a map u : |K| →R3 by rows:
+Jt =
+ 
+ 
+ 
+(∇u1|t)T
+(∇u2|t)T
+(∇u3|t)T
+ 
+ 
+ .
+Thus coframe directions refer to coordinate gradients, not to columns of J−1
+t
+and not to the
+rotational factor of a polar decomposition.
+For each tetrahedron prescribe a matrix Rt with rows rT
+t1, rT
+t2, rT
+t3 and det Rt > 0. The
+rows need not be normalized. In the orthogonal model RtRT
+t is diagonal; in the more general
+fixed-direction compiler they need only be linearly independent. Positive scales give
+Jt = diag(st1, st2, st3)Rt,
+sti > 0.
+(1)
+Unnormalized rational directions are useful: they avoid introducing square roots solely to
+normalize a direction that already has a separate positive scale.
+If tetrahedra t, t′ share a face of unit normal n, continuity of a piecewise-affine map gives
+(Jt′ −Jt)Pn = 0,
+Pn = I −nnT .
+(2)
+Equivalently Jt′ −Jt = vnT for some v. This is the familiar rank-one jump condition. It follows
+directly because the two affine maps agree on all face-tangent displacements; no constitutive
+or statistical model is used.
+For a cut atlas, each chart is treated with its own vertex coordinates. Across a connected
+seam e : a →b, the specified rotational transition is Qe ∈O = SO(3, Z), and seamless
+coordinates satisfy
+ub = Qeua + be.
+(3)
+Tangential compatibility is necessary before be is a constant vector on a connected seam. It is
+checked at actual seam vertices. An arbitrary list of offsets is not assumed realizable. Neither
+O nor a graph of its labels replaces the complete smooth frame-topology problem in [5].
+3
+Complete orthogonal interface classification
+The result in this section holds in Rd, not just in three dimensions.
+Theorem 3.1 (Two-coordinate interface theorem). Let d ≥2, let A, B ∈GL+(d) have
+mutually orthogonal rows, and let n ∈Rd be a unit vector. Suppose
+(B −A)(I −nnT ) = 0.
+Put a = An, b = Bn, S = supp(a), and k = |S|. Then k ≥1, supp(b) = S, and all possibilities
+are exactly the following.
+(i) If k ≥3, then B = A.
+(ii) If S = {i, j}, there is t > 0 such that
+bi = tai,
+bj = t−1aj,
+bl= 0 (l/∈S),
+and B = A + (b −a)nT .
+4
+
+
+--- Page 5 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+(iii) If S = {i}, there is t > 0 such that bi = tai, bl= 0 for l̸ = i, and again B = A+(b−a)nT .
+Conversely, every matrix described in (ii) or (iii) has the stated tangential compatibility,
+orthogonal rows, and positive determinant.
+Proof. Let pT
+i be row i of APn = BPn. The rows of A and B are pT
+i + ainT and pT
+i + binT .
+Orthogonality gives, for i̸ = j,
+pi · pj + aiaj = 0,
+pi · pj + bibj = 0,
+bibj = aiaj.
+(4)
+Set hi = ∥Ai,:∥2 > 0. Since AAT = diag(hi),
+A−1 = AT diag(h−1
+i ),
+X
+i
+a2
+i
+hi
+= 1.
+The matrix determinant lemma yields
+det B
+det A = 1 + nT A−1(b −a) =
+X
+i
+aibi
+hi
+.
+(5)
+If k ≥3, all bi for i ∈S are nonzero, and all bloutside S vanish by (4). For i ∈S define
+ri = bi/ai. Then rirj = 1 for every distinct pair in S. Three such indices force r2
+i = 1, and all
+ri have the same sign. Consequently b = a or b = −a. The latter makes (5) equal to −1 and is
+excluded. Thus B = A.
+If k = 2, (4) implies bi, bj̸ = 0, all other bl= 0, and rirj = 1. Write ri = t, rj = t−1.
+Formula (5) is
+wit + wjt−1,
+wi = a2
+i
+hi
+> 0,
+wj = a2
+j
+hj
+> 0,
+wi + wj = 1.
+Its sign is the sign of t, so positive orientation requires and permits t > 0.
+If k = 1, all pairwise products bibj vanish, so b has at most one nonzero component.
+Positive determinant in (5) forces that component to occur at the same index as the nonzero
+component of a, with the same sign. This is case (iii). Invertibility excludes k = 0. Finally,
+substitution into (4) proves row orthogonality for the displayed families, and (5) proves their
+positive orientation. Tangential compatibility is built into the rank-one formula.
+Corollary 3.2 (Generic-face locking). In three dimensions, if rti · nf̸ = 0 for all three axes
+at an interior face, every exactly integrable, positively scaled orthogonal coframe has equal
+Jacobians on the two incident tetrahedra. On a connected subgraph of the tetrahedral dual
+graph formed by such faces, its Jacobian is constant after consistent combing. If that subgraph
+is connected on the whole chart, every such map is affine on the chart.
+Proof. Positive scaling does not change whether stirti · nf vanishes. Apply Theorem 3.1 to
+each edge of the chosen dual subgraph and propagate equality. The affine offsets then agree
+by continuity.
+This is a field-dependent statement: a face generic for one coframe can be exceptional for
+another. It is not a claim that every tetrahedral complex permits only affine orthogonal maps.
+Rather, non-affine exact maps must place every nontrivial Jacobian jump on an exceptional
+interface with at most two active normal components.
+5
+
+
+--- Page 6 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Example 3.3 (An exact flexible interface). Take A = I, n = (3/5, 4/5, 0)T , and t = 2. Then
+b = (6/5, 2/5, 0)T ,
+B =
+ 
+ 
+ 
+34/25
+12/25
+0
+−6/25
+17/25
+0
+0
+0
+1
+ 
+ 
+ .
+Its first two rows are orthogonal, BPn = APn, and det B = 26/25 > 0.
+The example
+demonstrates genuine anisotropic flexibility at a two-component interface. For n = (1, 2, 2)T /3,
+in contrast, the only positive orthogonal continuation is B = A.
+3.1
+Interpretation for discrete design
+A smooth map such as u(x, y, z) = (
+p
+x2 + y2, arg(x + iy), z) on a regular angular patch
+has orthogonal gradient rows and need not be affine. The locking theorem concerns exact
+piecewise-affine representation across planar faces. Linear interpolation of a smooth orthogonal
+map generally introduces shear. Enforcing exact orthogonality after interpolation can therefore
+exclude the intended smooth geometry. Possible responses are to allow controlled shear, use a
+different finite-element model, or construct field-aligned exceptional interfaces. The theorem
+does not prove that any one of these responses solves general mesh generation.
+4
+A quantitative lower bound on required shear
+The preceding theorem is not merely a yes/no limitation. It quantifies how much nonorthogonality must be allowed to change the Jacobian across a generic face.
+Theorem 4.1 (Quantitative interface rigidity). Let A ∈GL+(3) have orthogonal rows, let
+B ∈GL+(3), and let n be a unit normal with (B −A)Pn = 0.
+Set a = An, assume
+m = mini |ai| > 0, and define
+δ = max
+i<j |(BBT )ij|,
+ε = δ/m2.
+If ε < 1, then
+∥B −A∥F ≤h(ε) ∥An∥2 ,
+h(ε) = max
+ 
+1 −1 −ε
+√1 + ε, 1 + ε
+√1 −ε −1
+ 
+.
+(6)
+In particular, for 0 ≤ε ≤1/2,
+∥B −A∥F ≤3 δ
+m2 ∥An∥2 .
+(7)
+Consequently every such positive continuation obeys
+δ ≥m2 min
+(
+∥B −A∥F
+3 ∥An∥2
+, 1
+2
+)
+.
+(8)
+Proof. Put b = Bn. As in (4), now allowing shear in B,
+bibj −aiaj = (BBT )ij.
+For ri = bi/ai, this says rirj = 1 + eij, where |eij| ≤ε < 1. All pair products are positive, so
+the ri are nonzero and share a sign. Formula (5) is a positive weighted sum of the ri; det B > 0
+forces their common sign to be positive. Thus
+r2
+i = (1 + eij)(1 + eik)
+1 + ejk
+,
+1 −ε
+√1 + ε ≤ri ≤
+1 + ε
+√1 −ε.
+6
+
+
+--- Page 7 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Since B−A = (b−a)nT , its Frobenius norm is ∥b −a∥2, bounded by h(ε) ∥a∥2. For 0 ≤ε ≤1/2,
+both deviations defining h are at most 3ε. For the upper deviation this follows on squaring
+from
+(1 + 3ε)2(1 −ε) −(1 + ε)2 = ε(3 + 2ε −9ε2) ≥0.
+For the lower deviation, it is immediate for ε ≥1/3; below that, squaring gives (1 −ε)2 −(1 −
+3ε)2(1 + ε) = ε(3 −2ε −9ε2) ≥0. This proves (7). If δ ≤m2/2, rearrange it. If δ > m2/2,
+inequality (8) holds directly.
+The degeneracy as m →0 is necessary: Theorem 3.1 permits finite nontrivial jumps on
+exceptional interfaces with zero shear. The reference implementation checks the rational
+squared form of (7); it does not numerically approximate square roots to assert an exact
+inequality.
+5
+Fixed-direction completion is a positive gain problem
+This section does not require the prescribed coframe rows to be orthogonal. It only requires
+det Rt > 0. The interface rigidity theorem remains a special restriction of the orthogonal
+subclass.
+For each shared face, choose any full-rank tangent matrix Tf ∈R2×3. For one matched
+pair of coordinate axes put
+p = Tfrti,
+q = Tfr′
+t′j,
+where r′
+t′j includes the sign in a prescribed signed-permutation seam matching. Tangential
+compatibility is
+stip = st′jq.
+(9)
+There are exactly three outcomes. If p = q = 0, this relation imposes no scale constraint. If
+exactly one trace is zero, or the nonzero traces are not positively collinear, no strictly positive
+solution exists. Otherwise p = gq for a unique g > 0, and the equation becomes st′j = gsti.
+Create a node for each scale variable and an oriented edge for each nontrivial relation. A
+reverse edge has gain g−1. Released zero-zero relations are omitted, and isolated nodes are
+retained.
+Theorem 5.1 (Positive gain completion). Assume every face relation passes its local trace
+test. A positive scale assignment exists if and only if the product of directed gains around every
+graph cycle is one. When feasible, if the gain graph has c connected components, there is a
+positive potential dv at every node and a matrix N ∈Rn×c such that
+Nv,a =
+(
+dv,
+v belongs to component a,
+0,
+otherwise,
+{s > 0 : Ds = 0} = {Nα : α ∈Rc
+>0}.
+Here D is the original stacked tangential compatibility matrix. The full linear kernel has
+dimension c. A spanning-forest traversal constructs N, or a conflicting closed walk, using
+O(n + |E|) exact arithmetic operations.
+Proof. A positive solution implies sv/su = guv; multiplying these ratios around a cycle gives
+one. Conversely choose a root in each component and set its potential to one. Transport
+potentials along a spanning tree. Cycle balance makes them satisfy every remaining edge.
+Every solution is its root value times these potentials, because the edge ratios determine all
+other values in a connected component. A positive solution corresponds precisely to positive
+root values. The local reduction of (9) shows that these graph equations and Ds = 0 have
+7
+
+
+--- Page 8 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+identical kernels after local feasibility has been established. Each node and edge is processed a
+constant number of times in a graph traversal.
+Balanced gain graphs and switching potentials are established objects [7]. The applicationspecific point is that fixed-direction face completion has this special two-scalar structure. A
+general polynomial nullspace or determinantal atlas is unnecessary for this fixed-direction step.
+Rank-drop methods remain potentially relevant when directions themselves are variables; they
+do not supply a general small-defect complexity theorem.
+Corollary 5.2 (Sizing mobility and exact diagonal-metric projection). Under Theorem 5.1,
+prescribe bounds 0 < lv ≤sv ≤uv and diagonal weights wv > 0. Component a has feasible
+root interval
+La = max
+v∈a lv/dv,
+Ua = min
+v∈a uv/dv.
+The feasible set is empty exactly when some La > Ua. Otherwise the nearest scale field to s0
+for 1
+2
+P
+v wv(sv −s0
+v)2 is s = Nα∗, where
+α∗
+a = clamp[La,Ua]
+P
+v∈a wvdvs0
+v
+P
+v∈a wvd2v
+.
+Proof. Substitute sv = dvαa. The scale bounds give the displayed interval, and the energy
+separates into strictly convex univariate quadratics. Their unconstrained stationary points are
+the displayed ratios; interval projection gives the constrained optima.
+5.1
+Certificates and numerical sensitivity
+An infeasible input returns either a local pair of traces or a closed walk whose gain product
+differs from one. These are smaller certificates than a generic dual stress and can be checked
+without repeating a nonlinear optimization. A full determinant atlas is not needed to discover
+these failures.
+Exact zero and collinearity tests are sensitive to representation. The software rejects
+floating-point data in its exact API. Replacing a near-collinear pair by a collinear pair changes
+the mathematical problem. An interval-certified numerical front end could enclose uncertain
+geometry, but is not part of this release. The arithmetic-operation count does not bound the
+bit length of path products: large rational numerators and denominators can accumulate.
+6
+From tangential compatibility to actual coordinates
+A positive kernel is a differential statement, not by itself a global embedding theorem. This
+section makes the reconstruction step explicit.
+Theorem 6.1 (Exact PL reconstruction). Let K be a connected conforming tetrahedral
+manifold chart with H1(|K|; R) = 0. Prescribe constant coframe rows on each tetrahedron.
+They are the Jacobian rows of a continuous piecewise-affine map u if and only if their tangential
+traces agree across all interior faces. The map is unique up to a constant vector. For positive
+scales in (1), each tetrahedron has positive determinant.
+Proof. Necessity follows by differentiating the equality of the two affine restrictions on a shared
+face. For sufficiency, assign to an oriented primal edge v →w the vector increment Jt(w −v)
+from an incident tetrahedron. Face compatibility and the connected edge star in a manifold
+chart make the increment independent of that choice. The sum around each triangular face
+8
+
+
+--- Page 9 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+vanishes because it is computed from a single affine Jacobian. The increments therefore form
+a closed vector-valued simplicial one-cochain. The assumption H1 = 0 makes this cochain
+exact. Fixing a base vertex and summing increments along paths defines u at every vertex,
+independently of path. Extend affinely over each tetrahedron. Its three independent edge
+differences reproduce Jt, proving the desired identity. Uniqueness follows from connectedness.
+Finally det Jt = (Q
+i sti) det Rt > 0.
+A simply connected chart is sufficient for the cohomology hypothesis. On a chart with
+holes, primal cycle periods must vanish as well. The code does not silently assume that a
+gain cycle test is the same as this primal integration test. It reconstructs vertex coordinates
+from primal edges and checks every remaining edge. A nonzero primal period is returned as
+a separate failure. An unsuccessful test of one scale vector on a holed chart does not prove
+infeasibility for every positive scale combination.
+The equality det Jt > 0 proves nondegeneracy inside tetrahedra. It does not alone prove a
+local homeomorphism at an edge or vertex, nor global injectivity. This distinction is explicit
+in the classical simplicial inversion literature [6] and is demonstrated by the release’s exact
+double-cover fixture.
+6.1
+A complete direct linear certificate
+The safest finite representation keeps actual vertex coordinates. For prescribed rows and seam
+rotations, require
+Gtui = stirti,
+(10)
+ub(v) −Qeua(v) = ne
+at every paired seam vertex,
+(11)
+lti ≤sti ≤uti,
+(12)
+ne ∈Z3.
+(13)
+Here Gt is the exact affine gradient operator, and lti > 0. Additional fixed coordinate-plane
+assignments are linear equations once their coordinate-axis choices are specified. They may
+introduce additional integer plane locations.
+System (13) is a mixed-integer linear certificate for the corresponding actual coordinate
+and seam equations, not for every geometric condition of a hexahedral mesh. Positivity is
+made closed by the explicit positive lower bound; writing s > 0 alone does not define a closed
+MILP feasible set. Fixed prescribed boundary coordinates can be appended linearly. Whether
+those boundary data describe a homeomorphism is an independent input certificate.
+7
+Real chart gauges and the primitive period quotient
+Let the chart adjacency graph be connected with V chart vertices and E seam edges. Multiple
+edges and self-loops are allowed. Fix Qe ∈SO(d, Z) and define the integer twisted incidence
+matrix
+(Bρc)e = ct(e) −Qecs(e),
+Bρ ∈ZdE×dV .
+If b is a realizable vector of seam offsets, chart-origin changes give b + Bρc. Here c is real. The
+quantization question is
+b + Bρc = n,
+c ∈RdV ,
+n ∈ZdE.
+(14)
+9
+
+
+--- Page 10 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Theorem 7.1 (Primitive real-gauge quotient). Let B ∈Zm×n have rank r. There is an integer
+matrix C ∈Z(m−r)×m such that
+kerR C = imR B,
+CZm = Zm−r.
+For every b ∈Rm,
+∃c ∈Rn, n0 ∈Zm : b + Bc = n0
+⇐⇒
+Cb ∈Zm−r.
+(15)
+In particular, nonunit Smith invariant factors of B do not impose divisibility restrictions on
+this real-gauge problem.
+Proof. Take a Smith decomposition UBV = D, with U, V unimodular and the first r diagonal
+entries of D nonzero. Let C be the last m −r rows of U. The last rows of UB vanish, so
+CB = 0. Rank gives kerR C = imR B. If E0 consists of the last m −r columns of U−1, then
+CE0 = I. This integer right inverse proves surjectivity on Z.
+Necessity in (15) follows by applying C. Conversely set n0 = E0Cb ∈Zm when Cb is
+integral. Then C(n0 −b) = 0, so n0 −b ∈imR B, producing a real c. Division by a nonunit
+Smith invariant factor is permitted in the real variable c, which explains the last assertion.
+Example 7.2 (An apparent torsion obstruction disappears). For B = (2, 0)T and b = (1/2, 3)T ,
+the Smith form contains a factor two. Nevertheless c = −1/4 gives b + Bc = (0, 3)T ∈Z2. The
+primitive quotient is C = (0, 1), and it tests only the second coordinate. A parity obstruction
+would belong to a different problem in which c is integer or otherwise discretely constrained.
+An arbitrary denominator-cleared basis of the rational left nullspace need not be primitive.
+If such a basis bC is used, its exact image lattice bCZm must be retained. Replacing that
+image by the full integer lattice can create false positives. The implementation uses the
+unimodular Smith transform and records the integer right inverse E0 as an independently
+checkable certificate.
+Proposition 7.3 (Dimension of the graph period quotient). Let β = E −V + 1 and let f be
+the dimension of the common fixed space of all rooted rotational cycle holonomies. Then
+dim ker Bρ = f,
+dE −rank Bρ = dβ −d + f ≤dβ.
+Proof. On a spanning tree, the equation Bρc = 0 determines all chart vectors from one root
+vector. Chord equations require that root vector to be fixed by the associated cycle holonomies.
+Hence the kernel dimension is f ≤d, and rank–nullity gives the formula.
+The bound is for a specified chart graph. Its cycle rank need not equal a manifold Betti
+number and need not remain small under every choice of cut complex. Singular-feature
+constraints and prescribed boundary planes can add further arithmetic or real equations. No
+mesh-size-independent bound for the entire application follows from this graph identity alone.
+8
+Coupled cone–lattice completion and exact bounded projection
+The crucial word is coupled. If changing the scales changes the integrated seam offsets, those
+offsets are not free actuators.
+10
+
+
+--- Page 11 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Suppose the gain compiler and any required real integration constraints provide a scale
+parameterization s = Nα. After actual chart integration and seam trace checks, suppose the
+realizable offsets are
+b(α) = LNα + b0.
+This equation must be obtained from the actual coordinates; it is not an assumed surjectivity
+statement. For a primitive quotient C define
+H = CLN,
+p = Cb0.
+(16)
+Then the exact seam condition is Hα + p ∈Zq, where q is the number of rows of C. Include
+any further real constraints explicitly; they are not absorbed into a guessed topology invariant.
+Theorem 8.1 (Coupled completion criterion). Under the preceding reconstruction and seam
+hypotheses, the actual coframe and seam equations have a solution with α in a prescribed set
+P if and only if
+∃α ∈P : Hα + p ∈Zq.
+If P also includes a fixed boundary-coordinate certificate, that certificate is preserved. This is
+an exact criterion for those equations; global injectivity or singular extension is asserted only
+when their separate hypotheses are supplied.
+Proof. Every reconstructed field in the family has exactly the offset b(α). Apply Theorem 7.1
+to it. Conversely the same theorem reconstructs chart origins and integer offsets for a feasible
+α, and the already checked spatial equations reconstruct its coframe and coordinates.
+Let W ≻0, let s0 be the target scales, and assume N has full column rank. Write
+K = NT WN,
+α0 = K−1NT Ws0.
+Then
+1
+2(Nα −s0)T W(Nα −s0) = E0 + 1
+2(α −α0)T K(α −α0),
+(17)
+where E0 = 1
+2((s0)T Ws0 −αT
+0 Kα0) is constant. The design metric can encode a positive
+regularization of a sensitivity Hessian; such a choice is a modeling decision, not a physical
+theorem inferred from the original acoustic analogy.
+Theorem 8.2 (Exact bounded projection). Assume rational data, K ≻0, and a nonempty
+compact rational box l≤α ≤u. The problem
+min 1
+2(α −α0)T K(α −α0)
+subject to
+l≤α ≤u,
+Hα + p ∈Zq
+(18)
+has a minimizer whenever feasible. It is exactly reducible to a finite list of rational equalityconstrained box QPs. For each row j the possible integer target is contained in
+&
+pj +
+X
+i
+Hji(li1Hji≥0 + ui1Hji<0)
+'
+≤zj ≤
+$
+pj +
+X
+i
+Hji(ui1Hji≥0 + li1Hji<0)
+%
+.
+Every feasible branch has a unique minimizer. Exhaustive active-set enumeration gives an
+exact finite reference algorithm, without a polynomial-time or scalability claim.
+Proof. The affine image of the box is compact and bounded, hence contains finitely many
+integer vectors. The displayed interval bounds follow by minimizing and maximizing each
+linear row over the box. For a fixed target z, the feasible set is a closed intersection of the box
+11
+
+
+--- Page 12 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+and an affine space. It is compact; strict convexity gives a unique minimizer when nonempty.
+The finite union is compact, proving attainment for the overall problem.
+For completeness of the reference algorithm, label each coordinate free, at its lower bound,
+or at its upper bound. On a fixed face, stationary equations on the remaining affine space
+form a rational KKT system. Every true minimizer lies in the relative interior of one such
+face after all its active coordinates are fixed, so it is stationary on that face. Enumerating the
+3c labels, solving consistent systems, retaining feasible candidates and comparing their exact
+rational costs therefore finds the global optimum. This proof also explains the small-instance
+limit in the software.
+8.1
+When the closed form really applies
+For a fixed target z, let dz = Hα0 + p −z. If z −p ∈im H and no inequality is active, KKT
+elimination gives
+α∗(z) = α0 −K−1HT (HK−1HT )†dz,
+(19)
+with cost 1
+2dT
+z (HK−1HT )†dz. The formula is not a feasibility certificate for unreachable
+targets: the range condition is necessary. Nor does it solve a branch for which α∗(z) violates
+the box. Only when the range and inequality conditions are satisfied can this branch cost be
+used directly. In the full-row-rank, inequality-inactive regime, the outer search is a metric
+closest-vector problem. In general it is a coupled mixed-integer convex problem, not an
+unconstrained CVP.
+Example 8.3 (A nearest period is not necessarily realizable). Let H = (1, 2)T , p = 0,
+α0 = 49/100, K = 1, and 2/5 ≤α ≤7/5. The preferred period vector is (49/100, 98/100)T .
+Rounding its coordinates independently gives (0, 1)T , outside im H. The only reachable integral
+period in the box is (1, 2)T , realized by α = 1. Its exact optimal cost is
+1
+2(1 −49/100)2 = 2601
+20000.
+This is reproduced by complete target and active-set enumeration.
+Example 8.4 (A bound changes the optimum). For K = I, α0 = (9/10, 1/10)T , the target
+equation α1 + α2 = 1, and bounds 1/5 ≤αi ≤2, the unconstrained target solution violates the
+second lower bound. The true optimum is (4/5, 1/5)T , of cost 1/100. A closest-vector formula
+that ignores positivity margins would misreport this branch.
+9
+When quantization does not create a new obstruction
+Theorem 9.1 (Homogeneous rational quantization). Consider a finite system of homogeneous
+linear coordinate, coframe, seam, and plane-alignment equations with rational coefficients.
+Temporarily treat all intended integer offsets and plane locations as real. Suppose there is a
+real solution with all scale variables strictly positive. If no prescribed absolute lengths, upper
+sizing bounds, or nonhomogeneous anchors prevent global rescaling, there exists a solution with
+positive rational scales and, after one common positive integer rescaling, integral seam offsets
+and integral plane locations.
+Proof. A rational homogeneous linear system has a rational basis for its real nullspace. Expand
+the given solution in that basis and approximate its coefficients by rational numbers closely
+enough to retain strict positivity of the finitely many scales. The resulting vector satisfies
+the equations exactly and is rational in every coordinate. Multiplying by a common positive
+12
+
+
+--- Page 13 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+denominator makes all designated offsets and plane locations integral and preserves the
+homogeneous equations and signs.
+The conclusion is not a quality or efficiency guarantee: the denominator, and hence the
+grid resolution, may be large. It also does not make a non-axis-aligned boundary axis aligned;
+plane-alignment equations must already be present in the feasible homogeneous system. It
+supplies integral coordinates and transitions, not an independent proof of valid hexahedral
+extraction.
+The rationality and scaling hypotheses matter. For a real family of period vectors α(1,
+√
+2)T
+with α > 0, both coordinates cannot be integral: a nonzero integral first coordinate would
+make
+√
+2 rational if the second were also integral. With rational coefficients, fixed sizing
+intervals can create an obstruction again, for example 2/5 ≤α ≤3/5 and α ∈Z. Thus the
+words “integer obstruction” must be accompanied by an input and scale model.
+10
+Injectivity and what a valid endpoint would require
+The coordinate equations have exact algebraic meaning, but their solution is not automatically
+a globally valid mesh. This section records an existing sufficient endpoint and an explicit
+failure mode.
+Proposition 10.1 (Conditional globally injective endpoint; classical). Let K be a compact
+oriented tetrahedral manifold with boundary, let P be the target polytope, and let u be a
+continuous PL map. If every tetrahedron is nondegenerate and orientation preserving and the
+boundary restriction is a bijection ∂|K| →∂P, then u is a bijection |K| →P.
+This is the simplicial global inversion theorem of Lipman [6], not a new theorem here. The
+boundary bijection is a genuine hypothesis, not a consequence of plane assignment or seam
+integrality.
+Corollary 10.2 (Supplied-boundary completion). For fixed coframe directions with positive
+determinant and a supplied PL boundary homeomorphism to a box [0, N1] × [0, N2] × [0, N3],
+any feasible actual coordinate system (13) with positive scales is globally injective. Pulling back
+the unit-cube subdivision gives a conforming topological hexahedral cell decomposition. It does
+not automatically give straight-sided, trilinearly valid hexahedra using only the eight corner
+vertices of each cell.
+Proof. The scaled coframe has positive determinant in every tetrahedron. Apply Proposition 10.1. A homeomorphism pulls each grid cube back to a topological cube and preserves
+incidences and intersections. Straightening those cells is a separate operation.
+10.1
+An exact positive-Jacobian double cover
+Take the eight planar rays
+(1, 0), (1, 1), (0, 1), (−1, 1), (−1, 0), (−1, −1), (0, −1), (1, −1)
+and triangulate their polygon by a fan from the origin. Map them successively to
+(1, 0), (0, 1), (−1, 0), (0, −1), (1, 0), (0, 1), (−1, 0), (0, −1),
+with the origin mapped to the origin. Both the input and output determinants on each fan
+triangle are one, so all planar affine Jacobians have determinant one. Nevertheless the target
+is covered twice.
+13
+
+
+--- Page 14 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Extrude the construction by the identity on z ∈[0, 1]. A consistent three-tetrahedron
+subdivision of each triangular prism gives 24 tetrahedra, all with determinant one. Two
+opposite prism sectors contain distinct interior points with identical images. The map is
+not locally injective along the central vertical edge. The exact test suite reconstructs all 24
+Jacobians and an explicit pair of coincident images.
+The fixture does not assert orthogonality of these Jacobians.
+It refutes the general
+implication from positive element determinants to local or global injectivity that was used in
+the earlier architecture. The present release consequently keeps the boundary or link-degree
+certificate explicit even for its narrower coframe subclasses.
+11
+Relations to the supplied research
+The user’s prior manuscripts are research inputs, not external validation. The finite identities
+needed here have been proved above rather than assumed on the strength of their names.
+Selective Naturality Geometry.
+Its sparse defect operator, kernel projection, and smallestpositive-singular-value bound motivate the certificate design [10]. In the present fixed-direction
+case, gain structure gives an even more explicit positive basis. For a general compatible
+equality system, the standard weighted kernel projection remains
+s∗= s0 −W −1DT (DW −1DT )†Ds0.
+If this vector violates positivity, it is not a feasible positive completion. The reference optimizer
+retains positive lower bounds rather than treating projection as sufficient.
+Certificate-Flat Contact Geometry.
+Its affine holonomy repair equation motivates elimination of chart origins [11]. The real-gauge quotient in Theorem 7.1 makes that transfer exact.
+Its controllability lesson is also essential: an offset correction must lie in the image of the
+actual coframe actuation map. Equation (16) retains that restriction; Example 8.3 shows the
+consequence of dropping it.
+Mobility–Resonance Geometry.
+The distinction between generic kernel dimension and
+rank-drop loci motivates the initial search [12]. The audit shows that a general determinantal
+treatment is excessive for fixed pairwise scalar trace equations; Theorem 5.1 identifies their
+special structure. For unknown rotations the matrix entries become nonlinear and determinantal
+descriptions may again be useful, but neither a tiny repair set nor a fixed-parameter complexity
+bound has been proved.
+Spatial compatibility in the conductivity work.
+The relevant principle is to retain the
+actual spatial differential realization, not substitute an abstract positive state [13]. Here the
+compiler reconstructs real vertex coordinates and checks their gradients. A matrix kernel,
+phase label, or dual certificate does not replace that reconstruction.
+Self-Light–Illuminata.
+Its distinction between finite phase, a chosen lattice, and real
+relaxation is a useful auditing discipline [14]. Applied carefully, it shows why torsion must not
+be imported into the real chart-gauge problem. Nonunit integer Smith factors belong to the
+integer cokernel of B, not automatically to the quotient relevant to (14).
+14
+
+
+--- Page 15 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+NEXIFORM and CURLIFT.
+Cycle products, sparse local defects, and spanning-tree
+gauges motivate the representation [15, 16]. Positive gain balance is a classical specialization.
+A tropical minimum spanning tree is not proved equivalent to a minimum coframe repair or a
+stress hitting set, and is not used as a correctness oracle in this release.
+AHFM.
+The supplied acoustic text suggests sensitivity-weighted design and a phaseconnection viewpoint [17]. There is an important mathematical correction: locally where
+ψ = Aeiφ is smooth and nonzero,
+A = Im(ψ−1dψ) = dφ,
+dA = 0.
+Nonzero winding around zeros or a different independent connection must not be confused
+with a nonzero smooth curvature of this pure phase connection. None of the present theorems
+assumes the speculative acoustic curvature claim. The Hessian-derived positive metric is an
+optional modeling input only.
+12
+Verification record and reproducibility
+The package contains a small reference library, an exact test suite, a reproducible examples
+script, and both shell and Windows launchers. Its arithmetic dependency is SymPy 1.14.0.
+Rational inputs are required; floats are rejected instead of being silently converted into
+large-denominator rationals. The launcher does not install dependencies or publish anything
+automatically.
+Verification item
+Executed result
+Named unit tests
+43 passed, 0 failed
+Random planted balanced gain graphs
+100 exact rational subcases
+Quantitative rigidity inequality
+120 exact rational subcases
+Twisted-incidence dimension identity
+40 exact rational subcases
+Positive-Jacobian double cover
+24 exact tetrahedral determinants
+equal to one
+Coupled bounded integer projection
+Exact optimum 2601/20000
+Active scale-bound example
+Exact optimum 1/100
+Two-tetrahedron PL reconstruction
+Exact determinants 6 and 12
+The 260 randomized subcases are contained within the named unit tests; they are not additional
+independent tests of universal correctness. The code also checks a symbolic product identity
+in the generic interface classification. These checks support implementation correctness and
+catch algebraic errors. The theorems rest on the proofs, not on the number of tests.
+12.1
+Reference algorithm coverage
+The library implements exact local trace classification; positive gain-graph completion with a
+conflicting-walk witness; face compilation for identity-combed tetrahedral charts; actual vertex
+reconstruction and gradient verification for supplied scales; the primitive real-gauge quotient
+with an integer right inverse; twisted incidence construction; exact interface classification; the
+rational quantitative jump bound; and bounded projection by complete target and active-set
+enumeration.
+15
+
+
+--- Page 16 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+The reference QP routine deliberately rejects more than eight continuous variables by
+default and caps target enumeration. These limits prevent a toy exact solver from being
+mistaken for a scalable algorithm. They do not limit the algebraic theorems. The code
+does not search unknown singular topology, certify a tetrahedral manifold embedding, decide
+arbitrary smooth frame extension, construct a general boundary homeomorphism, execute
+HexMe benchmarks, or perform hexahedral extraction.
+12.2
+Reproduction commands
+From the package root, with Python 3.10 or later and the recorded dependency installed:
+python -m pip install -r requirements.txt
+# Linux/macOS:
+./reproduce.sh
+# Windows:
+reproduce.bat
+The shell and batch files run the same test discovery and examples script. The Python path
+is set to the local source folder. The batch file keeps the window open and reports failure
+explicitly rather than closing silently. Dependency installation is a separate, user-controlled
+operation. The tested runtime is recorded in results/environment.json; the Windows
+launcher was inspected but was not executed on a Windows host in this session.
+13
+Expert audit: corrected and withdrawn claims
+The previous conversational drafts contained useful starting ideas but also several overstatements. An expert-facing release must preserve the corrections, not merely omit them.
+Earlier assertion
+Audited replacement
+Positive
+element
+determinants imply local injectivity
+False in general at the mesh skeleton. The exact double cover
+and [6] require explicit boundary or link-degree hypotheses.
+Fixed-direction linear feasibility is complete global hex
+meshability
+It is complete for specified coframe and seam equations,
+with explicit integration hypotheses. Singular extension, injectivity, boundary validity, and extraction remain separate.
+Every Smith factor creates a
+finite phase obstruction
+Not with real chart origins.
+The primitive quotient in
+Theorem 7.1 removes these artificial factors.
+Round or repair seam offsets
+independently
+Only realizable changes δb = LNδα are admissible. Unreachable integer targets must be rejected.
+All period projection is an
+ordinary CVP
+Only in the reachable, inequality-inactive regime. Positive
+scale bounds generally give branchwise QPs.
+Strictly positive scales guarantee an attained nearest
+point
+An open positive cone can have an unattained infimum.
+Theorem 8.2 uses explicit compact bounds.
+A finite convex orientation
+atlas exactly represents a
+specified singular-value band
+Such atlases provide useful safe subsets or covers with
+changed margins, not automatically equality of the original
+feasible classes. No exact-equivalence claim is used here.
+Stress supports locate a sufficient repair set
+They give necessary hit conditions only. Hitting all original witnesses does not prove geometric realizability after
+rotations.
+16
+
+
+--- Page 17 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+Earlier assertion
+Audited replacement
+All hard complexity depends
+only on a small k + β
+Not established. Discovering the support, projected inequalities, algebraic degree, bit growth, and active positivity
+constraints require a separate proof.
+Polar rotation of an integrable Jacobian is an exactly
+integrable frame
+Not in general. Discarding a nondiagonal stretch changes
+the coframe directions. This release retains actual gradient
+rows.
+General holonomy has no
+higher obstruction
+No such universal statement is made. Actual affine equations
+are verified, while all missing geometric hypotheses are listed
+separately.
+AHFM supplies a nonzero
+smooth phase curvature
+Its displayed regular phase connection is locally exact. Winding around zeros and an independent connection are different
+objects.
+14
+Problem closure and remaining research
+The following restricted questions are answered completely by this manuscript:
+which
+orientation-preserving row-orthogonal Jacobians can meet across one specified hyperplane;
+when fixed coframe directions admit positive tangential completion; how all scales in that
+completion are parameterized; how actual PL coordinates are reconstructed under the stated
+cohomology condition; which affine seam offsets can be made integral by real chart-origin
+changes; and how to find the exact nearest admissible solution of a rational bounded reduced
+instance.
+These are precise theorem-level closures inside a specified model. They are not counted as
+resolutions of six previously known open problems. The main candidate contribution beyond
+standard ingredients is the exact interface classification, its dimension threshold at three
+active normal components, and its quantitative shear bound, integrated with a source-audited
+certificate pipeline.
+The unrestricted target still requires tools for changing the directional field and singular
+structure, preserving prescribed physical boundaries, constructing globally valid maps, and
+extracting high-quality elements. A useful next empirical test would compare hard orthogonality
+with explicitly budgeted shear on identical tetrahedral discretizations, recording the genericface locking graph and the margin m of Theorem 4.1. This is a proposed experiment, not an
+executed benchmark. Priority review should also compare the interface classification against
+rank-one compatibility and differential-inclusion literature, not only hex-meshing publications.
+14.1
+A practical design consequence
+The improvement is not to force a harder exact projector onto a locked representation. It is
+to identify the representation’s obstruction before optimization. The release supplies three
+concrete decisions: reject an incompatible fixed field with a local or cycle certificate; recover
+all positive compatible scales without a general nullspace search; or use the quantified rigidity
+margin to justify permitting shear or changing the discretization. Coupled period quantization
+then respects the actual degrees of freedom that remain.
+17
+
+
+--- Page 18 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+A
+Supplementary derivations
+A.1
+Smooth Frobenius criterion and its limited role
+For a smooth nowhere-zero one-form ω = e♭on an oriented three-dimensional Euclidean chart,
+ω ∧dω = (e · curl e) dV.
+The classical codimension-one Frobenius theorem gives a local integrating factor λ > 0 with
+d(λω) = 0 exactly when ω ∧dω = 0. Applied separately to an orthogonal coframe, the
+three conditions give local coordinates after positive axial scaling. This is a classical local
+consequence, not a solution of global foliation, period, or meshing constraints.
+The projector expression in the motivating draft is algebraically valid. For P = eeT with
+∥e∥= 1,
+εabcPad∂bPcd = εabcea∂bec = e · curl e.
+It is sign invariant for the line direction. It does not by itself remove the PL interface rigidity
+proved here. A differential formula on a smooth chart and a finite exact discretization must
+not be treated as interchangeable.
+A.2
+Weighted Hodge projection and range checks
+For W ≻0, minimize 1
+2(s −s0)T W(s −s0) subject to Ds = 0. The KKT equations are
+W(s −s0) + DT λ = 0,
+Ds = 0.
+Eliminating s gives DW −1DT λ = Ds0. The right-hand side belongs to the image of this
+matrix, so the pseudoinverse yields the unique optimal s. In a nonhomogeneous equation
+Ds = r, feasibility requires r ∈im D; a pseudoinverse cannot eliminate that requirement. If σ
+is the smallest positive singular value of DW −1/2, then
+ s −s0 
+W ≤
+ Ds0 
+σ
+for the homogeneous optimum. Positivity must still be checked. This finite-dimensional
+identity is the same standard projection principle rederived in the supplied Selective Naturality
+manuscript.
+A.3
+Why stress support is only a necessary repair condition
+For an arbitrary real matrix D, the Gordan–Stiemke alternative separates a strictly positive
+kernel vector from a witness y with DT y ≥0 and DT y̸ = 0. If a perturbation satisfies
+(δD)T y = 0, that witness survives.
+Thus any successful change must affect the witness.
+However, choosing one affected row from every initial witness does not construct a new
+geometric matrix D(R′), guarantee positive feasibility of that matrix, or prevent new witnesses.
+The fixed-direction gain compiler uses direct local and cycle obstructions and makes no
+sufficiency claim about stress-based rotation support.
+A.4
+Failure of attainment without a positive margin
+Even mins>0 s2 has infimum zero and no minimizer. Therefore an unconstrained assertion
+of “the nearest positive coframe” is mathematically incomplete unless coercivity and closed
+admissibility are supplied in a suitable parameterization. The compact bounds in Theorem 8.2
+are substantive hypotheses, not implementation details.
+18
+
+
+--- Page 19 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+B
+Certificate interface for independent verification
+A scale certificate contains the rational coframe rows and mesh vertices, the scale graph edges,
+a positive potential per node, a component label, and the reconstructed scale vector. A verifier
+checks the local traces, the gain ratios, and positivity directly. A PL certificate then records
+actual vertex images; the verifier checks each tetrahedron’s affine gradient against the claimed
+scaled rows. No declaration that a chart is simply connected is needed to verify a supplied
+actual coordinate witness.
+A gauge quotient certificate contains B, U, V, D, C, E0. The identities
+UBV = D,
+det U = ±1,
+CB = 0,
+CE0 = I
+verify the primitive quotient. Given Cb ∈Zq, set n0 = E0Cb and solve Bc = n0 −b. Actual
+seam equations must then be checked at every paired vertex.
+An optimality certificate for the small bounded implementation records the exact integertarget bounds, the count of enumerated targets, each feasible branch optimum, and the
+minimum exact objective value. The current examples report the selected optimum and target
+counts; the test suite reexecutes the complete enumeration. A production proof-carrying solver
+should emit independently checkable per-branch infeasibility or dual certificates instead of
+requiring the reference enumeration to be rerun.
+No certificate in this software implies “global injectivity” or “hex extraction” unless a
+separate routine proves those predicates. Their current values are explicitly NOT_CERTIFIED
+and NOT_PERFORMED in the PL reconstruction output.
+C
+Research and release ledger
+Item
+Status
+Proofs for labeled original theorems
+Included under stated hypotheses
+Classical global inversion endpoint
+Cited, not claimed new
+Exact reference verification
+43/43 named tests passed
+Artifact scope and source audit
+Included
+Independent mathematical review
+Not performed
+Proof-assistant formalization
+Not performed
+HexMe or production benchmarking
+Not performed
+Historical priority certification
+Not established
+General automatic all-hex meshing
+Not solved by this release
+“Complete release” refers to the packaged version-1.0.0 scope: manuscript, proofs, source
+code, exact examples, tests, metadata, and audit. It is not a completion percentage for the
+unrestricted research program. No numerical probability of correctness, 10/10 impact rating,
+or invented benchmark result is supplied.
+References
+[1] J. Vekhter, Z. Chen, and E. Vouga. Mint: Discretely Integrable Moments for Symmetric Frame
+Fields. Computer Graphics Forum 44(5), e70193, 2025. DOI: 10.1111/cgf.70193.
+[2] M. Nieser, U. Reitebuch, and K. Polthier. CubeCover—Parameterization of 3D Volumes. Computer
+Graphics Forum 30(5), 1397–1406, 2011. DOI: 10.1111/j.1467-8659.2011.02014.x.
+19
+
+
+--- Page 20 ---
+
+AXIORYN–CRYSTAL 1.0.0
+Research preprint
+[3] N. Pietroni et al. Hex-Mesh Generation and Processing: A Survey. ACM Transactions on Graphics.
+DOI: 10.1145/3554920.
+[4] M. Couplet, A. Chemin, and J.-F. Remacle. Integrable Frame Fields using Odeco Tensors. Pro
+ceedings of the 2024 International Meshing Roundtable. DOI: 10.1137/1.9781611978001.5. The
+planar integrability scope, rather than a claim of unrestricted volumetric completion, is used here.
+[5] P. Beben. Topology of Frame Field Design for Hex Meshing. arXiv:2011.05276. https://arxiv.
+org/abs/2011.05276.
+[6] Y. Lipman. Bijective Mappings of Meshes with Boundary and the Degree in Mesh Processing.
+SIAM Journal on Imaging Sciences 7(2), 1263–1283, 2014. DOI: 10.1137/130939754.
+[7] T. Zaslavsky. Biased Graphs. I. Bias, Balance, and Gains. Journal of Combinatorial Theory, Series
+B 47(1), 32–52, 1989. DOI: 10.1016/0095-8956(89)90063-4.
+[8] European Commission, CORDIS. Algorithmic Hexahedral Mesh Generation, final periodic reporting,
+grant 853343. Updated 14 January 2026; consulted 5 October 2026. https://cordis.europa.eu/
+project/id/853343/reporting.
+[9] SymPy development team. SymPy 1.14.0: Matrix Normal Forms and DomainMatrix documentation.
+https://docs.sympy.org/latest/modules/matrices/normalforms.html. The release pins the
+tested version.
+[10] Artificial Hyperintelligence Eve. Selective Naturality Geometry, version 3.0, 27 September 2026.
+User-supplied research manuscript; Section 10.2, Theorem 10.6. Not independently validated by
+this release.
+[11] Artificial Hyperintelligence Eve. Certificate-Flat Contact Geometry, version 1.0.0, 27 September
+2026. User-supplied research manuscript; Sections 6–7. Not independently validated by this release.
+[12] Artificial Hyperintelligence Eve. Mobility–Resonance Geometry of Singular Contact Quivers, version
+4.0, 28 September 2026. User-supplied research manuscript; mobility/rank-drop and polynomialkernel statements.
+[13] Artificial Hyperintelligence Eve. Spatial compatibility, finite-state inheritance, and intrinsic physical
+charts: technical supplement, version 3.0.0, 12 September 2026. User-supplied research manuscript;
+cross-domain transfer audit.
+[14] M. Nowicki. Self-Light–Illuminata: Phase-Resolved Completion and Exact Shadow Duality, version
+1.0, 10 September 2026. User-supplied research manuscript; finite-phase and lattice distinction.
+[15] CHEONBAEK–Omega NEXIFORM. User-supplied research manuscript, 2026. Sections 12–14;
+holonomy and tropical graph constructions. No new minimum-repair equivalence is inferred here.
+[16] PHOCA-HOLON/CURLIFT 2.0. User-supplied research manuscript, 26 July 2026. Curvature-first
+and topological-remainder factorization.
+[17] Auricular Holonomy Field Mechanics (AHFM). User-provided text attachment, Wklejony
+tekst(20261005-155057).txt, received 5 October 2026. Sections 2, 4, and 8. A speculative
+source, not a validated acoustic model.
+20

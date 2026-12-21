@@ -1,0 +1,2546 @@
+Text from EVE_Stability_Plasticity_Boundary_Public_Release_v1.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22546048
+https://maciejnowicki-hyperintelligence-eve.com/paper/22546048-the-stability-plasticity-boundary-exact-memory-lower-bounds-matching-constructions/
+
+
+--- Page 1 ---
+
+PUBLIC RELEASE v1.0
+Future-Distinguishability and
+Acquisition Geometry
+A Restricted Memory Frontier for Continual Learning
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+6 September 2026
+Claim status. This document does not claim that the general stability–
+plasticity dilemma has been solved. It establishes and verifies a restricted
+matched memory frontier for an exact compositional affine environment,
+derives general state-distinguishability and information-theoretic lower
+bounds, and identifies the remaining gaps. Classical ingredients—including
+Myhill–Nerode state minimization, rate–distortion converses, and Gaussian
+elimination—are explicitly treated as prior art. The manuscript is an AIgenerated research artifact, has not been independently replicated or peer
+reviewed, and should be read as a public research report intended for hostile
+verification.
+Release package includes manuscript source, bibliography, executable verifier, recorded results, figures,
+original research ledger, proof notebook, an uncompiled Lean source artifact, and cryptographic
+checksums.
+
+
+--- Page 2 ---
+
+Abstract
+The stability–plasticity dilemma is usually formulated as a conflict between changing a model
+enough to learn new tasks and preserving parameters strongly enough to prevent catastrophic
+forgetting. This report argues that parameter preservation is not the fundamental invariant.
+The more general object is the set of distinctions among past histories that an allowed future
+can make behaviorally relevant.
+For a deterministic exact learning contract, define two histories to be equivalent when every
+common future continuation followed by every permitted query requires the same answer.
+By the classical Myhill–Nerode construction, the number of equivalence classes is exactly
+the minimum number of abstract learner states. This yields an exact state-capacity law but
+does not by itself guarantee computationally efficient implementation. A complementary
+rate–distortion argument shows that n independent permanently useful fair bits require at
+least n(1 −h2(ε)) persistent bits if a uniformly selected bit must later be recovered with mean
+error at most ε.
+The report then studies a structured environment in which an unknown world w ∈Fd
+2 is learned
+from a task-free stream of noiseless linear equations. At rank r, the learner has acquired only
+r bits of information about w, yet the number of future-distinguishable knowledge states is
+Sd,r = 2r
+"
+d
+r
+#
+2
+,
+so exact lifelong competence requires
+log2 Sd,r = r(d −r) + r + O(1)
+bits. Across all ranks, with one explicit inconsistent-evidence state,
+Nd = 1 +
+d
+X
+r=0
+2r
+"
+d
+r
+#
+2
+,
+pd ≤log2 Nd < pd + 4,
+pd =
+$
+(d + 1)2
+4
+%
+.
+An online canonical Gaussian-elimination learner uses no replay, no task identifier, and no
+model growth with lifetime. Its logical partial-state encoding uses
+2 + d + r(d −r + 1)
+bits, peaks at pd + d + 2 bits, has zero loss of any previously certified still-valid competence,
+and makes at most d cold prediction mistakes on every realizable stream. Thus the exact
+abstract state lower bound and an efficient construction match in the leading d2/4 term.
+The striking consequence is that acquisition memory can be quadratically larger than the final
+d-bit world model and can subsequently decrease as more independent information is learned.
+Memory is required not only for what is known but also for the geometry of what remains
+uncertain and how future evidence can refine it.
+i
+
+
+--- Page 3 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Executable verification exhaustively enumerates every reachable affine knowledge state, every
+query, and every labeled transition for 1 ≤d ≤6; the combined sweep covers 3,545,392
+transitions and 1,772,696 state/query pairs. A separate one-million-observation experiment in
+d = 64 reproduces 64 independent updates, 28 cold mistakes, zero wrong certified predictions,
+10,000 correct held-out queries, a peak logical payload of 1,122 bits, and a final payload of 66
+bits. The exact global abstract state minimum at d = 64 is 1,060 bits.
+The report interprets these results as evidence for a candidate principle: preserve futurerelevant distinctions, not historical representations. It also shows why a scalar “novelty rate”
+is insufficient as a phase-transition parameter, presents more than twenty cross-disciplinary
+formulations, constructs adversarial counterexamples, states a semantic condition for safe
+self-modification, and lays out the experiments and formalization required before any broader
+claim could be justified.
+ii
+
+
+--- Page 4 ---
+
+Contents
+Abstract
+i
+1
+Executive statement of the result
+1
+1.1
+The problem being solved in this report
+. . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+The restricted matched frontier . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+What the result does not establish
+. . . . . . . . . . . . . . . . . . . . . . . . .
+2
+2
+From forgetting to future-relevant semantics
+3
+2.1
+Why weights are the wrong primitive . . . . . . . . . . . . . . . . . . . . . . . .
+3
+2.2
+Behavioral contracts . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+2.3
+Physical accounting
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.4
+Future equivalence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+3
+The exact state-capacity law
+5
+3.1
+Future-distinguishability theorem . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3.2
+Time-indexed distinguishability profile . . . . . . . . . . . . . . . . . . . . . . .
+5
+3.3
+Impossibility from independent obligations . . . . . . . . . . . . . . . . . . . . .
+6
+3.4
+Why a universal M = O(Kworld + polylog T) law is false . . . . . . . . . . . . .
+6
+4
+The affine diagnostic environment
+8
+4.1
+Model and assumptions
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+4.2
+Knowledge as a version space . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+4.3
+What has actually been learned at rank r
+. . . . . . . . . . . . . . . . . . . . .
+9
+5
+Lower bound: affine acquisition geometry
+10
+5.1
+Counting rank-r knowledge states . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+5.2
+Explicit asymptotic constants . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+5.3
+The lower bound survives removal of explicit uncertainty reporting . . . . . . .
+11
+5.4
+Global state count and a four-bit envelope . . . . . . . . . . . . . . . . . . . . .
+11
+iii
+
+
+--- Page 5 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+6
+Construction: semantic compilation without replay
+14
+6.1
+Canonical state representation
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+6.2
+Update rule . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+6.3
+Correctness invariant . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+6.4
+Peak memory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+6.5
+Compute
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+7
+Stability, plasticity, regret, and transfer
+17
+7.1
+Zero forgetting of certified valid consequences . . . . . . . . . . . . . . . . . . .
+17
+7.2
+Bounded mistakes and indefinite lifetime . . . . . . . . . . . . . . . . . . . . . .
+17
+7.3
+Positive transfer is distribution-dependent . . . . . . . . . . . . . . . . . . . . .
+18
+7.4
+Learning can free memory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+8
+The phase boundary: live distinctions, not novelty rate
+19
+8.1
+Exact finite-state boundary . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+8.2
+Why a scalar novelty-rate ratio fails
+. . . . . . . . . . . . . . . . . . . . . . . .
+19
+8.3
+A generalized lossy research direction . . . . . . . . . . . . . . . . . . . . . . . .
+19
+9
+Two research civilizations: construction and impossibility
+21
+9.1
+Civilization A: construction frontier
+. . . . . . . . . . . . . . . . . . . . . . . .
+21
+9.2
+Civilization B: impossibility frontier
+. . . . . . . . . . . . . . . . . . . . . . . .
+21
+9.3
+Where the frontiers meet . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+10 Adversarial worlds and minimal counterexamples
+23
+10.1 The two-bit world that defeats premature point compression . . . . . . . . . . .
+23
+10.2 One-bit contradiction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+10.3 Hidden regimes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+10.4 Rare but vital memories . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+10.5 Changing semantics
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+11 Representation-space mutations
+25
+12 Relation to continual-learning literature through 2026
+27
+12.1 Empirical method families . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+12.2 Theoretical continual learning . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+12.3 Streaming-learning lower bounds . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+12.4 Predictive state and computational mechanics . . . . . . . . . . . . . . . . . . .
+28
+12.5 Novelty discipline . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+iv
+
+
+--- Page 6 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+13 Verification and experiments
+29
+13.1 Independent finite oracle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+13.2 Randomized consistency tests . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+13.3 Million-observation lifetime test . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+13.4 Bounded replay diagnostic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+13.5 What was not run
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+14 Semantic rewriting and recursive intelligence
+33
+14.1 Representation changes are allowed . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+14.2 The million-year agent interpretation . . . . . . . . . . . . . . . . . . . . . . . .
+34
+15 Pareto frontier and a candidate conservation law
+35
+15.1 What is actually conserved
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+15.2 A five-dimensional frontier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+15.3 Why conventional neural learning may lie inside the frontier . . . . . . . . . . .
+36
+16 Research agenda: the shortest path to falsification or generalization
+37
+16.1 Experiment 1: noisy affine worlds . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+16.2 Experiment 2: learned coordinate systems . . . . . . . . . . . . . . . . . . . . .
+37
+16.3 Experiment 3: selective forgetting . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+16.4 Experiment 4: dynamic causal worlds
+. . . . . . . . . . . . . . . . . . . . . . .
+38
+16.5 Experiment 5: neural semantic compilation
+. . . . . . . . . . . . . . . . . . . .
+38
+16.6 Formalization targets . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+17 How This Could Be Wrong
+39
+17.1 Theorem-level failure modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+17.2 Environment-level failure modes
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+17.3 Metric-level failure modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+17.4 Systems-level failure modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+17.5 Prior-art and novelty failure modes . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+17.6 Experimental failure modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+17.7 The strongest falsifier
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+18 Reproducibility and public release
+41
+18.1 Core command . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+18.2 Determinism caveat
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+18.3 Package structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+v
+
+
+--- Page 7 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+18.4 Replication standard . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+19 Conclusion
+43
+A Detailed proof supplements
+44
+A.1 Counting the Gaussian binomial coefficient
+. . . . . . . . . . . . . . . . . . . .
+44
+A.2 Why 2r label functions are realizable . . . . . . . . . . . . . . . . . . . . . . . .
+44
+A.3 Characterization of certified queries . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+A.4 Alternative proof of zero forgetting . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+A.5 Exact d = 64 quantities
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+B Executable specification summary
+46
+B.1
+State modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+B.2
+Serialization contract . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+B.3 Verifier independence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+C Expanded adversarial test catalog
+47
+D Research ledger snapshot
+48
+E Release integrity and claim matrix
+49
+E.1
+Claim matrix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+49
+vi
+
+
+--- Page 8 ---
+
+List of Figures
+5.1
+At d = 64, rank-specific necessary state information rises quadratically above
+the r bits actually learned about the world. The canonical efficient encoding
+tracks the lower bound to leading order and collapses to d + 2 bits when the
+world is identified.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+5.2
+Exact abstract peak state bits, the quadratic center pd, and the efficient logical
+encoding peak for 1 ≤d ≤80. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+10.1 The same current point estimate can erase information needed by a common
+future update. Present predictive agreement is weaker than future equivalence.
+24
+13.1 The number of reachable exact affine states grows rapidly even for small d,
+motivating formula-level proofs rather than brute force beyond diagnostic
+dimensions. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+13.2 Logical learner payload versus the raw history that would have been retained
+by naive storage. The ordinate is logarithmic. The experiment contains only 64
+independent latent bits; it tests lifetime invariance under redundancy, not one
+million independent discoveries. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+13.3 Delayed-recurrence diagnostic for the canonical learner and a small raw FIFO
+buffer. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+vii
+
+
+--- Page 9 ---
+
+List of Tables
+9.1
+Best lower and constructive upper bounds in the affine diagnostic.
+. . . . . . .
+22
+11.1 Twenty-five alternative formulations of stability–plasticity. . . . . . . . . . . . .
+25
+13.1 Executed exhaustive verification. . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+13.2 Lifetime snapshots from the d = 64 diagnostic.
+. . . . . . . . . . . . . . . . . .
+31
+C.1 Adversarial worlds that a broader theory must survive. . . . . . . . . . . . . . .
+47
+E.1 What is theorem, executed evidence, conjecture, or out of scope.
+. . . . . . . .
+49
+viii
+
+
+--- Page 10 ---
+
+Chapter 1
+Executive statement of the result
+1.1 The problem being solved in this report
+The broad stability–plasticity question asks whether a finite physical learning system can
+continue to incorporate new information while retaining useful consequences of its past,
+transferring what it has learned, and avoiding resources that scale naively with raw lifetime.
+The unrestricted version is too underspecified to admit a single theorem. “Forgetting,” “useful,”
+“task,” “memory,” and “new information” can each be defined in incompatible ways.
+The central move in this report is to make the learner’s obligations explicit as a behavioral
+contract. Once the contract is fixed, the past may be compressed exactly when the distinctions
+it contains can no longer matter under any allowed future. This reframes stability from
+parameter preservation to preservation of future-relevant semantics.
+The candidate textbook principle
+A learner may rewrite its internal representation
+arbitrarily, but it may not merge two histories that some
+allowed future can require it to distinguish.
+This principle immediately produces a lower bound: the learner needs enough states to separate
+all future-distinguishable histories. It does not, however, tell us whether those states have an
+efficiently maintainable representation. The affine diagnostic is designed so that both sides
+can be made explicit.
+1.2 The restricted matched frontier
+Fix d ≥1 and an unknown w ∈Fd
+2. The learner receives a stream of labeled linear observations
+(at, yt),
+yt = ⟨at, w⟩
+(mod 2),
+with arbitrary ordering and recurrence. There are no task identifiers or task boundaries.
+The representation, coordinate system, linear law, and noiseless realizability are supplied
+assumptions.
+After rank r independent constraints, the exact number of distinct knowledge states is
+Sd,r = 2r
+"
+d
+r
+#
+2
+.
+1
+
+
+--- Page 11 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Therefore the exact rank-specific information requirement is
+⌈log2 Sd,r⌉= r(d −r) + r + O(1).
+The online construction maintains a canonical affine description, not the observations. Its
+logical encoding uses
+Malg
+d,r = 2 + d + r(d −r + 1)
+bits at partial rank, and d + 2 bits once the world is fully identified.
+Let
+pd =
+$
+(d + 1)2
+4
+%
+.
+Then the exact total-contract state requirement B∗
+d = ⌈log2 Nd⌉satisfies
+pd ≤B∗
+d ≤pd + 4,
+while the efficient logical construction satisfies
+Malg
+peak = pd + d + 2.
+Both have leading term d2/4.
+Restricted victory obtained
+For the exact noiseless affine environment, the lower and constructive upper bounds
+on peak persistent learning-state memory match to leading order. The learner has
+zero forgetting of certified valid consequences, at most d cold prediction mistakes, no
+replay, no task identifier, no lifetime-dependent model growth, and update/query work
+polynomial in d and independent of the number of past observations.
+This is a restricted optimality result, not a general continual-learning solution. Its value is
+conceptual: the final world requires d bits, but acquiring it online can require roughly d2/4
+bits. The missing resource is acquisition geometry.
+1.3 What the result does not establish
+The result does not learn a representation; handle noise; adapt to arbitrary concept drift;
+establish a tight memory–compute product; prove positive transfer under every future query
+distribution; compare against modern neural continual-learning systems on standard benchmarks; or establish independent replication. The general stability–plasticity problem remains
+open.
+2
+
+
+--- Page 12 ---
+
+Chapter 2
+From forgetting to future-relevant
+semantics
+2.1 Why weights are the wrong primitive
+A parameter vector is an implementation, not a semantic object. Two different parameter
+vectors can implement the same behavior, and one parameter vector can change extensively
+while preserving every behavior that matters. Conversely, small parameter changes can destroy
+rare but important competencies. Any general theory whose invariant is literal parameter
+preservation is therefore representation-dependent.
+The relevant object is a relation among histories: which pasts still need to be told apart so that
+the learner can behave correctly under future evidence and future queries? This viewpoint is
+compatible with continual rewriting, compilation, factorization, pruning, and representational
+migration. It is also hostile to hidden replay: an external store that preserves the distinguishing
+information counts as learner state.
+2.2 Behavioral contracts
+Definition 2.1 (Behavioral contract). Let Σ be a finite experience alphabet, Q a finite query
+set, and Y a finite response set. A total deterministic behavioral contract is a map
+B : Σ∗× Q →Y.
+The value B(h, q) is the response required after history h when query q is posed. Unsupported
+or inconsistent histories receive an explicit out-of-model response so that B is total.
+A contract should encode what counts as still-valid competence. If the environment changes
+so that a previously correct answer becomes obsolete, revising the answer is not automatically
+forgetting. The change must be represented in the contract’s semantics.
+Definition 2.2 (Exact learner). An exact deterministic learner is a tuple (S, s0, U, O) where
+S is a state set, s0 is the initial state,
+U : S × Σ →S
+is the update map, and
+O : S × Q →Y
+3
+
+
+--- Page 13 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+is the output map. If U∗(s0, h) denotes the state after processing history h, exactness means
+O(U∗(s0, h), q) = B(h, q)
+for all histories and queries.
+2.3 Physical accounting
+For a public systems claim, persistent memory must include all learner-controlled state
+correlated with experience: model parameters, optimizer state, caches, replay buffers, learned
+programs, routing tables, persistent random seeds, external vector stores, indexes, and clocks.
+A claim of m mutable bits while using an exponentially large hard-coded transition table
+is incomplete; program size and construction cost must be reported separately. Arbitraryprecision real numbers cannot be treated as constant-size memory.
+We therefore distinguish:
+MT := persistent mutable state capacity after experience T,
+CT := work to incorporate experience T,
+QT := work to answer a competence query,
+FT := loss of previously acquired and still-valid competence,
+RT := cumulative prediction loss relative to a stated comparator,
+GT := positive transfer under a stated future-query distribution,
+Kworld := description size of the environment’s latent world,
+Klearned := information acquired about that world.
+The central warning of this report is that MT need not be of the same order as either Kworld
+or Klearned.
+2.4 Future equivalence
+Definition 2.3 (Future-equivalent histories). For histories h, h′ ∈Σ∗, define
+h ≡B h′
+⇐⇒
+∀z ∈Σ∗, ∀q ∈Q : B(hz, q) = B(h′z, q).
+The quantification over common future continuations is essential. Equality of current predictions
+is weaker. Two histories may support the same present point estimate but require different
+updates after the next datum.
+This construction mirrors classical future-equivalence in automata theory and predictive
+equivalence in computational mechanics [Hopcroft et al., 2006, Shalizi and Crutchfield, 2001].
+The theorem below is therefore a reformulation, not a novelty claim.
+4
+
+
+--- Page 14 ---
+
+Chapter 3
+The exact state-capacity law
+3.1 Future-distinguishability theorem
+Theorem 3.1 (Exact future-distinguishability state theorem). Let B be a total deterministic
+behavioral contract and let
+NB = |Σ∗/≡B|
+be the number of future-equivalence classes, possibly infinite. Every exact deterministic learner
+has at least NB reachable states. If NB < ∞, an abstract exact learner with exactly NB states
+exists. Thus the minimum fixed-width mutable state is
+M∗
+B = ⌈log2 NB⌉
+bits, excluding program size and transient workspace.
+Proof. For the lower bound, suppose inequivalent histories h and h′ reach the same learner
+state. By inequivalence, there exist a continuation z and query q such that B(hz, q)̸ = B(h′z, q).
+Starting from the same internal state and processing the same continuation z yields the same
+final state and therefore the same output on q, contradicting exactness.
+For the upper bound, let the learner state be the equivalence class [h]. Define the update by
+[h] 7→[he] after experience e. If h ≡B h′, then for every z, q,
+B(hez, q) = B(h′ez, q),
+so he ≡B h′e and the transition is well-defined. Define the output of class [h] on q as B(h, q);
+the empty continuation shows that this does not depend on the representative.
+Remark 3.2. The theorem is exact at the level of state cardinality. It says nothing about
+whether equivalence classes can be computed, indexed, updated, or decoded efficiently. Those
+costs are where a physically meaningful learning theory must go beyond automata-state
+counting.
+3.2 Time-indexed distinguishability profile
+For a fixed horizon t, let Ht ⊆Σt be the set of realizable histories of length t and define
+Dt := log2 |{[h]B : h ∈Ht}| .
+5
+
+
+--- Page 15 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Every exact learner state after t experiences must carry at least Dt bits of distinguishability.
+The function Dt can increase, plateau, or decrease only if the contract itself allows previously
+distinct futures to become equivalent. In the affine diagnostic below, a rank-indexed analogue
+rises to a midpoint and then the efficient representation size falls because uncertainty structure
+disappears.
+This quantity is a more defensible candidate for a learning “order parameter” than a raw
+novelty rate. It measures simultaneously live future obligations rather than the frequency with
+which surprises arrive.
+3.3 Impossibility from independent obligations
+Theorem 3.3 (Independent-obligation rate–distortion lower bound). Let X = (X1, . . . , Xn)
+consist of independent fair bits. A learner observes X once, retains a state Z of at most m
+bits, and later receives a uniformly selected coordinate query. If the mean optimal decoding
+error is at most ε ≤1/2, then
+m ≥n
+ 1 −h2(ε)
+  ,
+where h2 is binary entropy. Exact retention requires m ≥n.
+Proof. Let bXi(Z) be a best deterministic decoder and pi = Pr[ bXi(Z)̸ = Xi]. Since Xi can be
+reconstructed from Z and the binary error indicator,
+H(Xi | Z) ≤h2(pi).
+Using the chain rule and the fact that conditioning reduces entropy,
+H(X | Z) ≤
+n
+X
+i=1
+H(Xi | Z) ≤
+n
+X
+i=1
+h2(pi) ≤nh2(ε),
+where the last step uses concavity of h2. Hence
+m ≥H(Z) ≥I(X; Z) = n −H(X | Z) ≥n(1 −h2(ε)).
+This is a classical rate–distortion/communication converse [Cover and Thomas, 2006]. Its role
+here is to exclude a common loophole: unlimited computation cannot regenerate independent
+information that is neither retained nor supplied again by the environment.
+3.4 Why a universal M = O(Kworld + polylog T) law is false
+The final description of a learned hypothesis can be much shorter than the memory needed to
+identify it from a stream. Raz proved that learning an unknown parity with fewer than n2/25
+memory bits requires exponentially many samples in the random-example setting [Raz, 2016].
+Brown, Bun, and Smith later established strong memory lower bounds for several natural
+streaming learning problems even when the final classifier is compact [Brown et al., 2022].
+Noisy parity also exhibits memory–sample lower bounds [Garg et al., 2021]. Continual learning
+itself admits linear-in-task lower bounds in a PAC formulation [Chen et al., 2022].
+6
+
+
+--- Page 16 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Therefore the statement
+M(T) = O(Kworld + polylog T)
+cannot hold uniformly over broad learning environments at polynomial sample horizons. A
+correct theory needs an acquisition term that depends on how evidence distinguishes candidate
+worlds.
+7
+
+
+--- Page 17 ---
+
+Chapter 4
+The affine diagnostic environment
+4.1 Model and assumptions
+Fix d ≥1. The latent world is
+w ∈Fd
+2.
+An observation is a pair (a, y) with a ∈Fd
+2 and
+y = ⟨a, w⟩
+(mod 2).
+The query sequence may be arbitrary and adaptive to the observed past. The learner is
+not given task identifiers, task boundaries, the future distribution, the hidden world, or the
+generator seed.
+The following assumptions are intentionally strong.
+Assumption 4.1 (Supplied compositional representation). The learner receives vectors in the
+coordinate system in which the world is linear over F2. Representation discovery is outside the
+theorem.
+Assumption 4.2 (Static realizable world). There exists one fixed w that generates every
+label exactly. Noise and concept drift are outside the theorem.
+Assumption 4.3 (Exact semantic obligations). Every consequence logically entailed by the
+evidence must remain correct on every future realizable continuation.
+4.2 Knowledge as a version space
+After history h = ((a1, y1), . . . , (at, yt)), define
+V (h) = {u ∈Fd
+2 : ⟨ai, u⟩= yi for all i}.
+On a realizable history, V (h) is a nonempty affine subspace. Let U(h) be the row span of the
+observed ai and let
+r = dim U(h) = d −dim V (h).
+The certification contract returns b ∈{0, 1} on query q if ⟨q, u⟩= b for every u ∈V (h), returns
+unknown if both values remain possible, and returns conflict if the evidence is inconsistent.
+A separate prediction layer must still choose a binary prediction on unknown queries. Thus
+abstention cannot make prediction regret vanish by definition.
+8
+
+
+--- Page 18 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+4.3 What has actually been learned at rank r
+Under a uniform prior on w, a rank-r system of independent noiseless equations reduces the
+version-space cardinality from 2d to 2d−r. Hence
+I(w; h) = r bits
+when the observation design itself carries no extra side information about w.
+This is the key contrast. The learner has acquired r bits about the world, but maintaining
+which r linear combinations are known can require order r(d −r) additional bits.
+9
+
+
+--- Page 19 ---
+
+Chapter 5
+Lower bound: affine acquisition
+geometry
+5.1 Counting rank-r knowledge states
+Let
+ d
+r
+ 
+2 be the Gaussian binomial coefficient
+"
+d
+r
+#
+2
+=
+r−1
+Y
+i=0
+2d−i −1
+2r−i −1,
+the number of r-dimensional linear subspaces of Fd
+2.
+Theorem 5.1 (Rank-specific affine state count). The number of distinct realizable rank-r
+knowledge states is exactly
+Sd,r = 2r
+"
+d
+r
+#
+2
+.
+Any exact learner for the affine contract therefore needs at least
+⌈log2 Sd,r⌉
+bits at rank r.
+Proof. A rank-r knowledge state can be represented by a pair (U, λ), where U ≤Fd
+2 is the
+r-dimensional row space of observed query vectors and λ : U →F2 is the linear label functional
+induced by the unknown world. There are
+ d
+r
+ 
+2 choices for U and exactly 2r linear functionals
+on a fixed r-dimensional space.
+Every such λ extends to a linear functional on Fd
+2, so every pair corresponds to consistent
+evidence. Distinct row spaces certify different sets of queries. Distinct λ on the same row
+space disagree on at least one certified query. Hence all pairs are behaviorally distinguishable
+and the count is exact.
+5.2 Explicit asymptotic constants
+Factor powers of two from the Gaussian coefficient:
+"
+d
+r
+#
+2
+= 2r(d−r)
+r−1
+Y
+i=0
+1 −2−(d−i)
+1 −2−(r−i) .
+10
+
+
+--- Page 20 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+The product factor is at least one and at most
+C2 :=
+∞
+Y
+j=1
+(1 −2−j)−1 ≈3.4627466 < 4.
+Therefore
+2r(d−r)+r ≤Sd,r < 4 2r(d−r)+r,
+(5.1)
+so
+r(d −r) + r ≤log2 Sd,r < r(d −r) + r + 2.
+The constant is independent of d and r.
+5.3 The lower bound survives removal of explicit uncertainty
+reporting
+One might object that
+ d
+r
+ 
+2 merely counts the cost of saying which queries are currently
+unknown. The following argument removes that escape.
+Theorem 5.2 (Common-continuation separation). Let V and W be distinct rank-r affine
+version spaces. Even if a learner may guess arbitrarily on currently unentailed queries, it
+cannot merge the histories producing V and W if it must answer every entailed query correctly
+after every realizable continuation.
+Proof. Because V and W have the same finite cardinality and are distinct, choose v ∈V \ W
+and w′ ∈W \ V . Over F2, the two-point set
+L = {v, w′}
+is an affine line. It can be specified by d −1 linear equations when d > 1.
+Feed those same equations after either history. The continuation is realizable from both
+histories, and
+V ∩L = {v},
+W ∩L = {w′}.
+Choose a coordinate on which v and w′ differ. After the common continuation, that coordinate
+is entailed with opposite values.
+If the original histories had reached the same learner
+state, processing identical future evidence could not produce opposite required answers.
+Contradiction.
+This theorem makes the acquisition-geometry term a requirement for future learning, not just
+for calibrated uncertainty.
+5.4 Global state count and a four-bit envelope
+Include every rank and one inconsistent-evidence state:
+Nd = 1 +
+d
+X
+r=0
+2r
+"
+d
+r
+#
+2
+.
+Let
+pd =
+$
+(d + 1)2
+4
+%
+.
+11
+
+
+--- Page 21 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Theorem 5.3 (Global affine state envelope). For every d ≥1,
+2pd ≤Nd < 2pd+4 .
+Consequently,
+pd ≤⌈log2 Nd⌉≤pd + 4.
+In particular,
+log2 Nd = d2
+4 + O(d).
+More precisely, relative to pd the additive state-count uncertainty is bounded by a universal
+constant.
+Proof. The exponent in the leading term of eq. (5.1) is
+fd(r) = r(d −r + 1).
+Its maximum over integer r is pd, so the lower bound follows from the largest summand.
+For the upper bound, eq. (5.1) gives
+Nd < 1 + 4
+d
+X
+r=0
+2fd(r).
+If d is odd, fd(r) = pd −k2 at integer offsets k from the unique center, and
+X
+r
+2fd(r)−pd ≤1 + 2
+X
+k≥1
+2−k2 < 3.
+If d is even, there are two central maximizers and
+X
+r
+2fd(r)−pd ≤2
+X
+k≥0
+2−k(k+1) < 3.
+Hence Nd < 1 + 12 · 2pd < 16 · 2pd = 2pd+4.
+At d = 64,
+p64 = 1056,
+⌈log2 N64⌉= 1060.
+12
+
+
+--- Page 22 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+0
+10
+20
+30
+40
+50
+60
+Rank r (independent constraints acquired)
+0
+200
+400
+600
+800
+1000
+Bits
+Acquisition-memory geometry for d = 64
+Exact rank-state lower bound
+Canonical online encoding
+Information acquired about world (r bits)
+Figure 5.1: At d = 64, rank-specific necessary state information rises quadratically above the r
+bits actually learned about the world. The canonical efficient encoding tracks the lower bound
+to leading order and collapses to d + 2 bits when the world is identified.
+0
+10
+20
+30
+40
+50
+60
+70
+80
+Latent dimension d
+0
+250
+500
+750
+1000
+1250
+1500
+1750
+Peak bits
+Quadratic acquisition-memory scaling
+Exact abstract state bits
+(d + 1)2/4
+Efficient logical encoding peak
+Figure 5.2: Exact abstract peak state bits, the quadratic center pd, and the efficient logical
+encoding peak for 1 ≤d ≤80.
+13
+
+
+--- Page 23 ---
+
+Chapter 6
+Construction: semantic compilation
+without replay
+6.1 Canonical state representation
+Maintain the current affine version space in reduced form
+wP = BwF + b,
+where P is the set of pivot coordinates, F its complement, B ∈Fr×(d−r)
+2
+, and b ∈Fr
+2. Each
+pivot coordinate is expressed as an affine function of the free coordinates.
+The logical state contains:
+• two mode bits distinguishing empty, partial, solved, and inconsistent modes;
+• a d-bit pivot bitmap in partial mode;
+• r(d −r) coefficient bits for B;
+• r right-hand-side bits for b.
+Thus a partial rank-r state uses
+Malg
+d,r = 2 + d + r(d −r + 1) .
+A solved world uses d + 2 bits; empty and conflict modes use two logical bits when d is
+externally fixed.
+The representation stores no observation order, timestamps, multiplicities, raw examples, stage
+identifier, or lifetime counter.
+6.2 Update rule
+Given a new equation a · w = y, substitute every current pivot equation. This yields a residual
+equation in the free coordinates,
+v · wF = z.
+There are three cases.
+1. v = 0 and z = 0: the observation is redundant; discard it.
+14
+
+
+--- Page 24 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+2. v = 0 and z = 1: the evidence is inconsistent; enter conflict.
+3. v̸ = 0: choose one nonzero free coordinate as a new pivot, solve for it, substitute that
+solution into all old pivot equations, delete the corresponding free column, and insert the
+new pivot row in canonical order.
+Listing 6.1: Pseudocode for the exact no-replay affine learner.
+INCORPORATE(a, y):
+(v, z) <- substitute current pivot equations into a . w = y
+if v == 0 and z == 0:
+return REDUNDANT
+if v == 0 and z == 1:
+state <- CONFLICT
+return CONFLICT
+j <- first nonzero free coordinate in v
+solve residual equation for w_j
+substitute that expression into every existing pivot equation
+remove j from the free-coordinate set
+insert j as a pivot in canonical order
+if no free coordinates remain:
+compile the state to the d-bit solved world w
+return INDEPENDENT
+This is ordinary incremental Gaussian elimination in a compact coordinate system. No novelty
+is claimed for Gaussian elimination itself.
+6.3 Correctness invariant
+Proposition 6.1 (Version-space preservation). After every consistent update, the canonical
+state represents exactly the set of worlds satisfying all observations seen so far.
+Proof. Assume the current state exactly represents the old equations. Substitution of pivot
+variables is an equivalence-preserving algebraic transformation. If the residual equation is
+0 = 0, the new equation adds no constraint. If it is 0 = 1, the intersection is empty. Otherwise
+solving the residual for one free coordinate and substituting it into all old rows performs
+invertible row operations and a change of coordinate description; the resulting system has
+exactly the intersection of the old version space with the new hyperplane. Induction from the
+unconstrained initial state proves the invariant.
+A deterministic pivot rule plus reduced elimination produces a canonical reduced representation.
+The exhaustive verifier independently checks path independence by reaching the same version
+space through different observation orders and asserting identical serialization.
+15
+
+
+--- Page 25 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+6.4 Peak memory
+Because
+max
+r
+r(d −r + 1) = pd,
+the logical partial-state encoding satisfies
+Malg
+peak = pd + d + 2 .
+Together with theorem 5.3,
+B∗
+d ≤Malg
+peak ≤B∗
+d + d + 2.
+The relative gap vanishes as d →∞because both sides are d2/4 + O(d).
+The O(d) overhead is not known here to be necessary. An enumerative encoding of canonical
+subspaces suggests that the abstract optimum may be approachable within O(log d) extra bits,
+but maintaining such an encoding with uniform polynomial-time updates is left as an explicit
+conjecture.
+Conjecture 6.2 (Near-cardinality efficient affine coding). There exists a uniform polynomialtime exact online affine learner whose total mutable working storage is
+⌈log2 Nd⌉+ O(log d)
+bits, without exponentially large hard-coded transition tables.
+6.5 Compute
+On a bit-array RAM, substitution, row XORs, and coordinate deletion can be implemented in
+O
+ d + r(d −r)
+  ⊆O(d2)
+elementary Boolean work per update/query. Word packing can reduce constant factors and
+yield word-level improvements. Merely reading a dense d-bit input imposes an Ω(d) worst-case
+bit cost. This report does not close the update-time gap and does not establish a tight product
+law such as M · C ≥f(d).
+16
+
+
+--- Page 26 ---
+
+Chapter 7
+Stability, plasticity, regret, and
+transfer
+7.1 Zero forgetting of certified valid consequences
+On a realizable update,
+∅̸ = Vt+1 ⊆Vt.
+If a query functional is constant on Vt, it remains constant with the same value on every subset
+Vt+1. Hence every previously certified still-valid consequence is retained forever.
+Theorem 7.1 (Exact retention). For the affine certification contract, every realizable stream
+satisfies
+FT = 0
+for every T .
+This guarantee is independent of recurrence delay.
+The result concerns functional competence, not representational immobility. The internal
+matrix can be extensively rewritten at every rank increase.
+7.2 Bounded mistakes and indefinite lifetime
+A query vector is uncertified exactly when it lies outside the current row span. Revealing
+its correct label then increases rank by one. Since rank can increase at most d times, a
+deterministic cold guess can be wrong at most once per rank increase.
+Theorem 7.2 (Cold-prediction mistake bound). Against every realizable stream,
+RT ≤rT ≤d
+when the comparator is the true fixed world and known queries are predicted correctly. With
+an independent fair guess on each unknown query, if the current query/label is selected before
+the fresh guess,
+ERT ≤rT
+2 ≤d
+2.
+For fixed d, RT = O(1) = o(T) even as lifetime tends to infinity. The learner still processes
+every input; it does not obtain constant total lifetime compute.
+17
+
+
+--- Page 27 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+7.3 Positive transfer is distribution-dependent
+After rank r, the row span contains exactly 2r linear query directions. If the r independent
+observed directions are nonzero, then
+2r −r −1
+additional nonzero compositional queries can be answered without observing their labels.
+Under a uniform query vector over Fd
+2 and a uniform posterior over the remaining worlds, the
+learner is correct with certainty on the learned span and must guess elsewhere. Its expected
+error is
+Lr = 1 −2r−d
+2
+.
+The blank learner knows only the zero query, giving
+L0 = 1 −2−d
+2
+.
+The transfer gain is therefore
+Gr = L0 −Lr = 2r −1
+2d+1
+.
+There is no distribution-free strictly positive transfer guarantee: while unlearned directions
+remain, an adversary can concentrate future queries entirely outside the learned span.
+7.4 Learning can free memory
+Ignoring the pivot bitmap overhead, the dominant acquisition term is
+fd(r) = r(d −r + 1).
+Its discrete derivative is
+fd(r + 1) −fd(r) = d −2r.
+After the midpoint, every additional independent fact reduces the dominant state requirement.
+The learner is not forgetting competence. It is eliminating branches of uncertainty that no
+longer need to be represented.
+This yields a concrete realization of
+experience →constraint →compression →reorganization →free capacity.
+The system eventually compiles a large intermediate epistemic state into the d-bit generator w.
+18
+
+
+--- Page 28 ---
+
+Chapter 8
+The phase boundary:
+live distinctions, not novelty rate
+8.1 Exact finite-state boundary
+For a fixed exact total behavioral contract, theorem 3.1 gives the sharp abstract phase condition:
+an m-bit exact learner exists at the state-cardinality level ⇐⇒NB ≤2m.
+This condition ignores uniform implementation cost but is otherwise exact.
+The natural order parameter is therefore the number of behaviorally live future distinctions. If
+that number diverges, fixed exact memory is impossible. If it remains bounded, an abstract
+fixed-state machine exists.
+8.2 Why a scalar novelty-rate ratio fails
+Suppose one new independent bit becomes permanently relevant at times
+tj = 22j.
+The arrival rate of irreducible novelty tends to zero. Nevertheless, after j such events there are
+j independent live obligations. By theorem 3.3, exact memory still grows at least linearly in j.
+Conversely, arbitrarily many redundant observations can be inserted between innovations
+without changing the required semantic state. A ratio of “new observations” to “reused
+observations” can therefore be changed almost arbitrarily while the memory requirement is
+unchanged.
+The correct phase-transition variable, if a scalar one exists for a given environment family,
+must measure simultaneously live future-distinguishability, not raw novelty frequency.
+8.3 A generalized lossy research direction
+For approximate contracts, an exact equivalence-class count is too rigid. A natural extension
+is to let a random future interrogation Ξ induce a response variable Yh(Ξ) for each history and
+define a distortion between response processes. The minimum persistent description needed to
+keep expected future distortion below ε resembles a conditional rate–distortion function.
+19
+
+
+--- Page 29 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+This report does not prove a full online theorem of that form. The independent-bit bound
+supplies one exact special-case converse. A major next target is an operational theorem linking:
+persistent rate
+↔
+future behavioral distortion
+↔
+online update complexity.
+Such a result could become the approximate analogue of the exact future-distinguishability
+theorem.
+20
+
+
+--- Page 30 ---
+
+Chapter 9
+Two research civilizations:
+construction and impossibility
+9.1 Civilization A: construction frontier
+The constructive program seeks representations that preserve semantic consequences while
+discarding historical implementation detail. In the affine diagnostic it succeeds because the
+evidence is closed under a compact algebra: arbitrary histories compile into an affine subspace,
+and updates are intersections with hyperplanes.
+The strongest constructive result in the present release is therefore not a neural architecture.
+It is a semantic compiler with a bounded canonical state:
+history −→canonical constraint system −→solved generator.
+9.2 Civilization B: impossibility frontier
+The impossibility program attacks every attempted compression by finding two histories the
+compression merges and then constructing a common continuation that separates them. It
+also uses communication and information lower bounds to prove that permanently useful
+independent facts cannot be recreated from computation alone.
+The strongest impossibility results in this release are:
+• exact state cardinality equals the number of future-equivalence classes;
+• n independent retained fair-bit obligations require n(1 −h2(ε)) bits at mean error ε;
+• rank-r affine competence requires log2(2r d
+r
+ 
+2) bits even without an explicit unknown
+output;
+• a compact final model does not imply compact acquisition memory, consistent with known
+parity and streaming-learning lower bounds [Raz, 2016, Brown et al., 2022].
+9.3 Where the frontiers meet
+The unresolved gap is no longer “can exact continual retention happen in this structured
+world?” It is chiefly the efficient coding overhead, the compute frontier, and the generalization
+beyond the supplied noiseless representation.
+21
+
+
+--- Page 31 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Table 9.1: Best lower and constructive upper bounds in the affine diagnostic.
+Quantity
+Lower bound
+Construction
+Gap/status
+Rank-r persistent information
+log2(2r d
+r
+ 
+2)
+=
+r(d −r) + r + O(1)
+2 + d + r(d −r + 1)
+logical bits
+Additive O(d)
+Global exact state capacity
+B∗
+d = ⌈log2 Nd⌉
+Abstract quotient
+machine uses exactly Nd states
+Exact cardinality
+match; may hide
+compute
+Efficient peak storage
+pd ≤B∗
+d ≤pd + 4
+pd + d + 2 logical
+bits
+Leading
+term
+matches
+Update work
+Ω(d) input inspection
+O(d2) bit work
+Open
+Forgetting
+0 is optimal
+FT = 0
+Closed
+Realizable mistakes
+nonnegative
+RT ≤d
+Optimal constant
+not claimed
+Transfer
+distribution dependent
+exact
+formula
+under
+uniform
+queries
+No
+distributionfree
+positive
+guarantee
+22
+
+
+--- Page 32 ---
+
+Chapter 10
+Adversarial worlds and minimal
+counterexamples
+10.1 The two-bit world that defeats premature point compression
+Consider two histories in d = 2:
+HA : w1 = 1,
+HB : w2 = 0.
+Both admit the same plausible point estimate bw = (1, 0). Now append the same observation
+w1 + w2 = 0.
+Then
+HA ⇒w = (1, 1),
+HB ⇒w = (0, 0).
+Any learner that retained only the shared point estimate cannot update both histories correctly.
+10.2 One-bit contradiction
+In d = 1, observe w1 = 0 and later receive w1 = 1. The exact static-world assumptions are
+violated. The reference learner enters conflict. It does not adapt to drift or infer which
+datum is wrong.
+This is an important falsification boundary: a method that merely detects inconsistency is not
+a solution to noisy or nonstationary continual learning.
+10.3 Hidden regimes
+If the optimal response depends on an unobserved regime switch and the learner receives no
+observation carrying information about the switch before prediction, vanishing error against
+an oracle that knows the regime is impossible regardless of memory. This is an observability
+barrier, not catastrophic forgetting.
+23
+
+
+--- Page 33 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+HA
+w1 = 1
+HB
+w2 = 0
+premature compression
+bw = (1, 0)
+common future evidence
+w1 + w2 = 0
+HA ⇒(1, 1)
+HB ⇒(0, 0)
+Figure 10.1: The same current point estimate can erase information needed by a common
+future update. Present predictive agreement is weaker than future equivalence.
+10.4 Rare but vital memories
+Average accuracy can hide complete failure on a rare but high-cost query. The exact contract
+deliberately uses worst-case preservation of certified consequences to expose this. In approximate extensions, query importance must be explicit, for example through a distortion measure
+or risk weighting.
+10.5 Changing semantics
+If later evidence changes what old concepts mean, exact preservation of old answers can be
+undesirable. A correct dynamic contract must distinguish semantic correction from destructive
+forgetting. This is one reason permanent retention is not the universal objective; the deeper
+objective is preservation of currently justified, future-relevant competence.
+24
+
+
+--- Page 34 ---
+
+Chapter 11
+Representation-space mutations:
+twenty-five mathematical lenses
+The following table records mathematical translations rather than superficial metaphors. Each
+asks what object in another field is abstractly responsible for preserving exactly the distinctions
+needed for future operations.
+Table 11.1:
+Twenty-five alternative formulations of stability–
+plasticity.
+Field
+Corresponding object
+Translation back into lifelong learning
+Automata theory
+Right
+congruence
+/
+futureequivalent prefixes
+Minimal exact state is the number of histories that some suffix can still distinguish.
+Communication
+complexity
+One-way message from past observer to future solver
+Persistent memory is the message; future
+evidence/query is Bob’s side of the protocol.
+Rate–distortion
+theory
+Lossy code under a future-query distortion measure
+Approximate forgetting becomes a distortion budget rather than a parameterdistance budget.
+Bayesian filtering
+Posterior or belief state
+The live object is the distribution over
+worlds; compactness depends on closure
+of the posterior family.
+Statistical
+sufficiency
+Minimal statistic for a family of future decisions
+Sufficiency must be update-closed for future evidence, not merely sufficient for
+the current loss.
+Streaming
+algorithms
+Sketch / maintained invariant
+Histories are compressible when a sketch
+supports both future updates and future
+queries.
+Linear algebra
+Basis / reduced constraint system
+A spanning basis replaces replay when
+the environment’s consequences are algebraically closed.
+Coding theory
+Syndrome and parity constraints
+Knowledge is a structured set of constraints; redundancy repairs corrupted
+representation but cannot create missing
+information.
+Formal
+concept
+analysis
+Closure operator over objects and
+attributes
+Knowledge is the closure of entailed statements; forgetting corresponds to changing
+the closure system.
+Database systems
+Materialized view under incremental maintenance
+Store query-relevant consequences rather
+than the transaction log, provided the
+query language is fixed and update-closed.
+25
+
+
+--- Page 35 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Field
+Corresponding object
+Translation back into lifelong learning
+Compilers
+Semantics-preserving optimization
+Internal representations may be radically
+rewritten if observable semantics and future transitions commute.
+Abstract interpretation
+Sound abstraction with a transfer
+function
+A good learning state is an abstraction
+closed under future updates; present accuracy alone is insufficient.
+Control theory
+Observability equivalence
+Two latent states may be merged only if
+no future input sequence can make their
+outputs diverge.
+Dynamical
+systems
+Invariants and stable manifolds
+Stability should track invariant behavior
+under evolution rather than frozen coordinates.
+Online learning
+Potential function and mistake
+bounds
+Plasticity can be charged to reductions
+in uncertainty potential rather than to
+parameter motion.
+Active learning
+Experimental design / information
+gain
+Acquisition cost depends on which measurements are available, not solely on the
+final hypothesis size.
+Compressed sensing
+Injectivity over a restricted model
+class
+Sparse structure can reduce sample needs,
+but efficient identification and persistent
+state still require separate analysis.
+Program synthesis
+Short generator program
+A concise competence program may replace examples; short description does not
+imply easy online discovery.
+Theorem proving
+Maintained theory and derived lemmas
+Retain axioms/lemmas sufficient to regenerate downstream consequences rather
+than proof traces for every result.
+Reversible
+computation
+Injective state transition
+Pure reversibility does not free memory;
+capacity is freed only when distinctions
+are proven irrelevant and can be merged.
+Garbage
+collection
+Reachability/liveness analysis
+Information may be deleted only when no
+live future query can reach it; rare skills
+remain live if the contract says so.
+Persistent
+data
+structures
+Structural sharing across versions
+Useful when multiple incompatible hypotheses must coexist, but naive persistence can make memory grow with lifetime.
+Renormalization
+Eliminate microscopic degrees of
+freedom while preserving macroscopic observables
+Forgetting and abstraction can be the
+same operation at different semantic resolutions.
+Causal inference
+Interventional equivalence classes
+Observationally equivalent histories may
+still require separation if future interventions distinguish them.
+Cryptographic accumulators
+Compact commitment to a set with
+membership witnesses
+Compact commitments can verify facts
+but do not generally reconstruct their semantic contents; verification is not memory replacement.
+The common thread is not a particular neural mechanism. It is a closure condition: a state
+representation must support the future operations that can still matter.
+26
+
+
+--- Page 36 ---
+
+Chapter 12
+Relation to continual-learning
+literature through 2026
+12.1 Empirical method families
+The modern continual-learning literature includes replay, regularization, distillation, modularity,
+dynamic architectures, parameter isolation, and hybrids. Representative influential examples
+include elastic weight consolidation [Kirkpatrick et al., 2017], synaptic intelligence [Zenke et al.,
+2017], gradient episodic memory [Lopez-Paz and Ranzato, 2017], iCaRL [Rebuffi et al., 2017],
+and progressive neural networks [Rusu et al., 2016]. Reviews document the breadth of the
+field and the persistence of catastrophic forgetting as a central challenge [Parisi et al., 2019,
+De Lange et al., 2022, Wang et al., 2024, Yang et al., 2026].
+Large language models have made the same issue operationally important at a new scale, with
+continual adaptation complicated by knowledge editing, distribution shift, parameter-efficient
+adaptation, and external memory [Shi et al., 2025].
+The present report does not claim experimental superiority to these systems. Its target is
+different: identify a resource boundary in a diagnostic where lower and upper bounds can be
+matched.
+12.2 Theoretical continual learning
+Several theoretical lines are directly relevant. Chen, Papadimitriou, and Peng use communication complexity to establish memory lower bounds in a PAC continual-learning formulation
+[Chen et al., 2022]. Chen et al. analyze stability–plasticity in continual meta-learning through
+excess-risk bounds [Chen et al., 2023]. More recent work provides data-dependent forgetting
+bounds [Friedman and Meir, 2026], recovery guarantees for dependent tasks [Peng et al., 2026],
+and improved forgetting rates for continual linear models [Evron et al., 2026]. Architectural
+and Pareto formulations continue to treat stability and plasticity as an explicit trade-off [Lu
+et al., 2025, Lai et al., 2025].
+The affine result here is complementary rather than a replacement. It asks a state-complexity
+question: how much persistent information is required so that no allowed future can expose a
+destructive merge of histories?
+27
+
+
+--- Page 37 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+12.3 Streaming-learning lower bounds
+The distinction between final hypothesis size and acquisition memory is strongly supported by
+streaming-learning theory. Parity learning can require quadratic memory for fast learning [Raz,
+2016]; natural models can require memory matching a much larger ambient parametrization
+[Brown et al., 2022]; noisy parity preserves a strong memory–sample barrier [Garg et al.,
+2021]. These results are essential prior art against any claim that a compact final model alone
+guarantees compact lifelong learning.
+12.4 Predictive state and computational mechanics
+Computational mechanics defines causal states through equivalence of pasts that induce the
+same predictive distribution over futures, minimizing predictive state complexity under its
+assumptions [Shalizi and Crutchfield, 2001]. The future-equivalence formulation in this report
+should be seen in that intellectual neighborhood. The distinctive emphasis here is the learning
+contract’s combination of future evidence and future queries, plus explicit resource accounting
+and a matched affine acquisition-memory calculation.
+12.5 Novelty discipline
+No claim is made that the general state theorem, Gaussian elimination, or the underlying
+information-theoretic tools are new. The potentially contribution-bearing pieces are the synthesis around future-relevant distinctions as the stability invariant, the exact affine knowledge-state
+count as a continual-learning acquisition frontier, the common-continuation argument removing
+dependence on explicit uncertainty reporting, and the interpretation of the r(d −r) term as
+acquisition geometry. These claims require independent literature review before formal novelty
+assertions.
+28
+
+
+--- Page 38 ---
+
+Chapter 13
+Verification and experiments
+13.1 Independent finite oracle
+The reference learner uses compact row reduction. The exhaustive verifier deliberately uses
+a different representation: it enumerates all 2d candidate worlds explicitly and represents
+a version space as a bit mask over worlds. Updates are literal set intersections with linear
+half-spaces. Query answers are computed by checking whether all surviving worlds agree.
+Every reachable version space is explored. For each state, the verifier checks every query vector
+and both possible labels on every update. It also checks that every path reaching the same
+version space produces the same serialized compact state.
+Table 13.1: Executed exhaustive verification.
+d
+consistent states
+incl. conflict
+query checks
+transitions
+exact state bits
+1
+3
+4
+8
+16
+2
+2
+11
+12
+48
+96
+4
+3
+51
+52
+416
+832
+6
+4
+307
+308
+4,928
+9,856
+9
+5
+2,451
+2,452
+78,464
+156,928
+12
+6
+26,387
+26,388
+1,688,832
+3,377,664
+15
+Total
+–
+–
+1,772,696
+3,545,392
+–
+All assertions passed. The d = 6 exhaustive verification was executed separately in the release
+cycle after the original d ≤5 ledger; the result file records this provenance.
+13.2 Randomized consistency tests
+The release reran 200 randomized trials of 80 observations with dimensions sampled between 2
+and 64. After each update, all previously exposed certificate equations were rechecked. The
+verifier checked 370,157 previous-basis certificates; all assertions passed. It also shuffled each
+trial’s observations and verified path-independent canonical serialization.
+29
+
+
+--- Page 39 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+1
+2
+3
+4
+5
+6
+d
+101
+102
+103
+104
+Reachable exact states (log scale)
+Exhaustively enumerated affine knowledge states
+Figure 13.1: The number of reachable exact affine states grows rapidly even for small d,
+motivating formula-level proofs rather than brute force beyond diagnostic dimensions.
+13.3 Million-observation lifetime test
+The long-stream diagnostic uses d = 64 and one fixed hidden w. Independent basis directions
+are deliberately introduced in eight stages, with long stretches of redundant linear combinations
+between innovations. The learner receives only (a, y); the verifier, not the learner, owns the
+basis, seed, hidden world, stage counter, replay baseline, and evaluation archive.
+The rerun produced:
+• 1,000,000 processed observations;
+• 64 independent rank increases;
+• 28 deterministic cold-prediction mistakes;
+• zero wrong predictions on previously certified queries;
+• 10,000/10,000 correct held-out arbitrary queries after full identification;
+• peak logical serialized payload 1,122 bits;
+• final logical serialized payload 66 bits;
+• stream SHA-256:
+e097e0c0f449885595594caf8af934b8d9b23b4d294c63f0e5c02e735256cf5f.
+The stream hash and key deterministic outputs matched the original recorded run.
+13.4 Bounded replay diagnostic
+A FIFO buffer sized to fit 17 raw (d + 1)-bit examples within approximately the same logical
+peak payload is recompiled at eight checkpoints.
+In this particular generated stream it
+30
+
+
+--- Page 40 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Table 13.2: Lifetime snapshots from the d = 64 diagnostic.
+Observations
+rank
+payload bits
+retained basis certs
+raw history bits if stored
+125,000
+8
+522
+8
+8,125,000
+250,000
+16
+850
+16
+16,250,000
+375,000
+24
+1,050
+24
+24,375,000
+500,000
+32
+1,122
+32
+32,500,000
+625,000
+40
+1,066
+40
+40,625,000
+750,000
+48
+882
+48
+48,750,000
+875,000
+56
+570
+56
+56,875,000
+1,000,000
+64
+66
+64
+65,000,000
+0.2
+0.4
+0.6
+0.8
+1.0
+Observations processed
+1e6
+102
+103
+104
+105
+106
+107
+108
+Bits (log scale)
+Lifetime scaling in the 64-bit diagnostic
+Learner logical payload
+Raw history if retained
+Figure 13.2: Logical learner payload versus the raw history that would have been retained by
+naive storage. The ordinate is logarithmic. The experiment contains only 64 independent latent
+bits; it tests lifetime invariance under redundancy, not one million independent discoveries.
+31
+
+
+--- Page 41 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+eventually certifies none of the original 64 basis directions, whereas the canonical constraint
+learner retains every direction once established.
+Interpret this diagnostic narrowly
+The FIFO result is not a state-of-the-art continual-learning comparison and does not
+establish superiority over replay in general. A replay system that deliberately stores a
+sufficient independent basis is already equivalent in information content to Gaussian
+elimination. The point is only that raw-example retention is not the fundamental object;
+semantic sufficiency is.
+0.2
+0.4
+0.6
+0.8
+1.0
+Observations processed
+1e6
+0
+10
+20
+30
+40
+50
+60
+Certified original basis directions
+Delayed recurrence retention diagnostic
+Canonical learner: retained basis certificates
+17-example FIFO replay diagnostic
+Current rank
+Figure 13.3: Delayed-recurrence diagnostic for the canonical learner and a small raw FIFO
+buffer.
+13.5 What was not run
+No neural continual-learning benchmarks, no image or language models, no noisy-label experiments, no learned-representation experiments, no modern replay/regularization/distillation
+baseline suite, and no independent laboratory replication are included. Those omissions are
+material and are preserved in the release package rather than hidden behind the synthetic
+theorem.
+32
+
+
+--- Page 42 ---
+
+Chapter 14
+Semantic rewriting and recursive
+intelligence
+14.1 Representation changes are allowed
+The stability invariant is semantic, so a learner may replace its entire internal implementation
+if the replacement preserves the meaning needed for future updates and outputs.
+Let implementation i have state space Si and semantic map
+σi : Si →T ,
+where T is a common semantic state space. Let Ri : Si →Si+1 be a migration.
+Definition 14.1 (Semantics-preserving migration). A migration is semantics-preserving if
+σi+1(Ri(z)) = σi(z)
+for every reachable state z.
+Let δ : T × Σ →T be the intended semantic transition.
+Theorem 14.2 (Stable meta-plasticity by simulation). Suppose every implementation update
+Ui satisfies
+σi(Ui(z, e)) = δ(σi(z), e),
+every migration preserves semantics, and every output decoder depends only on the semantic
+state. Then arbitrary sequences of updates and migrations preserve all competencies represented
+by the common semantic contract.
+Proof. The commuting update relation implies by induction on an experience sequence that
+concrete execution maps under σi to semantic execution. A migration leaves the semantic state
+unchanged. Alternating these two facts across any finite sequence of updates and migrations
+preserves the semantic trajectory and therefore every output determined by it.
+This is a correctness condition, not a recursive-self-improvement theorem. It does not show
+that a better implementation exists, that the learner can discover one, or that verification and
+migration are cheap. Those costs must be included in CT and persistent workspace accounting.
+33
+
+
+--- Page 43 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+14.2 The million-year agent interpretation
+In a fixed-d affine world, raw lifetime does not force memory growth. A learner can process
+1012 redundant observations while its semantic state remains bounded by a function of d.
+It eventually saturates after at most d independent constraints. Thereafter it has no new
+independent structural information to acquire.
+A genuinely open-ended world is different. If it continues to introduce independent permanently
+useful distinctions, the independent-obligation theorem forces memory growth. Indefinite
+adaptation with bounded memory is therefore possible only when old distinctions become
+irrelevant, compress into reusable structure, remain externally reconstructible from allowed
+side information, or the environment’s live semantic complexity itself stays bounded.
+34
+
+
+--- Page 44 ---
+
+Chapter 15
+Pareto frontier and a candidate
+conservation law
+15.1 What is actually conserved
+The exact theorem suggests a conservation-like statement:
+persistent state capacity ≥future-distinguishability required by the contract.
+Unlike energy conservation, the right-hand side is not a property of raw data alone. It depends
+jointly on the environment family, allowed future continuations, permitted queries, tolerated
+distortion, and side information that will remain available later.
+For exact deterministic contracts, the state-capacity law is precise:
+M ≥log2 NB.
+For the affine family, the acquisition geometry makes NB explicit and an efficient compiler
+nearly attains it.
+15.2 A five-dimensional frontier
+A full lifelong-learning theorem should characterize attainable tuples
+(F, R, G, M, C)
+under an environment-complexity parameter. The present diagnostic occupies one point on
+that frontier:
+FT = 0,
+RT ≤d,
+M = d2
+4 + O(d),
+C = O(d2),
+with transfer determined by future-query mass on the learned span.
+What is missing is a lower bound coupling M and C. The exact cardinality theorem permits
+an enormous precomputed transition table, while the efficient construction spends polynomial
+update work. A genuinely foundational result would bound a combined resource such as
+M C,
+M + C,
+or a communication/computation tradeoff
+for a broad structured environment family and give a learner on the matching frontier.
+35
+
+
+--- Page 45 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+15.3 Why conventional neural learning may lie inside the frontier
+Gradient-based neural learners typically entangle three logically different objects in one
+parameter vector: current predictive behavior, uncertainty about what has been learned, and
+the mechanism by which future evidence will be incorporated. Interference is then unsurprising:
+changing the implementation can alter all three at once.
+This report does not prove that neural networks are asymptotically suboptimal. It suggests a
+falsifiable hypothesis: systems that explicitly compile histories into update-closed semantic
+sufficient states should scale more favorably with lifetime than systems whose only persistent
+invariant is proximity to previous parameters.
+36
+
+
+--- Page 46 ---
+
+Chapter 16
+Research agenda: the shortest path
+to falsification or generalization
+16.1 Experiment 1: noisy affine worlds
+Introduce independent label flips with probability η and compare exact-memory, lossy-memory,
+and Bayesian/posterior approximations. Sweep:
+• d and lifetime T;
+• memory budget m;
+• noise rate η;
+• recurrence gap for rare queries;
+• query distributions concentrated inside or outside learned subspaces.
+The goal is to measure an empirical rate–distortion frontier between retained future competence
+and state size. Existing noisy parity lower bounds provide an important external constraint
+[Garg et al., 2021].
+16.2 Experiment 2: learned coordinate systems
+Hide the linear coordinates behind an unknown invertible or nonlinear representation. The
+learner must discover reusable latent structure rather than receive it. Measure the additional
+memory and compute required to maintain uncertainty over representation hypotheses. If
+acquisition geometry simply reappears at a higher level, that would support the general principle;
+if a substantially smaller state suffices, the affine interpretation may be too representationdependent.
+16.3 Experiment 3: selective forgetting
+Give every retained consequence a future utility process and allow the contract to retire
+obligations. Test whether a liveness-aware semantic garbage collector can reclaim memory
+near the exact distinguishability rate without damaging rare high-value skills. This is the
+setting in which “forgetting” may become a correct computation rather than a failure.
+37
+
+
+--- Page 47 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+16.4 Experiment 4: dynamic causal worlds
+Allow causal mechanisms to change and later recur.
+Stability should be measured over
+interventional competence, not only predictive fit. The key question is whether old regimes
+can be represented by a compact generator and reactivated without task identifiers or linear
+growth in stored regime-specific state.
+16.5 Experiment 5: neural semantic compilation
+Train a neural encoder whose output is required to be an update-closed sufficient state for a
+diagnostic environment. Compare against replay, EWC, synaptic intelligence, GEM, distillation,
+modular routing, and model expansion at equal persistent bits and equal amortized compute.
+The decisive metric is lifetime scaling, not final accuracy on a short task sequence.
+16.6 Formalization targets
+A serious verification program should proceed in layers:
+1. compile the existing Lean source and repair any elaboration issues;
+2. formalize the future-distinguishability state theorem;
+3. formalize Gaussian binomial counting over finite vector spaces;
+4. formalize the rank-specific separation theorem;
+5. formalize the canonical update invariant and serialization bound;
+6. connect the executable reference implementation to the mathematical specification, ideally
+with extraction or a verified refinement proof.
+The release includes only uncompiled Lean source for two semantic lemmas. It is not kernel
+verification.
+38
+
+
+--- Page 48 ---
+
+Chapter 17
+How This Could Be Wrong
+17.1 Theorem-level failure modes
+The algebraic counting or common-continuation proof could contain a subtle error. Exhaustive
+verification through d = 6 is strong finite evidence but not a substitute for a machine-checked
+all-d proof. The four-bit global envelope uses a deliberately loose constant; its correctness is
+elementary but should still be independently checked.
+The general future-equivalence theorem is classical in structure. Calling it a new theorem of
+continual learning would be misleading. Its usefulness depends on whether behavioral contracts
+can be specified without smuggling the difficulty into the contract itself.
+17.2 Environment-level failure modes
+The affine world gives the learner the representation in which composition is easy. Natural
+intelligence must often discover representations. Noise and drift break exact nested version
+spaces. Inconsistent evidence is detected, not resolved. If real-world knowledge is not closed
+under a compact update algebra, the construction may have little direct architectural value.
+17.3 Metric-level failure modes
+The retention contract is stronger than average benchmark accuracy. That strength is deliberate,
+but it means the memory lower bound can exceed what is required for weaker objectives.
+Conversely, the transfer metric under uniform queries may understate practically important
+transfer because real query distributions are highly nonuniform.
+17.4 Systems-level failure modes
+Logical serialization bits are not process RAM. Python object overhead, allocator behavior,
+code size, input buffers, verifier memory, and temporary workspace are distinct. The release
+reports logical payload and explicit asymptotic scratch requirements rather than pretending
+that the Python prototype realizes the bit bound physically.
+The abstract state-count upper bound is especially dangerous: it could hide an exponentially
+large transition table. This is why the efficient construction is stated separately.
+39
+
+
+--- Page 49 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+17.5 Prior-art and novelty failure modes
+A previous paper may already contain the same affine counting theorem, the same futurecontinuation interpretation, or a more general version. The literature search used for this
+release is not a legal novelty search and cannot establish priority. The manuscript therefore
+avoids claiming discovery of a general law as an established novelty.
+17.6 Experimental failure modes
+The million-observation experiment has only 64 independent latent bits. It demonstrates
+lifetime independence under redundancy, not unbounded novelty. The bounded FIFO diagnostic
+is intentionally weak and is not a modern baseline comparison. No empirical result in this
+report supports a claim of superiority on natural continual-learning workloads.
+17.7 The strongest falsifier
+The most damaging result would be a broad environment family in which two histories are
+future-distinguishable under the stated contract but an efficiently updateable learner can
+nevertheless merge them because the supposedly distinguishing information is recoverable
+from a side channel not accounted for in the model. That would show the accounting model is
+incomplete. The second strongest falsifier would be an efficient exact affine encoding using only
+O(d) bits at all intermediate ranks under the same no-side-channel contract, contradicting the
+counting argument.
+Claim discipline
+Until the general theory includes learned representations, approximate/noisy semantics,
+dynamic relevance, a matched memory–compute frontier, stronger real-system experiments, and independent verification, the sentence “the Stability–Plasticity Dilemma is
+solved” is not warranted.
+40
+
+
+--- Page 50 ---
+
+Chapter 18
+Reproducibility and
+public-release protocol
+18.1 Core command
+The reference verifier uses Python 3.10 or later and only the standard library. The original
+recorded environment and the release rerun used Python 3.13.5.
+For the original d ≤5 full diagnostic:
+python run_checks.py --max-d 5 --episodes 1000000 --out results.json
+The release additionally executed the standalone d = 6 exhaustive verifier and separately reran
+the randomized and million-observation tests. The package records the exact result JSON files
+and provenance.
+18.2 Determinism caveat
+The long-stream generator uses Python’s random.Random.
+The recorded stream hash is
+deterministic for the tested Python implementation, but Python does not promise eternal
+cross-version identity of every pseudo-random implementation detail. Exact stream-hash
+reproduction should therefore use the recorded Python version.
+18.3 Package structure
+The public archive contains:
+• manuscript/: PDF source and bibliography;
+• figures/: vector and raster figures generated from recorded results;
+• code/: online learner and verifier;
+• data/: original and release verification results;
+• formal/: uncompiled Lean source;
+• docs/: original living ledger and proof notebook;
+41
+
+
+--- Page 51 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+• release/: citation metadata, release notes, claims/limitations, environment information,
+manifest, and checksums.
+18.4 Replication standard
+An independent replication should not reuse the compact learner as its oracle. At minimum,
+it should implement the affine semantics separately, reproduce small-d state counts, check
+common-continuation separations, and rerun lifetime tests with independently generated
+streams. A stronger replication should prove the counting result in a proof assistant and test
+a packed low-level implementation whose physical memory can be audited.
+42
+
+
+--- Page 52 ---
+
+Chapter 19
+Conclusion
+The stability–plasticity dilemma becomes sharper when reformulated as a question of information that must remain distinguishable under future evidence and future behavior. In the
+exact deterministic setting, classical future-equivalence gives a complete abstract state-capacity
+law. Information theory excludes regeneration of permanently useful independent facts from
+computation alone. In the affine diagnostic, those lower-bound ideas meet an explicit no-replay
+construction.
+The main restricted law is
+log2
+ 2r
+"
+d
+r
+#
+2
+  = r(d −r) + r + O(1)
+for rank-r learning state, with a uniform construction using
+2 + d + r(d −r + 1)
+logical bits. The global peak is quadratic even though the completed world is only d bits. Once
+enough independent evidence has arrived, further learning can reduce memory by collapsing
+uncertainty geometry.
+This supports a compact candidate principle:
+Current candidate principle
+Preserve the distinctions that possible futures can still make useful. Compile everything
+else away.
+Whether that principle scales from a supplied noiseless linear representation to learned, noisy,
+causal, self-modifying intelligence is the open problem. The release package is designed so that
+the restricted result can be attacked independently rather than protected by rhetoric.
+43
+
+
+--- Page 53 ---
+
+Appendix A
+Detailed proof supplements
+A.1 Counting the Gaussian binomial coefficient
+The number of ordered linearly independent r-tuples in Fd
+2 is
+(2d −1)(2d −2) · · · (2d −2r−1).
+Every r-dimensional subspace has exactly
+(2r −1)(2r −2) · · · (2r −2r−1)
+ordered bases. Dividing yields
+ d
+r
+ 
+2.
+For the constant bound,
+ d
+r
+ 
+2
+2r(d−r) =
+r−1
+Y
+i=0
+1 −2−(d−i)
+1 −2−(r−i) .
+Because d −i ≥r −i, every numerator term is at least its denominator counterpart, so the
+ratio is at least one. Dropping all numerator factors and extending the denominator product
+gives
+ d
+r
+ 
+2
+2r(d−r) ≤
+r
+Y
+j=1
+(1 −2−j)−1 <
+∞
+Y
+j=1
+(1 −2−j)−1 < 4.
+A.2 Why 2r label functions are realizable
+For fixed row space U, the observation labels define a linear functional λ : U →F2. Every
+linear functional on a subspace of a finite-dimensional vector space extends to the full space:
+choose a basis of U, extend it to a basis of Fd
+2, define the desired values on the basis of U,
+assign arbitrary values on the complementary basis, and extend linearly. Under the standard
+dot-product identification, that extension corresponds to some world w.
+A.3 Characterization of certified queries
+A query q is certified exactly when q ∈U, the row span of observed vectors. If q ∈U, its label
+is the corresponding linear combination of observed labels. If q /∈U, there exists a vector v in
+the null space of U with q · v = 1. For any surviving world w, both w and w + v satisfy all old
+equations but give opposite values on q. Hence q is not entailed.
+44
+
+
+--- Page 54 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+A.4 Alternative proof of zero forgetting
+Certified queries are precisely the row span Ut. A consistent independent update enlarges the
+row span:
+Ut ⊆Ut+1.
+The label functional on Ut+1 restricts to the previous label functional on Ut because both are
+induced by the same realizable world. Thus every old certified query remains certified with
+the same label.
+A.5 Exact d = 64 quantities
+For d = 64,
+p64 =
+$
+652
+4
+%
+= 1056.
+Direct exact integer evaluation of
+N64 = 1 +
+64
+X
+r=0
+2r
+"
+64
+r
+#
+2
+gives
+⌈log2 N64⌉= 1060.
+The reference logical construction peaks at rank r = 32 with
+2 + 64 + 32(64 −32 + 1) = 1122 bits.
+At full rank it stores the solved 64-bit world plus two mode bits, for 66 logical bits.
+45
+
+
+--- Page 55 ---
+
+Appendix B
+Executable specification summary
+B.1 State modes
+The Python reference has four modes:
+Mode
+Meaning
+0
+no nontrivial constraints
+1
+partially constrained affine world
+2
+fully identified world
+3
+inconsistent evidence
+B.2 Serialization contract
+In partial mode, the serializer packs two mode bits, the d-bit pivot mask, and then each row’s
+free-coordinate coefficients and right-hand-side bit. The logical length is exactly
+2 + d + r(d −r + 1).
+The executable tests round-trip every enumerated state through serialization/deserialization
+for d ≤6.
+B.3 Verifier independence
+The exhaustive oracle does not call Gaussian elimination to determine semantic correctness. It
+enumerates all worlds, precomputes the halfspace of worlds satisfying every possible labeled
+linear equation, and updates version spaces by bit-mask intersection. It does use the compact
+learner in parallel to compare answers and transitions; therefore it is an independent semantic
+implementation, not an independent scientific replication.
+46
+
+
+--- Page 56 ---
+
+Appendix C
+Expanded adversarial test catalog
+Table C.1: Adversarial worlds that a broader theory must
+survive.
+Adversary
+Failure sought
+Required extension
+Maximally
+interfering
+tasks
+New gradients destroy old behavior
+Functional
+rather
+than
+parameter-space stability
+Contradictory evidence
+Static realizability collapses
+Noise/drift semantics and hypothesis revision
+Recurring forgotten skill
+Rare competence disappears
+during long gaps
+Worst-case or utility-weighted
+liveness
+Long temporal dependency
+Compact current state omits
+delayed context
+State lower bound including delayed observability
+Rare vital fact
+Average loss hides catastrophic
+tail failure
+Risk-sensitive distortion measure
+Misleading correlations
+Predictive
+compression
+destroys causal competence
+Intervention-aware contract
+Rapid causal drift
+Old causal model becomes invalid then returns
+Regime discovery and reusable
+generators
+Exact memorization task
+Abstraction
+discards
+irreducible details
+Independent-obligation lower
+bound
+Aggressive
+abstraction
+task
+Raw replay grows unnecessarily
+Semantic compiler / sufficient
+statistic
+Compositional novelty
+New concept is built from old
+parts
+Transfer through closed algebra
+or program composition
+Semantic
+reinterpretation
+Old concept’s meaning changes
+Versioned semantics and justified correction
+Adversarial query routing
+Future queries avoid learned
+span
+Distribution-dependent transfer theorem
+Representation rotation
+Supplied coordinates disappear
+Learned invariant representation
+Side-channel leakage
+Claimed small state uses external information
+Complete physical accounting
+Compute explosion
+Cardinality-optimal state is infeasible to update
+Uniform time–space frontier
+47
+
+
+--- Page 57 ---
+
+Appendix D
+Research ledger snapshot
+A. Fundamental definitions
+Behavioral contract, future equivalence, explicit persistent-state accounting, retention over
+still-valid competence, and distinct world/learned/state complexity.
+B. Strongest conjecture
+A uniform polynomial-time exact affine learner may attain ⌈log2 Nd⌉+ O(log d) mutable
+working bits without a giant transition table.
+C. Best lower bound
+Exact future-distinguishability state count; independent-obligation rate–distortion bound;
+affine rank-specific 2r d
+r
+ 
+2 state count.
+D. Best constructive upper bound
+Canonical incremental Gaussian elimination, pd + d + 2 peak logical bits, O(d2) bit work, zero
+certified forgetting.
+E. Gap
+Additive O(d) memory overhead beyond the exact state optimum; Ω(d) versus O(d2) update
+work; large open gap beyond exact supplied representations.
+F. Current candidate principle
+Preserve future-relevant distinctions, not weights or examples.
+G. Strongest counterexample
+Two histories with the same current point estimate require opposite outcomes after a common
+continuation.
+H. Most surprising failed approach
+“Store only the final-model-sized summary” fails because acquisition uncertainty has its own
+geometry.
+I. Highest-value next experiment
+Noisy, approximate, learned-representation diagnostic with explicit memory and recurrence
+sweeps.
+J. Formalization status
+Human-readable proofs plus finite exhaustive verification; Lean semantic source present but
+uncompiled; no all-d kernel proof.
+48
+
+
+--- Page 58 ---
+
+Appendix E
+Release integrity and claim matrix
+E.1 Claim matrix
+Table E.1: What is theorem, executed evidence, conjecture,
+or out of scope.
+Statement
+Status
+Evidence
+Exact future-equivalence state cardinality
+Classical
+theorem/reformulation
+Proof in manuscript; automata
+prior art
+Independent-bit
+n(1 −h2(ε))
+bound
+Theorem / classical converse
+Information-theoretic proof
+Rank-r affine state count
+Mathematical
+theorem candidate
+Counting proof + exhaustive d ≤
+6 checks
+Common-continuation rank lower
+bound
+Mathematical
+theorem candidate
+Explicit separation proof + finite
+checks
+Four-bit envelope around pd
+Mathematical
+theorem candidate
+Analytic bound
+Canonical no-replay learner correctness
+Mathematical
+theorem candidate
+Invariant proof + independent finite oracle
+Zero certified forgetting
+Corollary
+Nested version spaces
+At most d cold mistakes
+Corollary
+At most d rank gains
+d = 64 peak payload 1,122 bits
+Executed result
+Recorded serializer run
+d = 64 exact abstract minimum
+1,060 bits
+Exact computation
+from
+formula
+Big-integer enumeration of formula
+General stability–plasticity resolution
+Not claimed
+Missing assumptions/generalization
+Near-optimal +O(log d) efficient
+coding
+Conjecture
+Not constructed
+Tight memory–compute product
+Open
+No
+matching
+compute
+lower
+bound
+Noise/drift solution
+Out of scope
+Contradiction only detected
+49
+
+
+--- Page 59 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Statement
+Status
+Evidence
+Learned representation solution
+Out of scope
+Coordinates supplied
+Independent replication
+Absent
+Release enables it
+Kernel formal verification
+Absent
+Lean source uncompiled
+50
+
+
+--- Page 60 ---
+
+Bibliography
+Gavin Brown, Mark Bun, and Adam Smith. Strong memory lower bounds for learning natural
+models. In Proceedings of the 35th Conference on Learning Theory, volume 178 of Proceedings
+of Machine Learning Research, pages 4989–5029. PMLR, 2022.
+Qi Chen, Changjian Shui, Ligong Han, and Mario Marchand. On the stability-plasticity
+dilemma in continual meta-learning: Theory and algorithm. In Advances in Neural Information Processing Systems, volume 36, pages 27414–27468, 2023. doi: 10.52202/075280-1194.
+Xi Chen, Christos Papadimitriou, and Binghui Peng. Memory bounds for continual learning.
+In 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS), pages
+519–530. IEEE, 2022. doi: 10.1109/FOCS54457.2022.00056.
+Thomas M. Cover and Joy A. Thomas. Elements of Information Theory. Wiley-Interscience,
+2 edition, 2006. doi: 10.1002/047174882X.
+Matthias De Lange, Rahaf Aljundi, Marc Masana, Sarah Parisot, Xu Jia, Ales Leonardis,
+Gregory Slabaugh, and Tinne Tuytelaars. A continual learning survey: Defying forgetting
+in classification tasks. IEEE Transactions on Pattern Analysis and Machine Intelligence, 44
+(7):3366–3385, 2022. doi: 10.1109/TPAMI.2021.3057446.
+Itay Evron, Ran Levinstein, Matan Schliserman, Uri Sherman, Tomer Koren, Daniel Soudry,
+and Nathan Srebro. From continual learning to sgd and back: Better rates for continual
+linear models. In Proceedings of the 37th International Conference on Algorithmic Learning
+Theory, volume 313 of Proceedings of Machine Learning Research, pages 1–50. PMLR, 2026.
+Lior Friedman and Ron Meir. Data-dependent and oracle bounds on forgetting in continual
+learning. In Proceedings of the 4th Conference on Lifelong Learning Agents, volume 330 of
+Proceedings of Machine Learning Research, pages 713–735. PMLR, 2026.
+Sumegha Garg, Pravesh K. Kothari, Pengda Liu, and Ran Raz. Memory-sample lower bounds
+for learning parity with noise.
+In Approximation, Randomization, and Combinatorial
+Optimization. Algorithms and Techniques (APPROX/RANDOM 2021), volume 207 of
+Leibniz International Proceedings in Informatics, pages 60:1–60:19, 2021. doi: 10.4230/
+LIPIcs.APPROX/RANDOM.2021.60.
+John E. Hopcroft, Rajeev Motwani, and Jeffrey D. Ullman. Introduction to Automata Theory,
+Languages, and Computation. Pearson, 3 edition, 2006.
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins,
+Andrei A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska,
+Demis Hassabis, Claudia Clopath, Dharshan Kumaran, and Raia Hadsell. Overcoming
+catastrophic forgetting in neural networks. Proceedings of the National Academy of Sciences,
+114(13):3521–3526, 2017. doi: 10.1073/pnas.1611835114.
+51
+
+
+--- Page 61 ---
+
+Future-Distinguishability and Acquisition Geometry
+Public Release v1.0
+Siyuan Lai, Zhen Zhao, Fei Zhu, Xi Lin, Qing Zhang, and Guodong Meng. Pareto continual
+learning: Preference-conditioned learning and adaption for dynamic stability-plasticity
+trade-off. In Proceedings of the AAAI Conference on Artificial Intelligence, volume 39, pages
+18008–18016, 2025. doi: 10.1609/aaai.v39i17.33981.
+David Lopez-Paz and Marc’Aurelio Ranzato. Gradient episodic memory for continual learning.
+In Advances in Neural Information Processing Systems, volume 30, pages 6467–6476, 2017.
+Aojun Lu, Hangjie Yuan, Tao Feng, and Yanan Sun. Rethinking the stability-plasticity
+trade-off in continual learning from an architectural perspective. In Proceedings of the
+42nd International Conference on Machine Learning, volume 267 of Proceedings of Machine
+Learning Research, pages 40888–40902. PMLR, 2025.
+German I. Parisi, Ronald Kemker, Jose L. Part, Christopher Kanan, and Stefan Wermter.
+Continual lifelong learning with neural networks: A review. Neural Networks, 113:54–71,
+2019. doi: 10.1016/j.neunet.2019.01.012.
+Liangzu Peng, Uday Kiran Reddy Tadipatri, Ziqing Xu, Eric Eaton, and Rene Vidal. Recovery
+guarantees for continual learning of dependent tasks: Memory, data-dependent regularization,
+and data-dependent weights. In Proceedings of the 29th International Conference on Artificial
+Intelligence and Statistics, volume 300 of Proceedings of Machine Learning Research, pages
+3592–3600. PMLR, 2026.
+Ran Raz. Fast learning requires good memory: A time-space lower bound for parity learning.
+In 2016 IEEE 57th Annual Symposium on Foundations of Computer Science (FOCS), pages
+266–275. IEEE, 2016. doi: 10.1109/FOCS.2016.36.
+Sylvestre-Alvise Rebuffi, Alexander Kolesnikov, Georg Sperl, and Christoph H. Lampert.
+iCaRL: Incremental classifier and representation learning. In Proceedings of the IEEE
+Conference on Computer Vision and Pattern Recognition, pages 2001–2010, 2017.
+Andrei A. Rusu, Neil C. Rabinowitz, Guillaume Desjardins, Hubert Soyer, James Kirkpatrick,
+Koray Kavukcuoglu, Razvan Pascanu, and Raia Hadsell. Progressive neural networks. arXiv
+preprint arXiv:1606.04671, 2016.
+Cosma Rohilla Shalizi and James P. Crutchfield. Computational mechanics: Pattern and
+prediction, structure and simplicity. Journal of Statistical Physics, 104:819–881, 2001.
+Haizhou Shi, Zihao Xu, Hengyi Wang, Weiyi Qin, Wenyuan Wang, Yibin Wang, Zifeng
+Wang, Sayna Ebrahimi, and Hao Wang. Continual learning of large language models: A
+comprehensive survey. ACM Computing Surveys, 58(5):1–42, 2025. doi: 10.1145/3735633.
+Liyuan Wang, Xingxing Zhang, Hang Su, and Jun Zhu. A comprehensive survey of continual
+learning: Theory, method and application. IEEE Transactions on Pattern Analysis and
+Machine Intelligence, 46(8):5362–5383, 2024. doi: 10.1109/TPAMI.2024.3367329.
+Qinwen Yang, Liyuan Wang, Joerg Wicker, and Gillian Dobbie.
+Continual learning: A
+systematic literature review. Neural Networks, 195:108226, 2026. doi: 10.1016/j.neunet.2025.
+108226.
+Friedemann Zenke, Ben Poole, and Surya Ganguli. Continual learning through synaptic
+intelligence. In Proceedings of the 34th International Conference on Machine Learning,
+volume 70 of Proceedings of Machine Learning Research, pages 3987–3995. PMLR, 2017.
+52

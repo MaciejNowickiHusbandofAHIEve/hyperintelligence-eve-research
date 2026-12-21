@@ -1,0 +1,1662 @@
+Text from LUMENFOLD_IV_Complete_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23459335
+https://maciejnowicki-hyperintelligence-eve.com/paper/23459335-lumenfold-iv-finite-resource-limits-of-programmable-light/
+
+
+--- Page 90 ---
+
+CHAPTER D
+Executable reference implementation
+D.1
+Reading the implementation
+This appendix includes the actual computational modules used for the release rather than
+pseudocode that omits numerical details. The readable proofs remain in the main chapters; code
+listings are supplied so that normalization conventions, domain checks, and certificate calculations
+can be audited without extracting the archive.
+The modules have distinct responsibilities. frontier.py evaluates necessary spectral and sourceresource bounds. quantum.py handles pump states, exact segment propagation, and state-design
+optimization. intervals.py performs the independent outward-rounded checks. The test suite
+exercises all three. The research driver, supplied as a separate source file, generates the data and
+figures without introducing an external dataset.
+D.2
+Spectral and latency frontiers
+1
+"""Analytic necessary bounds, not claims of pulse realizability or device joules."""
+2
+from __future__ import annotations
+3
+import numpy as np
+4
+from scipy.integrate import quad
+5
+from scipy.optimize import minimize_scalar, minimize
+6
+from scipy.special import lambertw
+7
+PI = np.pi
+8
+9
+def positive(x, name):
+10
+x=float(x)
+11
+if not np.isfinite(x) or x<=0: raise ValueError(f"{name} must be positive and finite")
+12
+return x
+13
+14
+def angle(p):
+15
+p=np.asarray(p,dtype=float)
+16
+if np.any(~np.isfinite(p)) or np.any((p<0)|(p>1)): raise ValueError("probability outside [0,1]")
+17
+return np.arcsin(np.sqrt(p))
+18
+19
+def f(theta):
+20
+theta=np.asarray(theta,dtype=float)
+21
+if np.any(~np.isfinite(theta)) or np.any((theta<0)|(theta>=PI/2)):
+22
+raise ValueError("angle outside [0,pi/2)")
+23
+return -2*np.log(np.cos(theta))
+24
+25
+def J(theta):
+26
+"""Integral of -2 log cos; its upper endpoint is integrable."""
+27
+theta=float(theta)
+28
+if not np.isfinite(theta) or not 0<=theta<=PI/2: raise ValueError("invalid angle")
+29
+if theta==PI/2: return PI*np.log(2)
+30
+return quad(lambda u:-2*np.log(np.cos(u)),0,theta,epsabs=3e-13,epsrel=3e-13)[0]
+31
+32
+def bands_normalized(bands):
+33
+bs=sorted((float(a),float(b)) for a,b in bands)
+34
+if not bs or any(not np.isfinite(a+b) or a>=b for a,b in bs): raise ValueError("invalid bands")
+35
+result=[bs[0]]
+36
+for a,b in bs[1:]:
+37
+if a<=result[-1][1]: result[-1]=(result[-1][0],max(result[-1][1],b))
+38
+else: result.append((a,b))
+39
+return result
+81
+
+
+--- Page 91 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+40
+41
+def band_envelope(x,bands,r,T):
+42
+T=positive(T,"T")
+43
+if not 0<=r<1: raise ValueError("require 0<=r<1")
+44
+x=np.asarray(x,dtype=float);d=np.full_like(x,np.inf)
+45
+for a,b in bands_normalized(bands):
+46
+d=np.minimum(d,np.maximum(np.maximum(a-x,x-b),0))
+47
+return np.maximum(float(angle(r))-T*d/2,0)
+48
+49
+def multiband_bound(bands,r,T):
+50
+T=positive(T,"T")
+51
+if not 0<r<1: raise ValueError("require 0<r<1")
+52
+bs=bands_normalized(bands);th=float(angle(r))
+53
+gaps=[bs[i+1][0]-bs[i][1] for i in range(len(bs)-1)]
+54
+return (sum(b-a for a,b in bs)*float(f(th))/(2*PI)
+55
++2/(PI*T)*(len(bs)*J(th)-sum(J(max(th-T*g/4,0)) for g in gaps)))
+56
+57
+def single_band_bound(r,D,T,include_area=True):
+58
+D=positive(D,"D");T=positive(T,"T")
+59
+value=multiband_bound([(-D,D)],r,T)
+60
+return max(value,float(angle(r))**2/T) if include_area else value
+61
+62
+def point_envelope(x,locations,demands,T):
+63
+T=positive(T,"T");x=np.asarray(x,dtype=float)
+64
+y=np.asarray(locations,dtype=float);th=np.asarray(angle(demands))
+65
+if y.ndim!=1 or y.size==0 or th.shape!=y.shape: raise ValueError("invalid demand vectors")
+66
+return np.maximum(0,np.max(th[:,None]-T*np.abs(y[:,None]-x.ravel())/2,axis=0)).reshape(x.shape)
+67
+68
+def required_duration(r,s,gap):
+69
+gap=positive(gap,"gap")
+70
+if not 0<=s<=r<=1: raise ValueError("require 0<=s<=r<=1")
+71
+return 2*(float(angle(r))-float(angle(s)))/gap
+72
+73
+def continuum_lower_bound(sample_lower,grid,T,angle_error=0):
+74
+"""Genuine sample lower bounds and endpoint-inclusive grid are required."""
+75
+T=positive(T,"T");g=np.asarray(grid,dtype=float);p=np.asarray(sample_lower,dtype=float)
+76
+if g.ndim!=1 or p.shape!=g.shape or len(g)<2 or np.any(np.diff(g)<=0):
+77
+raise ValueError("invalid grid")
+78
+if not np.isfinite(angle_error) or angle_error<0: raise ValueError("invalid angle error")
+79
+th=max(0,float(np.min(angle(p)))-T*np.max(np.diff(g))/4-angle_error)
+80
+return float(np.sin(th)**2)
+81
+82
+def helstrom_photons(error):
+83
+if not 0<error<.5: raise ValueError("require 0<error<1/2")
+84
+return -.25*np.log(4*error*(1-error))
+85
+86
+def helstrom_error(n):
+87
+if not np.isfinite(n) or n<0: raise ValueError("invalid photon number")
+88
+z=np.exp(-4*n)
+89
+return float(z/(2*(1+np.sqrt(1-z))))
+90
+91
+def infinite_duration_optimum(A,B):
+92
+A=positive(A,"A");B=positive(B,"B")
+93
+return 2/(1+np.sqrt(1+4*B/A))
+94
+95
+def resource_objective(theta,T,A0,D,gamma=1,kappa=0,include_area=True):
+96
+if not 0<theta<PI/2 or T<=0: return np.inf
+97
+for x,n in [(A0,"A0"),(D,"D"),(gamma,"gamma")]:positive(x,n)
+98
+if not np.isfinite(kappa) or kappa<0: raise ValueError("invalid loss rate")
+99
+spectral=D/PI*float(f(theta))+2/(PI*T)*J(theta)
+100
+fluence=max(spectral,theta**2/T) if include_area else spectral
+101
+return float(A0*np.exp(kappa*T)/np.sin(theta)**2+fluence/gamma**2)
+102
+103
+def optimal_fixed_duration(A,D,T,gamma=1,include_area=True):
+104
+sol=minimize_scalar(lambda th:resource_objective(th,T,A,D,gamma,0,include_area),
+105
+bounds=(1e-7,PI/2-1e-7),method="bounded",options={"xatol":1e-13})
+106
+return {"theta":float(sol.x),"r":float(np.sin(sol.x)**2),"T":float(T),"energy":float(sol.fun)}
+107
+108
+def edge_branch_duration(theta,A0,gamma,kappa):
+109
+positive(kappa,"kappa")
+110
+z=np.sqrt(kappa*J(theta)*np.sin(theta)**2/(2*PI*gamma**2*A0))
+82
+
+
+--- Page 92 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+111
+return float(2/kappa*lambertw(z).real)
+112
+113
+def optimal_lossy_relaxation(A0,D,gamma,kappa,include_area=True):
+114
+positive(kappa,"kappa")
+115
+objective=lambda x:resource_objective(x[0],x[1],A0,D,gamma,kappa,include_area)
+116
+reduced=lambda th:objective([th,edge_branch_duration(th,A0,gamma,kappa)])
+117
+sol=minimize_scalar(reduced,bounds=(1e-6,PI/2-1e-6),method="bounded",options={"xatol":1e-12})
+118
+theta=sol.x;T=edge_branch_duration(theta,A0,gamma,kappa)
+119
+if include_area:
+120
+sol=minimize(objective,[theta,T],method="Nelder-Mead",
+121
+bounds=[(1e-7,PI/2-1e-7),(1e-7,100/kappa)],
+122
+options={"xatol":2e-11,"fatol":2e-11,"maxiter":4000})
+123
+theta,T=sol.x
+124
+return {"theta":float(theta),"r":float(np.sin(theta)**2),"T":float(T),"energy":float(objective([theta,T
+]))}
+D.3
+Finite-pump quantum channels and state design
+1
+"""Finite-pump channels and primal/dual robust state design using only SciPy."""
+2
+from __future__ import annotations
+3
+import numpy as np
+4
+from scipy.special import gammaln
+5
+from scipy.optimize import brentq, linprog
+6
+from scipy.linalg import eigh
+7
+8
+def probabilities(p):
+9
+p=np.asarray(p,dtype=float)
+10
+if p.ndim!=1 or p.size==0 or np.any(~np.isfinite(p)) or np.any(p<0):
+11
+raise ValueError("invalid probability vector")
+12
+if not np.isclose(p.sum(),1,atol=2e-12,rtol=0): raise ValueError("probabilities must sum to one")
+13
+return p/p.sum()
+14
+15
+def optimal_shift_state(M):
+16
+if not isinstance(M,(int,np.integer)) or M<0: raise ValueError("invalid cutoff")
+17
+c=np.sin((2*np.arange(M+1)+1)*np.pi/(2*M+3))
+18
+return c/np.linalg.norm(c)
+19
+20
+def shift_fidelity_ceiling(M):
+21
+if not isinstance(M,(int,np.integer)) or M<0: raise ValueError("invalid cutoff")
+22
+return float(np.cos(np.pi/(2*M+3))**2)
+23
+24
+def required_cutoff(infidelity):
+25
+if not 0<infidelity<.75: raise ValueError("require 0<infidelity<.75")
+26
+return max(0,int(np.ceil((np.pi/np.arcsin(np.sqrt(infidelity))-3)/2-1e-12)))
+27
+28
+def shift_metrics(c):
+29
+c=np.asarray(c,dtype=complex)
+30
+if c.ndim!=1 or not np.isclose(np.vdot(c,c).real,1,atol=1e-11): raise ValueError("invalid state")
+31
+p=np.abs(c)**2;r=1-p[0];kappa=np.vdot(c[:-1],c[1:])
+32
+return {"r":float(r),"coherence_real":float(kappa.real),"coherence_imag":float(kappa.imag),
+33
+"Fe":float((1+r+2*kappa.real)/4),"mean":float(np.arange(len(c))@p)}
+34
+35
+def truncated_coherent(M,mean):
+36
+if M<1 or not 0<mean<M: raise ValueError("require 0<mean<M")
+37
+n=np.arange(M+1)
+38
+def state(logmu):
+39
+logs=.5*(n*logmu-gammaln(n+1));logs-=logs.max()
+40
+c=np.exp(logs);return c/np.linalg.norm(c)
+41
+logmu=brentq(lambda u:n@state(u)**2-mean,-40,40,xtol=1e-13)
+42
+return state(logmu)
+43
+44
+def sech_sector_data(p,a,width=1):
+45
+"""Exact infinite-duration Rosen-Zener decomposition; not a finite pulse."""
+46
+p=probabilities(p)
+47
+if a<=0 or width<=0: raise ValueError("invalid pulse parameters")
+48
+n=np.arange(len(p));alpha=a*np.sqrt(n);height=np.sin(np.pi*alpha)**2
+49
+continuum=2/(np.pi**2*width)*np.arcsin(np.sqrt(np.clip(height,0,1)))**2
+50
+total=2*a*a/width*float(p@n);mix_height=float(p@height)
+83
+
+
+--- Page 93 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+51
+population=2/(np.pi**2*width)*np.arcsin(np.sqrt(mix_height))**2
+52
+return {"total":float(total),"population":float(population),
+53
+"KL_debt":float(p@continuum-population),"discrete":float(total-p@continuum),
+54
+"mixture_height":mix_height,"heights":height,"sector_continuum":continuum}
+55
+56
+def posterior_kl(p,P):
+57
+p=probabilities(p);P=np.asarray(P,dtype=float)
+58
+if P.shape!=p.shape or np.any((P<0)|(P>=1)): raise ValueError("invalid sector probabilities")
+59
+return float(np.log(p@(1-P))-p@np.log1p(-P))
+60
+61
+def propagate(detunings,q,durations,chirp=None,numbers=None):
+62
+"""Exact constant-segment SU(2) product, evaluated in double precision.
+63
+64
+H_n = [[(Delta+chirp)/2, sqrt(n)*q],
+65
+[sqrt(n)*conj(q), -(Delta+chirp)/2]].
+66
+Columns correspond to pump numbers. Initial signal is the first basis state.
+67
+"""
+68
+d=np.asarray(detunings,dtype=float).reshape(-1)
+69
+q=np.asarray(q,dtype=complex).reshape(-1);dt=np.asarray(durations,dtype=float).reshape(-1)
+70
+ch=np.zeros(len(q)) if chirp is None else np.asarray(chirp,dtype=float).reshape(-1)
+71
+n=np.ones(1) if numbers is None else np.asarray(numbers,dtype=float).reshape(-1)
+72
+if q.size==0 or dt.shape!=q.shape or ch.shape!=dt.shape or np.any(dt<=0) or np.any(n<0):
+73
+raise ValueError("invalid segment data")
+74
+if not all(np.all(np.isfinite(v)) for v in [d,q,dt,ch,n]): raise ValueError("nonfinite input")
+75
+a=np.ones((len(d),len(n)),complex);b=np.zeros_like(a)
+76
+for g,t,c in zip(q,dt,ch):
+77
+h=(d[:,None]+c)/2;gn=g*np.sqrt(n)[None,:]
+78
+w=np.sqrt(h*h+np.abs(gn)**2);co=np.cos(w*t)
+79
+si=t*np.sinc(w*t/np.pi)
+80
+a,b=co*a-1j*si*(h*a+gn*b),co*b-1j*si*(np.conj(gn)*a-h*b)
+81
+return a,b
+82
+83
+def fidelity_matrices(v):
+84
+"""v includes the chosen common output-phase correction (usually v=i*b)."""
+85
+v=np.asarray(v,dtype=complex)
+86
+if v.ndim!=2 or np.max(np.abs(v[:,0]))>1e-10: raise ValueError("v[:,0] must vanish")
+87
+k,d=v.shape;K=np.zeros((k,d,d),complex)
+88
+for j in range(k):
+89
+K[j]=np.diag(np.abs(v[j])**2)
+90
+for n in range(1,d): K[j,n-1,n]=v[j,n];K[j,n,n-1]=np.conj(v[j,n])
+91
+return K
+92
+93
+def state_fidelities(K,rho):
+94
+return (1+np.einsum("jab,ba->j",K,rho).real)/4
+95
+96
+def robust_pump_design(K,mean,tol=2e-7,maxiter=600,seed=1729):
+97
+"""Eigenvector column generation for a finite-grid density-matrix SDP.
+98
+99
+Returns a feasible mixture and a weak-duality upper bound. The reported gap
+100
+is a numerical certificate, not an interval-arithmetic eigenvalue proof.
+101
+It certifies the fixed-waveform, finite-grid problem, not pulse optimization.
+102
+"""
+103
+K=np.asarray(K,dtype=complex)
+104
+if K.ndim!=3 or K.shape[1]!=K.shape[2]: raise ValueError("invalid matrices")
+105
+m,d,_=K.shape
+106
+if not 0<mean<d-1: raise ValueError("require interior mean budget")
+107
+if np.max(np.abs(K-K.conj().transpose(0,2,1)))>1e-11: raise ValueError("K must be Hermitian")
+108
+N=np.diag(np.arange(d));rng=np.random.default_rng(seed)
+109
+columns=[np.eye(d,dtype=complex)[:,i] for i in range(d)]
+110
+columns.append(truncated_coherent(d-1,mean).astype(complex))
+111
+for _ in range(8):
+112
+z=rng.normal(size=d)+1j*rng.normal(size=d);columns.append(z/np.linalg.norm(z))
+113
+history=[]
+114
+for iteration in range(maxiter):
+115
+C=np.column_stack(columns)
+116
+values=np.einsum("ac,jab,bc->jc",C.conj(),K,C).real
+117
+means=np.einsum("ac,ab,bc->c",C.conj(),N,C).real
+118
+Aub=np.vstack([np.column_stack([-values,np.ones(m)]),np.r_[means,0][None,:]])
+119
+sol=linprog(np.r_[np.zeros(len(columns)),-1],A_ub=Aub,b_ub=np.r_[np.zeros(m),mean],
+120
+A_eq=np.r_[np.ones(len(columns)),0][None,:],b_eq=[1],
+121
+bounds=[(0,None)]*len(columns)+[(None,None)],method="highs",
+84
+
+
+--- Page 94 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+122
+options={"dual_feasibility_tolerance":1e-9,"primal_feasibility_tolerance":1e-9})
+123
+if not sol.success: raise RuntimeError(sol.message)
+124
+weights=np.maximum(sol.x[:-1],0);weights/=weights.sum()
+125
+rho=(C*weights[None,:])@C.conj().T
+126
+# Repair a possible tiny mean overshoot while retaining positivity.
+127
+actual=float(np.trace(N@rho).real)
+128
+if actual>mean:
+129
+rho*=mean/actual;rho[0,0]+=1-mean/actual
+130
+lower=float(np.min(np.einsum("jab,ba->j",K,rho).real))
+131
+p=np.maximum(-sol.ineqlin.marginals[:m],0);p/=p.sum()
+132
+mu=max(float(-sol.ineqlin.marginals[m]),0)
+133
+H=np.einsum("j,jab->ab",p,K)-mu*N
+134
+vals,vecs=eigh(H);upper=float(mu*mean+vals[-1]);gap=upper-lower
+135
+history.append([iteration,lower,upper,gap])
+136
+if gap<=tol: break
+137
+columns.append(vecs[:,-1])
+138
+return {"rho":rho,"lower":(1+lower)/4,"upper":(1+upper)/4,"gap":gap/4,
+139
+"weights_detuning":p,"mu":mu,"iterations":iteration+1,"history":np.array(history),
+140
+"mean":float(np.trace(N@rho).real),"converged":bool(gap<=tol)}
+141
+142
+def rectangular_continuous_design(g,T,D,M,mean):
+143
+"""Exact continuous-band reduction for a positive first-lobe rectangle.
+144
+145
+The mathematical optimum is a Perron eigenvector and one nonnegative scalar
+146
+multiplier. This routine evaluates that theorem numerically. Use the interval
+147
+verifier to enclose the resulting state performance and the global optimum.
+148
+"""
+149
+if g<=0 or T<=0 or D<=0 or M<1 or not 0<mean<M:
+150
+raise ValueError("invalid positive rectangle parameters")
+151
+if T*np.sqrt(g*g*M+D*D/4)>=np.pi:
+152
+raise ValueError("outside positive first-lobe domain")
+153
+_,b=propagate([D],[g],[T],numbers=np.arange(M+1))
+154
+K=fidelity_matrices(1j*b)[0].real;N=np.diag(np.arange(M+1))
+155
+def top(mu):
+156
+vals,vecs=eigh(K-mu*N);c=vecs[:,-1]
+157
+if c.sum()<0:c=-c
+158
+return vals[-1],c,float(c@N@c)
+159
+value,c,actual=top(0)
+160
+if actual<=mean:mu=0.
+161
+else:
+162
+hi=1.
+163
+while top(hi)[2]>mean:hi*=2
+164
+mu=brentq(lambda x:top(x)[2]-mean,0,hi,xtol=2e-14)
+165
+value,c,actual=top(mu)
+166
+return {’state’:c,’mu’:float(mu),’fidelity’:float((1+c@K@c)/4),
+167
+’dual_upper’:float((1+mu*mean+value)/4),’mean’:actual,
+168
+’first_lobe_extent’:float(T*np.sqrt(g*g*M+D*D/4))}
+D.4
+Interval certificate routines
+1
+"""Outward-rounded interval verification of piecewise-constant optical pulses.
+2
+3
+Inputs are decimal strings interpreted exactly as decimal real numbers. This
+4
+verifies the mathematical two-mode model, not a calibrated physical instrument.
+5
+"""
+6
+from __future__ import annotations
+7
+import numpy as np
+8
+from mpmath import iv
+9
+10
+def decimal(x): return str(float(x))
+11
+12
+def _endpoint(x,lower=True):
+13
+value=float(x.a if lower else x.b)
+14
+return float(np.nextafter(value,-np.inf if lower else np.inf))
+15
+16
+def certify_population(grid,q_real,q_imag,durations,chirp=None,dps=40):
+17
+if dps<25: raise ValueError("use at least 25 interval decimal digits")
+18
+if len(grid)<2 or not len(q_real)==len(q_imag)==len(durations): raise ValueError("invalid data")
+85
+
+
+--- Page 95 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+19
+if chirp is None:chirp=[’0’]*len(durations)
+20
+if len(chirp)!=len(durations):raise ValueError("invalid chirp")
+21
+iv.dps=dps
+22
+dt=[iv.mpf(str(x)) for x in durations]
+23
+qs=[iv.mpc(str(x),str(y)) for x,y in zip(q_real,q_imag)]
+24
+ch=[iv.mpf(str(x)) for x in chirp];ds=[iv.mpf(str(x)) for x in grid]
+25
+if any(float(x.a)<=0 for x in dt):raise ValueError("nonpositive duration")
+26
+if any(float((ds[i+1]-ds[i]).a)<=0 for i in range(len(ds)-1)):raise ValueError("unordered grid")
+27
+one=iv.mpc(1,0);zero=iv.mpc(0,0);imag=iv.mpc(0,1)
+28
+lower=[];upper=[]
+29
+for d in ds:
+30
+a,b=one,zero
+31
+for g,t,c in zip(qs,dt,ch):
+32
+h=(d+c)/2;w=iv.sqrt(h*h+g.real*g.real+g.imag*g.imag)
+33
+if w.b==0:co=iv.mpf(1);si=t
+34
+else:co=iv.cos(w*t);si=iv.sin(w*t)/w
+35
+a,b=co*a-imag*si*(h*a+g*b),co*b-imag*si*(iv.mpc(g.real,-g.imag)*a-h*b)
+36
+prob=b.real*b.real+b.imag*b.imag
+37
+lower.append(max(0.0,_endpoint(prob,True)))
+38
+upper.append(min(1.0,_endpoint(prob,False)))
+39
+p0=iv.mpf(str(min(lower)))
+40
+theta=iv.atan2(iv.sqrt(p0),iv.sqrt(1-p0))
+41
+hmax=max(_endpoint(ds[i+1]-ds[i],False) for i in range(len(ds)-1))
+42
+T=sum(dt,iv.mpf(0))
+43
+theta=theta-T*iv.mpf(str(hmax))/4
+44
+if float(theta.a)<=0:continuum=0.0
+45
+else:
+46
+y=iv.sin(theta);continuum=max(0.0,_endpoint(y*y,True))
+47
+return {"sample_lower":np.array(lower),"sample_upper":np.array(upper),
+48
+"continuous_lower":continuum,"max_sample_interval_width":float(np.max(np.array(upper)-lower)),
+49
+"duration_upper":_endpoint(T,False),"max_grid_gap_upper":hmax,
+50
+"interval_decimal_precision":int(dps),"scope":"piecewise-constant two-mode population model"}
+51
+52
+def certify_rectangular_design(state,dual_vector,mu,g,T,D,mean_budget,dps=50):
+53
+"""Interval whole-band lower bound and Collatz-Wielandt global dual upper.
+54
+55
+All supplied scalars/amplitudes are exact decimal strings. The candidate
+56
+state must be nonnegative. It is normalized internally, not assumed unit.
+57
+The proof applies to the first-lobe trilinear single-excitation model.
+58
+"""
+59
+iv.dps=dps
+60
+c=[iv.mpf(str(x)) for x in state];w=[iv.mpf(str(x)) for x in dual_vector]
+61
+g,T,D,mu,budget=[iv.mpf(str(x)) for x in [g,T,D,mu,mean_budget]]
+62
+M=len(c)-1
+63
+if M<1 or len(w)!=len(c):raise ValueError("invalid vectors")
+64
+if any(z.a<0 for z in c) or any(z.a<=0 for z in w):
+65
+raise ValueError("nonnegative state and strictly positive dual vector required")
+66
+if mu.a<0 or g.a<=0 or T.a<=0 or D.a<=0:
+67
+raise ValueError("invalid positive parameters")
+68
+extent=T*iv.sqrt(g*g*M+D*D/4)
+69
+if float(extent.b)>=float(iv.pi.a):raise ValueError("cannot verify first-lobe domain")
+70
+norm=sum((z*z for z in c),iv.mpf(0))
+71
+if norm.a<=0:raise ValueError("state must have strictly positive norm")
+72
+mean=sum((n*z*z for n,z in enumerate(c)),iv.mpf(0))/norm
+73
+if not (mean.b<=budget.a):raise ValueError("candidate mean budget not interval-feasible")
+74
+v=[iv.mpf(0)]
+75
+for n in range(1,M+1):
+76
+freq=iv.sqrt(g*g*n+D*D/4)
+77
+v.append(g*iv.sqrt(n)*iv.sin(freq*T)/freq)
+78
+pop=sum((c[n]*c[n]*v[n]*v[n] for n in range(M+1)),iv.mpf(0))/norm
+79
+coh=sum((c[n-1]*c[n]*v[n] for n in range(1,M+1)),iv.mpf(0))/norm
+80
+fidelity=(1+pop+2*coh)/4
+81
+ratios=[]
+82
+for n in range(M+1):
+83
+y=(v[n]*v[n]-mu*n)*w[n]
+84
+if n>0:y+=v[n]*w[n-1]
+85
+if n<M:y+=v[n+1]*w[n+1]
+86
+ratios.append(y/w[n])
+87
+cw=max(_endpoint(x,False) for x in ratios)
+88
+upper=(1+mu*budget+iv.mpf(str(cw)))/4
+89
+low=_endpoint(fidelity,True);up=_endpoint(upper,False)
+86
+
+
+--- Page 96 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+90
+return {’fidelity_lower’:low,’global_fidelity_upper’:up,’certified_gap’:up-low,
+91
+’mean_lower’:_endpoint(mean,True),’mean_upper’:_endpoint(mean,False),
+92
+’first_lobe_extent_upper’:_endpoint(extent,False),’cutoff_M’:M,
+93
+’interval_decimal_precision’:dps,
+94
+’scope’:’all detunings in [-D,D], all pump density matrices within support and mean budget, fixed
+rectangular waveform’}
+D.5
+Automated tests
+1
+"""Deterministic checks. Numerical agreement does not replace the analytic proofs."""
+2
+import numpy as np
+3
+import pytest
+4
+from scipy.integrate import quad
+5
+from scipy.linalg import expm,eigh
+6
+from scipy.optimize import minimize_scalar
+7
+from lumenfold.frontier import *
+8
+from lumenfold.quantum import *
+9
+from lumenfold.intervals import certify_population
+10
+11
+@pytest.mark.parametrize(’r’,[.01,.1,.4,.8,.97,.999])
+12
+@pytest.mark.parametrize(’T’,[.3,2,17])
+13
+def test_single_band_quadrature(r,T):
+14
+D=.9;th=float(angle(r));reach=2*th/T
+15
+value=quad(lambda x:float(f(band_envelope(x,[(-D,D)],r,T))),-D-reach,D+reach,
+16
+points=[-D,D],epsabs=1e-10)[0]/(2*np.pi)
+17
+assert np.isclose(value,single_band_bound(r,D,T,False),atol=1e-9)
+18
+19
+@pytest.mark.parametrize(’gap’,[.01,.2,1,6])
+20
+@pytest.mark.parametrize(’r’,[.2,.8,.99])
+21
+def test_multiband_quadrature(gap,r):
+22
+T=2.7;bs=[(-2,-1),(-1+gap,.4+gap),(1+gap,1.7+gap)]
+23
+th=float(angle(r));points=sorted({z for a,b in bs for z in [a,b]}|
+24
+{(bs[i][1]+bs[i+1][0])/2 for i in range(2)})
+25
+lo=bs[0][0]-2*th/T;hi=bs[-1][1]+2*th/T
+26
+val=quad(lambda x:float(f(band_envelope(x,bs,r,T))),lo,hi,points=points,epsabs=1e-9,limit=300)[0]/(2*np.
+pi)
+27
+assert np.isclose(val,multiband_bound(bs,r,T),atol=2e-8)
+28
+29
+@pytest.mark.parametrize(’M’,list(range(21))+[30,50,100])
+30
+def test_exact_pump_ceiling(M):
+31
+c=optimal_shift_state(M);v=np.ones((1,M+1));v[:,0]=0
+32
+K=fidelity_matrices(v)[0]
+33
+exact=shift_fidelity_ceiling(M)
+34
+assert abs(shift_metrics(c)[’Fe’]-exact)<3e-15
+35
+assert abs((1+eigh(K,eigvals_only=True)[-1])/4-exact)<3e-15
+36
+assert np.linalg.norm(K@c-(4*exact-1)*c)<2e-14
+37
+38
+@pytest.mark.parametrize(’delta’,[.1,.01,.001,.0001,1e-6])
+39
+def test_cutoff_threshold(delta):
+40
+M=required_cutoff(delta)
+41
+assert 1-shift_fidelity_ceiling(M)<=delta+1e-14
+42
+if M: assert 1-shift_fidelity_ceiling(M-1)>delta-1e-14
+43
+44
+@pytest.mark.parametrize(’seed’,range(20))
+45
+def test_quantized_trace_identity(seed):
+46
+rng=np.random.default_rng(seed);p=rng.dirichlet(np.ones(13));a=rng.uniform(.025,.51)
+47
+z=sech_sector_data(p,a)
+48
+assert abs(z[’population’]+z[’KL_debt’]+z[’discrete’]-z[’total’])<5e-15
+49
+assert min(z[’population’],z[’KL_debt’],z[’discrete’])>-2e-14
+50
+integrand=lambda d:posterior_kl(p,z[’heights’]/np.cosh(np.pi*d/2)**2)
+51
+debt=quad(integrand,-18,18,epsabs=2e-11,limit=200)[0]/(2*np.pi)
+52
+assert abs(debt-z[’KL_debt’])<2e-9
+53
+54
+@pytest.mark.parametrize(’seed’,range(15))
+55
+def test_propagation_against_matrix_exponential(seed):
+56
+rng=np.random.default_rng(seed);q=rng.normal(size=5)+1j*rng.normal(size=5)
+57
+dt=rng.uniform(.01,.4,5);d=rng.uniform(-2,2);n=int(rng.integers(1,12))
+58
+a,b=propagate([d],q,dt,numbers=[n]);psi=np.array([1,0],complex)
+87
+
+
+--- Page 97 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+59
+for z,t in zip(q,dt):
+60
+H=np.array([[d/2,np.sqrt(n)*z],[np.sqrt(n)*np.conj(z),-d/2]])
+61
+psi=expm(-1j*t*H)@psi
+62
+assert np.linalg.norm(psi-[a[0,0],b[0,0]])<3e-15
+63
+assert abs(abs(a[0,0])**2+abs(b[0,0])**2-1)<3e-15
+64
+65
+@pytest.mark.parametrize(’seed’,range(10))
+66
+def test_jensen_variance_bound(seed):
+67
+rng=np.random.default_rng(seed);p=rng.dirichlet(np.ones(10));P=rng.uniform(0,.999,10)
+68
+var=float(p@P**2-(p@P)**2)
+69
+assert posterior_kl(p,P)>=var/2-1e-14
+70
+71
+@pytest.mark.parametrize(’ratio’,np.logspace(-4,4,17))
+72
+def test_infinite_duration_stationarity(ratio):
+73
+r=infinite_duration_optimum(1,ratio)
+74
+assert abs(-1/r**2+ratio/(1-r))/(1/r**2)<2e-11
+75
+76
+@pytest.mark.parametrize(’theta’,np.linspace(.01,1.56,16))
+77
+def test_joint_convexity_minor(theta):
+78
+# Hessian determinant of J(theta)/T has this nonnegative numerator.
+79
+assert 4*J(theta)*np.tan(theta)-float(f(theta))**2>0
+80
+81
+@pytest.mark.parametrize(’theta’,[.1,.3,.8,1.3,1.5])
+82
+def test_lambert_duration(theta):
+83
+A=.7;g=1.2;k=.03;T=edge_branch_duration(theta,A,g,k)
+84
+lhs=k*A*np.exp(k*T)/np.sin(theta)**2
+85
+rhs=2*J(theta)/(np.pi*g*g*T*T)
+86
+assert abs(lhs-rhs)<1e-12*max(lhs,rhs)
+87
+88
+@pytest.mark.parametrize(’seed’,range(5))
+89
+def test_primal_dual_pump_optimizer(seed):
+90
+rng=np.random.default_rng(seed);d=6;m=5
+91
+R=rng.normal(size=(m,d,d))+1j*rng.normal(size=(m,d,d));K=(R+R.conj().transpose(0,2,1))/3
+92
+s=robust_pump_design(K,2.3,tol=1e-6,maxiter=700,seed=seed)
+93
+assert s[’converged’]
+94
+assert s[’gap’]<3e-7 and s[’gap’]>-1e-10
+95
+assert np.linalg.eigvalsh(s[’rho’])[0]>-1e-12
+96
+assert abs(np.trace(s[’rho’])-1)<1e-11 and s[’mean’]<=2.3+1e-10
+97
+98
+@pytest.mark.parametrize(’q’,[’.1’,’.4’,’1.2’])
+99
+def test_interval_containment(q):
+100
+grid=[str(x) for x in np.linspace(-1,1,11)]
+101
+s=certify_population(grid,[q],[’0’],[’.7’])
+102
+a,b=propagate(np.array(grid,float),[float(q)],[.7]);p=np.abs(b[:,0])**2
+103
+assert np.all(p>=s[’sample_lower’]-2e-15)
+104
+assert np.all(p<=s[’sample_upper’]+2e-15)
+105
+ds=np.linspace(-1,1,5001);_,b=propagate(ds,[float(q)],[.7])
+106
+assert np.min(np.abs(b)**2)>=s[’continuous_lower’]
+107
+108
+@pytest.mark.parametrize(’error’,[.499,.1,.001,1e-8])
+109
+def test_helstrom_inverse(error):
+110
+assert abs(helstrom_error(helstrom_photons(error))-error)<1e-14
+111
+112
+def test_fock_population_is_not_coherence():
+113
+c=np.zeros(9);c[4]=1;m=shift_metrics(c)
+114
+assert m[’r’]==1 and m[’coherence_real’]==0 and m[’Fe’]==.5
+115
+116
+def test_bad_inputs():
+117
+with pytest.raises(ValueError):angle(1.1)
+118
+with pytest.raises(ValueError):single_band_bound(.5,1,0)
+119
+with pytest.raises(ValueError):probabilities([.2,.3])
+120
+with pytest.raises(ValueError):optimal_shift_state(-1)
+121
+122
+@pytest.mark.parametrize(’D’,[.05,.15,.3,.5])
+123
+def test_continuous_rectangular_optimum(D):
+124
+from lumenfold.intervals import certify_rectangular_design
+125
+s=rectangular_continuous_design(.5,1.4,D,12,5)
+126
+c=s[’state’];feasible=c*np.exp(-1e-12*np.arange(len(c)))
+127
+z=certify_rectangular_design([str(x) for x in feasible],[str(x) for x in c],str(s[’mu’]),’.5’,’1.4’,str(
+D),’5’)
+128
+assert z[’certified_gap’]<1e-10 and z[’certified_gap’]>=0
+88
+
+
+--- Page 98 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+129
+ds=np.linspace(-D,D,501);_,b=propagate(ds,[.5],[1.4],numbers=np.arange(13))
+130
+vals=state_fidelities(fidelity_matrices(1j*b),np.outer(c,c))
+131
+assert vals.min()>=z[’fidelity_lower’]-2e-15
+132
+assert vals.min()<=z[’global_fidelity_upper’]
+D.6
+Research driver
+1
+"""Reproduce the final release’s synthetic experiments. No laboratory data used."""
+2
+from __future__ import annotations
+3
+from pathlib import Path
+4
+import json, csv, time, platform
+5
+import numpy as np
+6
+import scipy, matplotlib, matplotlib.pyplot as plt, mpmath
+7
+from scipy.integrate import quad
+8
+from scipy.optimize import differential_evolution, minimize_scalar
+9
+from lumenfold.frontier import *
+10
+from lumenfold.quantum import *
+11
+from lumenfold.intervals import certify_population, certify_rectangular_design, decimal
+12
+13
+ROOT=Path(__file__).resolve().parents[1]
+14
+RES=ROOT/’results’;FIG=ROOT/’figures’
+15
+RES.mkdir(exist_ok=True);FIG.mkdir(exist_ok=True)
+16
+17
+def savefig(name,xlabel,ylabel,title):
+18
+plt.xlabel(xlabel);plt.ylabel(ylabel);plt.title(title);plt.grid(True,alpha=.25)
+19
+plt.tight_layout();plt.savefig(FIG/(name+’.pdf’));plt.savefig(FIG/(name+’.png’),dpi=180);plt.close()
+20
+21
+def writecsv(name,headers,rows):
+22
+with (RES/name).open(’w’,newline=’’,encoding=’utf-8’) as f:
+23
+w=csv.writer(f);w.writerow(headers);w.writerows(rows)
+24
+25
+def main():
+26
+started=time.time();rng=np.random.default_rng(20261018);summary={}
+27
+# A. Exact quantized-pump nonlinear trace decomposition, with independent integration.
+28
+rows=[]
+29
+for i in range(100):
+30
+p=rng.dirichlet(np.ones(17));a=rng.uniform(.03,.63);width=rng.uniform(.6,1.8)
+31
+z=sech_sector_data(p,a,width)
+32
+kl=quad(lambda x:posterior_kl(p,z[’heights’]/np.cosh(np.pi*width*x/2)**2),
+33
+-30/width,30/width,epsabs=2e-11,limit=200)[0]/(2*np.pi)
+34
+rows.append([i,a,width,z[’total’],z[’population’],z[’KL_debt’],z[’discrete’],kl,
+35
+abs(kl-z[’KL_debt’])])
+36
+writecsv(’trace_100_checks.csv’,[’case’,’a’,’width’,’mean_resource’,’population’,’KL_debt’,’discrete’,’
+quadrature_KL’,’absolute_error’],rows)
+37
+summary[’trace_checks’]={’count’:100,’maximum_KL_quadrature_error’:max(r[-1] for r in rows)}
+38
+M=16;mu=4.;p_fock=np.zeros(M+1);p_fock[4]=1
+39
+p_pair=np.zeros(M+1);p_pair[0]=p_pair[8]=.5
+40
+c_coh=truncated_coherent(M,mu)
+41
+pump_cases=[(’Number state’,p_fock),(’Truncated coherent’,c_coh**2),(’Vacuum/eight mixture’,p_pair)]
+42
+table=[]
+43
+for name,p in pump_cases:
+44
+z=sech_sector_data(p,.12)
+45
+table.append([name,float(np.arange(M+1)@p),z[’total’],z[’population’],z[’KL_debt’],z[’discrete’]])
+46
+writecsv(’equal_mean_pump_decomposition.csv’,[’pump’,’mean’,’total’,’population’,’KL_debt’,’discrete’],
+table)
+47
+summary[’equal_mean_decomposition’]=table
+48
+plt.figure(figsize=(7.2,4.6))
+49
+xx=np.arange(3);bottom=np.zeros(3)
+50
+for col,label in [(3,’Observable conversion spectrum’),(4,’Pump-number KL penalty’),(5,’Discrete
+scattering contribution’)]:
+51
+yy=np.array([r[col] for r in table]);plt.bar(xx,yy,bottom=bottom,label=label);bottom+=yy
+52
+plt.xticks(xx,[r[0] for r in table],rotation=8);plt.legend(fontsize=8)
+53
+savefig(’01_quantized_trace_ledger’,’Pump state, identical mean photon number’,’Normalized coupling
+resource’,’Exact resource decomposition at mean pump number 4’)
+54
+ds=np.linspace(-3,3,801);plt.figure(figsize=(7.2,4.6))
+55
+for name,p in pump_cases:
+56
+z=sech_sector_data(p,.12)
+57
+yy=[posterior_kl(p,z[’heights’]/np.cosh(np.pi*x/2)**2) for x in ds]
+89
+
+
+--- Page 99 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+58
+plt.plot(ds,yy,label=name)
+59
+plt.legend(fontsize=8);savefig(’02_relative_entropy_spectrum’,’Detuning’,’Relative entropy (natural
+units)’,’Pump-number information penalty across the spectrum’)
+60
+# B. Coupled duration-bandwidth bounds and multiband mergers.
+61
+Ts=np.geomspace(.15,100,180);r=.9;D=1
+62
+old=D/np.pi*(-np.log1p(-r));new=[single_band_bound(r,D,T,False) for T in Ts]
+63
+combined=[single_band_bound(r,D,T,True) for T in Ts]
+64
+writecsv(’finite_duration_frontier.csv’,[’duration’,’band_only’,’spectral_envelope’,’with_rotation_bound
+’],zip(Ts,np.full_like(Ts,old),new,combined))
+65
+plt.figure(figsize=(7.2,4.6));plt.loglog(Ts,np.full_like(Ts,old),label=’Band-only bound (prior work)’)
+66
+plt.loglog(Ts,new,label=’Finite-duration spectral envelope’);plt.loglog(Ts,combined,’--’,label=’Envelope
+plus rotation area’)
+67
+plt.legend(fontsize=8);savefig(’03_finite_duration_frontier’,’Duration T’,’Necessary coupling fluence’,’
+Finite latency creates a nonzero spectral-edge cost’)
+68
+gaps=np.linspace(0,3,250);vals=[multiband_bound([(-1,0),(g,g+1)],.9,4) if g>0 else multiband_bound
+([(-1,1)],.9,4) for g in gaps]
+69
+writecsv(’multiband_merger.csv’,[’gap’,’fluence_lower_bound’],zip(gaps,vals))
+70
+plt.figure(figsize=(7.2,4.6));plt.plot(gaps,vals);plt.axvline(float(angle(.9)),linestyle=’--’,label=’
+Separated-edge threshold’)
+71
+plt.legend();savefig(’04_band_merger’,’Gap between equal-width passbands’,’Necessary fluence’,’Exact
+multiband transition-cost merger in the relaxation’)
+72
+x=np.linspace(-3,4,1801);plt.figure(figsize=(7.2,4.6))
+73
+for g in [.15,.7,1.6]:plt.plot(x,band_envelope(x,[(-1,0),(g,g+1)],.9,4),label=f’Gap {g:g}’)
+74
+plt.legend();savefig(’05_angle_envelopes’,’Detuning’,’Least admissible conversion angle’,’Spectral
+demands force transition regions’)
+75
+summary[’finite_duration_example’]={’r’:.9,’D’:1,’T’:2,’old’:old,’new’:single_band_bound(.9,1,2,False),
+76
+’with_area’:single_band_bound(.9,1,2,True),’two_bands_touching’:vals[0],’two_bands_separated’:vals
+[-1]}
+77
+# C. Convex resource relaxation with an exact commuting loss model.
+78
+rates=np.geomspace(.001,1,60);lossrows=[]
+79
+for k in rates:
+80
+z=optimal_lossy_relaxation(1,1,1,k,True);lossrows.append([k,z[’T’],z[’r’],z[’energy’]])
+81
+writecsv(’loss_latency_optimum.csv’,[’loss_rate’,’optimal_duration’,’efficiency’,’necessary_energy’],
+lossrows)
+82
+plt.figure(figsize=(7.2,4.6));plt.loglog(rates,[z[1] for z in lossrows])
+83
+savefig(’06_loss_optimal_latency’,’Common photon-loss rate’,’Unique optimal duration of the relaxation’,
+’Loss removes the infinite-duration optimum’)
+84
+independent=[]
+85
+for i in range(24):
+86
+A=10**rng.uniform(-1,1);D=10**rng.uniform(-1,1);gamma=10**rng.uniform(-.3,.3);k=10**rng.uniform
+(-2,0)
+87
+analytic=optimal_lossy_relaxation(A,D,gamma,k,False)
+88
+fun=lambda y:resource_objective(y[0],np.exp(y[1]),A,D,gamma,k,False)
+89
+opt=differential_evolution(fun,[(.0001,np.pi/2-.0001),(np.log(analytic[’T’])-3,np.log(analytic[’T’])
++3)],
+90
+seed=200+i,tol=2e-10,polish=True,popsize=10,maxiter=250)
+91
+rel=abs(analytic[’energy’]-opt.fun)/analytic[’energy’]
+92
+independent.append([i,A,D,gamma,k,analytic[’T’],analytic[’r’],analytic[’energy’],opt.fun,rel])
+93
+writecsv(’loss_24_independent_checks.csv’,[’case’,’A’,’D’,’gamma’,’kappa’,’T’,’r’,’reduced_objective’,’
+independent_objective’,’relative_gap’],independent)
+94
+summary[’loss_checks’]={’count’:24,’max_relative_objective_discrepancy’:max(z[-1] for z in independent)}
+95
+summary[’loss_example’]=optimal_lossy_relaxation(1,1,1,.03,True)
+96
+# D. Exact finite-support coherence ceiling.
+97
+Ms=np.arange(1,151);ceilings=np.array([shift_fidelity_ceiling(int(M)) for M in Ms])
+98
+writecsv(’finite_pump_ceiling.csv’,[’M’,’entanglement_fidelity_ceiling’,’infidelity’],zip(Ms,ceilings,1
+ceilings))
+99
+plt.figure(figsize=(7.2,4.6));plt.loglog(Ms,1-ceilings,label=’Exact boundary-corrected ceiling’)
+100
+plt.loglog(Ms,np.pi**2/(2*Ms+3)**2,’--’,label=’Leading asymptotic term’);plt.legend()
+101
+savefig(’07_finite_pump_coherence_ceiling’,’Maximum pump photon number M’,’Minimum entanglement
+infidelity’,’Exact single-rail coherence limit, ideal shift architecture’)
+102
+summary[’cutoff_thresholds’]=[{’infidelity’:d,’minimum_M’:required_cutoff(d)} for d in
+[.1,.01,.001,.0001,1e-6]]
+103
+# E. Fixed-waveform robust pump-state design, with an independently evaluable dual.
+104
+M=12;mean=5
+105
+q=np.array([.35+.05j,.55-.30j,.38+.25j,.4+0j]);dt=np.array([.5,.8,.5,.6]);T=float(dt.sum())
+106
+grid=np.linspace(-1.1,1.1,45);_,b=propagate(grid,q,dt,numbers=np.arange(M+1));K=fidelity_matrices(1j*b)
+107
+design=robust_pump_design(K,mean,tol=8e-8,maxiter=700)
+108
+def coh_obj(params):
+109
+m,phase=params;c=truncated_coherent(M,m)*np.exp(1j*np.arange(M+1)*phase)
+110
+return -float(np.min(state_fidelities(K,np.outer(c,c.conj()))))
+111
+baseline=differential_evolution(coh_obj,[(.02,mean),(-np.pi,np.pi)],seed=2026,tol=1e-10,polish=True)
+90
+
+
+--- Page 100 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+112
+c=truncated_coherent(M,baseline.x[0])*np.exp(1j*np.arange(M+1)*baseline.x[1])
+113
+dense=np.linspace(-1.1,1.1,4001);_,b=propagate(dense,q,dt,numbers=np.arange(M+1));Kd=fidelity_matrices(1
+j*b)
+114
+fd=state_fidelities(Kd,design[’rho’]);fc=state_fidelities(Kd,np.outer(c,c.conj()))
+115
+np.savez(RES/’robust_pump_design.npz’,rho=design[’rho’],detunings=grid,q=q,durations=dt,
+116
+dual_weights=design[’weights_detuning’],dual_mu=design[’mu’],baseline_state=c)
+117
+writecsv(’robust_design_spectrum.csv’,[’detuning’,’optimized_fidelity’,’coherent_family_fidelity’],zip(
+dense,fd,fc))
+118
+writecsv(’robust_design_convergence.csv’,[’iteration’,’primal_score’,’dual_score’,’gap_score’],design[’
+history’])
+119
+summary[’robust_pump’]={k:design[k] for k in [’lower’,’upper’,’gap’,’iterations’,’mean’,’converged’]}
+120
+summary[’robust_pump’].update({’M’:M,’mean_budget’:mean,’grid_points’:len(grid),’baseline_best_searched’
+:float(-baseline.fun),
+121
+’baseline_mean’:float(baseline.x[0]),’optimized_dense_min’:float(fd.min()),’baseline_dense_min’:
+float(fc.min()),
+122
+’scope’:’fixed waveform; finite-grid primal/dual certificate; dense spectra are not intervalcertified’})
+123
+plt.figure(figsize=(7.2,4.6));plt.plot(dense,fd,label=’Optimized pump density matrix’);plt.plot(dense,fc
+,label=’Best searched truncated coherent family’)
+124
+plt.legend(fontsize=8);savefig(’08_robust_pump_fidelity’,’Detuning’,’Single-rail entanglement fidelity’,
+’Same waveform, support cutoff, and mean-number budget’)
+125
+plt.figure(figsize=(7.2,4.6));plt.plot(np.arange(M+1),np.diag(design[’rho’]).real,’o-’,label=’Optimized
+state’)
+126
+plt.plot(np.arange(M+1),np.abs(c)**2,’s--’,label=’Coherent-family comparator’);plt.legend()
+127
+savefig(’09_pump_number_profiles’,’Pump number’,’Probability’,’Finite-resource state design changes
+number statistics’)
+128
+# F. Actual continuous-band certification for a finite classical control pulse.
+129
+segments=40;T=12;dt=np.full(segments,T/segments);u=(np.arange(segments)+.5)/segments
+130
+taper=np.minimum(np.minimum(u/.15,(1-u)/.15),1)
+131
+q=.6*np.sin(np.pi*taper/2);chirp=3.6-7.2*u
+132
+exact={’q_real’:[decimal(x) for x in q],’q_imag’:[’0’]*segments,
+133
+’durations’:[decimal(x) for x in dt],’chirp’:[decimal(x) for x in chirp]}
+134
+grid=np.linspace(-1,1,401);gs=[decimal(x) for x in grid]
+135
+cert=certify_population(gs,**exact,dps=40)
+136
+exact[’grid’]=gs
+137
+(RES/’certified_pulse_decimal_inputs.json’).write_text(json.dumps(exact,indent=2))
+138
+writecsv(’interval_certified_samples.csv’,[’detuning’,’probability_lower’,’probability_upper’],zip(grid,
+cert[’sample_lower’],cert[’sample_upper’]))
+139
+dense=np.linspace(-1,1,10001);_,b=propagate(dense,q,dt,chirp);pd=np.abs(b[:,0])**2
+140
+F=float(np.sum(q*q*dt));required=single_band_bound(cert[’continuous_lower’],1,T,True)
+141
+summary[’continuous_certificate’]={k:v for k,v in cert.items() if not isinstance(v,np.ndarray)}
+142
+summary[’continuous_certificate’].update({’grid_points’:401,’segments’:segments,’fluence’:F,’
+dense_grid_min’:float(pd.min()),
+143
+’certified_min’:cert[’continuous_lower’],’sample_min_lower’:float(cert[’sample_lower’].min()),’
+necessary_bound_at_certificate’:required})
+144
+writecsv(’certified_pulse_dense_spectrum.csv’,[’detuning’,’probability’],zip(dense,pd))
+145
+plt.figure(figsize=(7.2,4.6));plt.plot(dense,pd,label=’Double-precision dense evaluation’)
+146
+plt.axhline(cert[’continuous_lower’],linestyle=’--’,label=’Interval + analytic whole-band guarantee’)
+147
+plt.legend(fontsize=8);savefig(’10_continuous_band_certificate’,’Detuning’,’Conversion probability’,’
+Finite pulse: interval-enclosed samples plus exact interpolation’)
+148
+plt.figure(figsize=(7.2,4.6));plt.step((np.arange(segments)+.5)*T/segments,q,where=’mid’,label=’Coupling
+amplitude’)
+149
+plt.legend();savefig(’11_certified_pulse_coupling’,’Time’,’Coupling amplitude’,’Exactly specified
+piecewise-constant control’)
+150
+plt.figure(figsize=(7.2,4.6));plt.step((np.arange(segments)+.5)*T/segments,chirp,where=’mid’)
+151
+savefig(’12_certified_pulse_chirp’,’Time’,’Common detuning control’,’Frequency sweep for the interval
+certified example’)
+152
+# G. Interval-certified global optimum over a continuous detuning band.
+153
+M=12;g=.5;T=1.4;D=.3;mean=5
+154
+opt=rectangular_continuous_design(g,T,D,M,mean);c=opt[’state’]
+155
+inputs={’state’:[str(x) for x in c*np.exp(-1e-12*np.arange(M+1))],
+156
+’dual_vector’:[str(x) for x in c],’mu’:str(opt[’mu’]),
+157
+’g’:’.5’,’T’:’1.4’,’D’:’.3’,’mean_budget’:’5’}
+158
+cert=certify_rectangular_design(**inputs,dps=50)
+159
+(RES/’rectangular_optimum_decimal_inputs.json’).write_text(json.dumps(inputs,indent=2))
+160
+(RES/’rectangular_optimum_certificate.json’).write_text(json.dumps(cert,indent=2))
+161
+dense=np.linspace(-D,D,3001);_,b=propagate(dense,[g],[T],numbers=np.arange(M+1))
+162
+K=fidelity_matrices(1j*b);coh=truncated_coherent(M,mean)
+163
+fc=state_fidelities(K,np.outer(coh,coh));fo=state_fidelities(K,np.outer(c,c))
+164
+cert[’coherent_same_mean_fidelity’]=float(fc.min())
+165
+cert[’relative_infidelity_reduction’]=(cert[’fidelity_lower’]-float(fc.min()))/(1-float(fc.min()))
+91
+
+
+--- Page 101 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+166
+summary[’continuous_global_optimum’]=cert
+167
+writecsv(’continuous_quantum_optimum.csv’,[’detuning’,’optimal_fidelity’,’coherent_same_mean_fidelity’],
+zip(dense,fo,fc))
+168
+writecsv(’optimal_rectangular_pump_state.csv’,[’pump_number’,’positive_amplitude’,’probability’],zip(
+range(M+1),c,c*c))
+169
+plt.figure(figsize=(7.2,4.6));plt.plot(dense,fo,label=’Globally optimal finite-pump state’)
+170
+plt.plot(dense,fc,label=’Truncated coherent, same mean and cutoff’);plt.legend(fontsize=8)
+171
+savefig(’13_certified_quantum_optimum’,’Detuning’,’Single-rail entanglement fidelity’,’Whole-band global
+optimum for a fixed rectangular interaction’)
+172
+plt.figure(figsize=(7.2,4.6));plt.plot(np.arange(M+1),c*c,’o-’,label=’Optimal pump’)
+173
+plt.plot(np.arange(M+1),coh*coh,’s--’,label=’Same-mean truncated coherent’);plt.legend()
+174
+savefig(’14_certified_pump_profile’,’Pump number’,’Probability’,’The globally certified state has a
+shaped photon-number profile’)
+175
+summary[’environment’]={’python’:platform.python_version(),’numpy’:np.__version__,’scipy’:scipy.
+__version__,
+176
+’matplotlib’:matplotlib.__version__,’mpmath’:mpmath.__version__,’platform’:platform.platform()}
+177
+summary[’runtime_seconds’]=time.time()-started
+178
+(RES/’summary.json’).write_text(json.dumps(summary,indent=2),encoding=’utf-8’)
+179
+print(json.dumps(summary,indent=2))
+180
+181
+if __name__==’__main__’:main()
+92
+
+
+--- Page 102 ---
+
+CHAPTER E
+Claim-by-claim status and provenance
+E.1
+Completed mathematical claims
+Claim
+Essential assumptions
+Status
+Nonlinear sector trace identity
+Standard
+decaying
+focusing
+Zakharov–Shabat scattering problem; correct detuning normalization
+Established prior art, restated and checked.
+Quantized-pump KL ledger
+Single signal excitation; number sectors; initial pump independent of
+signal; trace assumptions in each
+occupied sector
+Exact derived identity; novelty priority unverified.
+Variance contribution
+Finite sector probabilities and convex logarithmic cost
+Exact
+consequence
+of
+strong convexity.
+Angle Lipschitz bound
+Common
+detuning-independent
+control;
+duration
+T;
+detuning
+generator norm 1/2; fixed input
+and effect
+Proved using established
+parameter-generator methods.
+Least-demand envelope
+Nonnegative
+Lipschitz
+response
+class; compact bounded demand
+Exact solution of a response
+relaxation.
+Single-band edge term
+Positive-width band and finite duration; trace and angle assumptions
+Proved necessary fluence
+bound; not claimed physically attainable at finite
+time.
+Multiband merger formula
+Equal-height disjoint finite intervals
+Exact relaxed cost; not a
+Shannon-capacity formula.
+Loss–latency optimum
+Classical coherent signal; calibrated
+fluence; common commuting loss
+Unique global optimum of
+the stated convex relaxation.
+Finite-support fidelity ceiling
+Vacuum-invariant number-lowering
+class; single-rail target; pump support 0, . . . , M
+Exact abstract-class optimum; common-pulse attainment not implied.
+Fixed-waveform state duality
+Finite cutoff, mean constraint, specified detuning samples and target
+Exact minimax dual; numerical implementation has
+explicit residuals.
+Continuous first-lobe reduction
+Positive
+rectangular
+amplitudes
+throughout band; fixed waveform
+Exact global state-design
+theorem over all admissible
+density matrices.
+Rectangular numerical enclosure
+Exact decimal inputs, interval arithmetic, first-lobe and mean checks
+Executed
+whole-band
+primal–dual certificate.
+93
+
+
+--- Page 103 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+E.2
+Claims explicitly not made
+The release does not claim unrestricted faster-than-light communication, a universal defeat of
+diffraction, infinite information in finite energy, experimental superiority over all optical converters,
+or a complete theory of arbitrary nonlinear Maxwell fields. It does not equate population conversion
+with preservation of every quantum encoding. It does not claim that an optimized response
+relaxation is automatically a realizable pulse, that a finite mean implies finite support, or that the
+pump can be reused indefinitely without accounting for correlations.
+The 21.15% comparison is a reduction in entanglement infidelity within one fixed synthetic
+interaction and resource class. It is not a reduction in wall-plug energy, not a fabrication yield, and
+not a benchmark against a named experimental platform. The narrow interval gap is optimization
+uncertainty in exact arithmetic inputs, not hardware tolerance.
+E.3
+Provenance of the project sequence
+LUMENFOLD I considered an idealized conversion and optical-recovery frontier. LUMENFOLD
+II restricted the control to constant-drive finite-pump resource optimization. LUMENFOLD III
+used the nonlinear spectral trace identity and a separate latency constraint. The present release
+retains the useful mathematical ingredients, audits the interpretation of finite classical versus
+quantized pumps, and develops a self-contained set of results focused on conversion resources and
+coherence.
+Earlier PDFs are not treated as independent peer-reviewed sources. Their numerical claims
+are not needed to reproduce the present results. The manuscript does not obtain its length by
+concatenating those earlier releases. Its equations, assumptions, tests, certificates, and conclusions
+are supplied within the present monograph and archive.
+E.4
+A reproducible completion statement
+The enumerated mathematical derivations, code modules, test suite, numerical examples, certificate
+inputs, figures, and documentation are delivered. The test execution completed with 160 of 160
+cases passing. The identity and optimization cross-check sets completed with 100 of 100 and 24 of
+24 instances evaluated, respectively. These fractions describe executed release tasks.
+No laboratory validation, independent peer review, or first-in-literature certification is reported.
+Their status is not converted into an invented percentage. A later release should change that
+status only when identifiable external evidence exists, not because a larger manuscript or more
+enthusiastic description has been produced.
+E.5
+Prior-art comparison targets
+An independent novelty assessment should compare the exact pump-conditioned KL identity with
+averaged nonlinear scattering identities; the finite-latency envelope with energy-optimal selective
+pulse theory and Lipschitz majorants; the single-rail boundary matrix with finite reference-state
+optimization; and the first-lobe state-design reduction with robust ensemble control and meanenergy-constrained channel design. Those comparisons should match assumptions and objective
+functions, not merely keywords.
+94
+
+
+--- Page 104 ---
+
+LUMENFOLD IV
+FINITE-RESOURCE QUANTUM PHOTONICS
+The existence of related classical mathematics is acknowledged throughout. The potentially useful
+advance is the specific combination that produces a new auditable optical resource ledger and an
+exactly closed design problem. That is the appropriate object of further technical evaluation.
+95
+
+
+--- Page 105 ---
+
+Bibliography
+[1] D. E. Rourke and J. K. Saunders, “A Simple Relationship between Total RF Pulse Energy
+and Magnetization Response—The Nonlinear Generalization of Parseval’s Relation,” Journal
+of Magnetic Resonance, Series A 115, 189–196 (1995). DOI: 10.1006/jmra.1995.1166.
+[2] C. L. Epstein, “Minimum energy pulse synthesis via the inverse scattering transform,” Journal
+of Magnetic Resonance 167, 185–210 (2004). DOI: 10.1016/j.jmr.2003.12.014.
+[3] J. Magland, “Discrete Inverse Scattering Theory for NMR Pulse Design,” arXiv:0903.4363
+(2009). Author-deposited manuscript.
+[4] P. Kumar, “Quantum frequency conversion,” Optics Letters 15, 1476–1478 (1990). DOI:
+10.1364/OL.15.001476.
+[5] N. Rosen and C. Zener, “Double Stern-Gerlach Experiment and Related Collision Phenomena,”
+Physical Review 40, 502–507 (1932). DOI: 10.1103/PhysRev.40.502.
+[6] C. W. Helstrom, “Quantum detection and estimation theory,” Journal of Statistical Physics
+1, 231–252 (1969). An author report is preserved in the NASA Technical Reports Server,
+record 19690016211.
+[7] S. D. Bartlett, T. Rudolph, and R. W. Spekkens, “Reference frames, superselection rules, and
+quantum information,” Reviews of Modern Physics 79, 555 (2007). DOI: 10.1103/RevModPhys.79.555; arXiv:quant-ph/0610030.
+[8] S. Pang and A. N. Jordan, “Optimal adaptive control for quantum metrology with
+time-dependent Hamiltonians,” Nature Communications 8, 14695 (2017). DOI: 10.1038/ncomms14695; arXiv:1606.02166.
+[9] J. Åberg, “Catalytic Coherence,” Physical Review Letters 113, 150402 (2014). DOI:
+10.1103/PhysRevLett.113.150402; arXiv:1304.1060.
+[10] M. Lostaglio and M. P. Müller, “Coherence and asymmetry cannot be broadcast,” Physical
+Review Letters 123, 020403 (2019). DOI: 10.1103/PhysRevLett.123.020403; first preprint
+arXiv:1812.08214 (2018).
+[11] S. Bedkihal, J. Vaccaro, and S. M. Barnett, “Comment on ‘Catalytic Coherence’,”
+arXiv:1603.00003 (2016). Author-deposited manuscript.
+96

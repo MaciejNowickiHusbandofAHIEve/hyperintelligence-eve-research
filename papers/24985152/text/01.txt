@@ -1,0 +1,848 @@
+Text from Ryeonaxa_Recursive_Learning.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24985152
+https://maciejnowicki-hyperintelligence-eve.com/paper/24985152-ryeonaxa-optimal-recursive-learning-from-synthetic-data-a-counterexample-to/
+
+
+--- Page 1 ---
+
+Ryeonáxa
+Faster learning from
+recursive mixtures
+Optimal rates and a counterexample to the local minimax conjecture
+Maciej Nowicki · Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Research manuscript, revised edition / 7 December 2026
+Two questions about learning from a model’s own outputs
+Kanabar and Gastpar study training batches in which real and synthetic observations arrive
+without source labels. Their IEEE paper leaves a rate gap in Claim 2 and separately conjectures
+in §V that a restriction on the possible targets changes only the dimension dependence of the
+minimax rates [1].
+New finding. Two one-dimensional families of identical radius, observed through the same
+two-token empirical pilot, have squared risks of orders 1/(1 + nα) and 1/(1 + nα2) at fixed
+radius. One can learn consistently while the other retains a positive error floor. The distinction
+is which unknown directions remain visible in symbols missing from the pilot.
+How large is the rate difference?
+Let the batch size grow as (t + 1)β+γ and the real-data probability decline as (t + 1)−γ. In the
+gap regime 0 < β and (1+β)/2 < γ < 1, compare the following squared-error exponents for fixed
+alphabet size.
+History used for learning
+Exponent
+β = 1/5, γ = 9/10
+Ordinary corrected estimates
+1 + β −γ
+0.30
+Ordered-data probe rule
+(1 + β)/2
+0.60
+Source labels supplied to learner [1]
+1 + β
+1.20
+An exponent s means squared error of order t−s.
+One deterministic rule on ordered batches
+attains the faster unlabeled rate. Its error includes deliberately inaccurate releases. A matching
+converse rules out a faster uniform exponent.
+When the learner can choose its releases
+For compact convex target and release classes, a rank condition identifies when an unbounded total of real samples suffices for consistency. Theorems 8–9 also give sharp generation rates and an
+absolute-versus-squared error tradeoff. The earlier conditional-mask bounds, finite counterexample and reproducible binary simulation remain in §§3–6. The model measures statistical learning
+on a finite alphabet. General neural-network training speed requires separate evidence.
+1
+
+
+--- Page 2 ---
+
+Ryeonáxa
+Recursive distribution estimation
+1. The observation model and the rule
+Fix k ≥2 and p ∈∆k. At stage i, Ci is the count vector of the ni conditionally independent
+ordered symbols, each with law
+mi = αip + (1 −αi)qi−1,
+α0 = 1.
+The learner retains its past releases qj, knows the schedule and sees no source labels. The initial
+q−1 is immaterial. Let Ri = supp Ep∥qi −p∥2
+2. A stagewise minimax risk minimizes the error
+of the terminal estimate holding all earlier release rules fixed. The attainable uniform exponent
+instead asks for one sequence of releases satisfying Ri = O((i + 1)−s) for all i. We specify which
+quantifier is used throughout.
+Eliminating the known distribution
+The known block q in the triangular observation map (p, q) 7→(αp+(1−α)q, q) can be subtracted
+exactly. The resulting innovation Ci −ni(1 −αi)qi−1 has conditional mean niαip. This is the
+finite-dimensional use of the attachment’s Schur elimination. Its observability argument suggests
+designing a release that makes small signals measurable. When nearly all synthetic samples equal
+one symbol, the other counts have variance of order niαi. Their squared noise after rescaling is
+of order 1/(niαi).
+One-pass algorithm for the polynomial gap
+Take ni = ⌈a(i + 1)β+γ⌉, a > 0, αi = (i + 1)−γ and s = (1 + β)/2. Write u = 1/k and choose
+symbol k as the anchor. Start V = 0, D = 0, B−1 = 0. At stage i perform the following updates.
+1. Set wi = αi + (1 −αi)Bi−1. Update
+V ←V + wi[Ci −ni(1 −αi)qi−1],
+D ←D + niαiwi,
+zi = Π∆k(V /D).
+Π∆k is Euclidean projection onto the probability simplex.
+2. For i ≥1, read the batch in disjoint ordered pairs. Discard equal pairs. Set Bi = 1 exactly
+when there are at least hi = ⌈s log2(i + 2)⌉unequal pairs and the first hi all have increasing
+order. Set B0 = 0.
+3. With vi = ek when Bi = 1 and vi = zi otherwise, release
+qi = (1 −αi+1)vi + αi+1u.
+The mixing floor keeps enough randomness in later ordered batches even at a vertex of the simplex.
+The thin floor also keeps every symbol possible in a probe batch. The decision uses the ordinary
+batch order stipulated by [1]. A dataset stored only as an unordered histogram loses the order
+bits used in step 2. Streaming counts and a pair counter require O(k) memory and O(ni +k log k)
+work per batch using sorting for the projection.
+Nowicki & Eve / 7 December 2026
+2
+
+
+--- Page 3 ---
+
+Ryeonáxa
+Recursive distribution estimation
+2. Attainment and the matching converse
+Theorem 1. In the gap regime on page 1, the rule on page 2 has Rt = O((t + 1)−s). Every
+release sequence attaining this order at all earlier stages has terminal minimax risk Ω((t + 1)−s).
+Constants can depend on the fixed schedule and the earlier risk constant. In particular, a faster
+uniform polynomial exponent is impossible.
+Proof of attainment. Given the past, every sampling probability is at least (1 −αi)αi/k. For
+large i the probability of an unequal pair is 1 −P
+j m2
+ij ≥1 −maxj mij ≥αi/4. The number of
+unequal pairs is binomial with mean ≳niαi ≍iβ, which dominates hi. A binomial tail bound
+gives probability at least 1/2 of enough pairs. Conditional on the unordered pairs, the orientations
+of unequal pairs are independent fair bits by exchangeability [4]. Thus ci−s ≤P(Bi = 1 | Fi−1) ≤
+Ci−s uniformly, where Fi contains the data through stage i.
+Write Dt = P
+i≤t niαiwi and Mt = Vt −Dtp.
+Its increments are martingale differences.
+In
+an ordinary stage, their conditional squared norm in expectation is at most niα2
+i . Following a
+probe, 1 −mi[k] ≤2αi, so 1 −∥mi∥2
+2 ≤4αi. Orthogonality gives E∥Mt∥2
+2 ≤4EDt. The ordinary
+contribution is O(t1+β−γ), and the extra mean contribution of probes is O(P
+i≤t iβ−s) = O(ts).
+In the last half of the stages there are at least c′t1−s probes except with probability exp(−c′′t1−s).
+Indeed, if the conditional event probabilities exceed li = ci−s, iterating E[e−Bi | Fi−1] ≤
+exp(−(1 −e−1)li) and applying Markov’s inequality proves the claim.
+Use indices through
+t −1 so their next batches are available. Each contributes ≳tβ, hence Dt ≳ts on this event.
+Nonexpansiveness of projection, the variance bound and the simplex squared diameter 2 give
+E∥zt −p∥2 = O(t−s). The floor contributes O(α2
+t+1) and probe releases cost at most 2P(Bt = 1).
+Both fit the claimed rate.
+Proof of the converse. For p± = (1/2 ± h, 1/2 ∓h, 0, . . .), h ≤1/8, conditional output probabilities in the two experiments differ by 2αih on just two coordinates. If qi−1,1, qi−1,2 ≥1/4, their
+conditional KL divergence per draw is ≤Cα2
+i h2 by KL ≤χ2. Otherwise it is ≤Cαih2, since each
+relevant denominator is at least 3αi/8. The exceptional event has probability ≤64Ri−1 under
+p+. Summing conditional KLs and taking h a small constant times the reciprocal square root of
+the bracket gives by Pinsker and two-point testing
+rt ≥c
+h
+1 +
+t
+X
+i=0
+niα2
+i +
+t
+X
+i=1
+niαiRi−1
+i−1
+.
+(1)
+A wrong nearest-point test entails loss at least a quarter of the squared separation. Under the
+assumed stagewise rate the bracket is O(ts). This reproduces the order of the converse in [1,
+Claim 2] and proves the assertion.
+□
+Nowicki & Eve / 7 December 2026
+3
+
+
+--- Page 4 ---
+
+Ryeonáxa
+Recursive distribution estimation
+3. What the mask history can establish
+In [2], an explicit mask replaces a pre-release distribution by a point mass at a symbol sampled
+from it. Let B = (B0, . . . , Bt−1) be the recorded mask path. Here it is drawn independently of
+the parameter and of sampling innovations. Its coordinates may be arbitrarily correlated. The
+learner knows the realized past flags and its own releases. Write
+Dt(b) = n0 +
+t
+X
+i=1
+ni{α2
+i (1 −bi−1) + αibi−1}.
+(2)
+Equation (10) of [2] gives an upper bound proportional to E[1/Dt(B)], under its specified masking
+budget. An inverse of the mean information can be much smaller. We study terminal minimax
+risk for fixed past release rules. If a final mask is imposed, its probability must also be charged
+to the released model’s risk.
+A conditional lower bound that includes unplanned boundary releases
+Use the binary subfamily pθ = (θ, 1−θ, 0, . . .), θ ∈I = [3/8, 5/8]. Choose a common smooth prior
+π(θ) = (2/|I|) sin2(π0(θ−3/8)/|I|), with π0 = 3.14159 . . .. Its Fisher information is Jπ = 4π2
+0/|I|2.
+Let Gi denote the event that the smaller of the first two coordinates of qi−1 is below 1/4. Define
+Ht(b) =
+X
+i: 1≤i≤t, bi−1=0
+niαi
+Z
+I
+Pθ(Gi | B = b)π(θ) dθ.
+Theorem 2. For every collection of fixed past release rules in this exogenous-mask experiment,
+rt ≥EB
+ 
+1
+Jπ + 8Dt(B) + 8Ht(B)
+ 
+.
+(3)
+The extra term registers ordinary releases that also make some symbols rare. Conditioning on
+an externally chosen flag schedule is legitimate here. Applying the same argument to future flags
+selected from observed token values would generally alter the conditional data law.
+Proof. Given the past and b, a token contributes Fisher information α2
+i (1/mi1 + 1/mi2). Coordinates outside the pair have parameter-independent conditional probability. The information is
+at most 8α2
+i on an ordinary stage with both coordinates at least 1/4, and at most 8αi always. A
+zero real fraction contributes zero. The data-dependent choice of a release is a parameter-free
+kernel given its history. Conditional scores are martingale differences, so the prior-averaged information is ≤8(Dt(b) + Ht(b)). For any terminal first-coordinate estimate T, integration by
+parts gives E[(T −θ)∂θ log(πLb) | b] = 1, where Lb is the conditional likelihood. Cauchy–Schwarz
+yields the conditional inverse-information bound. Averaging over b under the same prior and
+using supremum risk ≥prior risk gives (3).
+□
+The ordinary estimator from the first paper
+Setting every wi = αi in the corrected sum on page 2 gives the unconditional upper bound (1 −
+1/k)/At after projection, At = P
+i≤t niα2
+i . Under [1]’s convex-weight condition its unconstrained
+recursion stays in the simplex and equals their linear corrected estimate. Each coordinate has a
+Hoeffding tail 2 exp(−2Atx2) about pj by iterated conditional moment bounds. Projection and
+a union bound give P(Gi) ≤2k exp(−Ai−1/(32k)) on I. Thus Ht = O(1) for this polynomial
+schedule. Equations (2)–(3) give rt = Θ(1/At) for that fixed history. This identifies the slower
+exponent in the table for the ordinary rule.
+Nowicki & Eve / 7 December 2026
+4
+
+
+--- Page 5 ---
+
+Ryeonáxa
+Recursive distribution estimation
+4. A matching bound without concentration
+Theorem 3. For the exogenous-mask experiment (2), assume n0 ≥1 and masked releases are vertices. If, on almost every fixed mask path and for each θ ∈I, the probability of ever encountering
+Gi at an ordinary stage by t is at most 1/16, then
+c E[1/Dt(B)] ≤rt ≤2 E[1/Dt(B)].
+(4)
+The constants are numerical. No independence between different flag times, concentration of Dt,
+or growth condition on ni is needed. The risk concerns the best terminal estimate for these fixed
+past releases.
+Upper bound. Condition on the entire exogenous path b. Use wi and V from page 2 and return
+Π∆k(V /Dt). For a vertex release ej, 1 −mi[j] ≤αi, so conditional count variance has trace
+≤2niαi. Ordinary increments contribute at most niα2
+i . The centered differences are orthogonal
+conditional on b and Dt(b) is deterministic, which gives (4)’s upper side.
+Lower bound. Fix b and stop just before the first offending ordinary batch. Stopping is determined by past releases alone, identically under both parameters. Compare θ and θ + h in I. By
+the conditional divergence calculation on page 3, the stopped laws have KL at most 8h2Dt(b). Returning the full history can increase their total variation by at most the sum of exit probabilities,
+at most 1/8, by padding the stopped records and coupling each full law to its padded law. Choose
+h = 1/(32
+p
+Dt(b)). Pinsker bounds the full TV by 1/2. Consequently the sum of conditional
+first-coordinate squared risks at θ and θ + h is at least h2/8 for every terminal decision.
+Average this inequality over θ ∈[3/8, 1/2]. Both intervals of integration lie inside I. A single
+uniform prior on I therefore has conditional Bayes risk ≥ch2. This common prior is essential
+because the testing distance varies with the mask path. Average over B and bound minimax risk
+below by Bayes risk.
+□
+An implementable policy satisfying the condition
+Let u∗= (1/2, 1/2, 0, . . .) and L = 8192. At each ordinary release and before drawing a vertex on
+a masked release, compute Π∆k[(Lu∗+ V )/(L + D)]. Draw a masked symbol from that projected
+distribution. This adds a fixed regularizer and can bias the pre-release estimate. Its ordinary
+full-simplex risk is OL(E[1/D]) by the same variance bound, with squared bias contribution at
+most 2L2/(L + D)2 conditional on the mask path.
+For pθ the mean target (Lu∗+ Dpθ)/(L + D) belongs to the simplex and its first two coordinates
+exceed or equal 3/8. An offending ordinary release entails ∥Mj∥≥(L+Dj)/8 at some j, Mj = Vj−
+Djpθ. On each block 2rL ≤L + Dj < 2r+1L, apply the maximal inequality to the submartingale
+∥Mj∥2 through the last index of the block. The conditional second moment there is ≤2Dj <
+2r+2L. The exit probability summed over blocks is P
+r≥0 256/(2rL) = 512/L = 1/16. The same
+argument with L = 0 and blocks starting at n0 works without any regularizer for this projected
+rule when n0 ≥8192. These constants suffice for the proof and carry no tuning-optimality claim.
+Nowicki & Eve / 7 December 2026
+5
+
+
+--- Page 6 ---
+
+Ryeonáxa
+Recursive distribution estimation
+5. An exact boundary case
+Theorem 4. An unrestricted converse rt ≥cE[1/Dt(B)] with a universal c > 0 fails, even for an
+unbiased empirical pilot and exogenous masking. Two near-optimal unbiased pilot rules can also
+give different orders of terminal risk under identical batch sizes, mixing fractions and recorded
+masks.
+One pilot observation
+Take k = 2, n0 = 1, n1 = m3, α = α1 = m−2, m ≥2. The empirical pilot is eS, S ∼p. Use
+B0 ∼Bernoulli(1/2) independently. A mask draws its symbol from eS, hence q0 = eS on both flag
+values. The mask probability equals the normalized initial variance proxy in [2, Eq. (10)]. The
+proxy’s reciprocal-information factor satisfies
+E[1/D1] = 1
+2(1 + 1/m)−1 + 1
+2(1 + m)−1 = 1
+2.
+Yet ep = (C1/n1 −(1 −α)eS)/α is conditionally unbiased.
+Writing v = αp + (1 −α)eS, its
+conditional squared risk is (1 −∥v∥2)/(n1α2). Averaging over S gives the exact identity
+Ep∥ep −p∥2 = (2 −α)(1 −∥p∥2)
+n1α
+.
+(5)
+Projection can only lower this risk. The supremum over binary p in (5) is (2 −m−2)/(2m). Even
+if every source label is revealed, conditional KL for two nearby binary parameters is at most
+Ch2(1 + n1α) by the real-sample count in expectation. Two-point testing gives r1 ≳1/(1 + m).
+Thus r1 = Θ(m−1) while the flag-based quantity stays fixed. This is a family of finite two-stage
+experiments testing a uniform inequality across schedules.
+A comparison with the same data and the same mask law
+Change to n0 = 2, B0 ∼Bernoulli(1/4), and retain the same second stage. The first unbiased
+teacher uses the first pilot observation and always releases a vertex. The calculation above again
+gives O(1/m) and the labeled lower bound gives Ω(1/m).
+The second unbiased teacher uses
+the two-observation empirical distribution, with the same rule for masking.
+Their maximum
+unmasked pilot squared risks are 1/2 and 1/4, respectively.
+Compare θ = 1/2 ± 1/8.
+With probability (3/4)2θ(1 −θ), identical under both parameters,
+the pilot splits and the flag is zero. Its conditional order is uniform, and the next sample has
+success probability 1/2±α/8. The conditional KL for the whole next batch is O(n1α2) = O(1/m).
+Conditional testing therefore has a constant error for large m. Multiplying by the event probability
+yields constant worst-case terminal squared risk for the second teacher. A constant upper bound
+follows from bounded loss.
+The earlier release can create a fully informative rare-symbol channel even in a stage recorded as
+ordinary. Theorem 2 measures such events. Theorem 3 explains when they may be excluded in
+a sharp converse. The conjecture in [2] is informal. This counterexample addresses the universal
+flag-only reading and preserves the possibility of bounds that track additional events.
+Nowicki & Eve / 7 December 2026
+6
+
+
+--- Page 7 ---
+
+Ryeonáxa
+Recursive distribution estimation
+6. Soft provenance and finite-run results
+A second corollary applies if a known detector reports W for each sample. Given its real/synthetic
+source, its mark and token are independent under the model of [2]. The mark has laws Q1i for
+real and Q0i for synthetic. For a mark with positive marginal mass, let
+ ̄Qi = αiQ1i + (1 −αi)Q0i,
+ai(w) = αiQ1i(w)
+ ̄Qi(w) ,
+Ji = E  ̄Qi[ai(W)2].
+Set J0 = 1. The statistic Z = ai(W)[eX −(1 −ai(W))qi−1] has conditional mean Jip given the
+past, since E[eX | W, Fi−1] = ai(W)p + (1 −ai(W))qi−1. Its conditional variance trace is at
+most 2Ji since ∥eX −(1 −ai(W))qi−1∥2 ≤2. Orthogonality of centered observations and simplex
+projection give
+sup
+p E
+ Π∆k
+ 
+P Z
+Pt
+i=0 niJi
+ 
+−p
+ 
+2
+≤
+2
+Pt
+i=0 niJi
+.
+(6)
+The denominator is deterministic, positive when n0 ≥1, and Ji = α2
+i (1 + χ2(Q1i∥ ̄Qi)) when
+αi > 0. At zero real fraction set ai = Ji = 0. This recovers the information scale in [2, Thm. 2]
+for arbitrary batch sizes and detector-cell probabilities, removing its two displayed conditions (8)
+for this risk upper bound. The required detector laws and real fractions are assumed known.
+An example through 16,384 recursive generations
+The binary simulation uses p = (1/2, 1/2), a = 2, β = 0.2, γ = 0.9, with 2,048 independent
+paths per policy. Entries give mean squared error of the released distribution, including probes.
+Parentheses give one Monte Carlo standard error.
+Stage
+Ordinary corrected estimate
+Ordered-data probe rule
+64
+0.02487 (0.00071)
+0.05741 (0.00087)
+256
+0.01604 (0.00046)
+0.03065 (0.00049)
+1,024
+0.01032 (0.00031)
+0.01183 (0.00025)
+4,096
+0.00649 (0.00020)
+0.00609 (0.00013)
+16,384
+0.00422 (0.00013)
+0.00299 (0.00006)
+At the last stage the measured error fell by about 29%. The ordinary rule performed better at
+the first three checkpoints. The run illustrates finite-stage cost on one distribution. The rate
+proof supplies the worst-case comparison.
+Given a binary batch probability r, the number U of unequal pairs is binomial with parameters
+⌊n/2⌋, 2r(1 −r). Among equal pairs, the conditional double-one probability is r2/(r2 + (1 −r)2).
+The orientations of unequal pairs are independent fair bits even given the total count. This gives
+an exact reduced simulation of the count and trigger. At reporting points the loss averages over
+the final orientation coin conditional on the other statistics to reduce Monte Carlo variance. The
+seed 5362 controls reproducibility.
+Nowicki & Eve / 7 December 2026
+7
+
+
+--- Page 8 ---
+
+Ryeonáxa
+Recursive distribution estimation
+7. A counterexample to the local minimax conjecture
+In §V of [1], Kanabar and Gastpar conjecture that restricting the set of possible distributions
+changes the dimension dependence while preserving the dependence on batch sizes and real-data
+fractions. Their stagewise minimax definition fixes the earlier estimators [1, §II]. We use that
+definition first. The same unbiased empirical pilot is used on both target classes. Later sections
+also allow the learner to design all its releases.
+Theorem 5. Write p∗= (1/3, 1/3, 1/3) and fix 0 < r ≤1/8. Consider the two congruent line
+segments Kv = {p∗+ θv : |θ| ≤r} for the unit directions
+vH = (1, −1, 0)/
+√
+2,
+vF = (1, 1, −2)/
+√
+6.
+Start with two genuine observations and publish their empirical distribution. The next batch
+contains n tokens with known real fraction α. For terminal squared Euclidean loss, uniformly
+over n, α, r,
+r(KvH) ≍min{r2, (1 + nα2)−1},
+r(KvF ) ≍min{r2, (1 + nα)−1}.
+(7)
+For expected l1 loss take the square root of each expression. All coordinates of every target are
+strictly positive. Both segments contain the same center.
+Why the two directions differ
+At least one symbol j is missing from any two-token pilot. Its next count is conditionally binomial
+with success probability αpj. Every component of vF is nonzero. Choose any missing j and
+estimate θ by (Cj/(nα) −1/3)/vF,j. Clipping to [−r, r] reduces error. Its conditional variance
+is at most 3/(nα), since pj < 1/2 and v2
+F,j ≥1/6.
+The center estimator handles small nα,
+including zero.
+Even with source labels, two targets at distance 2h have joint KL at most
+C(2 + nα)h2 because only genuine draws contribute conditional KL. Taking h a small constant
+times min{r, (1 + nα)−1/2} proves the matching lower bound by testing.
+For vH, compare θ = ±h. The pilot contains one copy each of symbols 1 and 2 with probability
+2(1/9 −h2/2) under either target. Its order is then uniform. The pilot law is (1/2, 1/2, 0) and
+the third-symbol probability in the new batch is the same under both targets. The other two
+probabilities are bounded below by 1/4 at these comparison points upon taking h sufficiently small.
+The conditional KL is at most Cnα2h2. Taking h a small constant times min{r, (1 + nα2)−1/2}
+gives a constant conditional testing error on an event of constant probability. Correcting the
+counts for the known pilot, projecting onto the segment, or using the center gives the matching
+upper bound. Testing gives the first-power lower bounds and Cauchy–Schwarz gives their upper
+bounds for fixed alphabet size.
+□
+Set n = m3, α = m−2 and fix r = 1/8. One family learns with squared error of order 1/m. The
+other has a positive error floor, even though its expected number of fresh real observations also
+grows as m.
+Nowicki & Eve / 7 December 2026
+8
+
+
+--- Page 9 ---
+
+Ryeonáxa
+Recursive distribution estimation
+8. Exactly which empirical pilots expose the signal?
+Let L be a d-dimensional linear subspace of {v : P
+j vj = 0}, d ≥1. Let p∗be strictly positive
+and use the local ball K = p∗+ {v ∈L : ∥v∥2 ≤r}, with 0 < r ≤r0 small enough to keep all
+coordinates uniformly positive. Fix an integer n0 ≥1. Publish its empirical pilot and reuse it for
+the subsequent batches up to the terminal estimate. Write
+H =
+t
+X
+i=1
+niαi,
+A =
+t
+X
+i=1
+niα2
+i ,
+h(L) = min
+0̸=v∈L |{j : vj̸ = 0}|.
+Theorem 6. For 1 ≤u ≤2, terminal minimax risk for ∥bp −p∥u
+2 is comparable to
+(
+min{ru, (1 + H)−u/2},
+n0 < h(L),
+min{ru, (1 + A)−u/2},
+n0 ≥h(L).
+(8)
+Constants may depend on p∗, L, r0, k, n0, u and are independent of r, t and the later schedule. In
+particular this is a fixed-pilot-size result. The alphabet and loss norm are held fixed.
+Proof. Write U for an orthonormal basis matrix of L, and S for the observed pilot support. If
+|S| ≤n0 < h(L), restriction of U to the rows in Sc has full column rank. Its least singular value
+has a positive lower bound over finitely many S. On the missing cells, P
+i≥1 Cij/H estimates
+pj without bias conditional on the pilot. The sum of the coordinate variances is at most 1/H.
+Recover the tangent coordinates with the left inverse of USc, then project onto K. This gives the
+required squared bound. The center handles small H. A labeled experiment on any short line
+through p∗has KL at most C(n0 + H)h2 for points separated by 2h. Two-point testing gives the
+lower bound.
+Otherwise take a unit v ∈L supported on a set T of size at most n0. Fix one ordered pilot
+sequence covering T and pad its remaining places with any symbol of T. Under both p∗± hv
+this sequence has probability bounded below by a positive constant depending on n0 and the
+interior margin. On that event the synthetic probability of each changed cell is at least 1/n0.
+The conditional KL of the later experiment is at most CAh2 regardless of t. The minimum of
+the two event probabilities times the conditional sum of testing errors bounds the unconditional
+sum below. Choose h = c min{r, (1 + A)−1/2}. The passive projected count correction on page 4
+and the center achieve the upper bound. Taking powers in the testing loss and applying Jensen
+to the squared-error upper bounds proves (8).
+□
+The role of the pilot
+For vH the smallest support has two symbols. For vF it has three. A two-token pilot can cover
+every changing coordinate of the first family and cannot do so in the second. For these same lines,
+a single infinite schedule with H →∞and bounded A gives consistency for vF and a positive
+error floor for vH when the pilot is reused. Nearly singular coordinate restrictions can enlarge
+the constants.
+A finite numerical certificate
+For (7) take r = 1/8, n = m3, α = m−2, m ≥2. Compare the hard targets p∗±(1, −1, 0)/16. The
+split-pilot event has probability 247/1152. On this event the one-draw chi-squared divergence is
+at most α2/8, so the next-batch total variation is at most 1/(4√m) ≤1/4. The squared distance
+of the targets times the event probability times (1 −TV)/8 gives a worst-risk lower bound of
+247/393216. For the other segment the full-class upper bound is 3/m. At m = 10,000 this is
+0.000300, strictly below the hard family’s guaranteed floor of 0.000628.
+Nowicki & Eve / 7 December 2026
+9
+
+
+--- Page 10 ---
+
+Ryeonáxa
+Recursive distribution estimation
+9. A finite-sample information matrix
+A second description covers any fixed, deterministic sequence of earlier synthetic distributions qi−1.
+On an affine ball write pθ = p∗+Uθ with U ⊤U = Id, ∥θ∥≤r and p∗j > 0. Assume |(Uθ)j| ≤κp∗j
+on the ball for some κ < 1. Put m∗
+i = αip∗+(1−αi)qi−1, and write Wi = diag(1/m∗
+ij) on positive
+cells and zero elsewhere. With α0 = 1, n0 ≥1, define
+G =
+t
+X
+i=0
+niα2
+i U ⊤WiU,
+T = tr(G−1).
+Theorem 7. The terminal squared minimax risk on the ball satisfies
+cκ min(r2, T) ≤rt(K) ≤min(r2, (1 + κ)T).
+(9)
+The lower constant depends only on κ. This is a finite-sample bound, with arbitrary positive
+batch sizes and arbitrary mixing fractions, including zero.
+Proof of the upper bound. The centered counts give a score
+Z =
+t
+X
+i=0
+αiU ⊤Wi(Ci −nim∗
+i ),
+EθZ = Gθ.
+The covariance of a multinomial count vector is bounded in positive semidefinite order by the
+diagonal matrix of expected counts. Since mi(θ) ≤(1+κ)m∗
+i coordinatewise, independence across
+batches gives Cov(Z) ⪯(1 + κ)G. The pure pilot makes G positive definite. Project G−1Z onto
+the radius-r ball in parameter coordinates. Its expected squared error is at most (1 + κ)T. The
+fixed estimate p∗has loss at most r2.
+Proof of the lower bound. Choose orthonormal eigenvectors el with eigenvalues λl > 0. Put
+al = c λ−1/2
+l
+min(1, r/
+√
+T), using a sufficiently small c > 0 depending only on κ. All sign vectors
+θε = P
+l εlalel lie in the ball. Across two vertices differing only at l, the product KL is bounded by
+the sum of single-draw chi-squared divergences. As mi(θ) ≥(1 −κ)m∗
+i on positive cells, this sum
+is at most 4a2
+l λl/(1 −κ). Pinsker gives total variation at most 1/2 on every edge. Under uniform
+random signs each coordinate sign consequently has error probability at least 1/4. A wrong sign
+costs at least a2
+l in squared error. Summation gives a lower bound of P
+l a2
+l /4 = (c2/4) min(T, r2).
+The same projection of any ambient estimate into tangent coordinates only reduces loss.
+□
+What the formula measures
+The inverse information weights changing directions individually.
+A row with tiny synthetic
+probability can carry much more information than another row carrying the same parameter
+displacement. The eigenvalues retain that orientation. Conditioning this proof on an arbitrary
+data-dependent release sequence would change the experiment.
+The empirical-pilot theorem
+conditions only on an observed pilot and separately controls its likelihood under the competing
+parameters.
+Nowicki & Eve / 7 December 2026
+10
+
+
+--- Page 11 ---
+
+Ryeonáxa
+Recursive distribution estimation
+10. When adaptive releases permit learning
+Let the truth set K and the admissible release set Q be compact convex subsets of the fixed finite
+simplex, with K ⊆Q and d = dim L ≥1 for L = span(K −K). The unrestricted action space is
+Q = ∆k. A learner required to release a member of its model class has Q = K. Define
+J = {j : min
+q∈Q qj = 0},
+PJv = (vj)j∈J,
+At =
+t
+X
+i=0
+niα2
+i ,
+Ht =
+t
+X
+i=0
+niαi.
+Write R(u)
+t
+= supp∈K Ep∥qt −p∥u
+2. A consistent policy satisfies R(2)
+t
+→0, accounting for every
+published release. All schedules are known, with n0 ≥1 and α0 = 1.
+Theorem 8. For arbitrary schedules and policies allowed independent random bits, the applicable row gives a necessary and sufficient condition for consistency.
+PJ|L injective
+Ht −→∞
+PJ|L noninjective
+At −→∞.
+(10)
+In the second row, for every fixed earlier policy the terminal minimax risk for power 1 ≤u ≤2
+is ≍A−u/2
+t
+. The constants may depend on the fixed geometry. A single projected passive policy
+attains these orders at every stage.
+Necessity. Choose p0 in the relative interior of K. Every nonzero direction v ∈L gives a short
+line p0±hv ∈K, with positive probabilities bounded away from zero on the changing coordinates.
+For the same observed past the two next sampling laws differ by 2αihv. The per-draw KL is at
+most Cαih2, even at the boundary, by the true component in each denominator. Chain rule and
+testing imply terminal squared risk ≳1/Ht. If PJv = 0 for a unit v ∈L, all coordinates changed
+by v have a strictly positive minimum on Q. Their mixture denominators are bounded below
+independently of αi. The stronger bound Cα2
+i h2 per draw gives terminal power-u risk ≳A−u/2
+t
+.
+Projecting the passive estimate on page 4 onto K gives the matching upper bound by Jensen.
+Construction in the injective case. Choose an orthonormal basis matrix U of L, and d
+independent coordinate rows S ⊆J. For each j ∈S, fix aj ∈Q with aj
+j = 0. Independently over
+stages, designate a probe at stage i −1 with probability bi−1, choosing j ∈S uniformly. On that
+probe release aj. Otherwise release the projected estimate described below. Write Iij = 1 if the
+preceding release was a probe for j, and set I0j = 0. Use coordinate weights wij = αi +(1−αi)Iij
+and compute
+Dj =
+X
+i
+niαiwij,
+yj = D−1
+j
+X
+i
+wij[Cij −ni(1 −αi)qi−1,j].
+Conditional on the exogenous probe schedule, the centered numerator is a martingale with variance at most Dj. After a corresponding probe mij = αipj, otherwise wij = αi. Reconstruct
+z = ΠK[p0 + U(US)−1(y −p0,S)]. The release risk is at most C P
+j E(1/Dj) + 2bt.
+Set xi = min(1, niαi) for i ≥1 and bi−1 = (1 + Pi
+l=1 xl)−1/2. If Ht →∞, then P xi = ∞, bi →0
+and P bi−1xi = ∞. Independence gives Ee−∑
+i xiIij ≤exp[−(1−e−1) P
+i bi−1xi/d] for finite sums.
+Thus Dj →∞almost surely. Dominated convergence using Dj ≥n0 finishes the proof.
+□
+Nowicki & Eve / 7 December 2026
+11
+
+
+--- Page 12 ---
+
+Ryeonáxa
+Recursive distribution estimation
+11. Sharp rates for absolute and squared errors
+Take ni = ⌈a(i + 1)β+γ⌉, αi = (i + 1)−γ, a, γ > 0. For a chosen power 1 ≤u ≤2 suppose
+0 < β < 2/u. Define
+du = u(1 + β)
+u + 2
+,
+ρu = max{u(1 + β −γ)/2, du}.
+Theorem 9. When PJ|L is injective, the best uniform exponent for R(u)
+t
+is ρu. One deterministic
+policy on ordered batches attains it. Every policy maintaining that order at the preceding stages
+has terminal minimax risk Ω((1 + t)−ρu). With a noninjective map the exact order is A−u/2
+t
+by
+Theorem 8, including logarithmic or constant risks. For fixed k, expected l1 error has the same
+exponent as u = 1 by equivalence of norms.
+Attainment. For γ ≤du, the passive rule suffices because At ≍t1+β−γ. For γ > du use the coordinate reconstruction on page 11 with the following deterministic probes. More generally choose
+a trigger exponent 0 < b < 1 with b < γ. Cycle the designated coordinate in S deterministically
+with the stage index. The ordered batch triggers its designated probe if the first ⌈b log2(i + 2)⌉
+unequal disjoint pairs exist and all point upwards, as on page 2. At stage zero use an ordinary
+release.
+In either case smooth the proposed release towards p0 with weight αi+1.
+Convexity
+ensures the result remains in Q.
+The relative-interior p0 gives positive mass to at least two symbols.
+Hence 1 −maxj mij ≥
+(1−αi)αi(1−maxj p0j) ≳αi. The expected number of unequal pairs is ≳niαi ≍iβ. Conditional
+pair symmetry therefore bounds the trigger probability above and below by constants times i−b.
+For each j, at least ct1−b designated probes occur in the last half through t −1, except with
+probability exp(−c′t1−b), by the conditional exponential argument on page 3 along its cyclic
+subsequence. Thus Dj ≳t1+β−b on this event.
+After its designated smoothed probe mij ≤2αi. With predictable weights, the centered coordinate
+numerator has unconditional second moment ≤2EDj = O(t1+β−b). Here γ > b and the ordinary
+sum At has smaller order. On the high-probability event use the deterministic lower bound on Dj
+to control all reconstructed coordinates. On failure use the bounded loss of the projected estimate
+z. Consequently E∥z −p∥2 = O(t−(1+β−b)) uniformly. Ordinary smoothing costs O(t−uγ) and
+the probe releases cost O(t−b). Taking b = du balances regular power-u error and probe loss.
+Converse for both losses. Take the interior line from page 11. If every changed coordinate of
+the previous release is bounded below by half a fixed interior margin, the per-draw KL is ≤Cα2
+i h2.
+The exceptional event has probability ≤CwR(w)
+i−1 under the first hypothesis for any 1 ≤w ≤2.
+On it the KL is ≤Cαih2. Testing yields, for terminal loss of power u,
+r(u)
+t
+≥cu,w
+h
+1 + At +
+t
+X
+i=1
+niαiR(w)
+i−1
+i−u/2
+.
+(11)
+With w = u and earlier risks O(i−ρu), the bracket is O(t2ρu/u) because 1 + β −ρu ≤2ρu/u and
+1 + β −γ ≤2ρu/u. This proves optimality.
+□
+Nowicki & Eve / 7 December 2026
+12
+
+
+--- Page 13 ---
+
+Ryeonáxa
+Recursive distribution estimation
+12. Two consequences for recursive learning
+An exact tradeoff across the same released models
+Assume the coordinate map is injective, 0 < β < 1, and γ > (1 + β)/2.
+Write s1 = (1 +
+β)/3 and s2 = (1 + β)/2. Requiring squared release risk to decay quickly constrains the best
+attainable absolute error. This happens because each deliberately inaccurate release also changes
+the information in the next batch.
+Corollary 10. For each b ∈[s1, s2], among policies with R(2)
+i
+= O((1 + i)−b) at every stage, the
+fastest uniform exponent for R(1)
+i
+is (1 + β −b)/2. Thus the individually optimal absolute and
+squared exponents cannot be attained together.
+Proof. Use (11) with u = 1, w = 2. The bracket is O(t1+β−b) since b < γ and 1 + β −b > 0.
+For attainment use the probe exponent b in the construction on the previous page. Its ordinary
+mean square is O(t−(1+β−b)), hence its ordinary mean absolute deviation is O(t−(1+β−b)/2). The
+probability of a probe is O(t−b). The inequalities b ≤1 + β −b and (1 + β −b)/2 ≤b are exactly
+the stated range. The smoothing cost is smaller for both losses.
+□
+β = 0.2, γ = 0.9
+Squared-error exponent
+Absolute-error exponent
+Optimize absolute error
+0.40
+0.40
+Intermediate requirement
+0.50
+0.35
+Optimize squared error
+0.60
+0.30
+These are worst-case generation exponents for the same sequence of releases. The earlier finite-run
+simulation on page 7 reports squared error for the last row.
+Equal-length binary model classes can have different consistency thresholds
+Identify a binary law with its probability x of the first symbol. Require releases to lie in the
+same interval as the truth. When K = Q = [0, 1/2], the release x = 0 suppresses that symbol.
+Its probability alone identifies the target, so the coordinate map has full rank. When K = Q =
+[1/4, 3/4], every release generates both symbols with positive probability, so the map has rank
+zero. Both classes are one-dimensional intervals of length 1/2.
+With β = 0.2, γ = 1.4, the expected real-sample count Ht grows as t1.2 while At remains bounded.
+By Theorems 8–9 the first interval permits squared risk of order t−0.60 and the second has a
+positive error floor for every learner. If releases can lie anywhere in the simplex, both intervals
+instead attain the fast exponent. This distinction also gives a positive result for [1, §V]. With
+unrestricted releases, every fixed nontrivial compact convex truth class has the same optimal
+uniform exponent in the schedules of Theorem 9.
+Scope of the resolution
+Equation (7) refutes dimension-only dependence under the original fixed-earlier-estimator quantifiers for both losses in [1]. Equations (8)–(11) give replacements for a frozen empirical pilot,
+deterministic histories and adaptive convex release sets. Constants may depend on conditioning
+and on alphabet size. Arbitrarily growing alphabets, nonconvex action constraints and unknown
+mixing fractions require separate analysis.
+Nowicki & Eve / 7 December 2026
+13
+
+
+--- Page 14 ---
+
+Ryeonáxa
+Recursive distribution estimation
+13. Mechanisms, credit and reproducibility
+Reading the supplied Prismatic Xhaeorýne manuscript
+Sections 1–2 provide the six-operator framework and a verified two-block Schur/HPL identity.
+The triangular elimination on page 2 borrows its rule for discarding a known nuisance component and retains the change in noise. Section 6 separates previously indistinguishable modes by
+designing a perturbation and observing its response. The statistical counterpart here is a release
+that makes real-source contributions observable at useful variance. For a restricted target the
+observation map is PJ|L. Its kernel consists exactly of changes hidden from every suppressible
+cell. Reconstruction uses the least singular value of the observed rows.
+Section 3 develops characteristic-p symmetries, the Artin–Hasse construction and restricted twisting. A square-zero twisted differential can imply centrality of its curvature, so an equivalence
+with zero curvature requires an additional condition. Section 4 computes modular powers on
+a separable Frobenius orbit at fixed precision. Computing a residue of an arbitrarily encoded
+exponent has an input cost. Neither construction gives a real-valued sample-complexity speedup
+by itself.
+Section 5 gives two different convergence radii. Its proposed formal-parameter differential δ +zK
+needs [δ, K] = 0 and K2 = 0 separately when δ2 = 0. A cancellation between different powers
+of z at z = 1 cannot justify the polynomial identity.
+Section 7’s filtering, defect homology,
+learner dynamics, braided holonomy and ordinal examples, and Section 8’s conjectures A and
+B and verification proposals, do not enter the probability model. The learning proofs use the
+attachment’s elimination and observability ideas and ordinary real-valued statistics.
+Prior work and scope
+gives the conditional converse in Claim 2 and the distinct local minimax conjecture in §V. [2]
+introduces random one-point masks, derives their information scale and explains the advantage of
+cells with zero synthetic probability, including masks with larger support. Sections 7–12 determine
+when the visible coordinates suffice to reconstruct the target, give a counterexample for two
+congruent classes, and derive the optimal release tradeoff. Equations (3)–(6) concern exogenous
+masking and detector marks. The larger real-data quantity question is discussed in [3, §4]. Neither
+the examples nor the simulations measure language-model capability or wall-clock training time.
+Sources
+[1] M. Kanabar and M. Gastpar. Model Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation. IEEE Trans. Inf. Theory 72(3), 1817–1830 (2026), §§II, IV-B, IV-C2 and V. DOI
+10.1109/TIT.2025.3649611.
+[2] M. Kanabar and M. Gastpar. Minimax bounds for watermarked and masked recursive discrete distribution estimation. 31 August 2026, §§III-A–B, IV-B, Eq. (10). arXiv:2608.31091v1.
+[3] J. Kazdan, R. Schaeffer, A. Dey, M. Gerstgrasser, R. Rafailov, D. L. Donoho and S. Koyejo. Collapse
+or Thrive: Perils and Promises of Synthetic Data in a Self-Generating World. ICML 2025. PMLR 267,
+29469–29494.
+[4] J. von Neumann. Various Techniques Used in Connection with Random Digits. In Monte Carlo Method,
+NBS Applied Mathematics Series 12, 36–38 (1951). Pair symmetry is proved directly on page 3.
+Reproduction
+The package contains the typeset sources, compact proofs, reference learners and three outputs.
+The two original programs reproduce the exact checks and the table on page 7. The additional
+geometry verifier enumerates all nine pilot orders and all 45 second-batch count vectors for n = 8.
+It also verifies the score moments, coordinate ranks and analytic bounds. Commands are in the
+package README.
+Nowicki & Eve / 7 December 2026
+14

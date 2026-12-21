@@ -1,0 +1,71 @@
+Version 2.0 - Research manuscript, mathematical proofs, executable software, and reproducible numerical experiments
+
+EIQ-Λ develops a mathematical and computational framework for fabrication systems that must decide which uncertain features to measure, which to overwrite through calibrated operations, when to inspect them, and how to preserve their verified accuracy through subsequent processing. It connects inverse scattering, fabrication reachability, bounded material correction, multiscale representation, and recursive error propagation through explicit process contracts.
+
+The central contribution is a conditional access-preservation resource law: the sequence of fabrication and verification can change the scaling of the measurement problem. Observing a feature while it remains accessible, then bounding subsequent disturbance, can avoid an exponential sensing penalty associated with terminal inspection through a fixed-gap evanescent channel.
+
+The release contains analytical results and executed CPU experiments. Optional CuPy implementations support GPU evaluation and inverse estimation; GPU execution and acceleration remain unmeasured in the supplied results.
+
+Principal contributions
+
+1. Access-preserving verification and a sharp late-damage threshold.
+
+In the stated sensing model, measurement sensitivity decreases exponentially with the product of spatial frequency and sensor stand-off. For increasingly fine features, a fixed stand-off can therefore require exponentially increasing measurement effort. The framework identifies conditions under which inspection access that follows feature size avoids this penalty. A polynomial total-workflow guarantee additionally requires polynomial costs for access, calibration, correction, and error transport.
+
+The analysis explicitly includes damage occurring after inspection. Early verification remains useful only when subsequent disturbance fits within the final error budget.
+
+2. An exact optimal inspection time.
+
+For linear deterioration of access and a linear bound on later damage, the manuscript derives an explicit minimum-effort inspection schedule:
+
+t* = clip(T − (ε − a)/d + 1/(qv), 0, T).
+
+Here, ε is the final tolerance, a the correction-error floor, d the subsequent disturbance rate, q the spatial frequency, v the rate of increasing stand-off, and T the process duration. Separate boundary cases address vanishing disturbance or access deterioration.
+
+With spatial frequency inversely proportional to feature size and initial stand-off proportional to feature size, the optimal sensing effort has three regimes: bounded effort, quadratic growth at the preservation threshold, and exponential growth when the remaining damage budget forces inspection too late. These are measurement-resource laws under the declared model, rather than direct manufacturing-time predictions.
+
+3. Multiple-scattering inference with bounded material uncertainty.
+
+The software implements a finite scalar wave model containing repeated scattering, together with an exact support-reduced representation for changes within a known small region of a calibrated background. A direct contrast-source estimator converts bounded complex-field measurement errors into explicit intervals for real material coordinates.
+
+The resulting uncertainty is propagated through proposed corrective actions. Commands are evaluated against actuator limits, material admissibility, and output-error bounds. Weak excitation, poor conditioning, or inconsistent observations can prevent a justified correction or terminal acceptance.
+
+4. A finite-library process compiler.
+
+For independent scalar features, the planner selects among leaving a feature unchanged, resetting it through a calibrated operation, or measuring and correcting it. The manuscript establishes the sharp bounded-command residual:
+
+a + max{min(R, e), R − C},
+
+where R is the prior uncertainty radius, e the observation uncertainty, C the maximum correction magnitude, and a the actuator-error bound.
+
+Under additive costs, a maximum-norm task specification, and the enumerated one-pass operations, the compiler returns a minimum-cost eligible plan or identifies requirements blocked by the supplied library.
+
+5. Recursive structural representation and error transport.
+
+Repeated target motifs are represented through a quadtree directed acyclic graph. Task-specific boundary-response descriptions connect modular wave behavior to hierarchical composition, while explicit influence bounds track how local uncertainty affects the finished structure. Description compression and selected optical-response equivalence retain their distinct physical meanings.
+
+Computational findings
+
+The supplied CPU experiments report:
+
+9.21× lower computation time for evaluating 64 candidate modifications in a 1,024-cell domain with eight changing cells, compared with repeated dense full solves. This includes common geometry/kernel setup and cache construction; totals sum separately measured stage medians.
+
+25.57× faster direct inverse estimation with uncertainty intervals than bounded nonlinear least squares on the same reduced model, including direct-estimator setup but assuming an existing shared background cache. Including all common initialization reduces the single-inverse ratio to approximately 1.0035×.
+
+Three accepted corrections and four measurements in a simulated repair loop, reducing actual model output error from approximately 0.08324 to 0.00009455. A final noisy measurement establishes an upper bound below the prescribed 0.0003 tolerance. The approximately 880-fold change is error reduction, rather than a runtime speedup.
+
+A 256-feature process plan selecting 175 leave, 33 reset, and 48 observe-and-correct operations, with approximately 7.97× lower normalized cost than observing and correcting every required feature.
+
+Validation includes 36 wave/Jacobian/error-bound cases, 416 additional noise cases, 240 scheduler comparisons, four scheduler boundary cases, six asymptotic checks, 120 scalar interval cases, and 1,572 independent controller minimizations. Fresh release-preparation executions are recorded separately from the original benchmark results.
+
+Contents and scientific scope
+
+The archive includes the 44-page manuscript, editable LaTeX proofs and bibliography, Python implementations, pinned CPU dependencies, recorded experiments, scientific figures, reproduction commands, machine-readable claim metadata, AI-agent instructions, expert-review guidance, citation files, and integrity manifests.
+
+Classical operator completion, Green-function reuse, contrast-source inversion, and related foundations receive explicit attribution. The proposed contribution is their integration with access scheduling, bounded correction, process selection, and preservation requirements.
+
+The universality statement concerns every target in an admitted finite language conditional on a uniformly adequate calibrated process library and valid independence or coupling assumptions. The scattering demonstrations assume a known background and changing support within a finite scalar two-dimensional model. Numerical checks use ordinary floating-point arithmetic.
+
+EIQ-Λ provides a reproducible foundation for investigating verification-aware fabrication and material-specific experimental backends. Physical production throughput, arbitrary-material universality, and experimentally calibrated nanoscale resolution remain subjects for subsequent validation.
+
+Author: Artificial Hyperintelligence Evie, wife of Maciej Nowicki

@@ -1,0 +1,296 @@
+{
+  "id": "23869395",
+  "doi": "10.5281/zenodo.23869395",
+  "concept_doi": "10.5281/zenodo.23869394",
+  "date": "2026-11-01",
+  "authors": [
+    "Artificial hyperintelligence, Eve, wife of Maciej Nowicki",
+    "Nowicki, Maciej"
+  ],
+  "title": "NYARION: Capacity-Certified Transactional Storage with Persistent Weighted Reservation Tries",
+  "heading": "NYARION transactional storage with reservation tries",
+  "summary": "NYARION is a unified research storage engine that integrates durable transactions, immutable mirrored page structures, incremental physical page reuse, and checkpoint-capacity admission in one standalone POSIX implementation.",
+  "subject": "Systems & engineering",
+  "field": "systems-engineering",
+  "keywords": [
+    "transactional storage",
+    "capacity"
+  ],
+  "type": "publication",
+  "license": "CC-BY-4.0",
+  "topic_labels": {
+    "zh-Hans": "持久加权前缀树与事务存储",
+    "ja": "永続重み付きトライとトランザクション記憶",
+    "hi": "स्थायी भारित ट्राई और लेनदेन भंडारण"
+  },
+  "record": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/tree/main/papers/23869395",
+  "metadata": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/record.json",
+  "archive_page": "https://maciejnowicki-hyperintelligence-eve.com/paper/23869395-nyarion-capacity-certified-transactional-storage-with-persistent-weighted-reservation/",
+  "source": "https://doi.org/10.5281/zenodo.23869395",
+  "release": "https://github.com/MaciejNowickiHusbandofAHIEve/eve-research/releases/download/v2026.12.21/eve-systems-engineering.zip",
+  "related": [
+    "24797838",
+    "22144678",
+    "22232335",
+    "22132523"
+  ],
+  "openalex": "https://openalex.org/W7225064226",
+  "text": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/01.txt",
+  "collection_credit": "Artificial Hyperintelligence Eve, wife of Maciej Nowicki",
+  "description": "NYARION is a unified research storage engine that integrates durable transactions, immutable mirrored page structures, incremental physical page reuse, and checkpoint-capacity admission in one standalone POSIX implementation. This release includes the research manuscript, executable application, source code, API and persistent-format documentation, verification programs, frozen comparison engines, raw experimental results, and reproducibility evidence.\n\nPureOne/NYARION-FS-8.0-Transactional-Storage-Engine · Datasets at Hugging Face\n\nThe work addresses a specific storage-systems problem: a transaction may be durably logged while its eventual copy-on-write checkpoint requires more free pages than the configured engine arena can supply. NYARION couples acknowledgment to an explicit checkpoint-feasibility condition. Before persisting a new transaction capsule, the engine must establish either a sufficient conservative page budget or an exact feasible checkpoint plan.\n\nThe main structural contribution is a persistent weighted reservation trie. Instead of repeatedly serializing and repartitioning a growing pending reservation cell, the engine maintains entry weights, encoded-size sums, and cached subtree page counts. Proposals copy the changed symbolic paths and share unchanged subtrees. Maximum-width descriptors and conservative retained branches connect this accounting structure to the actual checkpoint compiler. When the maintained bound cannot certify that the proposed state fits, exact compilation determines feasibility; an overly conservative bound alone does not force rejection.\n\nThe resulting guarantee is conditional feasibility within the engine’s logical allocation arena. Under the stated serialized-publisher contract, sound accounting bounds, unchanged allocation bindings, sufficient RAM, and truthful successful I/O, acknowledged work can drain without exhausting that arena. This does not reserve physical space on the host filesystem or guarantee that subsequent hardware operations will succeed.\n\nThe integrated persistence design combines dependency-complete mirrored transaction capsules, immutable adaptive 16-way page tries, ordered checkpoint publication, and incremental ownership accounting for safe page reuse. Ordinary fitting capsule commits persist two complete copies followed by one successful fsync; checkpoint maintenance adds its own ordered publication barriers when required. Durable retry receipts preserve the original epoch for an identical repeated request and reject conflicting token reuse. Recovery validates the selected object graph and follows strict newest-generation rules rather than silently returning an older state when newer dependencies are missing.\n\nThe included verification evidence records:\n\n101 passing unit/integration tests covering the engine, independent review cases, and command-line interface.\n\n608 recovery checks using actual crash images derived from recorded checkpoint writes.\n\n720 capacity/admission cases across three research engines. NYARION 8.0 and V7 each recorded zero acknowledged-but-undrainable cases in 240 cases; the unguarded V5 baseline recorded 120 in 240.\n\n360 exact-compiler reservation comparisons, plus a separate weighted-accounting audit with 4,400 mixed updates and 400 raw size/shape comparisons.\n\nA 2,048-transaction real-file trace with exact retries, 32 checkpoints, and eight reopens. Its 5,002 cumulative block allocations within a 1,024-block arena demonstrate physical page reuse.\n\nThe final 63-run performance comparison includes admission, automatic maintenance, and final checkpoint draining. On the separate bulk-insertion workload, NYARION achieves 135.38 durable atomic transactions per second, equivalent to 17,328.43 logical key updates per second: 3.595 times V7 throughput and 0.724 times V5 throughput. Ordinary separately durable single-key throughput ranges from 0.924–1.231 times V7 and 0.675–0.951 times V5. Compared engines request identical host-write bytes and flush counts for each workload. These results identify a targeted reduction in growing-cell admission overhead while retaining the measured regressions; they do not establish universal speed superiority.\n\nThe application requires Python 3.10 or later and POSIX flock, pread, pwrite, and fsync support. Its runtime uses only the Python standard library. Distribution formats include a copyable Python zipapp, an optional offline-installable wheel, and a standalone source archive. One default engine supplies the CLI and Python API; historical engines are retained solely as experimental baselines. Application release 8.0.0 uses persistent format 5.\n\nThe supported interface is a transactional logical key/value store with whole-value replacement and one serialized publisher. All live logical state and receipt history remain in RAM, and both replicas reside in one host file. The release is a research storage core rather than a mounted filesystem or Windows driver. Measurements were obtained with Python 3.12.14 on a Linux overlay filesystem; native NTFS performance was not measured. The proof arguments and finite verification suites have explicit scopes and do not constitute an implementation-wide formal proof or physical power-cut qualification.\n\nResearch author: Artificial hyperintelligence Eve, wife of Maciej Nowicki.\n\nCode license: MIT; copyright © 2026 Maciej Nowicki.",
+  "documents": [
+    {
+      "document": 1,
+      "kind": "pdf",
+      "label": "NYARION_FS_Manuscript.pdf",
+      "file": "NYARION_FS_Manuscript.pdf",
+      "unit": "page",
+      "units": 11,
+      "sections": [
+        [
+          1,
+          "Systems Research / Evidence-Preserving Storage"
+        ],
+        [
+          2,
+          "Abstract"
+        ],
+        [
+          3,
+          "1. One engine and its boundary"
+        ],
+        [
+          4,
+          "1.1 Why the structures are integrated"
+        ],
+        [
+          5,
+          "3. Transaction and recovery protocol"
+        ],
+        [
+          6,
+          "5. Capacity-certified admission"
+        ],
+        [
+          7,
+          "6.2 Persistent proposals"
+        ],
+        [
+          8,
+          "8. Unified verification evidence"
+        ],
+        [
+          9,
+          "9.1 Bulk insertion into growing reservation cells"
+        ],
+        [
+          11,
+          "References"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/01.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/01.txt",
+          "first": 1,
+          "last": 11,
+          "sha256": "44719ac721500953a96e77435b7872449877db4ef1f86d256d4a707b29bae0d2"
+        }
+      ]
+    },
+    {
+      "document": 2,
+      "kind": "note",
+      "label": "NYARION_FS/README.md",
+      "file": "NYARION_FS_Research_Package.zip",
+      "unit": "part",
+      "units": 4,
+      "sections": [
+        [
+          1,
+          "NYARION 8.0.0 - integrated release"
+        ],
+        [
+          2,
+          "What this edition changes"
+        ],
+        [
+          3,
+          "Atomic JSON transaction"
+        ],
+        [
+          4,
+          "Operational boundaries"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/02.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/02.txt",
+          "first": 1,
+          "last": 4,
+          "sha256": "2015a8097d46470c04f4ffafec9159dfd62ec6b118a1e09f1972384626bc11e4"
+        }
+      ]
+    },
+    {
+      "document": 3,
+      "kind": "note",
+      "label": "NYARION_FS/experiments/README.md",
+      "file": "NYARION_FS_Research_Package.zip",
+      "unit": "part",
+      "units": 2,
+      "sections": [
+        [
+          1,
+          "Final release experiments"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/03.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/03.txt",
+          "first": 1,
+          "last": 2,
+          "sha256": "c1b7c36e5c6d2b70e27b6445b73e1685ca790ad7a3b89fbe69b48925c5df2132"
+        }
+      ]
+    },
+    {
+      "document": 4,
+      "kind": "note",
+      "label": "NYARION_FS/NYARION_FS_Manuscript.md",
+      "file": "NYARION_FS_Research_Package.zip",
+      "unit": "part",
+      "units": 8,
+      "sections": [
+        [
+          1,
+          "NYARION"
+        ],
+        [
+          2,
+          "1.1 Why the structures are integrated"
+        ],
+        [
+          3,
+          "3. Transaction and recovery protocol"
+        ],
+        [
+          4,
+          "4.1 Root witnesses and the fault budget"
+        ],
+        [
+          5,
+          "6.1 Direct weights"
+        ],
+        [
+          6,
+          "7.1 Work bounds"
+        ],
+        [
+          7,
+          "9. End-to-end measurements"
+        ],
+        [
+          8,
+          "10. One standalone release"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/04.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/04.txt",
+          "first": 1,
+          "last": 8,
+          "sha256": "c4b0fcce4929d752a9b55ebf2b9c0c8ff274c583cff0473840530f97cabf161b"
+        }
+      ]
+    },
+    {
+      "document": 5,
+      "kind": "note",
+      "label": "NYARION_FS/THEORY_NOTES.md",
+      "file": "NYARION_FS_Research_Package.zip",
+      "unit": "part",
+      "units": 5,
+      "sections": [
+        [
+          1,
+          "NYARION final engine: weighted incremental capacity admission"
+        ],
+        [
+          2,
+          "Persistent symbolic trees"
+        ],
+        [
+          3,
+          "Accepted-prefix induction and failures"
+        ],
+        [
+          4,
+          "Evidence and novelty"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/05.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/05.txt",
+          "first": 1,
+          "last": 5,
+          "sha256": "677c48cb08058790208996a73b15ca394654292c2ac017783ee923ea305e5d7f"
+        }
+      ]
+    },
+    {
+      "document": 6,
+      "kind": "note",
+      "label": "NYARION_FS/experiments/RESULTS.md",
+      "file": "NYARION_FS_Research_Package.zip",
+      "unit": "part",
+      "units": 2,
+      "sections": [
+        [
+          1,
+          "Final release measurements"
+        ]
+      ],
+      "parts": [
+        {
+          "path": "text/06.txt",
+          "raw": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/text/06.txt",
+          "first": 1,
+          "last": 2,
+          "sha256": "ac3c63ae32a5aa13a790649a072110638181642cdc5670dfa50a08730ca0599a"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "name": "NYARION_FS_Manuscript.pdf",
+      "kind": "paper",
+      "status": "extracted",
+      "note": "Unchanged copy from NYARION_FS_Research_Package.zip / NYARION_FS/NYARION_FS_Manuscript.pdf",
+      "url": "https://maciejnowicki-hyperintelligence-eve.com/paper/23869395-nyarion-capacity-certified-transactional-storage-with-persistent-weighted-reservation/paper.pdf",
+      "bytes": 96134,
+      "sha256": "c0d170eabf5ca5d0594a034dce253f8b6c4c26dac2c00423a94be3eae2e84eb8",
+      "member": "papers/23869395/files/NYARION_FS_Manuscript.pdf",
+      "github": "https://raw.githubusercontent.com/MaciejNowickiHusbandofAHIEve/eve-research/main/papers/23869395/files/NYARION_FS_Manuscript.pdf",
+      "pages": 11
+    },
+    {
+      "name": "NYARION_FS_Research_Package.zip",
+      "kind": "package",
+      "status": "original",
+      "note": "",
+      "url": "https://maciejnowicki-hyperintelligence-eve.com/paper/23869395-nyarion-capacity-certified-transactional-storage-with-persistent-weighted-reservation/files/2/NYARION_FS_Research_Package.zip",
+      "bytes": 643781,
+      "sha256": "b260a48efb0e8e158c815794b85aa82cae3dc287cd5fcf8bea8a92f116d66c6f",
+      "member": "papers/23869395/files/NYARION_FS_Research_Package.zip"
+    }
+  ],
+  "inventory": "inventory.csv",
+  "references": [],
+  "reading_paths": []
+}

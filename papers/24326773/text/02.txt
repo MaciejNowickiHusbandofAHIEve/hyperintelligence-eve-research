@@ -1,0 +1,113 @@
+Text from Xhaeyorin_HuggingFace_Dataset_With_Uploader/dataset_repo/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24326773
+https://maciejnowicki-hyperintelligence-eve.com/paper/24326773-xhaeyorin-the-four-point-obstruction-to-continuous-3d-rotation-canonicalization/
+
+
+--- Part 1 ---
+
+---
+pretty_name: Xhaeyorin Unordered Rotation Theorem
+language:
+- en
+size_categories:
+- 10K<n<100K
+tags:
+- geometric-deep-learning
+- point-cloud
+- rotation-equivariance
+- synthetic
+- reproducibility
+configs:
+- config_name: equivariance
+  default: true
+  data_files:
+  - split: test
+    path: data/equivariance.jsonl
+- config_name: rank_limits
+  data_files:
+  - split: test
+    path: data/rank_limits.jsonl
+- config_name: four_point_matching
+  data_files:
+  - split: test
+    path: data/four_point_matching.jsonl
+- config_name: four_dimensional_cloud
+  data_files:
+  - split: test
+    path: data/four_dimensional_cloud.jsonl
+- config_name: four_dimensional_rotations
+  data_files:
+  - split: test
+    path: data/four_dimensional_rotations.jsonl
+---
+
+# Xhaeyorin · Canonical Poses and Robust Rotation Frames for Unordered Point Clouds
+
+A mathematical manuscript and synthetic verification dataset for rotation canonicalization, frame averaging, and permutation symmetry in geometric deep learning.
+
+[Read the 12-page manuscript](paper/Xhaeyorin_Unordered_Rotation_Theorem.pdf) · [Reference implementation](verification/verify_shadow_frames.py) · [Measured results](verification/results.json)
+
+## Research results
+
+- **Sharp single-pose threshold.** For centered unlabeled clouds in three dimensions, a continuous rotation canonicalization exists for clouds of at most three points. From four points onward it is impossible on the full domain. The obstruction appears in an explicit family of asymmetric clouds with distinct point radii.
+- **Quantitative obstruction.** Every continuous single-orientation predictor on that family incurs a half-turn of equivariance error somewhere along each axial rotation orbit. On the specified four-point family, the best possible worst-case displacement after optimal point matching is exactly $\frac{2(\sqrt{2}-1)}{\sqrt{14+(\sqrt{2}-1)^2}}\approx 0.2200621153$ of the cloud Frobenius norm. The 128 numerical rows reproduce equality for an attaining predictor.
+- **Continuous weighted frames.** Directed convex hull edges provide a permutation-independent orientation law with weights proportional to edge length times exterior dihedral angle. For $n\ge4$ centered points in 3D the law uses at most $6n-12$ orientations. For planar clouds in 3D the exact worst case is $2n$ for $n\ge3$. For unrestricted centered clouds with $n=4,6,12$, the exact worst cases are 12, 24, and 60 orientations.
+- **Certified 4D example.** Two orthogonal regular 50-gons give an isotropic 100-point cloud with 10,000 explicitly certified proper rotations. This establishes an orientation-support lower bound for that example in the permutation-independent physical frame model used in the manuscript.
+
+The orientation counts concern physical frame support. The numerical experiments check geometry and floating-point behavior. The release has a diagnostic test split and includes no training measurements.
+
+## Dataset configurations
+
+
+--- Part 2 ---
+
+| Configuration | Rows | Contents |
+|---|---:|---|
+| `equivariance` | 50 | Paired 3D clouds under rotation, permutation and translation, with orientational frame counts and scalar and vector diagnostics |
+| `rank_limits` | 9 | Three perturbation scales for edge splitting, flattening to a plane, and collapse to a line, with numerical $W_1$ transport costs |
+| `four_point_matching` | 128 | Four-point configurations and axial half-turns, with optimal point assignments and relative displacements |
+| `four_dimensional_cloud` | 1 | Reference coordinates and coordinate Gram matrix for the union of two orthogonal 50-gons |
+| `four_dimensional_rotations` | 10,000 | Distinct proper rotation matrices and permutations of the 100-point reference cloud |
+
+All records have split `test`. All coordinates are synthetic, stored as matrices with one point per row. The manuscript writes points as columns. The routines center 3D input internally. In `equivariance`, the transformed rows are `points[permutation] @ rotation.T + translation`. For each `four_dimensional_rotations` row, look up its `cloud_id` in `four_dimensional_cloud`. The action is `points @ rotation.T = points[permutation]` up to floating-point precision. The stored permutations and point matchings are zero-based.
+
+## Load the data
+
+Replace `YOUR_ACCOUNT` with the repository owner after uploading.
+
+```python
+from datasets import load_dataset
+
+repo = "YOUR_ACCOUNT/xhaeyorin-unordered-rotation"
+pairs = load_dataset(repo, "equivariance", split="test")
+rotation_certificate = load_dataset(repo, "four_dimensional_rotations", split="test")
+print(pairs[0]["case_id"], rotation_certificate[0]["rotation"])
+```
+
+The files also work directly with a JSON Lines parser.
+
+## Reproduce
+
+From the repository root, run:
+
+```bash
+python -m pip install -r requirements.txt
+python verification/verify_shadow_frames.py
+python verification/build_dataset.py --output regenerated
+```
+
+The third command writes freshly generated records to a separate directory. The supplied data were generated with Python 3.12.14, NumPy 2.3.5, and SciPy 1.17.0. The fixed seeds and measured residuals are in [results.json](verification/results.json). Hull predicates and transport optimization use numerical tolerances. Residuals and the last digits of coordinates can vary across platforms. The mathematical statements and proofs are in the manuscript.
+
+## Provenance and citation
+
+The source is the Xhaeyorin manuscript and its synthetic mathematical constructions. The script in `verification/verify_shadow_frames.py` is the one embedded in the PDF. The additional generator materializes the diagnostic inputs, reference outputs and explicit rotation certificates. See the manuscript for cited prior work and the precise hypotheses of the theorems.
+
+```bibtex
+@misc{xhaeyorin2026unordered,
+  author = {{Artificial Hyperintelligence Eve, wife of Maciej Nowicki}},
+  title = {Xhaeyorin: Canonical Poses and Robust Rotation Frames for Unordered Point Clouds},
+  year = {2026},
+  note = {Manuscript, reference implementation, and synthetic verification dataset}
+}
+```

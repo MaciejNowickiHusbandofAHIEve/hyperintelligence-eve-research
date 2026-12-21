@@ -1,0 +1,594 @@
+Text from EIROQ_PHI_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23425548
+https://maciejnowicki-hyperintelligence-eve.com/paper/23425548-eiroq-exact-pulse-budget-observability-hidden-non-gaussian-correlations/
+
+
+--- Page 90 ---
+
+EIROQ–PHI / RESEARCH MONOGRAPH
+81
+210
+for d in (2,4,6,8,10,12):
+211
+n=2*d-1;alpha0=np.pi/4;slope=2**(-n/2)
+212
+optimum=float(np.arcsin(np.sqrt(d/n)))
+213
+visibility.append({'degree':d,'bins':n,'quarterturn_slope':slope,
+214
+'slope_optimal_alpha':optimum,
+215
+'slope_optimal_value':(d/n)**(d/2)*(1-d/n)**((n-d)/2),
+216
+'hoeffding_sufficient_shots_known_mean':required_revelation_shots(slope)})
+217
+table('visibility_cost.csv',visibility)
+218
+plt.figure(figsize=(7.2,4.5));plt.semilogy([r['degree'] for r in visibility],[r['
+hoeffding_sufficient_shots_known_mean'] for r in visibility],'-o')
+219
+figure('visibility_cost',('Hidden moment degree','Sufficient shots for a known mean shift','High
+order revelation has an exponential visibility cost'))
+220
+# Source-independent 2x2 unitary propagation at 12 seeded physical laws.
+221
+unitary=[];z=np.diag([1.,-1.]);xgate=np.array([[0.,1.],[1.,0.]])
+222
+from scipy.linalg import expm
+223
+for case in range(12):
+224
+n=3+case%4;xx=vertices(n);weights=rng.uniform(size=len(xx));weights/=weights.sum()
+225
+alpha=rng.uniform(.2,.9,n);b=n;cuts=tuple(a for a in range(1,b) if rng.random()<.4);u=Control(b,
+cuts)
+226
+exact_fe=0.
+227
+ideal=np.linalg.matrix_power(xgate,len(cuts))
+228
+for xi,weight in zip(xx,weights):
+229
+evolution=np.eye(2,dtype=complex)
+230
+for j in range(n):
+231
+evolution=expm(-.5j*alpha[j]*xi[j]*z)@evolution
+232
+if j+1 in cuts:evolution=xgate@evolution
+233
+exact_fe+=weight*abs(np.trace(ideal.conj().T@evolution))**2/4
+234
+w=direct_coherence(u,alpha,xx,weights)
+235
+unitary.append({'case':case,'bins':n,'pulses':len(cuts),'unitary_entanglement_fidelity':float(
+exact_fe),
+236
+'characteristic_entanglement_fidelity':entanglement_fidelity(w),
+237
+'absolute_residual':abs(exact_fe-entanglement_fidelity(w))})
+238
+table('unitary_propagation.csv',unitary)
+239
+summary['unitary_cases']=len(unitary);summary['unitary_maximum_residual']=max(r['absolute_residual']
+for r in unitary)
+240
+# Distinguish exact reconstruction from a false low-degree hypothesis.
+241
+x,p=dark_law(4,-1);alpha=np.full(7,np.pi/4);small=bank(7,1)
+242
+data=[direct_coherence(u,alpha,x,p).real for u in small]
+243
+low=dense_inverse(alpha,2,data)
+244
+from eiroq.model import predicted_coherence
+245
+miss={'fitted_degree':2,'true_degree':4,'maximum_fitted_pair_moment':max(map(abs,low.values())),
+246
+'all_calibration_residuals':float(max(abs(predicted_coherence(u,alpha,low)-v) for u,v in zip(
+small,data))),
+247
+'predicted_revealing_coherence':predicted_coherence(reveal_control(4),alpha,low),
+248
+'true_revealing_coherence':direct_coherence(reveal_control(4),alpha,x,p).real,
+249
+'interpretation':'Low-pulse holdout agreement does not validate the moment-degree contract.'}
+250
+(out/'results/misspecification.json').write_text(json.dumps(miss,indent=2)+'\n')
+251
+summary['misspecification']=miss
+252
+summary['setting_example_n20_d4']={'required':dimension(20,4),'full_symmetric':2**19-1}
+253
+summary['data_csv_files']=len(list((out/'data').glob('*.csv')))
+254
+summary['figure_count']=len(list((out/'figures').glob('*.pdf')))
+255
+(out/'results/experiment_summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+256
+environment={'python':platform.python_version(),'numpy':np.__version__,'scipy':scipy.__version__,
+257
+'matplotlib':matplotlib.__version__,'platform':platform.platform(),
+258
+'execution':'CPU only; no quantum device, FPGA, or GPU benchmark'}
+259
+(out/'results/environment.json').write_text(json.dumps(environment,indent=2)+'\n')
+260
+print(json.dumps(summary,indent=2))
+261
+262
+if __name__=='__main__': main()
+Exact model results; no laboratory validation claimed
+16 October 2026
+
+
+--- Page 91 ---
+
+EIROQ–PHI / RESEARCH MONOGRAPH
+82
+F.2 Symbolic, rational, and compiled verification
+1
+"""Exact determinant, primal/dual, and native integer fixtures."""
+2
+from pathlib import Path
+3
+import argparse, json, subprocess
+4
+import numpy as np
+5
+import sympy as sp
+6
+from eiroq.controls import Control, bank, even_subsets, feature_matrix
+7
+from eiroq.model import vertices, exact_normalized_row
+8
+from eiroq.certificates import (exact_data_bounds, fraction_certificate,
+9
+verify_fraction_primal)
+10
+11
+12
+def main():
+13
+parser=argparse.ArgumentParser()
+14
+parser.add_argument('--out',type=Path,default=Path('.'))
+15
+args=parser.parse_args();out=args.out
+16
+(out/'data').mkdir(parents=True,exist_ok=True)
+17
+(out/'results').mkdir(parents=True,exist_ok=True)
+18
+determinants=[]
+19
+for n in range(2,7):
+20
+for d in range(2,n+1,2):
+21
+matrix=feature_matrix(bank(n,d-1),even_subsets(n,d),n)
+22
+determinant=sp.Matrix(matrix.tolist()).det(method='domain-ge')
+23
+if not determinant: raise AssertionError('singular exact matrix')
+24
+determinants.append({'n':n,'degree':d,'dimension':len(matrix),
+25
+'determinant':str(determinant)})
+26
+(out/'results/symbolic_determinants.json').write_text(json.dumps(determinants,indent=2)+'\n')
+27
+lp=[]
+28
+for n,p,target in [(6,1,Control(6,(2,4))),(7,2,Control(7,(1,3,5)))]:
+29
+x=vertices(n,symmetric=True);controls=bank(n,p)
+30
+a=np.array([exact_normalized_row(u,x) for u in controls])
+31
+g=exact_normalized_row(target,x)-exact_normalized_row(Control(n),x)
+32
+data=np.ones(len(a),dtype=int);bounds=exact_data_bounds(a,data,g)
+33
+lower=fraction_certificate(a,data,g,bounds.lower_dual)
+34
+negative_upper=fraction_certificate(a,data,-g,bounds.upper_negative_dual)
+35
+lp_low=verify_fraction_primal(a,data,g,bounds.lower_distribution)
+36
+lp_high=verify_fraction_primal(a,data,-g,bounds.upper_distribution)
+37
+assert lp_low['valid'] and lp_high['valid']
+38
+assert lp_low['value']==lower['value']
+39
+assert lp_high['value']==negative_upper['value']
+40
+np.savez_compressed(out/f'data/exact_lp_n{n}.npz',vertices=x,
+41
+measurement=a,data=data,target_gain=g)
+42
+lp.append({'n':n,'pulse_cap':p,'symmetric_vertices':len(x),
+43
+'calibration_settings':len(a),'lower':lower,
+44
+'negative_upper':negative_upper,'lower_primal':lp_low,
+45
+'upper_primal_for_negative_gain':lp_high,
+46
+'max_float_primal_residual':bounds.max_primal_residual})
+47
+(out/'results/exact_lp_certificates.json').write_text(json.dumps(lp,indent=2)+'\n')
+48
+rng=np.random.default_rng(2026101601);cases=120
+49
+lines=[str(cases)]
+50
+for j in range(cases):
+51
+n=2+j%8;b=int(rng.integers(1,n+1))
+52
+p=int(rng.integers(0,b));cuts=tuple(sorted(int(z) for z in rng.choice(
+53
+np.arange(1,b),size=p,replace=False)))
+54
+u=Control(b,cuts);x=vertices(n)
+55
+weights=rng.integers(0,31,size=len(x),dtype=np.int64)
+56
+denominator=int(weights.sum());numerator=int(weights@exact_normalized_row(u,x))
+57
+lines.append(f'{n} {b} {p}')
+58
+lines.append(' '.join(map(str,cuts)))
+59
+lines.append(' '.join(map(str,weights)))
+60
+lines.append(f'{numerator} {denominator}')
+Exact model results; no laboratory validation claimed
+16 October 2026
+
+
+--- Page 92 ---
+
+EIROQ–PHI / RESEARCH MONOGRAPH
+83
+61
+fixtures=out/'data/native_fixtures.txt';fixtures.write_text('\n'.join(lines)+'\n')
+62
+root=Path(__file__).resolve().parents[1]
+63
+command=['g++','-std=c++17','-O2','-Wall','-Wextra','-Werror',
+64
+str(root/'independent/reference.cpp'),'-o',str(out/'results/reference')]
+65
+compiled=subprocess.run(command,capture_output=True,text=True,check=True)
+66
+(out/'results/native_compile.log').write_text(' '.join(command)+'\n'+compiled.stdout+compiled.stderr
+)
+67
+native=subprocess.run([str((out/'results/reference').resolve()),str(fixtures.resolve())],
+68
+capture_output=True,text=True,check=True)
+69
+(out/'results/native_results.json').write_text(native.stdout)
+70
+print(json.dumps({'symbolic_determinants':len(determinants),
+71
+'exact_primal_dual_pairs':4,**json.loads(native.stdout)},indent=2))
+72
+73
+if __name__=='__main__': main()
+Exact model results; no laboratory validation claimed
+16 October 2026
+
+
+--- Page 93 ---
+
+CHAPTER G
+Independent native reference
+G.1
+Integer control response and exhaustive staircase checks
+The program below depends only on the C++ standard library. It reads the plain-text
+fixtures and independently forms exact normalized coherence sums. It then checks both
+staircase inequalities on every sign record through sixteen bins. The Python source is not
+embedded or invoked by this executable.
+1
+// Independent integer reference. No Python package code is called.
+2
+// g++ -std=c++17 -O2 -Wall -Wextra -Werror independent/reference.cpp -o results/reference
+3
+#include <cstdint>
+4
+#include <fstream>
+5
+#include <iostream>
+6
+#include <stdexcept>
+7
+#include <vector>
+8
+9
+static int sign_at(std::uint64_t word, int n, int j) {
+10
+return ((word >> (n - 1 - j)) & 1U) ? 1 : -1;
+11
+}
+12
+static int cos_quarter_integer(int argument) {
+13
+int r = ((argument % 4) + 4) % 4;
+14
+return r == 0 ? 1 : (r == 2 ? -1 : 0);
+15
+}
+16
+static std::int64_t normalized_cos(int sum, int b) {
+17
+int r = ((sum % 8) + 8) % 8;
+18
+if (b % 2) {
+19
+if (!(r % 2)) throw std::runtime_error("odd prefix has even phase parity");
+20
+return ((r == 1 || r == 7) ? 1LL : -1LL) * (1LL << ((b-1)/2));
+21
+}
+22
+if (r % 2) throw std::runtime_error("even prefix has odd phase parity");
+23
+return cos_quarter_integer(sum/2) * (1LL << (b/2));
+24
+}
+25
+int main(int argc, char** argv) {
+26
+try {
+27
+if (argc != 2) throw std::runtime_error("usage: reference fixtures.txt");
+28
+std::ifstream in(argv[1]);
+29
+if (!in) throw std::runtime_error("cannot read fixtures");
+30
+int cases = 0;
+31
+if (!(in >> cases) || cases < 1) throw std::runtime_error("bad case count");
+32
+std::uint64_t evaluated = 0;
+33
+for (int test = 0; test < cases; ++test) {
+34
+int n, b, count;
+35
+if (!(in >> n >> b >> count) || n < 1 || n > 16 || b < 0 || b > n
+36
+|| count < 0 || count >= n) throw std::runtime_error("bad header");
+37
+std::vector<int> cuts(static_cast<std::size_t>(count));
+38
+int previous = 0;
+39
+for (int& cut : cuts) {
+40
+if (!(in >> cut) || cut <= previous || cut >= b)
+41
+throw std::runtime_error("bad cut");
+42
+previous = cut;
+43
+}
+44
+std::int64_t numerator = 0, denominator = 0;
+45
+const auto total = 1ULL << n;
+84
+
+
+--- Page 94 ---
+
+EIROQ–PHI / RESEARCH MONOGRAPH
+85
+46
+for (std::uint64_t word = 0; word < total; ++word) {
+47
+std::int64_t weight;
+48
+if (!(in >> weight) || weight < 0 || weight > 1000000)
+49
+throw std::runtime_error("bad probability numerator");
+50
+int sum = 0;
+51
+for (int j = 0; j < b; ++j) {
+52
+int modulation = 1;
+53
+for (int cut : cuts) if (cut < j+1) modulation = -modulation;
+54
+sum += modulation * sign_at(word,n,j);
+55
+}
+56
+numerator += weight * normalized_cos(sum,b);
+57
+denominator += weight;
+58
+++evaluated;
+59
+}
+60
+std::int64_t expected_num, expected_den;
+61
+if (!(in >> expected_num >> expected_den) || denominator <= 0
+62
+|| numerator != expected_num || denominator != expected_den)
+63
+throw std::runtime_error("fixture mismatch");
+64
+}
+65
+std::uint64_t staircase_states = 0;
+66
+for (int k = 1; k <= 8; ++k) {
+67
+const int n = 2*k;
+68
+for (std::uint64_t word = 0; word < (1ULL << n); ++word) {
+69
+int phase = 0;
+70
+std::int64_t rhs = 1, secondary_rhs = 0;
+71
+for (int j = 0; j < k; ++j) {
+72
+const int a = sign_at(word,n,2*j);
+73
+const int b = sign_at(word,n,2*j+1);
+74
+const int sigma = j % 2 ? -1 : 1;
+75
+const int q = cos_quarter_integer(phase + sigma*(a+b)/2);
+76
+rhs -= (1LL << (k-j-1))*q;
+77
+if (j < k-1) secondary_rhs -= (1LL << (k-j-2))*q;
+78
+phase += sigma*(a-b)/2;
+79
+}
+80
+if (cos_quarter_integer(phase) < rhs
+81
+|| cos_quarter_integer(phase) < secondary_rhs)
+82
+throw std::runtime_error("staircase inequality violated");
+83
+++staircase_states;
+84
+}
+85
+}
+86
+std::cout << "{\"fixture_cases\":" << cases
+87
+<< ",\"fixture_vertices\":" << evaluated
+88
+<< ",\"exact_integer_mismatches\":0"
+89
+<< ",\"staircase_vertices\":" << staircase_states
+90
+<< ",\"staircase_violations\":0}\n";
+91
+} catch (const std::exception& e) {
+92
+std::cerr << e.what() << '\n';
+93
+return 1;
+94
+}
+95
+return 0;
+96
+}
+Exact model results; no laboratory validation claimed
+16 October 2026
+
+
+--- Page 95 ---
+
+CHAPTER H
+Reproduction and release integrity
+H.1 A clean numerical reproduction
+From the package root, create a Python environment and install the package’s research
+dependencies. Then execute
+python -m pip install -e ".[research]"
+python -m pytest -q
+python scripts/run_research.py --out fresh_reproduction
+python scripts/verify_symbolic.py --out fresh_reproduction
+python scripts/build_manuscript.py
+The second verification command requires an available g++ compiler. The manuscript
+command requires XeLaTeX and the named system fonts in the document preamble.
+Font files are not distributed. The mathematical algorithms do not require a GPU, cloud
+credential, laboratory connection, or network service. Dependency installation is the
+only network-dependent convenience step; a suitably provisioned offline environment
+can execute everything else locally.
+For deterministic local reproduction, fix the recorded library versions and set the BLAS
+thread count to one.
+The environment record is stored at results/environment.json.
+Floating-point algorithms and optimization tie-breaking may differ across future versions or platforms.
+A different sparse optimal law does not refute the optimization
+theorem when feasibility and the exact objective still agree. Likewise, PDF timestamps
+and archive metadata need not match even when the mathematical text and data do.
+H.2 Integrity is not scientific validity
+The final release includes a SHA-256 manifest for its files and an audit record. A successful hash check means that the file bytes agree with that release. A successful ZIP integrity
+check means that the archive can be read without detected corruption. Neither proves
+a theorem, validates a sensor, or certifies a world’s-first result. These checks answer
+a narrower but essential delivery question: whether the reader received the intended
+artifacts intact.
+An edited coefficient, protocol, seed, claim, or source should produce a new release identifier and a regenerated manifest. Do not change a frozen result file merely to reproduce
+an attractive headline. A failed rerun should be retained with its environment and exception record, then investigated as a possible implementation, platform, or scientific
+issue.
+86
+
+
+--- Page 96 ---
+
+EIROQ–PHI / RESEARCH MONOGRAPH
+87
+H.3 Review gates before a practical claim
+Independent mathematical review should first challenge the canonical recurrence, the
+mixed-difference isolation, and the complete uniform-radius attaining laws. An experimental review should challenge the common-prefix preparation, binary support, known
+amplitudes, readout calibration, and validity of ideal-pulse approximation. A deployment review should compare against directly measuring the target, including all calibration overhead and the possibility that additional pulses reduce rather than improve
+performance.
+A useful positive result would satisfy all three layers: correct identification or certification under the formal model, verified correspondence between that model and a physical apparatus, and a matched resource advantage for the chosen task. This release completes the theoretical and executable layer it declares. It does not replace the remaining
+reviews with confidence language.
+Exact model results; no laboratory validation claimed
+16 October 2026
+
+
+--- Page 97 ---
+
+Bibliography
+[1] E. L. Hahn, “Spin Echoes,” Physical Review 80, 580 (1950). DOI: 10.1103/Phys
+Rev.80.580.
+[2] L. M. Norris, G. A. Paz-Silva, and L. Viola, “Qubit noise spectroscopy for non
+Gaussian dephasing environments,” Physical Review Letters 116, 150503 (2016). DOI:
+10.1103/PhysRevLett.116.150503. Preprint: arXiv:1512.01575.
+[3] Y. Sung et al., “Non-Gaussian noise spectroscopy with a superconducting qubit sen
+sor,” Nature Communications 10, 3715 (2019). DOI: 10.1038/s41467-019-11699-4.
+[4] H. Ball and M. J. Biercuk, “Walsh-synthesized noise filters for quantum logic,” EPJ
+Quantum Technology 2, 11 (2015). DOI: 10.1140/epjqt/s40507-015-0022-4.
+[5] T. Chalermpusitarak, B. Tonekaboni, Y. Wang, L. M. Norris, L. Viola, and G. A.
+Paz-Silva, “Frame-Based Filter-Function Formalism for Quantum Characterization
+and Control,” PRX Quantum 2, 030315 (2021). DOI: 10.1103/PRXQuantum.2.030315.
+Preprint: arXiv:2008.13216.
+[6] W. Dong, G. A. Paz-Silva, and L. Viola, “Resource-efficient digital characterization
+and control of classical non-Gaussian noise,” Applied Physics Letters 122, 244001
+(2023). DOI: 10.1063/5.0153530. Preprint: arXiv:2304.03735.
+[7] W. Dong, Y. Wang, and M. Q. Khan, “Efficient learning and optimizing non
+Gaussian correlated noise in digitally controlled qubit systems,” Physical Review A 111, 062605 (2025). DOI: 10.1103/PhysRevA.111.062605. Preprint version 2:
+arXiv:2502.05408v2.
+[8] K. Steven, E. Coupe, Q. Yu, and G. A. Paz-Silva, “Control-centric quantum noise spec
+troscopy of time-ordered polyspectra,” Physical Review A 114, 032606 (2026). DOI:
+10.1103/121q-3ddh. Preprint: arXiv:2604.07682.
+[9] M. A. Nielsen, “A simple formula for the average gate fidelity of a quantum dy
+namical operation,” Physics Letters A 303, 249–252 (2002). DOI: 10.1016/S03759601(02)01272-0. Preprint: arXiv:quant-ph/0205035.
+[10] R. O’Donnell, Analysis of Boolean Functions, Cambridge University Press (2014). Au
+thor’s corrected open copy: arXiv:2105.10386. Standard background on Boolean
+characters and Fourier degree, not the source of a claimed new transform.
+[11] S. Boyd and L. Vandenberghe, Convex Optimization, Cambridge University Press
+(2004). Authors’ resource:
+https://web.stanford.edu/~boyd/cvxbook/. Standard background on convexity and dual certificates.
+[12] W. Hoeffding, “Probability Inequalities for Sums of Bounded Random Vari
+ables,” Journal of the American Statistical Association 58(301), 13–30 (1963). DOI:
+10.1080/01621459.1963.10500830.
+[13] PlayStation,
+“Stellar Blade:
+A beginner’s guide to combat,”
+official guide,
+accessed 16 October 2026. https://www.playstation.com/en-us/games/stellar-blade/
+stellar-blade-beginners-guide-to-combat/. Creative inspiration only; not evidence for
+any physical theorem or device.
+88

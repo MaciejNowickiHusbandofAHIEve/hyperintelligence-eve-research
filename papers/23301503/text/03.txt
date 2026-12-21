@@ -1,0 +1,86 @@
+Text from experiments/v2_gpu/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23301503
+https://maciejnowicki-hyperintelligence-eve.com/paper/23301503-vesper-0-v2-causal-response-fabric-for-lower-gaming-input/
+
+
+--- Part 1 ---
+
+# VESPER/0 v2 finite-geometry response-cover fixture
+
+This directory contains a **tested CPU reference** and an **uncompiled, unexecuted GPU mathematical reference**. It is not a tested graphics application, driver, game integration, or latency benchmark. The execution environment has no accessible GPU device and no DXC or Vulkan shader compiler.
+
+The cover is compiled from a complete finite scene **before** the fixture creates any pose events. Compilation deep-freezes caller-supplied geometry and material containers into a canonical tuple snapshot; subsequent caller list mutation cannot change the published cover behind its digest. The producer must still provide a coherent source during compilation. After an actual event arrives, a late evaluator constructs rays from that event's camera state, finds the nearest declared primitive, and uses an immutable opaque unlit material value. This demonstrates a causally permissible response representation rather than prediction. It does not bypass simulation or server authority.
+
+## Run the CPU verification
+
+```sh
+python experiments/v2_gpu/cover_cpu.py
+```
+
+Requires Python 3 and NumPy. The default output directory is relative to the script, so the command remains portable when the release is extracted elsewhere. Use `--out PATH` for another destination.
+
+The executed fixture compares a vectorized closed-form evaluator with an independently coded scalar geometric reference on 24 actual-pose cases, including domain-edge flicks and withheld seeded poses. Both obey the same complete scene, closest-hit rule, constant shading, field of view, and pixel centers. It also checks sequence, generation, domain, excess-primitive rejection, and ABI packing. Test output names its limited floating-point scope.
+
+Generated files include `verification.json`, `telemetry.json`, a 320 by 180 PPM, and a 256-byte constant packet for the example actual pose. CPU timer records are diagnostic provenance only; their difference is not a GPU-service or input-to-photon estimate.
+
+## Exactness and limitations
+
+- Supported: at most four opaque static spheres, at most one opaque infinite plane, a static origin, actual yaw/pitch inside the declared cover, and constant unlit RGBA materials.
+- Rejected: excess primitives, changed generation, nonmonotone event sequence, nonfinite pose, and camera motion outside the declared domain. Unsupported materials and geometry require another compiler and correctness argument.
+- A closed-form intersection model is exact algebraically for this scene class. CPU and future GPU arithmetic are finite precision. Silhouette and near-tie cases need a numerical policy; finite fixture agreement does not certify every ray.
+- This representation is a complete tiny micro-scene. It is not a universal hidden-surface recovery algorithm, nor a measured breakthrough against Reflex 2.
+- The current fixture has **equal closest-hit primitive test counts** in the cover and fresh-reference paths. It establishes correctness, not a throughput advantage. A useful full-engine implementation must measure what expensive immutable work is actually reused.
+
+## HLSL binding contract
+
+`shader_reference.hlsl` has entry point `LateCoverCS`, intended shader profile `cs_6_0`, and an 8 by 8 group. It does not use DXR or ray-query hardware; spheres and the plane are evaluated analytically.
+
+
+--- Part 2 ---
+
+```sh
+dxc -T cs_6_0 -E LateCoverCS -Fo LateCoverCS.dxil shader_reference.hlsl
+```
+
+This is a proposed compiler command, **not a command executed in this environment**. Check compiler and target support on the actual machine.
+
+| Binding | Layout |
+| --- | --- |
+| `b0` | Constant buffer payload 240 bytes, allocation 256 bytes |
+| `u0` | Structured output buffer, `width * height` elements, stride 32 bytes |
+| Dispatch | `ceil(width/8)`, `ceil(height/8)`, `1` |
+| Primitive capacity | Four spheres, one plane; reject excess counts |
+| Output channels | RGBA, depth, semantic ID, status, zero padding |
+
+The packet order is exactly the declared HLSL cbuffer order: `ImageInfo`, `CausalInfo`, `CameraOriginFov`, `CameraAnglesDomain`, four sphere vectors, four material vectors, plane equation, plane material, and miss material. `cover_cpu.pack_constants()` creates the little-endian packet and verifies its size. The shader generation field is deliberately u32; the adapter must reject larger generations instead of truncating them. Event sequence is u64 split into low/high u32 words. The CPU owns sequence validation; the shader only receives its provenance.
+
+GPU miss depth is the finite sentinel `1e30`, while the CPU semantic model uses infinity. Compare hit depths only and compare miss identity explicitly. Status zero means the shader's local checks passed; it does not certify a fence, presentation, panel photon, or authoritative action.
+
+## Ordinary DX12 integration scaffold
+
+`dx12_dispatch_reference.hpp` provides an illustrative command-recording helper for a host that already owns validated resources and synchronization. It is **not compiled here** and is not a complete Win32 renderer. Its preconditions deliberately require completed producers, an immutable upload snapshot, a legal UAV output allocation, and caller-owned descriptor lifetime.
+
+The helper records direct compute dispatch plus a UAV barrier. A validating application then copies results to a readback buffer, signals a fence, waits, and reads only after completion. That debug readback path is intentionally unsuitable as a low-latency game presentation loop. For a visible prototype, copy or compose the output into a writable acquired back buffer, transition it legally, and present the completed whole image. Never write a submitted front buffer to simulate per-band latching.
+
+An indirect extension may use `ExecuteIndirect` with a compatible command signature and an argument buffer in the legal state. GPU-generated arguments require an explicit producer-to-indirect dependency. The extension does not supply fresh CPU input by magic and does not guarantee priority or deadline service.
+
+## Vulkan adapter requirements
+
+The same arithmetic can be ported to a compute shader, but no GLSL/SPIR-V adapter is claimed here. Record actual enabled features, buffer memory layout, ownership transitions, compute writes, and subsequent shader/readback access. For `vkCmdDispatchIndirect`, the argument buffer must be created for indirect use and its producer writes synchronized to indirect reads. Hardware ray queries additionally require supported and enabled ray-query/acceleration-structure capabilities and a valid built scene structure; they are a separate implementation mode.
+
+
+--- Part 3 ---
+
+All late pose packets become immutable before GPU consumption. Concurrent CPU writes into a buffer the GPU is consuming are not a supported input-delivery trick. A future ordinary-GPU prototype should begin on one queue, measure the real tail under workload pressure, and preserve fallback and causal metadata.
+
+## Evidence needed next
+
+1. Compile the HLSL on the selected target and validate packing against GPU readback.
+2. Compare semantic IDs, colors, and hit depths across ordinary and adversarial rays, including silhouettes and near ties.
+3. Integrate actual device input and whole-image presentation in an owned application.
+4. Retain an expensive immutable anchor whose reuse is demonstrated at equal image quality, with amortized preprocessing and memory included.
+5. Compare against the same correctly integrated pacing baseline, equal reserve policy, and equal total work budget.
+6. Measure a physically triggered optical endpoint. GPU completion alone is insufficient.
+
+Existing just-in-time rendering, actual-pose display hardware, speculative execution, and finite response precomputation are prior art. The candidate delta belongs to compiler-checked closure, robust source domains, causal ownership, and resource-aware selection—not to the existence of a precomputed scene or a late ray alone.

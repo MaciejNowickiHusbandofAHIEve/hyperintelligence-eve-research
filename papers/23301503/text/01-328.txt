@@ -1,0 +1,3576 @@
+Text from VESPER_0_V2_Causal_Response_Fabric.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23301503
+https://maciejnowicki-hyperintelligence-eve.com/paper/23301503-vesper-0-v2-causal-response-fabric-for-lower-gaming-input/
+
+
+--- Page 328 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK A / EXPERIMENT 5
+A5.3 / Common-cause and independent bursts give dif
+ferent session patterns
+The same per-band marginal miss probability can produce very different whole-refresh behavior depending on dependence. In one synthetic model, every band draws its burst independently. In another, one shared jitter draw affects all bands in a refresh. Both give each
+band a 2.5 percent miss probability with the default guard. Their probabilities of any miss are
+different.
+For independent bursts, any-miss probability is one minus 0.975 raised to the band count. For
+the common-cause model, it remains 0.025 regardless of count, because all bands fail together
+in the burst refresh. The union bound applies to both and is conservative without needing to
+choose between them. The table compares all three quantities directly.
+Common-cause bursts can be less frequent at the refresh level yet more visually severe when
+they occur, since many regions fail together. Independent bursts can produce more refreshes
+with at least one affected region. A single scalar failure rate does not describe that spatial
+pattern. The output contract may treat one local artifact differently from a coherent wholescreen delay, so the experiment records the dependence model instead of presenting marginals
+alone.
+Neither dependence pattern is asserted to represent a particular GPU. Real shared causes
+might include a power-state transition or compositor change, while local variation might reflect
+separate work. Those mechanisms require measurement. The synthetic comparison establishes
+an analytical warning: multiplying or averaging marginal p99 claims without modeling the
+event being controlled can produce a misleading reliability statement. VESPER/0 uses explicit
+total-risk accounting and preserves information about correlated failure when evaluating
+practical visual consequences.
+Pr[any miss]ind = 1 −(1 −p)B
+Pr[any miss]common = p
+Bands
+Independent any miss
+Common-cause any miss
+Union upper bound
+1
+0.025000
+0.025000
+0.025000
+4
+0.096312
+0.025000
+0.100000
+8
+0.183348
+0.025000
+0.200000
+16
+0.333080
+0.025000
+0.400000
+32
+0.555217
+0.025000
+0.800000
+Status: V1 foundation / Hypothetical deterministic computation; not a hardware or vendor benchmark
+Conditional proofs and synthetic models / hardware validation pending
+328
+
+
+--- Page 329 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK A / EXPERIMENT 5
+A5.4 / Clock intervals consume the same scarce guard
+A deadline guard must account for timestamp uncertainty as well as execution jitter. This
+sensitivity assumes two independently bounded endpoint errors, each with radius epsilon:
+one for the mapped source or availability boundary and one for the mapped target boundary.
+The worst relative timing uncertainty is then two epsilon. The example adds that amount to
+the default guard before checking service feasibility.
+The table varies epsilon from zero to 0.05 milliseconds. Under the chosen sixteen-band interval
+at 360 hertz, small endpoint radii fit, while the largest listed radius does not. This is a
+deterministic interval calculation conditional on the stated bounds. It does not derive those
+bounds from a calibration API or assume that a statistical standard deviation is a hard interval
+radius.
+Shared errors can cancel. If both endpoints use exactly the same uncertain offset, subtracting
+their timestamps removes that offset, and blindly charging two full offset radii is unnecessarily conservative. Conversely, unmodeled drift or different domains can require additional
+allowance. The experiment deliberately uses separately bounded endpoint errors so its worstcase sum is justified by the declared model.
+The source-age bound also widens when source and exposure timestamps are uncertain. A
+small nominal gain can be unresolved if its credible timing interval is comparable in size. The
+controller must therefore retain calibration identity and error semantics. This case shows how
+better clock information can improve the feasible set without changing shader speed, while
+also preventing a precise-looking decimal latency from being treated as an exact physical
+measurement when its endpoints are only weakly aligned.
+|e2 −e1| ≤|e2| + |e1| ≤2ε
+qeffective = q + 2ε
+Endpoint radius ms
+Effective guard ms
+Required interval ms
+Sixteen feasible
+0
+0.080000
+0.130000
+yes
+0.005000
+0.090000
+0.140000
+yes
+0.010000
+0.100000
+0.150000
+yes
+0.020000
+0.120000
+0.170000
+yes
+0.050000
+0.180000
+0.230000
+no
+Status: V1 foundation / Hypothetical deterministic computation; not a hardware or vendor benchmark
+Conditional proofs and synthetic models / hardware validation pending
+329
+
+
+--- Page 330 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK A / EXPERIMENT 5
+A5.5 / Distribution drift defeats a stale quantile model
+A conditional quantile policy is only as reliable as its current distribution model. This counterexample holds the ordinary uniform component and burst size fixed while changing burst
+probability. A guard of 0.08 milliseconds continues to cover the ordinary component and miss
+every burst. Its per-band miss rate therefore equals the new burst probability exactly.
+The table moves that probability from 0.005 through 0.025 and 0.05 to 0.10. It also gives the
+any-miss rate for thirty-two independent band draws. A guard calibrated during a low-burst
+operating state does not retain its old coverage after the machine enters a higher-burst state.
+The same nominal shader cost, guard, refresh, and polling values can now produce very
+different reliability.
+This is a chosen nonstationary stress, not a claim that real GPU tails take these values. It
+demonstrates the logical limitation of copying a historical p99 into a new state without checking
+the conditioning variables. A finite set of successful frames cannot rule out an unseen state
+change. Recalibration, explicit mode identifiers, and conservative unknown-state fallback are
+practical responses, but they must be evaluated for detection delay and overhead.
+The controller’s report includes rejected windows and fallback outputs during drift. Excluding
+them would make the high-risk state disappear from the method’s apparent latency statistics.
+The mathematical conclusion is conditional: known current tail bounds support the chance
+constraint, while stale or misspecified bounds do not. The synthetic calculation makes that
+boundary concrete and gives engineers a reproducible adversarial case for testing whether
+their implementation silently keeps claiming an outdated reliability level.
+Pr[J > 0.08] = pburst
+old quantile coverage̸ ⇒coverage after distribution change
+Burst probability
+Per-band miss
+Independent 32-band any miss
+0.005000
+0.005000
+0.148198
+0.025000
+0.025000
+0.555217
+0.050000
+0.050000
+0.806289
+0.100000
+0.100000
+0.965663
+Status: V1 foundation / Hypothetical deterministic computation; not a hardware or vendor benchmark
+Conditional proofs and synthetic models / hardware validation pending
+330
+
+
+--- Page 331 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK A / EXPERIMENT 5
+A5.6 / Reproduction separates known synthetic risk from
+measured risk
+The burst-mixture quantile and tail functions are evaluated analytically. They validate probability
+parameters, finite durations, positive uniform span, and a burst atom no smaller than that span. The
+companion program checks the atom convention, the default guard’s exact 0.025 tail, and the union bound
+across every listed band count. No random sampling is needed to produce these risk tables.
+The resulting data file labels the distribution synthetic and records its component weights and durations
+in the formulas and metadata. Independent and common-cause models remain separate. The figure plots
+their any-miss probabilities beside the union bound, making the dependence assumption visible. It is a
+risk illustration, not a measured failure curve for a GPU.
+The complete casebook also writes tabular data, reproducibility checks, and content hashes for its generated results. Numeric tables retain full-precision values in machine-readable form and use rounded
+decimals in the manuscript. A deterministic rerun should reproduce the same data and model classifications. Figure rendering can vary slightly with plotting-library versions, so hashes are used for the
+underlying numeric records rather than interpreted as proof of physical correctness.
+All five experiments are complete as declared hypothetical computations. They establish internal consistency, exact boundaries within simple models, and counterexamples to metric or assurance shortcuts.
+They leave hardware feasibility, actual jitter, scene fidelity, optical timing, and vendor superiority unmeasured. Their practical role is to specify what a prototype must test and what results would reject its
+proposed advantage, giving the broader VESPER/0 architecture an auditable experimental foundation
+without overstating its readiness.
+known synthetic distribution ⇒exact model risk
+exact model risk̸ ⇒measured GPU risk
+Synthetic verification
+Exact reference
+Default single-band miss
+0.025000
+Independent 32-band any miss
+0.555217
+Common-cause 32-band any miss
+0.025000
+Union-bound upper limit
+0.800000
+Status: V1 foundation / Hypothetical deterministic computation; not a hardware or vendor benchmark
+Conditional proofs and synthetic models / hardware validation pending
+331
+
+
+--- Page 332 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.1 / Four zero-sum rotations
+Question: can a block with zero summed angular input leave a nonzero camera orientation? The fixture
+composes a local first-axis rotation of alpha, a local second-axis rotation of alpha, then their two signed
+negatives in the same axis order. A scalar sum reports zero in both channels. An ordered quaternion
+camera instead ends at the group commutator. The two models are intentionally different camera
+semantics.
+The table evaluates the exact quaternion product and compares its residual angle with the small-angle
+leading value alpha squared, converted back to degrees. At one-degree increments, the residual is about
+0.0174528 degrees. At ten-degree increments it is about 1.74092 degrees. The leading expression is accurate
+for small alpha and gradually loses accuracy; the exact product remains the reference throughout this
+fixture.
+The result does not mean every game implements local-axis rotations. An additive yaw-pitch controller
+may legitimately return to its initial endpoint if no clamp, smoothing or mode change intervenes. The
+fixture establishes that coalescing must be justified by the actual update law. A late channel publishing
+the controller’s already updated endpoint preserves either semantics without retaining a tensor packet.
+Reproducibility: case_geometry.py uses the quaternion multiplication functions from latency_model.py
+and compares the result against a separately derived closed expression. Angles are radians inside the
+computation. No GPU executes this experiment and no emitted-light latency is measured. Its outcome
+is a finite correctness counterexample to universal angular-sum compression, which can be used as a
+regression fixture before integrating the input channel with rendering.
+increment deg
+exact residual deg
+leading residual deg
+0.1
+0.000174533
+0.000174533
+0.5
+0.0043633
+0.00436332
+1
+0.0174528
+0.0174533
+2
+0.0698061
+0.0698132
+5
+0.436056
+0.436332
+10
+1.74092
+1.74533
+10
+1
+100
+101
+Each ordered increment (degrees)
+10
+3
+10
+2
+10
+1
+100
+Residual loop rotation (degrees)
+Zero summed increments do not imply identity under sequential rotations
+Exact quaternion product
+Leading commutator term
+Exact ordered quaternion loop and leading small-angle term.
+Status: V1 foundation / derived
+References: [1]
+Conditional proofs and synthetic models / hardware validation pending
+332
+
+
+--- Page 333 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.2 / A closed quaternion witness
+The four-rotation fixture has an exact closed endpoint. Write c as cosine of half alpha and s
+as sine of half alpha. With the declared right-composed local convention, the quaternion has
+scalar component one minus twice s to the fourth power and vector components twice c s
+cubed, minus twice c s cubed and twice c squared s squared. Direct multiplication of the four
+axis quaternions proves the expression.
+This expression explains the small-angle commutator. The third vector component is second
+order in alpha, while the first two begin at third order. Its norm determines the residual
+rotation angle. At alpha equal to ninety degrees, the quaternion is exactly one half times the
+vector of components one, one, minus one, one. Its scalar component gives a residual angle of
+120 degrees, despite zero raw sums in both control axes.
+The table includes larger stress rotations to show where a leading-order approximation stops
+being an adequate reference. These are synthetic controller tests, not representative gameplay
+motions. The orientation endpoint can become far from the original view and can therefore
+exceed the source image’s support. Correct input geometry and successful image reprojection
+remain separate requirements.
+The formula is also a convention test. Reversing the multiplication order or changing from
+local to world axes changes vector signs or the full endpoint. A test that checks only the
+residual angle may miss those mistakes because different orientations can share an angle.
+The reproducible script compares all four quaternion components with the closed expression,
+within floating-point tolerance, before its results are used in the casebook.
+qcomm = (1 −2s4, 2cs3, −2cs3, 2c2s2),
+c = cos(α/2), s = sin(α/2).
+alpha deg
+residual deg
+30
+15.3639
+60
+57.91
+90
+120
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+333
+
+
+--- Page 334 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.3 / Orientation error is not uniform pixel error
+Use a pinhole camera with focal length 960 pixels, corresponding to a 1920-pixel-wide image
+and ninety-degree horizontal field of view. Project two fixed world rays before and after the
+residual orientation of the four-rotation fixture. One starts at the image center; the other has
+normalized coordinate x equal to one half and y equal to zero. The table reports exact projective
+displacement for each ray.
+The center displacement is much smaller at small alpha. The leading commutator rotates
+primarily around the viewing axis, which moves off-axis pixels while barely moving the central
+ray. At one-degree increments the center displacement is about 0.003609 pixels, while the
+off-axis displacement is about 0.143685 pixels. A scalar angular-error number cannot describe
+every feature’s actual image displacement without the projection geometry.
+The calculation transforms the old camera ray by the transpose of the residual rotation matrix,
+divides by its new forward coordinate and multiplies by focal length. It rejects rays whose new
+forward coordinate is nonpositive. This is a rigid-ray geometry calculation. It excludes filtering,
+finite source coverage and scene changes, so it does not establish the final reconstructed image’s
+error.
+The fixture motivates two complementary checks. Orientation comparison verifies the input
+channel’s state, while projected-point comparison verifies the shader’s coordinate convention
+and output sensitivity. A universal pixel-error certificate must bound every ray in a declared
+domain rather than reuse the center result. The later pinhole experiment supplies that conservative domain bound. This page instead shows why exact local geometry can be more
+informative than an unexplained conversion from degrees to pixels.
+increment deg
+center movement px
+off-axis movement px
+0.1
+3.60901e-06
+0.00145961
+0.5
+0.000451118
+0.0362364
+1
+0.00360874
+0.143685
+2
+0.0288633
+0.564798
+5
+0.450268
+3.35171
+10
+3.58163
+12.3603
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+334
+
+
+--- Page 335 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.4 / A clamp destroys cancellation
+The second controller fixture constrains pitch to the interval from minus eighty-five to plus
+eighty-five degrees. Two reports apply plus twenty and minus twenty degrees. Their sum
+is zero, but each report is clamped immediately after application. Starting at eighty degrees
+gives eighty-five after the positive report and sixty-five after the negative report. Reversing
+the reports returns the pitch to eighty degrees.
+The table includes starting states away from and near the two limits. In the central region,
+the two orders agree and the block coalesces safely for this particular input. Near a limit,
+the orders disagree because one path loses information at saturation. The example requires
+neither quaternion algebra nor a signature approximation. It is a direct deterministic failure of
+a proposed semantic optimization.
+Changing the engine to clamp only after summing the reports would alter the results. That
+might be a deliberate camera design, but it is not an equivalent implementation of per-report
+clamping. A latency system should preserve the selected rule rather than quietly replace it.
+The published endpoint orientation can retain the correct result with very little state.
+Reproducibility requires specifying both the clamp limits and its placement in the update
+sequence. The reference evaluates the two integer update compositions exactly. Integration
+tests then verify that the camera packet corresponds to the actual engine rule near the boundary.
+A high-order mouse signature alone does not invert a clipped pitch state or recover lost starting
+information; a valid anchor state and forward controller update are required when replay is
+used.
+starting pitch
++20 then -20
+-20 then +20
+0
+0
+0
+60
+60
+60
+80
+65
+80
+-80
+-80
+-65
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+335
+
+
+--- Page 336 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.5 / Equal impulses at unequal times
+The third fixture uses a scalar visual sway state. It begins at zero, receives an impulse of plus one
+at time zero, decays exponentially and receives an impulse of minus one after a separation tau. Its
+net input increment is zero. Its final state is exponential of minus lambda tau minus one, which is
+negative for every positive decay rate and positive separation.
+The table gives three decay rates and three separations. At lambda equal to twenty per second and
+tau equal to four milliseconds, the state is approximately minus 0.0768837. Moving the second
+impulse to one millisecond reduces the magnitude to about 0.0198013. Increasing the rate to eighty
+per second with the four-millisecond separation increases it to about 0.273851. These values are
+normalized model-state coordinates, not degrees or pixels.
+The exact recurrence evaluates the fixture with one scalar state and a timestamp.
+A timeaugmented signature can also approximate the same linear controlled system, but its generic
+representation is unnecessary for this one known filter. The experiment therefore supports the
+manuscript’s hierarchy: publish exact small state first, and use a shared history representation
+only when it has a demonstrated purpose.
+The timing convention treats reports as instantaneous impulses after each elapsed decay interval.
+A diagonal time-input interpolation would be a different model. The reproducible data file records
+rates and separations explicitly, and the manuscript does not generalize these values to a game’s
+undisclosed recoil or sway implementation. The fixture isolates the reason raw report sums lose
+time-dependent response while keeping the exact-state solution practical.
+s(τ+) = e−λτ −1.
+lambda /s
+tau ms
+endpoint state
+5
+1
+-0.00498752
+5
+4
+-0.0198013
+5
+10
+-0.0487706
+20
+1
+-0.0198013
+20
+4
+-0.0768837
+20
+10
+-0.181269
+80
+1
+-0.0768837
+80
+4
+-0.273851
+80
+10
+-0.550671
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+336
+
+
+--- Page 337 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 6
+E6.6 / One ledger, three semantic outcomes
+The rotation, clamp and sway fixtures answer different questions about the same engineering
+shortcut: whether summing reports is enough. Additive unconstrained angles depend only
+on the total. Ordered local rotations depend on cross-axis order. Clipped pitch depends on
+saturation history and starting state. A decaying sway coordinate depends on event age. There
+is no universal compression rule that turns these different controllers into the additive model.
+The exact-state route handles each controller directly. Publish the final quaternion for the
+rotation model, the actual clamped endpoint for the pitch model and the scalar sway state
+for the filter. If a consumer must reconstruct a suffix, it initializes the correct controller at the
+frame anchor and replays the accepted reports in order. A signature is an optional common
+summary for controllers with a declared evaluation and remainder.
+The experiment’s practical acceptance test is not simply whether a representation has many
+coefficients. It is whether the late state equals the reference controller within the declared
+tolerance, carries the correct generation and can be consumed before the target deadline. An
+exact endpoint obtained from a torn snapshot still fails. A high-order packet with the wrong
+time interpolation still fails. Semantic accuracy, numerical accuracy and causal bookkeeping
+are independently necessary.
+The release includes reproducible analytic fixtures and exact algebra tests, while leaving
+performance evaluation to an engine integration. These fixtures can falsify invalid coalescing
+and convention choices before expensive GPU work begins. They do not prove that an
+architecture outperforms a commercial latency system. Their contribution is a sharply defined
+correctness baseline that allows future performance gains to be assessed without changing
+what the player’s inputs mean.
+controller
+zero sum sufficient?
+preferred exact packet
+unclamped additive angles
+yes under declared rule
+endpoint angles or q
+local-axis rotations
+generally no
+ordered endpoint q
+clipped pitch
+no near saturation
+actual endpoint q
+decaying sway
+no for unequal ages
+s and timestamp
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+337
+
+
+--- Page 338 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.1 / The whole tail surface
+The linear controlled-system theorem bounds omitted propagator terms by the positive exponential-series
+tail Rk at zeta equal to a times V. This experiment evaluates that tail for six variation-generator products
+and six truncation degrees. Every number is dimensionless. Multiplication by the initial-state norm and
+an output-sensitivity bound is still required before interpreting it as a visual error.
+The table displays the broad range of behavior. For zeta equal to 0.01, even degree one has a small omitted
+tail. For zeta equal to four, low degrees leave a large remainder, and degree eight is still insufficient for
+a strict small-error certificate. Therefore degree alone is not a useful quality label. The controller norm,
+units and actual suffix variation are indispensable parts of the claim.
+The script evaluates the tail as a sum of positive terms, avoiding subtraction of nearly equal floating-point
+quantities for tiny remainders. The theorem supplies the bound; the numerical evaluation illustrates it. A
+production runtime needs outward rounding or a conservative upper expression if it uses the result as a
+hard admission certificate. The displayed decimals are rounded descriptions rather than machine-certified
+interval endpoints.
+This surface is not a model of GPU execution cost or typical mouse motion. Large variation may be rare
+for one controller and routine for another after scaling. The experiment is intentionally independent
+of that distribution. It identifies the regimes in which a chosen finite degree could plausibly satisfy a
+controller-state tolerance, and the regimes in which exact state publication, shorter intervals or forward
+replay should be preferred.
+Rk(ζ) =
+∞
+∑
+m=k+1
+ζm
+m! .
+aV
+k1
+k2
+k3
+k4
+k6
+k8
+0.01
+5.017e-05
+1.671e-07
+4.175e-10
+8.347e-13
+1.987e-18
+2.758e-24
+0.1
+0.005171
+0.0001709
+4.251e-06
+8.474e-08
+2.009e-11
+2.784e-15
+0.5
+0.1487
+0.02372
+0.002888
+0.0002838
+1.653e-06
+5.664e-09
+1
+0.7183
+0.2183
+0.05162
+0.009948
+0.0002263
+3.059e-06
+2
+4.389
+2.389
+1.056
+0.3891
+0.0335
+0.001755
+4
+49.6
+41.6
+30.93
+20.26
+6.043
+1.166
+1
+2
+3
+4
+6
+8
+Truncation degree k
+0.01
+0.1
+0.5
+1
+2
+4
+Bounded linear-system scale aV
+-4.3
+-6.8
+-9.4
+-12.1
+-17.7
+-23.6
+-2.3
+-3.8
+-5.4
+-7.1
+-10.7
+-14.6
+-0.8
+-1.6
+-2.5
+-3.5
+-5.8
+-8.2
+-0.1
+-0.7
+-1.3
+-2.0
+-3.6
+-5.5
+0.6
+0.4
+0.0
+-0.4
+-1.5
+-2.8
+1.7
+1.6
+1.5
+1.3
+0.8
+0.1
+log10 of positive operator-tail bound; no nonlinear guarantee
+20.0
+17.5
+15.0
+12.5
+10.0
+7.5
+5.0
+2.5
+0.0
+log10 bound
+Bounded linear-system tails; logarithmic scale, not a nonlinear guarantee.
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+338
+
+
+--- Page 339 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.2 / Selecting degree from a tolerance
+For each variation-generator product, search positive truncation degrees for the first whose
+tail is at most the selected relative-state tolerance. The table uses tolerances of one thousandth
+and one millionth. These are examples chosen to expose the scaling; they do not represent a
+universal perceptual threshold or a game’s required aiming precision.
+At zeta equal to 0.1, degree two meets the looser tolerance and degree four meets the stricter
+one. At zeta equal to two, the corresponding degrees rise to nine and thirteen. At zeta equal to
+four, they reach fifteen and nineteen. A runtime constrained to degree eight cannot claim the
+same tolerance across this entire range. It must shorten the interval, use another representation
+or reject the approximate update.
+Degree selection must include model mismatch, arithmetic error and output sensitivity. The
+table assumes the exact constant-matrix model, unit initial-state norm and no additional errors.
+If an output has sensitivity L greater than one, the acceptable tail is smaller by that factor. If
+a fitted controller has a mismatch residual larger than the tolerance, no increase in signature
+order can resolve the mismatch.
+The practical experiment compares this adaptive choice with exact small-state updates. It
+records which representation meets the deadline and error requirement together. A mathematically adequate high degree may have impractical coordinate count. The next page quantifies
+that cost. The selection rule is consequently a feasibility test for one representation, not a
+recommendation to keep increasing tensor order until every model can be forced into it.
+aV
+degree for 1e-3
+degree for 1e-6
+0.01
+1
+2
+0.1
+2
+4
+0.5
+4
+7
+1
+6
+9
+2
+9
+13
+4
+15
+19
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+339
+
+
+--- Page 340 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.3 / Coefficients and packet storage
+Dense signature storage contains d to power one through d to power k nonconstant coefficients.
+The scalar identity is fixed and omitted from this table. The experiment counts coefficients for two,
+three and four channels through degrees two, four, six and eight. Time augmentation consumes a
+channel, so a two-axis mouse history with time usually belongs to the three-channel column.
+At three channels and degree four, there are 120 nonconstant coefficients. At degree eight there
+are 9840. Four channels at degree eight require 87380 coefficients. The last case occupies 349520
+bytes in single precision before metadata and 699040 bytes in double precision. These are exact
+coordinate counts and storage products, independent of hardware or allocator behavior.
+A log-signature can use fewer free-Lie coordinates, but conversion and evaluation must still be
+implemented and measured. Sparse word storage is not guaranteed to remain sparse under
+chronological composition. The count does not include retained raw reports, checkpoints, error bounds, matrix generators or source-image data. It should therefore be treated as a lower
+accounting component for the selected dense representation.
+The table sharpens the exact-state crossover question. A quaternion occupies four numbers. A
+known scalar filter occupies one evolving state plus a timestamp and fixed parameters. Dense
+generic history becomes attractive only if its sharing or verification benefit outweighs its much
+larger representation. The experiment supplies the size side of that tradeoff; execution latency and
+cache behavior remain measurements for the target integration.
+N(d, k) =
+k
+∑
+j=1
+dj.
+d
+k
+coefficients
+float32 KiB
+2
+2
+6
+0.023438
+2
+4
+30
+0.11719
+2
+6
+126
+0.49219
+2
+8
+510
+1.9922
+3
+2
+12
+0.046875
+3
+4
+120
+0.46875
+3
+6
+1092
+4.2656
+3
+8
+9840
+38.438
+4
+2
+20
+0.078125
+4
+4
+340
+1.3281
+4
+6
+5460
+21.328
+4
+8
+87380
+341.33
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+340
+
+
+--- Page 341 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.4 / Exact-state sharing crossover
+Consider a bank of M known scalar sway filters, each with its own decay rate and gain but
+driven by the same mouse reports. Maintaining each exact recurrence requires M evolving
+scalar values. A dense two-channel time-input signature through degree four requires thirty
+nonconstant coefficients. Ignoring metadata and fixed parameters, its state-storage count
+exceeds the exact bank for M below thirty and falls below it for M above thirty.
+This is only a storage crossover. Each filter must still evaluate its response from the history
+packet, and the packet must be updated after reports. The exact recurrence has a known
+small state and a model-specific update. The signature evaluator has a truncation error and a
+cost depending on its coordinate and matrix implementation. Fewer stored numbers do not
+establish less computation or less latency.
+The table contrasts a few bank sizes with the thirty-coefficient packet. An implementation
+should additionally measure update cost at the actual polling rate, packet publication cost and
+total evaluation cost at the intended consumer rate. If the filter bank is evaluated infrequently
+but input arrives rapidly, a shared history may offer a different balance than when every filter
+state is needed after every report.
+No hardware crossover is asserted by this analytic experiment. It provides a concrete benchmark design with an exact reference for every filter. The correct production choice can be the
+exact bank even for many filters if its recurrence is cheaper. Conversely, a shared representation
+may be useful for extensible consumers or audits. The point is to identify the real resources
+and errors before interpreting mathematical generality as a practical speed advantage.
+filter bank M
+exact evolving scalars
+degree-4 d2 coefficients
+1
+1
+30
+5
+5
+30
+16
+16
+30
+30
+30
+30
+50
+50
+30
+100
+100
+30
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+341
+
+
+--- Page 342 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.5 / Splitting a high-variation interval
+Suppose total zeta is four and degree four is fixed. Split the control interval into N blocks,
+each with zeta at most four divided by N, and evaluate the truncated propagator on every
+block. The error of the product is bounded by telescoping the difference between exact and
+approximate products. Both exact and truncated block norms are no larger than exponential of
+the block zeta.
+The resulting global bound is N times exponential of four times N minus one divided by N,
+multiplied by the degree-four tail at four divided by N. The table evaluates this bound. One
+block permits about 20.2648 relative error in the worst-case theorem. Thirty-two blocks reduce
+the conservative bound to about 0.000400429. Sixty-four reduce it to about 0.0000263617.
+Proof: replace one block factor at a time in the product. Every difference contains one local
+error and at most N minus one surrounding factors. Bound each surrounding factor by its
+exponential norm bound and sum the N terms. No commutativity assumption is needed. The
+same argument uses individual block bounds when the blocks do not have equal variation.
+Splitting is not free. It performs more evaluations and retains more boundaries. A stable
+model-specific recurrence may give a far tighter and cheaper result. The experiment shows a
+legitimate mathematical route to control the remainder without an enormous tensor degree,
+while keeping its resource cost explicit. It does not demonstrate that the split algorithm fits a
+gaming deadline or improves on exact controller state.
+EN ≤Neζ(N−1)/NRk(ζ/N)∥z0∥.
+blocks N
+global bound at aV4,k4
+1
+20.2648
+2
+5.74951
+4
+0.799283
+8
+0.0751776
+16
+0.00577579
+32
+0.000400429
+64
+2.63617e-05
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+342
+
+
+--- Page 343 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 7
+E7.6 / Turning a tail into an admission result
+A runtime admission certificate combines four kinds of evidence. The model declaration
+identifies the constant generators and interpolation. The suffix summary supplies its actual
+variation and degree. The output mapping supplies a sensitivity bound on the reachable state
+domain. The numerical implementation supplies a conservative arithmetic-error allowance.
+Only their combination turns a dimensionless tail into a bound on the chosen displayed
+quantity.
+For a simple example, let the initial-state norm be one, output sensitivity be 100 pixels per
+state unit and total additional error be 0.01 pixels. A pixel tolerance of 0.1 leaves 0.09 pixels
+for truncation, so the allowable tail is 0.0009. At zeta equal to one, degree six has a tail below
+this allowance; degree four does not. This inference applies only to the declared linear output
+sensitivity.
+The runtime also checks the measured evaluation budget. If the eligible degree cannot complete
+before emission, it selects exact state, exact replay or a defined fallback. Returning an accurate
+answer after the deadline does not satisfy the latency objective. Telemetry records the chosen
+degree, bound, anchor and completion mode so that correctness and missed opportunities can
+be audited separately.
+This experiment establishes a reproducible decision calculation, not a complete implementation.
+It excludes model mismatch unless a separate bound is supplied. It excludes source-image
+support until the scene certificate is checked. It excludes physical photon timing until the
+display path is measured. Keeping those omissions visible allows the proposed history
+evaluator to contribute a valid local guarantee without being mistaken for a universal proof
+that the entire gaming system responds correctly or faster.
+Etotal = Emismatch + L∥z0∥Rk(aV) + Efp ≤ε.
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+343
+
+
+--- Page 344 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.1 / A rotational pinhole bound
+Let a normalized camera ray have coordinates x, y and one, and let angular velocity be omega. Differentiating perspective division under a rigid camera rotation gives a two-by-three matrix B multiplying omega,
+up to the selected sign convention. Its rows are xy, the negative of one plus x squared, y and one plus y
+squared, minus xy, minus x. The largest singular value is exactly one plus x squared plus y squared.
+Proof: multiply B by its transpose. Its two eigenvalues are one plus r squared and the square of one plus r
+squared, where r squared equals x squared plus y squared. Both are nonnegative, so the largest singular
+value is one plus r squared. Multiplying image axes by focal lengths increases the norm by at most their
+maximum, fmax.
+If every intermediate ray remains inside r at most R and angular speed is at most omega_max, integrate
+this derivative bound over a stale-pose interval of duration age. The pixel displacement is no larger than
+fmax times one plus R squared times omega_max times age. This is a finite-motion bound because its
+hypotheses cover the whole path, not merely its starting ray.
+The certificate concerns the same fixed world direction viewed from the same camera center. It does not
+cover translation, changing projection, independent object motion or missing source pixels. Its domain
+hypothesis is essential near grazing directions. The reproducible script independently checks the singularvalue expression numerically on a finite grid; the algebraic proof supplies the general statement, while
+the grid verifies the implementation used for the following numeric examples.
+B =
+ 
+xy
+−(1 + x2)
+y
+1 + y2
+−xy
+−x
+ 
+,
+∥B∥2 = 1 + x2 + y2.
+∥∆p∥≤fmax(1 + R2)ωmax age .
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+Input age (ms)
+0
+10
+20
+30
+40
+Registration displacement (pixels)
+1080p / 90° horizontal FOV / 300° per second; stated domains required
+Bounded-domain envelope
+Central-axis local linear scale
+Conservative full-domain envelope and central-axis local scale have different scopes.
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+344
+
+
+--- Page 345 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.2 / Resolution changes the pixel budget
+The camera model uses a sixteen-to-nine image, square pixels and ninety-degree horizontal
+field of view. Its focal length is half the image width. The corner normalized radius squared is
+one plus the square of height divided by width, equal to 1.31640625 for all three resolutions in
+the table. The geometric angular sensitivity is therefore shared, while its pixel scale increases
+with resolution.
+For a maximum angular speed of six hundred degrees per second and a one-millisecond
+stale-pose interval, the center sensitivity gives about 10.0531 pixels at 1080p. The conservative
+whole-domain coefficient gives 23.2871 pixels. At 4K these values double to about 20.1062 and
+46.5741. The center column is a local coefficient calculation; the corner-domain column is the
+integrated bound if the entire ray path stays within the declared radius.
+Neither value predicts typical visible error. Actual motion direction may couple weakly
+to a particular ray, and the maximum-rate assumption may be pessimistic. Conversely, an
+integration that violates the domain or includes translation cannot reuse the table. The values
+translate a specific timing and geometry assumption into a practical scale for setting test
+tolerances.
+The experiment keeps field of view fixed rather than focal length fixed in pixels. That matches
+a common comparison between display resolutions but must be stated explicitly. A different
+field of view changes the coefficient. Pixel counts also do not directly establish perceptual
+quality across displays with different size or viewing distance. Their use here is as reproducible
+image-coordinate budgets for the same modeled camera.
+resolution
+f px
+center coefficient result
+px
+domain bound px
+1920x1080
+960.0
+10.0531
+23.2871
+2560x1440
+1280.0
+13.4041
+31.0494
+3840x2160
+1920.0
+20.1062
+46.5741
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+345
+
+
+--- Page 346 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.3 / Applying the hypothetical age model
+The timing model’s default 360-hertz configuration has eight-thousand-hertz polling, a 0.25millisecond whole correction, 0.05-millisecond band service, 0.08-millisecond guard, 0.05millisecond input delivery and 0.30-millisecond panel delay. With sixteen bands, its analytic
+mean incorporated-input ages are about 2.13139 milliseconds for the whole-frame latch and
+0.629306 milliseconds for the reserved band model.
+Apply the 1080p ninety-degree pinhole domain coefficient to these ages under constant angularspeed caps. At six hundred degrees per second, the resulting mean-age coefficient products are
+about 49.6338 and 14.6547 pixels. They illustrate the geometric scale of the modeled freshness
+difference. They are not measured reconstruction errors, and a bound evaluated at mean age is
+not a bound on every frame or a tail percentile.
+If angular speed varies or correlates with timing, the product of separate means does not
+generally equal the mean displacement. A proper measured evaluation records the age and
+motion of each emitted region and applies the relevant per-region domain certificate. It
+separately checks source support. The table deliberately uses fixed speed caps to make the
+arithmetic transparent without claiming a user-motion distribution.
+The two timing configurations are abstract system models. They do not represent an undisclosed commercial implementation, and their assumed service reservations have not been
+established on a GPU. This experiment links a timing hypothesis to a geometric consequence
+under explicit conditions. It is useful for prototype targets and sensitivity analysis, while
+comparative latency and image-quality claims remain dependent on a real implementation
+and matched measurements.
+speed deg/s
+whole mean-age product px
+band mean-age product px
+100
+8.2723
+2.44245
+600
+49.6338
+14.6547
+1000
+82.723
+24.4245
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+346
+
+
+--- Page 347 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.4 / Translation introduces depth
+For camera translation, normalized perspective velocity contains the matrix with rows minus
+one, zero, x and zero, minus one, y, divided by depth Z. Its largest singular value is square
+root of one plus x squared plus y squared divided by Z. Thus a path whose depth stays at
+least Zmin and normalized radius stays at most R has pixel movement bounded by fmax times
+square root of one plus R squared times translation distance divided by Zmin.
+The table uses a five-millimeter camera displacement and the 1080p ninety-degree camera. A
+purely lateral displacement of a center ray moves it by 9.6 pixels at half a meter and by 0.96
+pixels at five meters. The worst-direction corner-domain bounds are larger. Nearby geometry
+is consequently much more sensitive to translation than distant geometry, even when the
+camera orientation packet is exact.
+The depth hypothesis covers the entire motion. A point that approaches the camera plane can
+violate it, and its projection can diverge. A depth sample from the source view alone does
+not prove a positive lower depth for every transformed point. Occlusion and newly exposed
+surfaces are additional problems that this derivative bound does not solve.
+The model treats a static world and camera translation. For independently moving objects,
+replace camera motion by appropriate relative motion and obtain a valid bound for that object’s
+trajectory. A quaternion-only correction has no access to this information. The experiment
+therefore quantifies a clear boundary of the compact exact orientation route rather than
+assigning depth-sensitive scene freshness to the input state channel.
+∥∆p∥≤fmax
+√
+1 + R2
+Zmin
+Var(C).
+depth m
+lateral center px
+corner-domain bound px
+0.5
+9.6
+14.611
+1
+4.8
+7.30548
+2
+2.4
+3.65274
+5
+0.96
+1.4611
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+347
+
+
+--- Page 348 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.5 / Wide views and grazing rays
+Keep the image at 1920 by 1080 and vary horizontal field of view. The focal length is 960
+divided by tangent of half the horizontal angle. The corner radius scales with that same tangent.
+The table gives the resulting largest rotational pixel coefficient over the original rectangular
+view. The coefficient is not monotone in field of view: a smaller focal length can be outweighed
+by the growing off-axis sensitivity.
+At ninety degrees the coefficient is 2223.75 pixels per radian. At 110 degrees it is about 2477.02,
+and at 130 degrees about 3157.78. Near a grazing ray the normalized perspective coordinate
+becomes large, so the derivative coefficient grows even as the focal length decreases. An
+approximation valid around the center should not be extrapolated to those rays without a
+domain estimate.
+For finite rotation the original view rectangle may not bound the intermediate normalized
+coordinates. The runtime must bound the transformed ray path, reserve a larger domain or
+reject rays approaching the camera plane. If an intermediate forward coordinate becomes zero
+or negative, the simple pinhole mapping no longer supplies a usable image sample. No finite
+coefficient from the original rectangle resolves that failure.
+This sensitivity analysis is a model calculation, not a recommendation for a particular game
+field of view. It identifies why a geometry certificate includes both projection parameters and
+a path domain. An exact orientation packet can be accepted by the input layer while some
+output rays fail projection support. The renderer should record that regional rejection and use
+its defined fallback rather than hide the failure inside a global average pixel-error number.
+horizontal FOV deg
+f px
+corner R squared
+coefficient px/rad
+60
+1662.77
+0.438802
+2392.4
+90
+960
+1.31641
+2223.75
+110
+672.199
+2.68495
+2477.02
+130
+447.655
+6.05403
+3157.78
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+348
+
+
+--- Page 349 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 8
+E8.6 / Intra-band motion and admission
+If one orientation is held throughout a scan band, the camera can continue moving while that
+band’s rows are emitted. At 360 hertz, the full active-period model spans 2.77778 milliseconds.
+Sixteen equal bands span about 0.173611 milliseconds each. For a thousand-degree-per-second
+speed cap, the 1080p domain coefficient gives a maximum within-band stale-pose contribution
+of about 6.73815 pixels, before other age terms.
+The table varies the band count. More bands shrink this geometric contribution. They also
+shrink the service slot. With the default assumed 0.05-millisecond service and 0.08-millisecond
+guard, thirty-two and sixty-four bands are inadmissible in the timing model. Their smaller
+geometric numbers cannot be credited as attainable results under the same reservations.
+This creates a concrete constrained design choice. Select a band count that meets both the
+service inequality and the desired regional-motion tolerance. If no band count satisfies both,
+the proposed stage needs lower service cost, a different update schedule, a larger tolerance or
+a fallback. Geometry alone cannot pay for additional launches or GPU scheduling overhead.
+The calculation assumes an idealized scan schedule and fixed maximum speed. Real emission
+timing, panel response and blanking must be measured or modeled separately. It also assumes
+the source representation supports every required ray. The useful result is the coupled tradeoff:
+regional freshness becomes better as bands narrow, while computation and source-availability
+constraints can make those same bands unusable. A prototype should test both sides rather
+than optimize only the smallest geometric error.
+bands
+span ms
+within-band bound px
+timing admissible
+1
+2.77778
+107.81
+True
+8
+0.347222
+13.4763
+True
+16
+0.173611
+6.73815
+True
+32
+0.0868056
+3.36908
+False
+64
+0.0434028
+1.68454
+False
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+349
+
+
+--- Page 350 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.1 / Surface size and traffic are different
+Assume the correction source uses an eight-byte pixel format and the correction path transfers twenty-four
+bytes per output pixel. The first quantity describes one stored surface. The second is an explicit traffic
+model, equivalent to three idealized eight-byte transfers per output pixel. It is not automatically the traffic
+of a real bilinear shader, depth lookup or compositor.
+At 1080p, one eight-byte surface occupies about 15.8203 MiB and the assumed per-frame traffic is about
+47.4609 MiB. At 1440p the values are 28.125 and 84.375 MiB. At 4K they reach 63.28125 and 189.84375 MiB.
+The units use binary mebibytes for stored size; later bandwidth tables use decimal gigabytes per second.
+Source storage can be allocated once and reused, while traffic is paid for each evaluated output. Multiple
+in-flight sources, overscan, depth and other scene buffers increase stored size. Cache reuse, compression
+and additional sampling affect traffic. Those mechanisms must be measured for the real path rather than
+assumed from the allocation size.
+The experiment provides a consistent reference budget so that a proposed low-latency stage cannot ignore
+its image movement. Its twenty-four-byte assumption is a parameter, not a physical theorem or a tested
+GPU result. A performance report should replace it with measured or conservatively modeled traffic for
+the selected formats and sampling mode. Keeping surface size, per-frame bytes and sustained bytes per
+second separate avoids treating a small reusable buffer as if its repeated processing were free.
+resolution
+eight-byte surface MiB
+24-byte traffic/frame MiB
+1920x1080
+15.8203
+47.4609
+2560x1440
+28.125
+84.375
+3840x2160
+63.2812
+189.844
+150
+200
+250
+300
+350
+400
+450
+500
+Display refresh (Hz)
+20
+40
+60
+80
+100
+Assumed memory traffic (decimal GB/s)
+Twenty-four traffic bytes per output pixel; not measured bandwidth
+1920 × 1080
+2560 × 1440
+3840 × 2160
+Traffic assumes twenty-four bytes per output pixel and no compression.
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+350
+
+
+--- Page 351 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.2 / Refresh multiplies traffic
+Multiply resolution, refresh rate and the assumed twenty-four-byte traffic by each other. This
+gives the sustained decimal memory-traffic requirement if every output pixel is processed once
+per refresh with no compression or cache reduction. The table covers 1080p, 1440p and 4K at
+144, 240, 360 and 500 hertz. It reports an analytic demand, not measured bandwidth or display
+support.
+The 4K 360-hertz case requires about 71.6636 GB/s under this assumption. Raising it to 500 hertz
+requires about 99.5328 GB/s. At 1080p 360 hertz the demand is about 17.9159 GB/s. These figures
+are only one correction path and exclude base rendering, scene-buffer production, competing
+compute and other copies.
+Dividing processing into bands does not by itself reduce this total. Every pixel is still processed.
+Banding changes when traffic occurs and can change caching, launch overhead and redundant
+border work. The architecture requires a service schedule that meets deadlines despite those
+effects. A large advertised GPU bandwidth does not certify the sustained bandwidth available to
+this path during a game.
+The experiment should be rerun with actual traffic bytes per output pixel after the sampling design
+is fixed. A compressed cache can lower demand; extra source taps and metadata can raise it. It
+should also be compared with a no-correction baseline under the same workload. The modeled
+traffic is useful for feasibility screening, while the requested latency superiority requires measured
+completion and emission behavior under realistic contention.
+Bmemory = WH frefreshbtraffic.
+resolution
+Hz
+assumed traffic GB/s
+1920x1080
+144
+7.16636
+1920x1080
+240
+11.9439
+1920x1080
+360
+17.9159
+1920x1080
+500
+24.8832
+2560x1440
+144
+12.7402
+2560x1440
+240
+21.2337
+2560x1440
+360
+31.8505
+2560x1440
+500
+44.2368
+3840x2160
+144
+28.6654
+3840x2160
+240
+47.7757
+3840x2160
+360
+71.6636
+3840x2160
+500
+99.5328
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+351
+
+
+--- Page 352 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.3 / Format and sampling sensitivity
+An eight-byte source pixel can correspond to four sixteen-bit components. Four eight-bit
+components use four bytes, while four thirty-two-bit components use sixteen bytes. These
+are nominal packed component sizes. Actual row alignment, compression, tiling and cache
+transactions can change storage or transferred bytes. The manuscript’s budget deliberately
+keeps a nominal format model separate from a hardware traffic claim.
+For a simplest one-read, one-write correction with matching source and destination sizes,
+nominal pixel traffic would be twice the format size. Four uncached source taps and one
+destination write would instead be five times the size. An eight-byte format therefore ranges
+from sixteen bytes in the first model to forty in the second, before depth or other metadata.
+The twenty-four-byte reference lies between these distinct assumed sampling paths.
+The table compares a few explicit traffic models at 4K 360 hertz. It does not assert that a
+bilinear sampler always causes four physical memory reads; cache and texture-unit behavior
+can change the realized traffic. Nor does it claim that a one-tap correction has the same image
+quality. Sampling quality and traffic should be compared together.
+A practical implementation reports its source format, destination format, support taps, auxiliary
+buffers and measured traffic counters where available. It also measures total correction time,
+because arithmetic, synchronization or launch overhead may dominate even when traffic is
+small. The experiment’s purpose is to expose sensitivity to choices that a proposal might
+otherwise hide behind the phrase lightweight image correction.
+assumed path
+bytes/output pixel
+4K360 GB/s
+4-byte read/write
+8
+23.8879
+8-byte read/write
+16
+47.7757
+reference
+24
+71.6636
+four 8-byte taps plus write
+40
+119.439
+same plus 4-byte metadata
+44
+131.383
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+352
+
+
+--- Page 353 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.4 / Display payload is a separate unit
+An active RGB image with ten bits per color component carries thirty bits per pixel. Its active
+payload rate is width times height times refresh times thirty. This is a display-link bit rate, not
+the memory-traffic byte rate of the correction stage. The two rates describe different transfers
+and must not be interchanged when assessing feasibility.
+At 4K 360 hertz, active RGB10 payload is about 89.5795 Gbit/s. At 1080p 360 hertz it is about
+22.3949 Gbit/s. RGB8 and RGB12 change the active payload in proportion to their twenty-four
+and thirty-six bits per pixel. The table includes these alternatives at the same refresh. It
+assumes uncompressed active pixels and makes no claim that a particular display or interface
+supports the mode.
+The actual transport may add blanking, coding and other overhead, or may use compression.
+Effective payload capacity and the panel’s supported scan schedule require their own documented specification. Conversely, available display-link capacity does not establish that a GPU
+can finish correction in time. Link feasibility, memory service and photon emission are three
+separate budget tests.
+The numerical coincidence between twenty-four-byte memory traffic in GB/s and twenty-fourbit active RGB8 in Gbit/s can be especially misleading: the numbers match while the units
+differ by a factor of eight. A reproducible release labels every column with its unit and states
+the bit depth. This page supplies only the active-image arithmetic, leaving actual interface
+feasibility to the hardware specification and measurement used by the implementation.
+Bactive RGB10 = WH frefresh × 30 bits/s.
+resolution at360Hz
+RGB8 Gbit/s
+RGB10 Gbit/s
+RGB12 Gbit/s
+1920x1080
+17.9159
+22.3949
+26.8739
+2560x1440
+31.8505
+39.8131
+47.7757
+3840x2160
+71.6636
+89.5795
+107.495
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+353
+
+
+--- Page 354 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.5 / An idealized memory service floor
+Assume a correction path transfers twenty-four bytes per pixel and has a sustained available
+bandwidth of B. Dividing total bytes by B gives an idealized memory service time. The model
+assumes all traffic can use that bandwidth and excludes computation, startup, synchronization
+and contention. It is a screening calculation, not an achievable completion prediction for a real
+GPU.
+The table uses hypothetical available bandwidths of 100, 300 and 600 GB/s. At 4K and 300
+GB/s, the full-frame traffic time is about 0.663552 milliseconds. Dividing the image into sixteen
+equal bands gives about 0.041472 milliseconds of this idealized traffic per band. Compared
+with the timing model’s assumed 0.05-millisecond service, that leaves only about 0.008528
+milliseconds for everything omitted from the idealization.
+At 1080p with the same bandwidth, the per-band traffic time is about 0.010368 milliseconds,
+leaving a larger nominal margin. The calculation shows why one service assumption cannot
+automatically be reused across resolutions. Band size, source taps and workload all matter.
+A useful prototype measures service-time distributions for each configuration rather than
+quoting one average for the whole architecture.
+The hypothetical bandwidth parameter should be replaced by a conservative availablebandwidth estimate under the actual rendering load. A resource reservation may improve
+predictability, but its cost to the main renderer also belongs in the comparison. The experiment
+makes a proposed small service time reviewable: it identifies whether memory demand alone
+nearly consumes that time before claims about advanced scheduling or photonic timing are
+added.
+Cideal = 24WH
+B
+,
+Cband,ideal = 24WH
+NB .
+resolution
+assumed GB/s
+frame ms
+band16 ms
+1920x1080
+100
+0.497664
+0.031104
+1920x1080
+300
+0.165888
+0.010368
+1920x1080
+600
+0.082944
+0.005184
+2560x1440
+100
+0.884736
+0.055296
+2560x1440
+300
+0.294912
+0.018432
+2560x1440
+600
+0.147456
+0.009216
+3840x2160
+100
+1.99066
+0.124416
+3840x2160
+300
+0.663552
+0.041472
+3840x2160
+600
+0.331776
+0.020736
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+354
+
+
+--- Page 355 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 9
+E9.6 / Borders and extra copies
+Banding can duplicate source support near boundaries. As a simple analytic model, let each
+internal boundary require four additional source rows on each side, with one eight-byte source
+transfer per duplicated pixel. For N bands, this adds eight times N minus one rows of source
+traffic. At 4K 360 hertz and sixteen bands, the added demand is about 1.32710 GB/s.
+Relative to the twenty-four-byte baseline, that sixteen-band halo adds about 1.85185 percent.
+Sixty-four bands add about 7.77778 percent under the same model. The figures assume fullwidth rows and no cache reuse; a tiled implementation can behave differently. They show that
+narrower bands can improve geometric freshness while increasing redundant support traffic.
+An additional full-image read and write of the eight-byte format would add sixteen bytes per
+pixel. At 4K 360 hertz that adds about 47.7757 GB/s beyond the reference path. Avoiding a
+copy can therefore matter more than reducing a few arithmetic instructions. The comparison
+should count copies caused by integration boundaries, not only the shader’s own nominal
+samples.
+The experiment distinguishes three effects of splitting: the total base pixel work stays the same,
+redundant support can increase and fixed launch or synchronization cost can multiply. Its table
+covers only the second effect. The timing casebook models fixed per-band service separately,
+while a hardware test must measure all three. No band count earns a practical advantage
+solely from the smaller within-band motion bound if its memory and scheduling overhead
+prevent timely completion.
+bands
+duplicated rows
+4K360 extra GB/s
+relative extra percent
+8
+56
+0.619315
+0.864198
+16
+120
+1.3271
+1.85185
+32
+248
+2.74268
+3.82716
+64
+504
+5.57384
+7.77778
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+355
+
+
+--- Page 356 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.1 / A finite hidden-color impossibility
+Construct two static scenes with the same foreground occluder and the same visible geometry,
+depth, normals, color and motion in the source camera. Behind the occluder, one scene has a
+red patch and the other has a blue patch. Assume the correction stage receives only the old
+visible-surface buffers. Its entire available input is identical for the two scenes. A small camera
+translation exposes the hidden patch.
+Any deterministic correction algorithm must produce the same output for the two identical
+inputs. The correct newly exposed pixel differs between the scenes, so the algorithm cannot be
+correct for both. This finite counterexample applies regardless of how sophisticated its input
+signature, quaternion algebra or photon scheduling is. Those objects contain no information
+about the hidden patch color under the stated access model.
+If color error is Euclidean and the two required colors have distance d, the triangle inequality
+implies that at least one scene has error at least d divided by two. For normalized red and blue,
+d is square root two. This is a worst-case information limit, not a statement that every scene or
+perceptual reconstruction fails by that amount.
+A richer full-scene cache can distinguish the scenes and escapes this access-model counterexample. A predictor can choose a likely hidden color but does not gain a universal correctness
+guarantee. The practical response is to mark unsupported rays, obtain the missing scene
+data, wait for a suitable source or use a declared fallback. The impossibility result defines
+the boundary of a visible-buffer-only architecture without denying useful improvements in
+supported regions.
+D(Sred) = D(Sblue),
+Inew(Sred)̸ = Inew(Sblue).
+max(∥bc −cr∥, ∥bc −cb∥) ≥1
+2∥cr −cb∥.
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+356
+
+
+--- Page 357 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.2 / How many pixels become newly exposed?
+Use a foreground edge at half a meter and a background plane at two meters. A lateral camera
+translation of b meters changes their projected positions by different amounts. For a focal
+length of 960 pixels, the newly exposed strip width in the simple aligned edge model is 960
+times b times the difference between the two reciprocal depths. This is ordinary parallax
+geometry.
+The table varies the translation from one to twenty millimeters. Five millimeters expose a
+strip about 7.2 pixels wide. Ten millimeters expose about 14.4 pixels. If the old visible buffers
+contain no background color for that strip, the hidden red-blue construction applies to those
+samples. Accurate source depth locates the edge but does not specify the missing background
+radiance.
+The fixture deliberately uses translation. Pure rotation about a fixed camera center preserves
+occlusion along each world ray; it can request rays outside the old field of view, but it does not
+create this internal parallax disocclusion. Confusing these two support failures would produce
+an incorrect causal explanation even though both can require missing source information.
+The width calculation assumes planar aligned depths and a small lateral motion in the declared pinhole camera. A real edge can have different geometry and filtering support. The
+experiment’s role is to make the access-model limitation concrete and reproducible. A renderer
+can test an analytic scene with controlled colors and verify whether its unsupported-region
+policy detects the exposed strip, rather than treating a plausible invented background as proof
+of exact late reconstruction.
+wexposed = f b
+ 
+1
+Znear
+−
+1
+Zfar
+ 
+.
+translation mm
+newly exposed width px
+1.0
+1.44
+5.0
+7.2
+10.0
+14.4
+20.0
+28.8
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+357
+
+
+--- Page 358 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.3 / A warp can request a future source row
+Consider a hypothetical source producer that makes rows available from top to bottom at a
+uniform rate, while a correction consumer processes output rows in the same order. A pitch
+change can map an output-center ray to a source row below the current source frontier. Under
+the favorable fixed-center model, the center-row shift magnitude is focal length times tangent
+of the pitch change.
+At 1080p with focal length 960, one degree requests about 16.7569 additional rows in the
+chosen future-row direction. Five degrees requests about 83.9891. If source production spans
+the modeled 360-hertz period, those continuous-row shifts impose idealized waits of about
+0.043099 and 0.216021 milliseconds. Discrete row rounding and service time can increase the
+delay.
+This is a source-availability constraint even when the orientation packet is already available
+and the required ray belongs to the source image. The consumer cannot read a row that has
+not been produced. It can wait, use an earlier complete source, alter its processing order if
+supported, or fall back. Each choice changes scene age, schedule or validity and must be
+counted in the latency comparison.
+The example does not assert that a particular game produces rows this way. It falsifies an
+unconditional streaming claim that output band timing alone guarantees immediate access to
+all warped source samples. The actual source producer needs a certified availability map. A
+complete cached source avoids this specific frontier wait, while preserving its own age and
+coverage limitations.
+∆y = f tan α,
+twait ≥∆y
+H T in the declared uniform row model.
+pitch deg
+future row shift
+ideal wait ms
+0.1
+1.67552
+0.00430946
+0.5
+8.37779
+0.0215478
+1
+16.7569
+0.0430989
+2
+33.5239
+0.0862241
+5
+83.9891
+0.216021
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+358
+
+
+--- Page 359 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.4 / Overscan buys finite support
+Keep the ninety-degree 1080p projection’s focal length fixed and render a source rectangle with
+both dimensions scaled by s. Its stored area increases by s squared. Along the central horizontal
+meridian, the extra yaw support is arctangent of s minus forty-five degrees. The analogous
+central vertical support is arctangent of s times 1080 divided by 1920 minus arctangent of 1080
+divided by 1920.
+The table uses scales of 1.1, 1.2 and 1.3. Scale 1.2 produces a 2304 by 1296 source, increases
+stored area by 44 percent and provides about 5.19443 degrees of central horizontal guard. The
+vertical central guard is about 4.66160 degrees. An eight-byte source occupies about 22.7813
+MiB instead of the original 15.8203 MiB.
+These are axis-meridian guards, not a universal independent yaw-and-pitch acceptance box.
+Combined rotations can move corner rays farther. The consumer must transform every
+required ray or use a valid whole-frustum support certificate, including reconstruction taps.
+Nor does overscan solve missing hidden surfaces under translation or recently changed scene
+content. It only supplies additional rays already rendered for the selected source time.
+The experiment makes the cache tradeoff explicit. More support can increase correction
+acceptance but costs source generation, storage and processing. A measured architecture
+should report rejection rate and memory cost as functions of overscan. A finite guard cannot
+justify arbitrarily large late rotations, and allocating a larger source without proving the lookup
+domain does not establish that every requested sample is actually available.
+scale
+source
+dimensions
+area factor
+horizontal guard
+deg
+vertical guard deg
+8-byte MiB
+1.1
+2112x1188
+1.21
+2.72631
+2.3894
+19.1426
+1.2
+2304x1296
+1.44
+5.19443
+4.6616
+22.7812
+1.3
+2496x1404
+1.69
+7.43141
+6.81838
+26.7363
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+359
+
+
+--- Page 360 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.5 / Availability imposes a causal floor
+For an exact output sample, identify the input report on which it depends and every source
+value required by its reconstruction. The sample cannot be committed using either dependency
+before that dependency becomes available to the consumer. Its earliest causal start for the
+remaining dependent work is therefore at least the maximum of input availability and requiredsource availability.
+If a declared nonoverlapping dependent operation takes C remaining time after both dependencies are ready, and emission adds a further delay P, the photon time is at least that maximum
+plus C plus P. The condition on C matters: work that can be performed earlier or pipelined is
+not charged again after the final dependency. Without that model, only the causal availability
+inequality itself is universal.
+For the future-row fixture at five-degree pitch, source availability adds an idealized 0.216021millisecond frontier wait if the input is already ready. A fully cached source can remove that
+wait, while possibly being older than a newly produced source. The system has to compare
+the feasible alternatives using the source data actually available, rather than credit both the
+latest scene and immediate source access at once.
+The same floor applies to a hidden patch whose radiance has not been received or computed.
+Faster optical transport may reduce a transport term, but it cannot provide an unknown value
+before the relevant information exists. The practical opportunity is to precompute reusable
+scene support, reserve predictable dependent work and latch causally available input late.
+The theorem supplies a boundary for such optimizations, not a prohibition on them or an
+unsupported estimate of their final performance.
+tphoton ≥max(tinput available, tsource available) + Cremaining + Pemission.
+Status: V1 foundation / proved in stated model
+Conditional proofs and synthetic models / hardware validation pending
+360
+
+
+--- Page 361 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CASEBOOK B / EXPERIMENT 10
+E10.6 / A finite support decision table
+The five experiments end in a concrete admission rule. A correct recent orientation is necessary
+for a rotation correction, but it is not sufficient for a correct image. The source must cover
+the requested rays, its values must already be available and the remaining work must fit the
+emission schedule. The decision table separates representative situations instead of assigning
+one blanket compatibility claim.
+A fixed-center rotation with a complete compatible cache can use exact endpoint geometry
+within its supported lookup domain. A rotation beyond the source field requests unknown
+border rays. Translation can expose hidden background even when source depth is known. A
+streamed source can contain the needed ray but not yet have produced its row. Each failed
+condition requires a different remedy or an explicit fallback.
+A prototype records why a correction was accepted or declined, how much of the image was
+supported, which source age it used and which input sequence reached emission. These logs
+permit a matched comparison in which reduced input age is not bought by silently inventing
+unsupported pixels. They also identify whether more overscan, a richer scene cache or a better
+service schedule would actually increase useful acceptance.
+The casebook supplies analytic numbers, finite counterexamples and reproducible geometry
+checks. It provides no GPU latency benchmark, no universal image reconstruction guarantee
+and no measured comparison with a vendor implementation. Its practical contribution is
+making the strongest candidate architecture falsifiable: an implementation must preserve input
+semantics, obey source availability, fit its schedule and demonstrate lower emitted-input age
+at a disclosed quality level.
+case
+decisive condition
+valid response
+fixed-center cached rotation
+all rays supported
+apply compatible q map
+rotation beyond cached field
+missing border values
+guard, richer source or fallback
+translation past an occluder
+hidden radiance unknown
+scene support or fallback
+streaming future row
+sample not available yet
+wait, prior cache or fallback
+deadline exceeded
+dependent work too late
+skip or reschedule
+Status: V1 foundation / derived
+Conditional proofs and synthetic models / hardware validation pending
+361
+
+
+--- Page 362 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A PRACTICAL PROPOSAL BEGINS WITH ACCESS, TIMING, AND EVIDENCE.
+The engineering promise has a boundary
+VESPER/0 is specified as an opt-in rendering architecture with four access tiers. The tiers
+are different products, not installation modes of one universal replacement. Their separation
+prevents an attractive mathematical construction from silently assuming camera state, depth,
+action ownership, or display control that a deployed program does not possess. A result
+at one tier cannot certify another. Every experiment must identify its tier before reporting
+performance.
+The diagnostic tier observes accessible input, application, operating-system, and presentation
+events. It can expose queueing, scheduling irregularity, and misleading frame-rate claims.
+It cannot reconstruct arbitrary missing geometry or rewrite authoritative game actions. The
+open-sample tier owns a small renderer and its input loop, allowing controlled late camera
+correction with explicit provenance. The engine tier additionally owns semantic visibility
+and action integration. The display tier requires a cooperating device controller and its own
+transport contract.
+The useful research transfer from CÆLQ is preservation of ordered information under a
+constrained implementation budget. Here that motivates retaining the input history needed by
+the declared camera model while restricting the cost and duration of late work. The original
+shrinking-ball signature theorem supplies no latency guarantee for these tiers. GPU execution,
+transport, and panel response must be established independently. A carrier path in abstract
+geometry is not a photon delivery mechanism.
+The first deliverable should therefore be a reproducible sample showing a benefit in a deliberately narrow scene class. Its claim should name camera mode, correction amplitude, GPU load,
+presentation mode, display location, image-error limits, and comparison baseline. Expansion
+follows passing evidence. Stronger hardware ideas remain clearly separated from shipping
+capability. This boundary creates a credible route to surpassing existing systems in selected
+regimes without treating aspiration as a measured universal result.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+362
+
+
+--- Page 363 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+OBSERVATION CAN LOCATE LATENCY WITHOUT INVENTING SEMANTIC ACCESS.
+Diagnostics without engine hooks
+A diagnostic program should begin by collecting hardware configuration, operating-system
+build, driver identifier, application presentation mode, refresh settings, and the selected framegeneration state. Input observation and presentation tracing must use documented interfaces
+wherever available. The program must record which stages it can actually see. Missing stages
+receive explicit unknown intervals rather than zero-duration placeholders. A clean timeline
+containing unknown spans is more useful than a falsely complete one.
+Permitted diagnostic outputs include distributions of application frame intervals, observed
+queue depth proxies, response transitions in accessible image captures, and correlations
+between stutter and measured CPU or GPU activity. They can identify situations where
+pacing experiments are worth conducting. They cannot prove that a movement reached the
+physical panel at a particular instant. An operating-system capture can occur before, after, or
+independently of a panel transition, depending on its capture path and presentation mode.
+The diagnostic tier may recommend a controlled cap or documented application setting when
+measurements show excess queueing. It should produce a reversible experiment recipe rather
+than silently changing multiple variables. Baseline and modified runs must preserve the
+same scene, cap policy, power policy, and display configuration except for the chosen factor.
+Disabling a frame generator while enabling a cap is two changes; their separate contributions
+must be measured before attribution.
+No diagnostic mode is authorized to infer arbitrary game camera matrices from pixels and then
+claim depth-correct late rendering. Image motion can suggest camera movement while also
+containing moving objects, UI animation, and temporal reconstruction. A research observer
+can flag such ambiguity but cannot eliminate it through naming. Compatibility statements
+must consequently name the exact supported telemetry path. This tier is practical immediately
+as measurement work, while the architecture’s visual correction requires explicit application
+ownership.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [21]
+Conditional proofs and synthetic models / hardware validation pending
+363
+
+
+--- Page 364 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+OWN A NARROW APPLICATION BEFORE PROMISING BROAD COMPATIBILITY.
+An opt-in renderer as the first implementation
+The first VESPER/0 renderer should contain a deterministic world, a raw-input adapter, a
+camera controller, a conventional base render, and a separate late composition pass. Either
+Direct3D 12 or Vulkan is suitable if its chosen operating system and presentation path are
+documented. The initial build should support one backend well; a second backend is a
+portability test, not a prerequisite for discovering whether the idea helps.
+Base frames contain color, linear or reconstructible depth, projection metadata, motion classification, and an immutable identifier. The late pass consumes a coherent input snapshot
+and produces a corrected output into a distinct target. It must never read a texture while an
+unrelated producer is still writing it. Every resource handoff has a fence or semaphore proof.
+The sample owns enough state to make these requirements explicit rather than relying on
+undocumented driver behavior.
+The initial scene class should use static opaque geometry and a rotational camera, with a limited
+correction angle and an overscan margin. This makes missing coverage measurable and avoids
+presenting dynamic-world prediction as solved. A reference renderer can recompute the same
+scene at the late pose, producing a truth image for error analysis. The late output is compared
+against both this reference and the unchanged base frame, not only against a pleasing video
+capture.
+Optional modes then add translation, moving objects, transparency, first-person weapons,
+and temporal upscaling one at a time. A mode that lacks required resources falls back to
+the base frame and reports a reason code. The sample interface should expose support facts
+before enabling correction. This controlled implementation is an engineering experiment. Until
+compiled, tested, and measured on a GPU and panel, its proposed scheduling and shaders
+remain design specifications rather than working performance demonstrations.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+364
+
+
+--- Page 365 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+THE ENGINE MUST EXPLAIN WHICH CHANGES ARE CAMERA-ONLY AND WHICH ALTER PLAY.
+Engine integration owns semantic truth
+Engine integration extends the sample with semantic contracts. The engine identifies camera
+transformations that are legal without advancing authoritative simulation, surfaces that can
+be reprojected, foreground objects that need independent treatment, and actions requiring
+simulation or server acceptance. These declarations are essential because a screen-space image
+contains no universal description of gameplay causality. A barrel flash, camera sway, and
+accepted projectile are different events even when all change the same pixels.
+The engine supplies a base camera anchor, visibility metadata, a content-generation identifier,
+and the last input event already incorporated into each base state. Late camera composition
+then uses only the suffix following that anchor. This avoids applying the same mouse movement twice. If the engine changes sensitivity, camera mode, field of view, collision behavior, or
+coordinate convention, it issues a new generation boundary. Previous corrections cannot cross
+that boundary without an explicit conversion.
+Independent UI layers and weapons require declared transformations. A screen-fixed reticle
+should remain screen-fixed; a world-space sight or weapon mesh cannot be assumed to
+share the background warp. Interaction prompts depend on semantic targets and must be
+recomputed or held stable according to engine policy. Late visual updates must not imply
+that an unaccepted target selection has already become authoritative. The corrected image is
+allowed to communicate a fresher view, not to counterfeit acceptance.
+The engine also owns the fallback path. A cutscene, teleport, menu transition, or large
+disocclusion may invalidate late correction even when the GPU can execute it cheaply. The
+correct response is a conventional frame with a traceable rejection, not aggressive completion
+of invalid work. Practicality comes from a small explicit integration surface with enforceable
+rules, not from denying the engine changes needed to make those rules meaningful.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+365
+
+
+--- Page 366 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+PER-BAND DEADLINES REQUIRE AN INTERFACE ORDINARY PRESENTATION DOES NOT PROMISE.
+A cooperating display is a different system
+The vendor-display tier asks a cooperating controller to expose when image regions will be
+sampled, latched, transported, or emitted. A public desktop swap chain generally submits
+complete images; it does not give an application ownership of arbitrary future scanout bands.
+VESPER/0 therefore treats controlled regional updates as a new device capability that must be
+negotiated. A display-only proposal cannot be retroactively counted as a feature of an ordinary
+GPU sample.
+The capability description needs supported region sizes, minimum lead time, transport buffering, permissible source formats, update atomicity, and late-packet behavior. It must also state
+whether timing refers to an internal latch, panel drive, or measured photon threshold. A
+controller acknowledgement proves packet receipt only when that is its defined meaning. It is
+not automatically proof of pixel emission. Device logs and photodiode observations should be
+compared in a dedicated calibration mode.
+Regional updates create consistency problems. Adjacent bands may reflect different input
+cutoffs, producing temporal shear during a fast camera motion. A controller must support a
+policy bounding this discontinuity or accept an explicitly tested tearing mode. Whole-frame
+correction can remain a fallback when the required continuity cannot be maintained. The
+architecture’s potential benefit must be evaluated together with these artifacts, not through
+minimum latency at a single favorable band.
+A credible device prototype could use a documented development platform and synthetic
+video patterns before accepting game frames. Its first demonstration would establish timing
+behavior, rejection semantics, and region transitions. Only then should engine corrections
+be transported through it. This staged path recognizes that display firmware, certification,
+cable transport, and panel driving may dominate the effort. It preserves a promising hardware
+direction while keeping software implementation claims honest and reviewable.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+366
+
+
+--- Page 367 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+PACING AND LATE VISUAL RESPONSE NEED SEPARATE COMPARISONS.
+Vendor baselines remain part of the experiment
+NVIDIA Reflex Low Latency and AMD Anti-Lag 2 are relevant baselines because they address where CPU work begins and input is sampled relative to GPU demand. Reflex 2’s
+announced Frame Warp additionally updates a rendered view using fresher camera information. VESPER/0 cannot claim novelty merely because it samples late or performs a warp. Its
+candidate contribution is the combination of explicit causal provenance, bounded correction
+cost, content-validity gates, and photon-aware evaluation.
+The benchmark should compare the best correctly integrated vendor mode that is available
+on the tested machine. A public announcement does not prove that a particular game or SDK
+configuration exposes an available Frame Warp implementation. Record the actual executable,
+SDK, driver, mode, and validation result. If Reflex 2 cannot be run, the report compares against
+Reflex Low Latency and clearly labels the missing comparison. Marketing figures from another
+scene are not experimental controls.
+To isolate the proposed component, compare the same low-latency pacing baseline with late
+correction off and on. A second comparison can examine end-to-end product configurations.
+The first measures incremental visual freshness; the second measures what a user receives.
+Both should include image correctness and action timing. A correction that improves a camera
+response while delaying base renders can be useful in one regime and harmful in another.
+Integration and instrumentation rules must be respected independently of enabled visual
+mode. Vendor marker semantics, frame identifiers, and generated-frame classification cannot
+be omitted because a custom late pass exists. The proposed scheduler should have one owner
+for deliberate CPU waiting, avoiding two controllers fighting over phase. This chapter’s
+baseline facts establish a comparison contract; they do not constitute a performance result or a
+guarantee that VESPER/0 will beat a verified Frame Warp implementation.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [2], [3], [19], [20]
+Conditional proofs and synthetic models / hardware validation pending
+367
+
+
+--- Page 368 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+AN ABI VERSION WITHOUT COORDINATE AND TIMING SEMANTICS IS INSUFFICIENT.
+Version the entire meaning of the interface
+The proposed public contract begins with a fixed header: magic identifier, major and minor schema versions, structure byte count, capability bitset, session identifier, and source_
+generation. A major revision changes semantics or required fields. A minor revision adds
+optional fields that old readers can ignore according to documented rules. Unknown required
+capabilities cause rejection. The byte count is validated before accessing any optional data,
+preventing a newer producer from being silently misread.
+Coordinate semantics belong to the versioned contract. Declare handedness, camera multiplication order, units, angular representation, projection convention, depth direction, clip range,
+and render-target orientation. An image produced with reversed depth is not equivalent to
+one with conventional depth unless its decoder knows the mapping. Camera quaternions
+also need a normalization policy and multiplication order. These details should be executable
+conformance cases, not prose left to every integrating studio.
+Timing semantics include clock domain, conversion epoch, timestamp units, uncertainty
+interval, and the event at which the timestamp was captured. A time captured when the
+application reads a packet is not the device’s sampling time. If device sampling is unavailable,
+the field is absent and the contract reports reception time. Consumers may optimize against
+the reception timestamp while explicitly measuring the additional device contribution through
+external instrumentation.
+The API also specifies ownership: immutable input snapshots, resource leases, cancellation
+rules, and when buffers may be reused. The producer never changes an anchor after publishing
+it. A late job either acquires a complete compatible snapshot or rejects the correction. A returned
+status distinguishes unsupported capability, stale data, deadline failure, semantic invalidity,
+and execution failure. These constraints allow an implementation to be audited across backends
+without suggesting that a common header alone solves portability or performance.
+Proposed field
+Logical type
+Required interpretation
+schema_major / schema_minor
+u16 / u16
+Semantic incompatibility /
+optional extension
+struct_bytes / capabilities
+u32 / u64
+Validated size / required-feature
+mask
+session_id
+128-bit identifier
+Fresh identity after reconnect or
+restart
+source_generation
+u64
+Monotone semantic
+compatibility domain
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+368
+
+
+--- Page 369 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+MONOTONE SEQUENCE NUMBERS PREVENT OMISSION, DUPLICATION, AND FALSE RESPONSE LABELS.
+event_seq is a causal identifier
+Each input record receives a session-scoped monotonically increasing event_seq, together
+with device identity, event kind, payload, reception timestamp, and uncertainty. Sequence
+numbers describe application ingestion order; they do not necessarily describe the physical
+sampling order of separate devices. When device timestamps establish another order, the
+policy is stated explicitly. The contract keeps button edges distinct from accumulated motion
+because an action edge cannot safely be coalesced into a camera displacement.
+Every base frame records anchor_event_seq: the final input record known to have influenced
+its declared camera state. A late snapshot records cutoff_event_seq and is built from the
+contiguous suffix after the anchor. The compositor reports applied_event_seq for the last
+record actually included. This three-way bookkeeping prevents a later timestamp from being
+mistaken for later causal content. An image can be presented recently while still using old
+input; the sequence lineage makes that visible.
+Loss is handled explicitly. If the event ring overflows, the producer advances a discontinuity
+marker and increments the relevant generation. It does not join surviving endpoints and claim
+the intervening path was preserved. Motion coalescing is allowed only under a declared model
+whose exact or bounded effect is known. If the camera law depends on ordered rotations,
+sensitivity changes, acceleration, or constraints, simple summation is not generally sufficient.
+Diagnostic logs attach event_seq to camera response, simulated action acceptance, and external
+trigger identity separately. A late camera update carrying an event number does not imply
+the associated button action was accepted. Automated tests deliberately duplicate, reorder,
+drop, and delay records, verifying rejection or documented recovery. Sequence discipline is a
+low-cost practical contribution because it prevents apparently impressive latency results that
+actually arise from mismatched events or stale content labels.
+late suffix = (anchor_event_seq, cutoff_event_seq]
+Proposed field
+Logical type
+Contract
+event_seq
+u64
+Strictly increasing within a
+session
+event_kind / payload
+Tagged union
+Button edges retained separately
+from motion
+reception_time / uncertainty
+Clock-tagged ticks / interval
+Never presented as unknown
+device-sample time
+anchor / cutoff / applied
+u64 sequence identifiers
+No duplication across the late
+suffix
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+369
+
+
+--- Page 370 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+THE ANCHOR IS A STATE DESCRIPTION, NOT JUST A FRAME COUNTER.
+baseanchor binds input to rendered evidence
+baseanchor is an immutable descriptor naming the render product used by a correction. It
+contains base-frame identity, source_generation, anchor_event_seq, simulation tick, camera
+pose, projection data, resource identities, visibility metadata generation, and the source time
+interval. The correction references this descriptor as one object. Independently reading the
+color texture from frame n and depth from frame n minus one is rejected even if the images
+look superficially aligned.
+The anchor’s camera must describe the geometry that actually generated the base color and
+depth. A camera object updated by the game thread after command recording may already
+describe another pose. Engines therefore publish anchor values when constructing the render
+product, not when the late compositor happens to query mutable state. Temporal reconstruction metadata likewise names the reconstruction product it describes. A scalar frame identifier
+alone cannot prove that these resources share semantic origin.
+Every resource has a lease ending after all dependent GPU work completes. Descriptors
+carry a backend-specific handle plus a backend-independent identity used in traces. The
+compositor validates compatibility before recording or submitting commands. If the engine
+resizes its swap chain or replaces a depth buffer, new resource identities and a new generation
+are published. An old descriptor remains valid only as long as its explicit lease and generation
+rules permit.
+The test harness creates intentional anchor corruption: wrong projection, outdated depth,
+an incompatible viewport, and a stale input cutoff. Correct behavior is a clear rejection or
+controlled base-frame fallback. A failure that produces attractive pixels still fails the contract.
+This emphasis follows the source research’s distinction between matching one visible scalar
+and preserving the complete prescribed state: in rendering, a low apparent response time
+cannot excuse missing correspondence among the hidden resources that justify the image.
+Anchor component
+Invariant
+base_frame_id + source_generation
+Immutable identity and compatible semantics
+color + depth + projection
+One declared render origin
+anchor_event_seq + camera pose
+Input prefix that generated the rendered view
+resource identities + leases
+Alive until every dependent read completes
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+370
+
+
+--- Page 371 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A DISCONTINUITY MUST INVALIDATE HISTORIES THAT NO LONGER SHARE MEANING.
+source_generation seals semantic boundaries
+source_generation increases when the interpretation of accumulated history changes. Examples
+include camera teleports, sensitivity changes, coordinate-system replacement, field-of-view
+transitions without a declared mapping, world reloads, visibility resource regeneration, and
+input loss. The generation is scoped to a session and producer; reusing a numeric value after
+reconnecting cannot make old state current. Session identity and generation together form the
+compatibility domain.
+Not every ordinary object movement requires a new global generation. Engines can publish
+finer content generations for background geometry, foreground layers, action state, and temporal reconstruction, provided their dependency rules are explicit. This permits useful correction
+while a UI animates, without accepting an outdated world buffer after a teleport. The simplest
+prototype uses one conservative global generation. Finer partitioning is an optimization to be
+justified by additional conformance cases.
+A correction validates that the input suffix, baseanchor, and required auxiliary resources share
+compatible generations. If a generation change arrives after validation but before publication,
+the job is cancelled when cancellation is still possible. If GPU work is already running, its
+output may be discarded instead of presented. Submitted commands are not presumed safely
+preemptible. The engine needs a fallback product that remains valid under the new state.
+Generation changes are also measured outcomes. A frequent rejection rate may erase the
+architecture’s practical value despite favorable successful events. Reports therefore show
+attempts, admissions, completed corrections, presented corrections, and generation rejections.
+The denominator is all relevant input events or scheduled opportunities, as preregistered.
+Reporting only the accepted subset would bias latency downward and hide scenes where the
+proposed mechanism becomes unavailable precisely during the largest and most consequential
+movements.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+371
+
+
+--- Page 372 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CONVERSION UNCERTAINTY MUST TRAVEL WITH THE EVENT, NOT VANISH IN A GRAPH.
+A timestamp is an interval
+Represent each externally comparable time as an interval centered on an estimate with an
+uncertainty bound or a statistically stated uncertainty model. The bound includes clock conversion error, capture delay when known, quantization, and measurement-method uncertainty.
+Clock calibration is performed periodically and whenever power transitions, device resets,
+or clock-domain changes may invalidate the fit. A linear conversion can be useful, but its
+residuals are measured rather than assumed away.
+Direct3D 12 provides queue clock calibration and timestamp frequencies, and Vulkan exposes
+calibrated timestamp facilities when supported. These mechanisms relate software-visible
+clock domains; they do not independently time photon emission. The proposed contract
+consequently distinguishes calibrated CPU/GPU time from externally instrumented light time.
+A measurement can combine them only after establishing the relevant synchronization and
+error budget. A neat timeline is not a physical calibration.
+Deadline admission uses the unfavorable end of the interval. If a correction requires completion
+before a photon deadline estimate, the scheduler reserves time for the uncertainty as well
+as execution and presentation costs. A narrower interval can justify later sampling. If the
+uncertainty expands, the correction becomes earlier or unavailable. This rule makes calibration
+quality affect actual behavior instead of appearing only in an appendix.
+For latency reporting, a conservative lower and upper interval follows by subtracting the input
+interval from the response interval. A claimed improvement should exceed the uncertainty
+relevant to the comparison. Shared measurement errors may cancel in a paired experiment, but
+cancellation must be justified by the design. Different capture methods, locations, or thresholds
+do not automatically share the same error. Trace records retain raw counter values so future
+auditors can revise the conversion without reconstructing the experiment.
+t ∈[ˆt −u, ˆt + u]
+L ∈[ˆtout −ˆtin −(uout + uin), ˆtout −ˆtin + (uout + uin)]
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [25], [28]
+Conditional proofs and synthetic models / hardware validation pending
+372
+
+
+--- Page 373 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A JOB IS ACCEPTED ONLY AS A COMPLETE COMPATIBLE SNAPSHOT.
+Publish an auditable causal transaction
+The proposed transaction has six logical steps: acquire an immutable baseanchor, acquire an
+input cutoff in a compatible generation, derive the declared correction, assess geometric and
+timing validity, submit with explicit dependencies, and publish only the completed compatible
+product. Each step emits a reasoned result. The transaction need not hold one global lock;
+immutable snapshots and bounded leases allow it to be implemented without blocking the
+input producer throughout GPU work.
+Illustrative pseudocode is: base = acquire_base(); input = acquire_suffix(base.anchor_event_seq); reject_if_
+incompatible(base, input); plan = derive_and_validate(base, input); reject_if_deadline_unsafe(plan);
+submit_after(base.ready_fence, plan); publish_after(plan.done_fence, current_generation). This is an
+ordering specification, not compilable backend code. The final generation check controls publication even
+when a mathematically valid plan was calculated for a state the engine has since replaced.
+The returned receipt names the anchor, applied event sequence, generation, dependency values,
+submission interval, completion interval, admission decision, and whether the product was
+actually displayed or merely submitted. Where presentation feedback is unavailable, displayed
+remains unknown. Do not fabricate a presented timestamp from GPU completion. Hardware
+measurement later associates the receipt with observed response patterns and external trigger
+identity.
+Contract tests execute concurrent publication, resize, input overflow, generation changes, and
+buffer reuse around each transaction step. A memory sanitizer can help detect host misuse
+but cannot prove GPU ownership correctness; backend validation and explicit dependency
+tests are also required. The objective is not a large API. It is a small coherent transaction whose
+accepted output can be traced back to the exact input suffix and render evidence that justify its
+visual response.
+Receipt field
+Meaning
+anchor_id / applied_event_seq
+Evidence and input actually used
+dependency / completion values
+Backend synchronization provenance
+admission_reason / publication_reason
+Accepted, rejected, cancelled, discarded, or
+fallback
+presented_state
+Known presented, known not presented, or
+unknown
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+373
+
+
+--- Page 374 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A DEADLINE ASSUMPTION MUST NAME THE INTERFERENCE IT EXCLUDES.
+Reserve service before scheduling late work
+Late correction helps only when the GPU can provide service before the relevant presentation
+deadline. An asynchronous queue or a high-priority label does not create a hard execution
+guarantee. Long nonpreempted work, shared-memory pressure, synchronization, and driver
+scheduling can all delay the correction. VESPER/0 therefore defines a reserved-service assumption explicitly: under the admitted workload class, the correction receives a measured
+upper service budget with a stated miss probability or a true platform guarantee.
+The practical software version creates headroom by limiting admitted base workload and
+avoiding excessive queued base frames. The reserve is expressed in time and resource demand,
+not solely in average utilization. A GPU at a comfortable average utilization may still contain
+a long pass that blocks the chosen correction path. Characterization tests inject representative
+long graphics, compute, copy, and memory-bound workloads. The scheduler’s service model
+is conditioned on the interference that these tests establish.
+Admission uses the sum of conservative dependency delay, correction execution, required
+composition, presentation uncertainty, and margin. If the available window is shorter, the
+job falls back. The margin may adapt through a preregistered calibration rule, but not by
+hiding misses in a moving threshold. A product should expose how many jobs were refused
+and how many admitted jobs missed, with confidence intervals. These are direct tests of the
+reserved-service assumption.
+The vendor tier might eventually offer a stronger reservation primitive, but this manuscript
+does not assert that ordinary desktop queues provide one. The engineering discovery to seek
+is whether modest explicit headroom can buy a reliable late window without unacceptable
+loss of base-frame quality or rate. Its answer depends on hardware and workload. Even a
+negative result is informative because it distinguishes an inadequate GPU service model from
+an inadequate geometric correction.
+Ddep + Clate + Ccompose + Upresent + M ≤Wavailable
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+374
+
+
+--- Page 375 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+FENCES ESTABLISH RESOURCE ORDER; THEY DO NOT ESTABLISH PANEL RESPONSE.
+Direct3D 12 dependency design
+The Direct3D 12 backend uses separate logical identifiers for base completion, correction
+completion, and presentation submission. Queue fences order GPU dependencies, while CPU
+notifications permit bounded host waiting when required. Color, depth, and metadata buffers
+remain leased until the correction’s final read completes. The fence protocol must include the
+dependency between producing base resources and consuming them, not merely a signal after
+the late pass finishes.
+The initial backend should use one direct queue unless measured overlap motivates additional
+queues. A single queue has simpler ordering and avoids claiming concurrency where none
+exists. A later compute-queue experiment waits on the base-ready fence, transitions resources
+through a legal handoff, executes correction, and signals completion for composition or
+presentation. Both paths are measured. Extra queue machinery can cost more than it saves for
+a small late pass.
+Resource barriers describe actual uses, including shader reads, unordered writes, copies, and
+presentation transitions. The implementation must use the barrier model supported by the
+chosen runtime and target hardware. The proposal does not specify a magic barrier that makes
+a screen texture instantly available. Debug-layer validation, GPU-based validation where
+appropriate, and intentionally delayed producers test correctness. Correct synchronization is
+established before any low-latency result is accepted.
+CPU event waits should have a bounded policy and clean device-loss handling. Polling a
+fence aggressively can reduce sleep uncertainty while increasing power and competing with
+input processing; this becomes an experimental factor rather than a default necessity. GPU
+timestamps bracket the actual correction commands and dependency boundaries as closely
+as the instrumentation permits. Their interpretation is limited to the execution pipeline. The
+measurement chapter independently determines whether the corrected content arrives earlier
+as emitted light.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [26]
+Conditional proofs and synthetic models / hardware validation pending
+375
+
+
+--- Page 376 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+PORTABLE ORDERING IS SEPARATE FROM PORTABLE LATENCY.
+Vulkan dependency design
+The Vulkan backend specifies resource ownership, image layouts, queue-family transitions
+when needed, and explicit synchronization for every base-to-correction handoff. A timeline
+semaphore can name successive product completions where supported and properly enabled,
+while binary semaphores remain relevant to the presentation path according to the implementation’s interface. The backend must follow the actual selected API rules. Similar-looking
+Direct3D 12 and Vulkan events are not assumed to have identical presentation semantics.
+Acquire, render, correction, and present are separate stages in the trace. The sample should first
+implement a conservative path with minimal queue complexity and unambiguous ownership.
+It can then compare different queue families, present modes, and timing extensions when
+advertised. The capability query records which extensions and features were enabled, not only
+which ones appeared in a device list. Unsupported timing feedback remains unavailable rather
+than synthesized from an unrelated timestamp.
+Presentation timing feedback can improve phase estimation, but reported times refer to the
+extension’s defined presentation event. They are not automatically interchangeable with a
+measured luminance transition at an arbitrary screen location. Scheduling a desired presentation time also cannot guarantee arbitrary late band updates. The sample retains a whole-image
+contract unless a cooperating controller explicitly changes it. This is a semantic constraint, not
+a missing optimization to bypass through speculative queue tricks.
+Backend parity tests feed the same anchored input history, geometry, and reference pose into
+both APIs. Compare correctness first, then execution and photon latency. If the backends
+differ in buffering or scheduler service, report the difference rather than averaging it into one
+architecture number. A practical cross-vendor project can share causal contracts and reference
+algorithms while still maintaining backend-specific implementation and evidence. Portability
+of the specification is achievable earlier than equal performance on every platform.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [14]
+Conditional proofs and synthetic models / hardware validation pending
+376
+
+
+--- Page 377 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A SMALL FIXED PASS IS CREDIBLE ONLY WITHIN ITS ADMITTED CONTENT CLASS.
+Keep correction cost bounded
+The correction pass should have a bounded work plan established before submission. The
+initial rotational mode can use a fixed screen footprint and a limited neighborhood strategy.
+Translation and visibility repair require separate budgets because depth discontinuities can
+expand their work and error. An implementation that recursively fills every exposed hole
+has no useful deadline contract unless recursion is explicitly bounded. VESPER/0 prefers a
+bounded incomplete correction with fallback over unbounded visual ambition.
+The plan records output dimensions, sampling footprint, resource bytes, maximum auxiliary
+layers, correction amplitude, and permitted validity checks. Compile-time shader variants can
+constrain expensive paths, but their true execution distributions still require measurement. A
+small arithmetic count alone does not establish low GPU latency: bandwidth, cache behavior,
+scheduling, and barriers matter. The proposal supplies algorithm requirements and test cases,
+not an untested shader claimed to meet a timing target.
+Image validity is assessed using coverage and semantic masks whose definitions are fixed by
+the mode. Missing samples, uncertain foreground ownership, and depth-edge exposure can
+reject a region or an entire correction. The rejection strategy itself must be coherent. Mixing
+corrected and uncorrected pixels across a moving edge may create artifacts worse than a
+complete fallback. The simple prototype therefore starts with whole-image acceptance and
+only later introduces region-specific fallback with measured continuity.
+The bounded-work principle parallels a legitimate lesson from the source mathematics: a
+constrained construction must preserve the full declared target, not merely an attractive scalar
+output. In the engineering setting, the target is a causally labeled image within an explicit
+error tolerance and deadline model. This is a newly proposed application contract. It does not
+import the source’s asymptotic exponent into shader timing or turn mathematical compactness
+into a hardware guarantee.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+377
+
+
+--- Page 378 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+MEASURE THE ACTUAL PATH BEFORE TUNING A DEADLINE PREDICTOR.
+Presentation modes change the available window
+The presentation path can include the application’s swap chain, driver scheduling, operatingsystem composition, transport buffering, and panel scan. Their combination depends on
+fullscreen state, windowing, overlays, refresh policy, and device support. A deadline predictor
+trained in one path may be wrong in another. The sample records presentation-mode transitions and invalidates or widens its timing model when an observed transition changes the
+response distribution.
+For a Direct3D application, documented flip-model and frame-latency-waitable facilities can
+support a low-latency baseline where appropriate. They remain baseline facilities, not proof
+that VESPER/0 owns scanout. Vulkan present modes and enabled timing extensions are
+similarly recorded. The experiment must distinguish a policy that reduces queueing from
+a policy that updates a view after base rendering. Combining both can be useful, but each
+contribution receives its own control.
+Variable refresh introduces a moving interval rather than one immutable frame period. The
+model estimates the permitted presentation window using supported feedback and externally
+observed behavior. Low-framerate compensation, refresh limits, and repeated frames can
+change the relationship between present submission and emitted response. A corrected frame
+that misses a window may arrive a full interval later. Those events are included in the latency
+distribution and analyzed by presentation regime.
+The predictor should begin conservatively, gather enough observations, and publish a confidence or uncertainty state. It can use learned estimates only within the conditions represented
+in calibration. Mode changes, display hot-plug, sleep recovery, or a new cap trigger revalidation. The implementation’s practical promise is thus conditional availability with a known
+fallback, not a permanently active late pass whose deadline estimate remains unchanged as
+the display pipeline changes beneath it.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [13], [27]
+Conditional proofs and synthetic models / hardware validation pending
+378
+
+
+--- Page 379 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+FRESH CAMERA CONTENT AND WORLD CONTENT HAVE DIFFERENT CLOCKS.
+Late rendering must not starve base truth
+A late camera compositor can keep a viewpoint responsive while world geometry, animation,
+or action state remains old. This is not necessarily useless, but it must be measured explicitly.
+VESPER/0 tracks camera-event age, base-world age, and authoritative-action age separately.
+The scheduler imposes a maximum base age for each admitted content mode. If correction
+repeatedly consumes the GPU time needed to refresh the base world, the architecture has
+traded one latency for another.
+The service policy reserves enough base throughput before admitting late jobs. A simple
+prototype permits at most one correction for a base product until the effect on throughput is
+characterized. Later modes may reuse a base frame across several visible updates, but their
+reports disclose reuse count and age. Repeated corrected outputs do not count as additional
+simulated frames. They also do not imply that newly moving opponents or accepted actions
+are represented accurately.
+Foreground semantic layers can have independent clocks when the engine explicitly supports
+them. A late camera layer may combine with a newer HUD value, but only if the engine
+defines that composition as valid. A weapon flash cannot be produced solely because a button
+arrived; the action acceptance policy owns its timing. When a new authoritative action arrives,
+it may require an updated resource that supersedes the older base rather than another warp of
+it.
+Scheduler logs show rejected corrections, retained base products, and the actual sequence of
+presented outputs. They also show whether queue depth or base rendering cost increased. The
+desired result is lower camera response latency without worsening world or action freshness
+beyond preregistered limits. That joint objective is more demanding than a single flashing
+rectangle, but it is the objective that a practical gaming system needs to satisfy before claiming
+better responsiveness overall.
+Acamera = tphoton −tinput,applied
+Aworld = tphoton −tworld,base
+Aaction = tphoton −taccepted,action
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+379
+
+
+--- Page 380 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A RESULT MEANS LITTLE UNTIL THE ENDPOINT IS NAMED.
+Define four different response endpoints
+The measurement protocol distinguishes physical input-to-photon latency, application or PC
+pipeline latency, visible camera response, and authoritative-action latency. Physical input-tophoton uses an externally observable input trigger and a light response at a specified panel
+location. PC latency uses defined software markers and may exclude device and display
+stages. Visible camera response identifies when a declared movement changes emitted scene
+content. Authoritative-action latency identifies acceptance in simulation or server state and its
+subsequent visible consequence.
+These endpoints may improve by different amounts. A late camera warp can reduce visible
+movement delay while leaving action acceptance unchanged. A marker rectangle drawn on a
+click can become visible quickly while the associated shot still waits for simulation. Conversely,
+a faster simulation tick can accept an action sooner without accelerating the panel’s next refresh.
+Every result table should identify its start event, end event, and omitted stages rather than
+printing one ambiguous latency number.
+The experiment uses separate response patches for camera lineage, accepted action, and
+rendered world generation. Patches are tied to the same declared rules as the scene. A patch
+that bypasses the rendering path being evaluated is labeled as a calibration instrument rather
+than evidence of scene response. An adversarial test can delay action processing while allowing
+camera correction, verifying that the measurement reports only the legitimate camera benefit.
+External measurements and internal traces are linked by unique trial identifiers and event
+sequence numbers where possible. Their disagreements are investigated instead of selecting
+the more favorable result. The research hypothesis concerns a faster causally justified view
+at acceptable image quality. The authoritative-action hypothesis is separate and requires an
+actual engine or server mechanism. This endpoint discipline prevents perceived response,
+simulated response, and physical delivery from being substituted for one another.
+Endpoint
+Start / end
+Excluded or separate
+Physical input-to-photon
+Electrical actuation / optical
+threshold
+Depends on declared electrical
+start
+PC pipeline
+Specified software markers
+Peripheral and panel stages may
+be absent
+Visible camera response
+Input event / correct emitted
+view
+Action acceptance measured
+separately
+Authoritative action
+Input or acceptance / authority
+or consequence
+Predicted cosmetics are not
+acceptance
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [22]
+Conditional proofs and synthetic models / hardware validation pending
+380
+
+
+--- Page 381 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+THE APPARATUS MUST TIME THE PHYSICAL PATH IT CLAIMS TO MEASURE.
+Build the electrical-to-light apparatus
+A physical apparatus records an electrical indication of input actuation and one or more
+photodiode signals from the display. The electrical trigger may represent a switch closure or a
+controlled device’s transmitted event, depending on the question. The chosen start definition
+is documented because it determines whether device processing and USB polling are included.
+A mechanically actuated input can be useful when the desired measurement includes the real
+peripheral rather than only software injection.
+The detector’s sampling rate, analog bandwidth, threshold method, amplifier delay, and
+synchronization are calibrated. An acquisition rate far above the expected submillisecond
+changes is a reasonable design target, but a high nominal rate cannot repair a slow detector
+or an uncertain trigger. Calibration tests feed a known electrical signal and controlled optical
+source through the same channels. The resulting delay and uncertainty are retained with the
+experiment rather than subtracted without a record.
+Photodiode placement is fixed at declared screen coordinates and shielded from ambient
+variation where necessary. A scene patch transitions through measured luminance levels
+corresponding to the response being tested. Rise-time thresholds must be identical across
+conditions; arbitrary threshold changes can manufacture a latency difference. The waveform is
+stored so alternative thresholds and panel response curves can later be audited. Initial onset,
+midpoint, and near-complete transition can be reported as distinct quantities.
+The apparatus must not rely on GPU telemetry to declare that photons have appeared. Its value
+is precisely independent observation of the display stage. All apparatus-generated events
+and analysis outputs carry trial identity. Before gameplay tests, synthetic patterns establish
+whether the system can reliably distinguish one refresh interval, a known added delay, and a
+deliberate missed update. If those controls fail, the apparatus is not yet adequate for claims
+about smaller latency reductions.
+Lphysical(x, y; θ) = tlight(x, y; θ) −telectrical input
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [23], [24]
+Conditional proofs and synthetic models / hardware validation pending
+381
+
+
+--- Page 382 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+ONE CENTER-SCREEN NUMBER CANNOT CERTIFY A LIGHTFRONT.
+Measure scan position and panel response
+Input-to-photon latency is a function of screen position and response threshold. A top-tobottom scan can emit upper pixels before lower pixels, while the panel’s actual behavior may
+include buffering, strobed illumination, segmented driving, or other device-specific effects.
+The protocol therefore measures multiple vertical locations and a small number of horizontal
+locations. It infers a scan model from evidence rather than assuming the panel implements the
+simplest raster diagram.
+For each location, record optical onset, a declared intermediate threshold, and settling behavior
+under several luminance transitions. Dark-to-bright and bright-to-dark responses can differ.
+Overdrive, refresh rate, temperature, and variable-refresh operation can change the waveform.
+The research does not need to solve panel physics to be useful, but it does need to characterize
+enough of that physics to avoid attributing a transition change to the GPU algorithm.
+A genuine lightfront claim requires consistent regional behavior across the output, not only
+the earliest changed pixel. Report a map or distribution of event-to-light delays, alongside
+any temporal shear or seam artifacts. A system that updates the top quickly while delaying
+the bottom may still have a useful use case; its claim must name the favorable region and the
+tradeoff. Averaging all positions can hide this structure and conceal a missed band.
+The display-controller prototype adds packet arrival and latch timestamps to this apparatus.
+These internal events are compared with emitted light, yielding transport and panel components. Controller acknowledgements cannot replace photodiodes until their relationship is
+experimentally bounded under the relevant modes. The resulting calibration becomes part of
+admission uncertainty. Physical timing is thus a measured resource of the architecture, not a
+property granted to it by the word photonic or by a scheduler’s intended deadline.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+382
+
+
+--- Page 383 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CAMERA FOOTAGE HAS ITS OWN SAMPLING AND EXPOSURE PHYSICS.
+High-speed video is an independent corroboration
+A high-speed camera can observe both an input indicator and the screen, providing a useful
+independent record of timing and image artifacts. It must be configured and calibrated as
+an instrument. Frame interval, exposure duration, rolling or global shutter behavior, and the
+relative positions of the input indicator and response region affect the uncertainty. A video
+timestamp is not an instantaneous observation of every pixel in the frame.
+Place the input indicator and response region so their exposure timing can be compared
+under the camera’s shutter model. When the indicator and region occupy different rows in a
+rolling-shutter image, account for the resulting offset or rearrange the setup. Report timing
+as intervals when the event is only localized between frames. Interpolating a transition may
+improve precision under a calibrated model, but should not create unsupported microsecond
+accuracy from sparse footage.
+Video also reveals failures a diode cannot classify: disoccluded holes, incorrect depth edges,
+doubled foregrounds, warped text, camera overshoot, temporal shear, and transient incorrect
+targets. The same clips can serve blinded image-quality evaluation. Preserve raw footage before
+stabilization, resampling, or frame interpolation. Those processing steps may alter perceived
+timing or artifacts and should not be applied to primary evidence used for quantitative latency
+analysis.
+The apparatus design uses video and photodiodes for complementary questions. A diode
+offers precise local optical timing; video shows wider semantic and spatial context. Agreement
+strengthens a claim, while disagreement can reveal a response patch that changed without
+the surrounding view. Neither instrument independently establishes authoritative action
+acceptance. That requires the causal action log. A practical validation stack uses all three views
+of the system rather than asking one instrument to measure endpoints outside its physical or
+semantic reach.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+383
+
+
+--- Page 384 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+INTERNAL INSTRUMENTATION IS INDISPENSABLE BUT INCOMPLETE.
+Software markers explain; photons decide delivery
+Instrument the application at input ingestion, simulation start and end, anchor publication,
+command submission, correction admission, correction completion, and presentation submission. GPU timestamps bracket relevant workloads, with clock conversion and uncertainty
+retained. Operating-system and driver traces can reveal queueing or composition behavior.
+This instrumentation explains where time is spent and why a trial missed. It does not, by itself,
+establish the panel’s optical endpoint.
+NVIDIA’s programming materials distinguish vendor low-latency control from PC latency
+statistics, and AMD supplies integration guidance and software validation tools. VESPER/0
+should preserve correct vendor instrumentation when these modes form a baseline. The
+research protocol additionally names what each reported metric observes. A capture-based
+screen response tool remains valuable for diagnostics, while its capture path and limitations
+prevent automatic equivalence to external photon timing.
+Logging overhead is measured through randomized instrumentation-on and instrumentationoff runs. Host formatting, locks, synchronous file writes, or aggressive queries can perturb the
+very latency being measured. The default runtime trace uses preallocated buffers and deferred
+export. If events are dropped, the trace records the loss and the affected trial may become
+unclassifiable. Missing data cannot be filled with a favorable estimate without labeling that
+estimate.
+Trace analysis joins by causal identifiers before comparing timestamps. The newest present can
+contain an old anchor, and a generated output can correspond to neither a new input sample
+nor a new simulation tick. A correct join avoids treating those outputs as fresh causal work.
+The internal trace is the architecture’s explanatory layer. External optical measurement is its
+delivery evidence. The accepted result contains both, including cases where a shortened GPU
+stage failed to shorten visible response.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [19], [21], [22]
+Conditional proofs and synthetic models / hardware validation pending
+384
+
+
+--- Page 385 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+EVERY ATTEMPTED EVENT NEEDS A FATE, INCLUDING FAILURES.
+An event-pairing ledger prevents cherry-picking
+The trial ledger assigns each externally triggered event a unique identifier and records the
+corresponding input sequence, anchor lineage, correction decision, presented output candidate,
+optical response, and action acceptance where applicable. Each field can be known, uncertain,
+absent, or invalid. These states are distinct. A missing optical transition is a failure or censored
+observation under a stated rule, not permission to remove the event from the denominator.
+Pairing uses a prespecified temporal window and response code. The sample can encode small
+deterministic luminance patterns or scene states identifying which input cutoff is represented,
+provided the code does not bypass the tested path. Pairing is validated with intentionally
+delayed, repeated, and dropped responses. A last-frame timestamp matched to the nearest
+input is not sufficient when frame generation, repeated base use, or multiple corrections make
+lineage ambiguous.
+The ledger retains fallback events and the time until their eventual valid response. A successfulcorrection distribution can be reported as a secondary conditional result, but the primary
+user-facing distribution includes the full policy: admitted corrections, rejected corrections,
+fallbacks, and misses. If a correction fails after admission, its delayed response may dominate
+the tail. Reporting only the fast successful subset would make an unreliable architecture appear
+decisively better.
+An independent analysis script should reproduce the event counts, exclusions, pairing decisions, and endpoint summaries from raw records. Manual exclusions are permitted only under
+rules established before inspection and carry visible reasons. The architecture’s evidence package should allow another laboratory to choose a stricter error threshold or different endpoint
+and recompute the conclusion. Reproducibility begins at this ledger, well before drawing a
+polished latency chart or assigning a readiness percentage to the project.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+385
+
+
+--- Page 386 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A FAST PATCH IS INSUFFICIENT WITHOUT QUALITY AND ACTION CONSTRAINTS.
+Preregister the meaning of a win
+The primary hypothesis should specify a reduction in externally measured camera-response
+latency under a named workload class, together with limits on image error, base-world age,
+action latency, miss probability, and power cost. The effect size needed to justify adoption is
+chosen before examining the main results. A statistically detectable micro-improvement may
+not justify an integration burden, while a larger improvement with rare severe artifacts may
+fail an agreed reliability threshold.
+Define the baseline product precisely, including its verified pacing mode and any available latewarp mode. Define the proposed mode just as precisely, including reserve policy, correction
+gate, cap, and fallback. The primary comparison changes the late correction while retaining
+the same best pacing baseline where possible. Product comparisons with different caps are
+secondary unless the cap is explicitly part of the product claim. Their different base rate and
+quality are disclosed.
+Specify the response endpoint and percentile in advance. A mean can improve while a tail
+worsens, so median and tail constraints are evaluated together. A paired effect can be useful
+when the same replay or scene seed supports both conditions. Confidence intervals address
+both the effect and the constraints. A clear win requires the improvement interval to satisfy
+the adoption margin while error and reliability intervals satisfy their own bounds.
+Publish outcomes including success, conditional success, inconclusive evidence, and failure.
+Conditional success names the supported subset rather than expanding it afterward. A
+proposal can fail its universal ambition yet provide a useful rotational-camera mode. The
+preregistration makes this narrower contribution visible without turning every observed result
+into a breakthrough. The present manuscript supplies a falsifiable route to evidence; the
+hardware experiment must determine whether the route produces a win at all.
+∆L = Lbaseline −LVESPER
+adopt only if LCB(∆L) > δmin and every declared constraint passes
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+386
+
+
+--- Page 387 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+CAPS, RESERVE, LATE CORRECTION, AND GENERATED FRAMES ARE NOT INDEPENDENT ANECDOTES.
+Use a factorial design for interacting controls
+An initial factorial experiment can vary late correction, workload reserve, cap policy, and
+frame generation where the platform supports the chosen generator. These factors are crossed
+only when every combination is valid. Unsupported combinations are absent by design, not
+failed samples. Vendor pacing mode can be fixed to the best validated baseline for the first
+experiment, then investigated separately. This keeps a tractable design while still exposing
+important interactions.
+Randomize condition order within blocks defined by machine, scene, refresh regime, and
+calibration session. Use balanced ordering so thermal drift or practice effects do not align
+with one mode. Record ambient conditions, GPU temperature, frequencies, and background
+interference. Rerun a short control condition at intervals to detect drift. If a firmware or driver
+update occurs, create a new experimental stratum rather than silently pooling the earlier and
+later results.
+Analyze interactions before presenting a single average effect. Correction may help only
+with reserve enabled; reserve may improve latency by itself; generated outputs may change
+source age and pairing; a cap may create the available late window. Those are substantive
+mechanisms, not inconvenient complexity. The report should distinguish the correction’s
+incremental effect from the complete configuration’s effect. Each has a legitimate but different
+interpretation.
+The first design emphasizes internal validity over a huge catalog of games. Once a mechanism
+is established, external validation spans more scenes, hardware, APIs, and displays. Treat
+unavailable Reflex 2 access as an explicitly missing baseline, not as evidence of superiority. A
+well-run small factorial experiment can support a narrow conclusion. A large uncontrolled
+collection of attractive latency numbers cannot establish which component caused the apparent
+improvement or whether it will survive a realistic deployment.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+387
+
+
+--- Page 388 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+SHARP REVERSALS TEST CAUSAL HISTORY AND GEOMETRIC VALIDITY TOGETHER.
+Flicks must be adversarial, not conveniently smooth
+Camera tests include small smooth tracking, abrupt flicks, repeated direction reversals, diagonal motions, and closed input loops with noncommuting rotations. They also include variable
+input spacing and deliberate event coalescing. The reference camera law is fixed and evaluated
+from the full input stream. A proposed compressed history is tested against that reference,
+exposing when ordered effects matter even though the final summed mouse displacement
+looks simple.
+Flick magnitudes span the supported correction domain and continue beyond it to verify safe
+rejection. The unsupported region is part of the experiment because real players do not stop
+precisely at a mathematical validity threshold. Rapid reversals can invalidate constant-velocity
+prediction and expose stale input use. Inputs are unpredictable to any predictor being tested,
+using withheld random seeds or a hardware generator. Replaying a predictable periodic signal
+cannot certify general prediction quality.
+Scene layouts make geometric failures visible: high-contrast edges near the viewport boundary,
+close thin objects, multiple depths, bright targets behind occluders, and first-person foregrounds. Rotational tests also verify the overscan policy. A correction can align the center
+while exposing unrendered border content. The image-error report includes those borders and
+does not crop them away unless the proposed product truly changes the displayed field of
+view.
+The trials measure when the correct direction and magnitude of response appear, whether the
+view overshoots, and when an invalid correction falls back. A diode patch alone may detect
+the first luminance change without proving that the camera moved correctly. Wide video
+and reference-image comparisons supply that context. These adversarial tests turn the source
+research’s emphasis on retained ordered state into a practical challenge, while recognizing
+that passing them remains an empirical rendering result rather than a mathematical transfer
+guarantee.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+388
+
+
+--- Page 389 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+MISSING SCENE EVIDENCE CANNOT BE REPAIRED BY A TIMING CLAIM.
+Disocclusion and dynamics are separate stress classes
+A dedicated disocclusion suite places occluders close to the camera and newly visible targets
+just behind them. It tests translations, rotations, moving foregrounds, thin geometry, transparency, particles, and changing illumination. The reference render at the late pose identifies
+the true exposed content. The test records coverage loss, geometric error, temporal inconsistency, and semantic target errors. A visually plausible invented surface is still incorrect when
+the benchmark has ground truth.
+Modes without visibility reconstruction are permitted to reject these cases. Their availability
+and fallback delay become measured product properties. Modes that attempt repair must
+declare the evidence they use: overscan, secondary layers, retained prior views, or an enginegenerated auxiliary render. Each resource changes cost, memory, and freshness. An auxiliary
+image can eliminate a hole while being too old to show a moving opponent, so its age is
+measured separately.
+Dynamic objects are tagged in the sample so background and object transformations can
+be evaluated independently. The simplest valid policy holds dynamic content to the base
+generation or rejects correction near it. More ambitious policies use engine-supplied motion
+and visibility, with explicit uncertainty. Neither policy implies universal compatibility with
+arbitrary games. A benchmark that freezes every object can verify a camera-only mode but
+cannot justify claims about action scenes.
+The harshest tests intentionally reveal wrong authoritative information, such as a target that
+moved behind cover after the base frame. The corrected view must not display it as currently
+valid without appropriate world evidence. This is where a low input age can coexist with
+dangerous world staleness. The architecture’s success criterion therefore combines faster view
+response with bounded semantic error. That criterion is harder than hiding holes, and it is
+necessary for credible competitive-game relevance.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+389
+
+
+--- Page 390 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+MORE VISIBLE FRAMES DO NOT IMPLY MORE INPUT OR WORLD UPDATES.
+Frame generation needs causal lineage
+Generated outputs receive explicit lineage: originating base frames, interpolation or prediction
+category, source camera state, source world generation, and incorporated input sequence if
+any. A generated frame without new input is not counted as a fresh response simply because
+its presentation timestamp is new. The benchmark distinguishes output frequency, base-render
+frequency, simulation frequency, and effective response age. Their separation is especially
+important when a late compositor modifies generated imagery.
+Test frame generation off, the supported standard factor, and additional supported factors
+where valid. Keep the generator’s required integration and pacing rules intact. Some vendor
+integrations require special classification of interpolated frames; follow the actual selected SDK
+guidance rather than generic assumptions. The experiment includes the generator’s overhead
+and altered presentation schedule. A theoretical advantage over an ungenerated baseline does
+not establish the behavior of a real generator pipeline.
+Inputs occur at randomized phases relative to base rendering and generated output. This
+avoids measuring only moments where a correction happens to find an especially fresh source.
+Trials include abrupt direction changes, generation changes, a delayed base frame, and a
+missed correction deadline. The ledger reports which emitted frame first contains the correct
+new camera state and whether the displayed world content is also current enough for the
+admitted mode.
+A late camera pass could reduce visible input age while generation improves motion smoothness, but the combination can also create warped interpolation artifacts or extra buffering.
+Image error and action timing remain constraints. If the combination fails, report the separate modes rather than averaging them into one favorable number. The project can claim
+a useful frame-generation companion only after causal lineage and physical measurements
+demonstrate that the generated pipeline actually carries fresher valid information to the panel.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+References: [20]
+Conditional proofs and synthetic models / hardware validation pending
+390
+
+
+--- Page 391 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A THOUSAND CORRELATED EVENTS ARE NOT A THOUSAND INDEPENDENT TRIALS.
+Tail evidence requires enough independent information
+Latency events within one run share temperature, scheduling state, display phase, and workload history. Treating every event as independent can produce unrealistically narrow confidence intervals. Use repeated randomized blocks or sessions, retain run identity, and analyze
+dependence. A block bootstrap or a hierarchical model can represent this structure when its
+assumptions are stated. The most convincing validation repeats the effect across machines and
+sessions, not only across many clicks within one favorable run.
+For tail quantiles, report the number of observed events beyond the target percentile and a
+confidence interval appropriate to the sampling design. The empirical maximum is not a
+certified worst-case bound. If deadline misses are rare, count attempts and misses and provide
+a one-sided uncertainty bound. Under independent Bernoulli trials, zero observed misses still
+permits a positive miss probability; the exact bound illustrates why absence of observed failure
+is not proof of perfect reliability.
+Determine sample size from the minimum meaningful effect and pilot variability, then freeze
+the main stopping rule. Do not stop when the first flattering significance threshold appears. If
+sequential testing is desired, declare its method and error control before the main run. Trial
+exclusions are fixed by measurement validity rules. Difficult flicks or GPU stalls are outcomes
+of interest, not automatically invalid measurements because their latency is large.
+Report separate uncertainty from finite trials, clock calibration, optical threshold, and condition
+drift. They answer different questions and need not collapse into one symmetric error bar. A
+result can be promising but inconclusive if the adoption margin lies inside the uncertainty
+interval. That outcome should motivate better measurement or a narrower supported class.
+It should not be converted into a fabricated confidence percentage or an assertion that the
+theoretical design has already beaten a deployed vendor solution.
+pupper = 1 −α1/N
+after zero misses in N independent trials
+pupper ≈−log(α)/N
+for large N
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+391
+
+
+--- Page 392 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+THE FIRST RUNNABLE PRODUCT SHOULD ESTABLISH WHAT THE INSTRUMENTS CAN SEE.
+Milestone zero is an honest measurement baseline
+The open prototype begins with a conventional renderer, a deterministic input replay, and a
+measurement ledger. Before any late correction, it must demonstrate correct event pairing,
+anchor publication, GPU resource ownership, and optical response measurement. A known
+artificial delay is inserted and then removed to verify that the apparatus recovers its magnitude
+within uncertainty. A deliberately dropped response verifies that missing events remain visible
+in the output statistics.
+The repository should organize contract definitions, a reference camera model, backend execution, scene generation, trace recording, optical acquisition import, and analysis as separate
+components. The first release need not support every operating system. It must state its
+exact build environment and dependencies, provide reproducible scene seeds, and distinguish
+simulated timing from measured hardware timing. Offline tests can validate algebra and
+bookkeeping, while the renderer and apparatus establish physical behavior.
+Milestone zero has a concrete completion criterion: another contributor can run the conventional sample, reproduce its event counts, export raw traces, and detect the known added delay.
+There is no requirement that the initial numbers be impressive. This milestone establishes a
+trustworthy instrument for the next hypothesis. If event pairing or photon measurement is still
+unreliable, building a sophisticated correction pass would only add ambiguity to an already
+uncertain baseline.
+The sample should include a human-readable capability report and machine-readable run
+manifest. The report names active presentation path, available timestamp calibration, actual
+vendor baseline, display mode, and missing evidence. It never labels a capture-only run as
+input-to-photon validation. A research package can provide a strong implementation plan
+before this milestone exists, but its readiness statement must reflect that distinction. Planned
+components and completed integrations are different quantities and are reported separately.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+392
+
+
+--- Page 393 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A NARROW MODE CAN ESTABLISH THE CORE MECHANISM CLEANLY.
+Milestone one is bounded rotational correction
+The first correction milestone uses a static opaque scene, a rotational camera, a fixed projection,
+and a documented overscan margin. The baseanchor names the exact camera and input cutoff
+used for its render. A later immutable input suffix generates the corrected camera pose under
+the same reference law. The late pass then attempts a whole-image correction within a limited
+angular domain. Outside that domain, the sample falls back without modifying semantic state.
+Two reference paths are retained. A full render at the late pose measures geometric image
+error, and an unchanged base frame measures the conventional response. The full render is
+not assumed to meet the same late deadline; it is an offline or separately timed truth path.
+This separation allows the proposed fast pass to be compared against correct imagery without
+falsely crediting the reference path’s cost to a shipping implementation.
+The milestone varies the correction amplitude and base-frame age, revealing the supported
+quality envelope. It evaluates smooth tracking and adversarial flicks, then tests whether
+a reserved execution window actually delivers lower optical camera-response age. Both
+admission rate and successful-response distribution are reported. If no useful envelope
+survives the image and timing constraints, the milestone fails. That is a meaningful conclusion
+about the candidate architecture, not a reason to redefine all errors as acceptable.
+Completion requires a compiled backend, passing ownership and lineage tests, externally
+measured response, raw data, and a reproducible analysis. A shader listing without execution
+measurements is not completion. A video that looks responsive without a correctly paired
+baseline is not completion. The narrow mode creates the first plausible practical advantage
+because its evidence requirements are manageable. Broader engine and display claims wait for
+their own milestones rather than inheriting this mode’s result.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+393
+
+
+--- Page 394 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+EVERY ADDITIONAL MODE ADDS A NEW CORRECTNESS OBLIGATION.
+Milestone two expands geometry and semantics
+The second correction milestone adds translation with depth, then dynamic-object classification,
+then foreground layers. Each feature receives an independently toggled experiment and a
+reference image. Translation exposes depth-edge holes; moving objects expose stale world
+state; weapons expose competing camera transforms. Combining them immediately would
+make a failure hard to diagnose. The staged approach gives each source of error an explicit
+budget and rejection rule.
+The engine-facing adapter publishes linear or reconstructible depth, layer identities, objectmotion metadata where available, and content generations. The adapter also declares which
+objects remain valid under late camera changes. Conservative rejection is a supported behavior.
+Auxiliary visibility layers and overscan are optional resources whose memory and rendering
+overhead are included in the total product cost. The sample cannot claim that an unavailable
+resource is free merely because the algorithm benefits from it.
+Action acceptance is integrated separately. The sample includes a deterministic local action
+model and, optionally, a controlled server simulation with declared tick and transport delays. It
+logs button ingestion, acceptance, authoritative state generation, and first emitted consequence.
+The late camera path must not accelerate the acceptance marker unless the actual action
+mechanism changes. Tests intentionally delay acceptance to verify that the visual compositor
+cannot create a false action-latency win.
+The milestone completes only when each newly admitted mode meets its declared quality
+and freshness limits, or when the release clearly narrows its supported class. A product
+may ship rotational correction while rejecting translation. That is a coherent outcome. The
+engineering contribution is an architecture whose support envelope is demonstrated and
+whose unsupported transitions are safe, rather than a broad list of modes that exist as flags but
+have never satisfied their own causal or visual contracts.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+394
+
+
+--- Page 395 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A LATE ALGORITHM NEEDS EVIDENCE OF LATE SERVICE UNDER PRESSURE.
+Milestone three tests the scheduling hypothesis
+The scheduling milestone characterizes the correction’s service distribution under controlled
+interference. The sample generates long graphics passes, bandwidth pressure, compute occupancy, copy traffic, and host submission jitter. Workloads are representative of the admitted
+application class rather than deliberately artificial favorable kernels. The scheduler logs available window, dependency delay, execution cost, admission decision, and actual completion.
+The difference between a rejected job and a missed admitted job is preserved.
+Compare a single-queue implementation with any justified multi-queue implementation.
+Compare reserve disabled with several preregistered reserve policies. Report effects on baseframe throughput, base-world age, optical response, energy, and deadline misses. The purpose
+is to discover whether explicit service headroom buys a useful late window. A lower average
+correction execution time is insufficient if interference makes the tail unpredictable or if
+reserved capacity imposes an unacceptable base-render cost.
+The scheduler’s adaptive model is trained on a calibration set and evaluated on a withheld
+stress set. It must react to out-of-distribution conditions by widening uncertainty or falling
+back. Tests include a sudden workload change and a clock transition. A predictor allowed to
+see future measured execution time during replay would be an oracle, not a practical scheduler.
+Offline oracle results may illustrate an upper opportunity bound but are labeled as such.
+Completion requires a measured support statement: named workloads, reserve policy, service
+uncertainty, and empirical miss bound under the stated design. It does not require a hard-realtime guarantee from a desktop operating system. If the service hypothesis holds only on a
+restricted GPU or presentation path, the release says so. This milestone converts a theoretical
+late-work opportunity into an engineering capability, while retaining the physical photon
+experiment as the final test of whether timely service actually improves delivered response.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+395
+
+
+--- Page 396 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+ONE SUCCESSFUL LABORATORY IS A STARTING POINT, NOT A DEPLOYMENT VERDICT.
+Milestone four is independent reproduction
+The reproduction milestone gives another contributor the exact source revision, build instructions, scene seeds, manifests, calibration procedure, and analysis script. The contributor runs
+the primary comparison on an independently configured system and reports raw data. The
+goal is not numerical identity across machines. It is reproduction of the causal mechanism
+and the supported envelope, with differences explained by hardware, presentation path, or
+measurement uncertainty.
+Test at least a second GPU configuration and a second display when resources permit. An
+API backend can also be ported, but that is a distinct integration task whose completion
+count is tracked. A planned Vulkan adapter is not a second working backend. A successfully
+compiled adapter without optical validation is a compiled integration, not a validated endto-end integration. This vocabulary prevents the project from inflating readiness by counting
+design documents as running systems.
+Independent reviewers inspect failure cases, not only headline gains. They receive traces
+containing dropped events, fallbacks, disocclusion rejection, frame-generation ambiguity, and
+scheduler misses. They verify that the analysis reproduces denominators and that quality
+thresholds were not changed after inspecting results. A useful reproduction can expose a
+missing assumption and narrow the claim. Such correction strengthens the research more than
+repeating an unqualified superiority statement.
+The milestone ends with a compatibility matrix whose entries name evidence: planned, built,
+contract-tested, software-measured, externally measured, or independently reproduced. Each
+entry references a specific revision and run set. Unsupported combinations remain blank or
+explicitly unsupported. A release can still be valuable before every cell is filled. Its value lies
+in a verified practical path and reusable evidence, not in making the matrix appear complete
+before the required work has actually been performed.
+Evidence state
+What is actually established
+Planned / specified
+Requirements and design exist
+Built / contract-tested
+Compiled component / logical checks passed
+Software-measured
+Internal or capture endpoint measured
+Externally measured / reproduced
+Physical endpoint / independent run evidence
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+396
+
+
+--- Page 397 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+SPECIFICATIONS SHOULD GUIDE ENGINEERS WITHOUT PRETENDING TO BE COMPILED DELIVERABLES.
+The reference package should expose implementation
+intent
+The proposed package separates normative contract documents, illustrative pseudocode, offline reference mathematics, backend implementation, and experimental data. This manuscript
+supplies the first two and defines requirements for the others. A future code release may
+implement them, but the document does not retroactively become a tested renderer because
+it contains precise names. Every file and result should identify whether it is a specification,
+executable model, built component, or measured experiment.
+The reference camera evaluator processes complete input streams and generates anchored
+expected poses. A compressed-history evaluator can be compared against it to test the chosen
+signature truncation or simpler motion model. These are offline conformance tools; their
+speed does not prove GPU correction latency. The trace validator checks monotone sequences,
+generation compatibility, resource lineage, and event pairing. It can detect logical corruption
+without claiming to observe emitted light.
+The backend guide specifies input and output resource formats, legal state transitions, required
+fences, failure codes, and lifecycle behavior. Its pseudocode names ordering requirements
+rather than inventing API calls. Future implementations must map those requirements to
+actual versioned APIs and document the mapping. Shader examples, if later provided, are
+labeled illustrative until compiled and validated on the declared target. Measured budgets
+then replace provisional estimates in the run manifest.
+The evidence directory retains raw electrical and optical data, internal traces, image references,
+scene seeds, calibration outputs, and analysis configuration. Summary charts are generated
+from those records. A machine-readable claim registry links every performance claim to its
+supporting experiments or marks it as a hypothesis. This package structure makes the research
+practical for an engineer: it explains what to build, how to test it, and exactly which apparent
+achievements are still proposals awaiting execution.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+397
+
+
+--- Page 398 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A SAFE FAILURE PATH IS PART OF THE PRODUCT’S TIMING BEHAVIOR.
+Admit a correction only when all contracts pass
+Runtime admission is the conjunction of capability, lineage, geometry, timing, resource ownership, and product policy. Passing five of six gates is insufficient. The gates run on immutable
+snapshots and produce explicit reason codes. A correction is not admitted merely because the
+camera movement is small, nor merely because the GPU is idle. It needs both a valid image
+construction and a credible route to the relevant delivery deadline.
+The initial policy is conservative: a generation mismatch, input discontinuity, missing depth for
+a translational mode, unsupported foreground, excessive base age, or uncertain presentation
+state yields a base-frame fallback. The output remains tied to a valid source. Fallback is
+included in user-facing latency statistics. An architecture that falls back on half of demanding
+movements must disclose that behavior even if its successful corrections are very fast.
+Adaptive thresholds have bounded update rules and hysteresis. They should avoid rapid toggling that makes a view alternate unpredictably between correction and fallback. A calibration
+state can temporarily disable late work while the system learns a new display mode, but the
+user interface distinguishes calibrating from unsupported and from error. The trace records
+which threshold version made each decision, allowing an auditor to reproduce admission after
+the fact.
+Emergency fallback must not wait indefinitely for a late job that has already become invalid.
+The renderer keeps an independently valid presentation product and handles cancelled or
+discarded correction outputs without reusing their resources prematurely. Device loss, resize,
+minimization, and display changes have explicit lifecycle paths. These are ordinary deployment realities with direct latency consequences. Treating them as part of the design makes
+the ambitious mechanism practical, because its failure behavior is as carefully specified as its
+fastest successful path.
+admit = Gcap ∧Glineage ∧Ggeometry ∧Gtiming ∧Gownership ∧Gpolicy
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+398
+
+
+--- Page 399 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+LOWER RESPONSE AGE CAN HAVE A MEASURABLE OPERATING COST.
+Power and thermal behavior belong in the result
+Late correction consumes GPU work, and maintaining a predictable service window may
+require headroom or a power policy that keeps clocks responsive. The experiment measures
+average and peak power where instrumentation permits, energy over equal-duration sessions,
+temperature, acoustic settings when relevant, and base-render throughput. It also records
+whether the platform changed clocks or throttled. An apparent latency benefit measured only
+during a cold short run may disappear in sustained use.
+Do not compare energy per displayed frame without clarifying whether those frames contain
+new simulation, new base rendering, generated imagery, or repeated correction. A mode can
+emit many cheap updates while world freshness remains unchanged. Report energy per unit
+time for a controlled workload and the achieved camera, world, and action response simultaneously. This lets engineers evaluate the actual tradeoff instead of a favorable denominator
+chosen after the measurement.
+The scheduler tests both steady workloads and idle-to-active transitions. A design that sleeps
+deeply between bursts may incur a wake delay; a design that polls continuously may waste
+power or compete with input processing. Neither is universally optimal. Polling duration,
+host wait strategy, GPU reserve, and boost policy become explicitly measured options. Where
+a vendor baseline includes a boost mode, compare it correctly rather than silently assigning
+that baseline a weaker power policy.
+Operational adoption requires that the latency benefit survive a sustained session within the
+product’s acceptable power and thermal envelope. A premium desktop mode may choose
+a different envelope from a laptop mode. The architecture should expose those profiles as
+distinct validated policies. It does not claim superior efficiency in every configuration. The
+research hypothesis becomes valuable when its supported policy delivers an appreciable
+response improvement at a cost the intended user or developer considers worthwhile.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+399
+
+
+--- Page 400 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+THE PRESENTATION ENVIRONMENT IS AN INPUT TO THE ARCHITECTURE.
+VRR, overlays, and mode changes need lifecycle tests
+Operational tests include variable-refresh boundaries, low-framerate compensation where
+present, windowed and fullscreen transitions, overlay activation, display hot-plug, resolution
+changes, HDR changes if supported, and sleep recovery. These conditions can alter buffering,
+timing feedback, resource format, and optical response. A mode change therefore invalidates
+relevant calibration and resources. Keeping the old predictor active because the application
+still renders is an avoidable correctness and latency risk.
+The runtime publishes its active presentation-state generation. Each correction receipt names
+that generation alongside source_generation. A controller or swap-chain recreation cannot
+silently reuse timing assumptions from the prior state. The first sample may support only a
+fixed SDR configuration. That narrow support is acceptable when documented. Additional
+configurations require calibration and validation rather than a checkbox implying they inherit
+every previous result.
+Overlay and capture tests measure their overhead as separate conditions. A software latency
+meter or screen recorder can alter composition paths or load, so external optical measurements
+should compare acquisition configurations. If instrumentation changes the presentation regime,
+the report states which regime was actually evaluated. A benchmark cannot claim bare-game
+latency from a run whose capture setup introduced another buffering path unless a justified
+correction accounts for it.
+The lifecycle suite also verifies clean fallback and recovery. The system should not present a
+stale corrected output after resize, keep a obsolete depth resource alive indefinitely, or restart
+event sequences ambiguously after reconnecting an input device. Logs preserve sessions and
+generations across these transitions. Successful recovery is measured through correct imagery
+and restored evidence quality. These tests make the supported envelope resistant to normal
+desktop behavior, while leaving genuinely unsupported configurations clearly unavailable.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+400
+
+
+--- Page 401 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A CAMERA OPTIMIZATION IS NOT A SIMULATION OR NETWORK SHORTCUT.
+Authoritative action cannot be faked by a fresher view
+The action boundary is explicit. Receiving a button edge, displaying a response patch, rendering a predicted muzzle flash, accepting a local simulation action, and receiving server
+confirmation are different events. VESPER/0’s camera correction can accelerate a view change
+without moving those acceptance events. A practical system may also optimize action handling
+through a separate engine mechanism, but that mechanism needs its own authority, ordering,
+and measurement contract.
+The sample includes an action delay control. When it deliberately holds an action for several
+simulation ticks, camera response may remain fast while the accepted-action patch must
+remain delayed. A false early action marker fails the test. The same principle applies to
+networked play: displaying an anticipated consequence does not prove that the server accepted
+it earlier. Prediction can improve perceived responsiveness, but the prediction’s correctness
+and reconciliation are separately evaluated.
+Competitive claims must distinguish improved aim feedback from improved hit acceptance.
+The user may aim more accurately with a fresher view, which is a plausible behavioral hypothesis requiring human or task-level validation. It is not a deterministic reduction in network
+delay or a guarantee of more accepted shots. A research manuscript should not turn an optical
+camera result into a broad gameplay advantage without the corresponding evidence.
+Engine integration preserves button edges, action ordering, and authoritative state transitions
+regardless of camera-history compression. Cosmetic effects are labeled cosmetic when they
+precede acceptance. Action results include ingestion-to-acceptance and acceptance-to-photon
+components, with server timing uncertainty when applicable. The architecture’s strongest defensible opportunity is to reduce avoidable view delay while preserving causal truth. Keeping
+this boundary intact makes a future measured win meaningful instead of allowing a superficial
+animation to manufacture the appearance of faster gameplay.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+401
+
+
+--- Page 402 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A READINESS NUMBER NEEDS A DENOMINATOR AND A VERIFICATION CATEGORY.
+State the support envelope as evidence, not adjectives
+The release’s claim registry lists each component, required evidence, current evidence category,
+and unresolved dependency. Categories include specified, implemented, contract-tested,
+software-measured, externally measured, and independently reproduced. These are ordered
+milestones only where the prerequisites actually apply. A display controller may be specified
+while a software prototype is measured; averaging their labels into one percentage would
+conceal two very different readiness states.
+If a completeness percentage is requested, define its denominator as a finite checklist of named
+deliverables and identify which items are verified. Completion of written specifications can
+reach its declared document target without implying that hardware validation exists. A
+separate implementation count names built backends and engine integrations. A separate
+experimental count names completed run sets. Estimated engineering effort is labeled estimate
+and is not converted into a probability of scientific success.
+Superiority statements name the comparison and metric. For example, a future result might
+establish lower camera-response median and acceptable tail under static rotational scenes on a
+named platform, using the same validated pacing baseline. It would not establish lower action
+latency, universal game compatibility, or superiority to an unavailable Reflex 2 implementation.
+This narrower wording protects the useful result by keeping it within what the experiment can
+support.
+The present design has substantial specification content and no claim of a completed hardware experiment. Its potential is assessed through identifiable mechanisms and falsifiable
+milestones, not invented confidence figures. An engineer can use it to construct a candidate,
+identify required integration access, and run decisive tests. The correct scientific status remains
+proposed architecture with a practical validation plan until those tests are executed. Future
+revisions should replace hypotheses with evidence one claim at a time.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+402
+
+
+--- Page 403 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+A SERIOUS ARCHITECTURE NAMES WHAT WOULD DISPROVE ITS PRACTICAL ADVANTAGE.
+Decisive failure tests protect the breakthrough claim
+The main practical hypothesis fails if the architecture cannot deliver a meaningful optical
+camera-response reduction after accounting for uncertainty, image constraints, fallbacks,
+and correctly integrated baselines. It also fails in an intended support class if reserve cost
+erases the benefit, if admitted deadline misses dominate the tail, or if semantic errors exceed
+the preregistered limit. These outcomes are not rescued by a lower GPU timestamp or a
+mathematically elegant history representation.
+The signature-based compression hypothesis has a separate test. Compare the retained representation with the complete reference input law on held-out adversarial sequences. If it
+requires more computation or metadata than a simpler exact camera update without improving correctness or timing, it is not a useful engineering contribution for that mode. CÆLQ’s
+mathematical results can still be correct while this proposed application is unnecessary. The
+manuscript should preserve that logical independence.
+The display-lightfront hypothesis fails if controller timing cannot be bounded tightly enough,
+if regional updates create unacceptable temporal shear, or if transport and panel buffering
+eliminate the available gain. A whole-frame software mode may survive that failure. Conversely, an advanced controller might succeed while the generic GPU scheduler fails. The
+architecture’s modules receive separate verdicts, allowing a valuable restricted result without
+declaring every proposed layer successful.
+The strongest final release would contain both successful and unsuccessful experiments,
+an explicit supported envelope, independently verified event lineage, externally measured
+photons, and quality-aware comparisons. That package would justify calling a demonstrated
+mechanism a breakthrough where the evidence warrants it. Until then, VESPER/0 offers
+a concrete research candidate whose promise can be tested. The decisive move is not an
+unbounded superiority assertion; it is the ability to make the system’s fastest response remain
+causally true, physically delivered, and reproducibly better under declared conditions.
+Status: V1 foundation / Proposed engineering specification; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+403
+
+
+--- Page 404 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 1 OF 6
+The strongest defensible competitive claim
+VESPER/0 should be evaluated as an extension of competent latency engineering. The relevant opponent is a carefully paced engine using the newest available input, shallow queues,
+measured presentation behavior, and an appropriately configured display. Comparing against
+an overloaded default pipeline would demonstrate recoverable waste, not a breakthrough
+beyond the current state of the art. This distinction sets the experimental burden for every
+performance claim in the manuscript.
+NVIDIA describes Reflex Low Latency as synchronizing CPU and GPU work and Frame
+Warp as updating the rendered view from newer input near display submission. Its January
+2025 announcement includes selected demonstrations and an up-to reduction, which is not a
+universal bound. On the official pages checked on 11 October 2026, Frame Warp still carries a
+coming-soon statement and a notification option for general integration. Availability should
+therefore be verified again before executing a direct product comparison.
+The proposed advantage is narrower and more interesting: use explicit causal provenance,
+response error bounds, deadline admission, and region-specific fallbacks to decide which
+newer information can safely reach which pixels. This could extend camera-only freshness into
+controlled classes of local state response. It could also reject an update whose visibility or timing
+certificate fails, preventing a low average latency from concealing occasional catastrophic
+imagery.
+The comparison must disclose access levels. A public software prototype can compete with
+documented architectural baselines and shipping low-latency modes. It cannot certify superiority over an unreleased vendor implementation whose internal scheduling and reconstruction
+remain unknown. A successful prototype would establish measured advantages on its declared
+workloads, with publication-ready traces and images. Universal victory, vendor replacement,
+and production readiness remain separate claims requiring separate evidence.
+Status: V1 foundation / Analytical audit; hardware validation pending
+References: [2], [3], [4]
+Conditional proofs and synthetic models / hardware validation pending
+404
+
+
+--- Page 405 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 2 OF 6
+Queue removal is a baseline obligation
+A queue accumulates the consequences of inputs that have already become old. Reducing a
+render queue can improve input freshness without improving the arithmetic throughput of a
+single shader. That is why the comparison must begin from a shallow, well-observed queue. If
+VESPER/0 leaves preventable whole frames waiting while advertising subframe correction, its
+architecture has solved an attractive secondary problem and ignored a larger primary one.
+The simulator and engine should expose three different times: when input is sampled, when
+its dependent work becomes eligible, and when the output is accepted for presentation. A
+single timestamp marked render complete cannot distinguish those causes. Removing a queue
+improves the interval before GPU service; a late correction improves the input age represented
+in the image. Neither automatically changes the delay between a button press and a simulation
+event.
+Consider a GPU workload taking eight milliseconds and a camera correction taking one millisecond. If the base engine samples input immediately before its eight-millisecond workload,
+a successfully scheduled correction can reduce represented camera age. If the correction
+forces an additional queue or misses presentation, the advantage can disappear. The correct
+audit compares complete timelines, including CPU wakeups, synchronization waits, resource
+transitions, and the display deadline, rather than subtracting shader durations in isolation.
+An initial implementation should use one pacing authority. Independent frame limiters,
+vendor sleep calls, and custom deadline sleeps can interact badly because each changes the
+next stage’s observed load. The research claim is not that vendor pacing must be removed.
+It is that VESPER/0’s late work must coexist with a known-good paced base. Establish that
+coexistence first, then compare alternative pacing policies through controlled ablations and
+identical recorded input.
+Levent = tvisible −tevent,
+Aview = tvisible −tpose.
+Status: V1 foundation / Analytical audit; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+405
+
+
+--- Page 406 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 3 OF 6
+Frame Warp defines the camera baseline
+NVIDIA’s documented Frame Warp design uses a newer camera transform to update a rendered frame; its announcement also describes predictive hole repair using prior camera, color,
+and depth information. A manuscript that merely proposes late camera sampling plus image
+reprojection has therefore not demonstrated a conceptual advance beyond that baseline. New
+terminology cannot turn a shared mechanism into independent invention.
+The useful question is whether VESPER/0 can make the acceptance conditions explicit and
+expand the response class under controlled assumptions. For pure rotation of a static scene, a
+depth-independent rotational mapping can update many visible samples. Translation needs
+geometry or depth, and newly revealed surfaces need fresh information or a declared reconstruction error. A confidence number produced by a model is not an upper bound unless
+calibration and failure coverage justify that interpretation.
+A fair experiment should include an idealized one-shot late-warp baseline using the same
+source buffers, input trace, sampling clock, and repair budget. This gives the competitor the
+capabilities attributed to it in public documentation without guessing confidential details. A
+bandwise method must then show how much additional freshness it obtains after accounting
+for additional dispatches, cache pressure, repeated transforms, and visibility work. A slower
+baseline deliberately deprived of those resources would be uninformative.
+The distinction between announced vendor results and our own evidence must survive into
+plots and captions. Vendor demonstration numbers provide context, not calibration constants
+for an invented simulator. A model labeled Frame-Warp-like is a mathematical baseline, not a
+measurement of Reflex 2. If commercial access becomes available, add a separate measured
+comparison and preserve the earlier model’s assumptions. This keeps the research useful even
+when the product landscape changes.
+Status: V1 foundation / Analytical audit; hardware validation pending
+References: [2]
+Conditional proofs and synthetic models / hardware validation pending
+406
+
+
+--- Page 407 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 4 OF 6
+Anti-Lag 2 occupies a different control point
+AMD GPUOpen describes Anti-Lag 2 as an integrated latency reduction SDK for GPU-bound
+games. Its integration point precedes sampling the user’s controls, and its current public page
+lists version 2.0.5 with an August 2026 history entry. The same page gives hardware and driver
+requirements and discusses engine integration. These are primary-source facts; the manuscript
+does not infer a universal measured gain from them.
+The timing intervention matters more than the brand. Delaying a control sample until useful
+work can begin reduces time spent carrying stale information. A rendering response layer
+operates later and changes the state represented by an existing image. The mechanisms can
+complement each other when their resource use and scheduling are coordinated. Calling
+one inherently superior because it acts later would confuse sampling recency with reliable
+completion of the entire dependency chain.
+For the proposed experiments, use the vendor-integrated mode as a baseline on supported
+systems and implement a portable shallow-queue baseline separately. Do not force an unsupported vendor API into a second vendor’s path and then interpret failure as comparative
+inferiority. Record the actual mode, driver, graphics API, engine build, and insertion point.
+The portable research result should remain meaningful even when those product details are
+later revised.
+The most promising competitive route is additive. First retain timely base work, then admit a
+certified response that can complete before the same presentation deadline. If the response
+increases the base frame’s completion time, the system must charge that cost rather than
+treating the paths as independent. Only a measured paired comparison can decide whether
+the additive route dominates a simpler engine integration on the target workload. This is an
+engineering question with a clear experiment, not a premise.
+Status: V1 foundation / Analytical audit; hardware validation pending
+References: [5]
+Conditional proofs and synthetic models / hardware validation pending
+407
+
+
+--- Page 408 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 5 OF 6
+Generated frames do not settle input response
+A display can receive more images without receiving more recent consequences of player
+actions. Interpolating between completed images improves temporal sampling of known
+visual motion, but the interval spent obtaining a future frame may add delay. Extrapolation
+avoids that future-frame dependency while introducing prediction error. Neither operation,
+by itself, establishes when a newly received button press has changed collision state, fired a
+projectile, or been accepted by a server.
+VESPER/0 should keep visual refresh, base simulation cadence, and authoritative action
+cadence separate. A late camera transform can make aiming feel less delayed while the fire
+event still follows an older simulation snapshot. That mismatch may matter when a crosshair
+appears over a target whose collision position is not equally current. A research architecture
+must specify which state owns the action, which state owns the displayed reticle, and whether
+their divergence is bounded.
+Use at least three probes in a benchmark. A continuous mouse movement measures camera
+response; a randomized button event measures discrete simulation response; an unpredictable
+world change measures scene freshness independently of local input. A technique may win the
+first probe, tie the second, and lose the third. Combining them into one convenient input-lag
+average would hide the very dependency structure the proposal intends to improve.
+For a high-refresh setup, repeat the comparison with frame synthesis disabled and enabled, at
+matched base render cadence and at matched total power or GPU utilization. This separates
+benefits of the response layer from benefits of different compute allocation. A practical result is
+strongest when it survives that separation. If it only works when the base game is deliberately
+restricted to an unusually low cadence, report that workload as the operating regime rather
+than projecting it onto all gaming.
+fdisplay̸ = fsimulation̸ = fauthoritative events.
+Status: V1 foundation / Analytical audit; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+408
+
+
+--- Page 409 ---
+
+VESPER/0 / CAUSAL RESPONSE FABRIC
+FINAL RESEARCH v2.0
+VENDOR COMPARISON · 6 OF 6
+A comparison contract that survives review
+Before testing, define the comparison contract as a tuple containing hardware, API, engine
+access, input trace, visible response, quality threshold, power budget, and presentation mode.
+No result should be interpreted outside that tuple without a new argument. This prevents the
+familiar mistake of comparing the camera age of one method to the click-to-flash latency of
+another, or comparing a reconstructed image to an exact base frame without a quality criterion.
+The input trace must include randomness unknown to the rendering algorithm before the
+event occurs. Replaying a preloaded movement script to a predictor can make latency appear
+lower because the predictor has implicitly learned the future. Replay is still valuable for
+reproducibility, but the runtime should reveal events only at their assigned times. Secret
+randomized perturbations and live human input provide complementary tests of causality
+and real interactive behavior.
+Require paired runs, multiple orderings, and a declared warmup. GPU clocks, thermal state,
+and background tasks can change the available deadline slack. Keep failed admissions and
+dropped updates in the statistics; do not discard them because they contradict the average.
+Report per-region view age, response event latency, missed-deadline rate, reconstruction error,
+and overhead distributions. A claim of improvement should identify which of these moved
+and which remained constrained.
+The final verdict can be precise without being timid: on specified camera-dominant scenes, a
+certified late response may produce fresher displayed pose than a matched one-shot reprojection baseline. A broader world-response advantage requires an integrated state patch and a
+measured action test. A hardware display path requires a functioning prototype. This contract
+provides a route to surpass established techniques in identifiable regimes while avoiding an
+unsupported all-games superiority statement.
+C = (H, API, access, u, probe, ε, P, present).
+Status: V1 foundation / Analytical audit; hardware validation pending
+Conditional proofs and synthetic models / hardware validation pending
+409

@@ -1,0 +1,841 @@
+Text from Ngeira_Soel.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25255946
+https://maciejnowicki-hyperintelligence-eve.com/paper/25255946-neira-soel-a-counterexample-to-theorem-1-2-of-breiman-s-random-forests-2001-almost/
+
+
+--- Page 1 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+When a random forest keeps
+changing its mind
+A counterexample to Breiman’s Theorem 1.2 and a test for when voting can stop
+Prepared for Maciej Nowicki by Eve (AI assistant)
+/
+Mathematical research draft
+Finding. Theorem 1.2 of Leo Breiman’s Random Forests [1, p. 7] is false as stated. A forest can have
+convergent class frequencies at every input and a test error that changes forever. Three test inputs
+and two training observations suﬀice. In the example, the published formula gives zero. The actual
+error visits both zero and one half infinitely often with probability one, even at odd forest sizes.
+Share voting for class 0 at (0, 1)
+Limit  50%
+44%
+50%
+56%
+Exact test error of this prefix
+Odd sizes only
+0%
+50%
+51
+501
+1,001
+1,501
+2,049
+Figure 1. One seeded run of the construction on p. 2. Each point uses the first 𝑛trees of the same forest. The top
+curve approaches a threshold. Crossing it moves half of the population between right and wrong. The horizontal axis
+gives the number of trees from 51 to 2,049. The proof covers infinite time.
+Where the mathematics changes
+Convergence. The missing condition for the stated target is exactly zero probability of a tie for first
+place involving the true class in the limiting vote. Pages 4–6 give a rule for every subsequential error
+value when that condition fails.
+Diagnostics. Page 3 separates the weighted correlation bound from an incorrect binary simplification
+and a variance sign error. Pages 8–9 show how much behavior can remain hidden even when many
+measurements agree.
+Stopping. Pages 10–11 show how to certify a lead against all future votes in one growing forest. A
+reference implementation used 83.2% fewer tree evaluations on five digits splits. It conserved much
+less work on randomized labels.
+Textbook impact. The convergence claim and the variance sign both appear in a later statistics
+textbook [8]. Page 12 identifies the equations and gives replacement wording for the convergence
+claim.
+The evidence supports a targeted mathematical correction. It provides no basis for alleging fabri-
+cated data or for withdrawing the paper as a whole. Priority for these results remains unverified.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+1
+
+
+--- Page 2 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+A three-point counterexample
+Condition on a training sample. Draw independent, identically distributed (i.i.d.) tree seeds Θ𝑖with
+law 𝑄, separately from a test pair 𝑧= (𝑥, 𝑦) with law 𝑃. There are finitely many classes. Write
+𝑝𝑗(𝑥) = 𝑄{ℎ(𝑥, Θ) = 𝑗} and let̂ 𝑝𝑛,𝑗be its empirical frequency among the first 𝑛trees. In Breiman’s
+notation [1, pp. 6–7] the relevant quantities are
+𝑀= 𝑝𝑦−max
+𝑗≠𝑦𝑝𝑗,
+𝑀𝑛=̂ 𝑝𝑛,𝑦−max
+𝑗≠𝑦̂ 𝑝𝑛,𝑗,
+𝑅𝑛= 𝑃(𝑀𝑛< 0),
+𝑅∗= 𝑃(𝑀< 0).
+The strict inequality counts an exact tie for first involving the correct label as a success. Theorem
+1.2 asserts 𝑅𝑛→𝑅∗almost surely over the single seed stream. Appendix I [1, p. 30] stops after
+establishing frequency convergence under a finiteness premise. The indicator of a negative margin is
+discontinuous at zero.
+The training sample has positive probability
+Draw two training pairs independently from the following population. Condition on drawing one 𝐴
+and one 𝐵in either order. This event has probability 2(1/4)2 = 1/8.
+Case
+Input
+Label
+Mass
+𝑝0
+𝑝1
+Margin 𝑀
+𝐴
+(0, 0)
+0
+1/4
+3/4
+1/4
+1/2
+𝐵
+(1, 1)
+1
+1/4
+1/4
+3/4
+1/2
+𝐶
+(0, 1)
+0
+1/2
+1/2
+1/2
+0
+For each tree, draw two training rows uniformly with replacement. A pure bootstrap gives a constant
+leaf. On a mixed bootstrap choose one feature uniformly, then make its unique separating split. Both
+children are pure. This is the one-feature version of Forest-RI [1, §§3–4]. The four functions 0, 1, 𝑥1, 𝑥2
+have probability 1/4 each. The eight equiprobable bootstrap and feature choices are enumerated in
+the package.
+A strict majority changes forever
+At 𝐴and 𝐵the strong law makes the prediction correct for every suﬀiciently large 𝑛. At 𝐶the lead
+𝑆𝑛of class 0 over class 1 is a simple symmetric walk. Consequently, almost surely for all suﬀiciently
+large 𝑛,
+𝑅𝑛= 1
+21{𝑆𝑛< 0},
+𝑅∗= 0.
+The walk returns to zero infinitely often. Indeed ∑𝑘≥1 (2𝑘
+𝑘)4−𝑘= ∞by Stirling’s formula, whereas
+a return probability below one would give a finite geometric mean number of visits. After returns,
+the first excursion steps are independent fair signs. Both signs thus recur at odd times. Any finite
+tie-breaking convention gives the same failure on that subsequence.
+Three different answers. The claimed value is 0, the almost-sure set of limit points is {0, 1/2}, and
+the expected risk tends to 1/4. For odd 𝑛the exact mean is 1/4 + 1
+2ℙ{Bin(𝑛, 1/4) > 𝑛/2}. A single
+growing forest need never be close to that mean. The average limiting margin is positive, 1/4.
+Scale of the failure. Give 𝐶any mass 𝑐strictly between 0 and 1 and split the remainder evenly
+between the anchors. The event used above still has positive probability (1 −𝑐)2/2, and the two
+recurrent risks become 0 and 𝑐. The gap can therefore approach one, although the conditioning event
+becomes rare.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+2
+
+
+--- Page 3 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Three other claims to correct
+1. The correlation on page 9 depends on the labels
+Fix a measurable maximizing wrong class 𝑗∗(𝑧), breaking ties in a fixed order. The raw margin
+𝑟𝜃= 1{ℎ𝜃= 𝑦} −1{ℎ𝜃= 𝑗∗} has 𝑄-mean 𝑀. Write 𝑠= 𝔼𝑃𝑀, 𝑣= Var𝑃𝑀, 𝐷= 𝔼𝑄sd𝑃(𝑟𝜃).
+Breiman’s weighted raw-margin correlation in (6)–(7) is̄
+𝜌= 𝔼𝜃,𝜃′ Cov𝑃(𝑟𝜃, 𝑟𝜃′)
+𝐷2
+= 𝑣
+𝐷2
+(𝐷> 0),
+with independent draws. For binary signs 𝑟𝜃= 𝑌ℎ𝜃. Page 9 also identifies this quantity with the
+unweighted average correlation of the predictions themselves. That equality fails even when every
+tree has the same accuracy.
+Let 𝑋be uniform on {1, 2, 3} and 𝑌independent with 𝑃(𝑌= +1) = 9/10. Tree 𝑖, chosen uniformly,
+predicts −1 exactly at 𝑋= 𝑖. Each is a stump on a categorical indicator. Every prediction has mean
+1/3 and variance 8/9. Their pointwise mean is constant, so the mean prediction correlation is zero.
+But 𝑀= 𝑌/3, whence
+𝑠= 4/15,
+𝑣= 1/25,
+𝐷2 = 1 −(4/15)2,̄
+𝜌= 9/209,
+𝑅∗= 1/10.
+Using prediction correlation would give an upper bound of zero. The weighted definition gives 9/16
+in Theorem 2.3. That bound is valid for 𝑠> 0 with the corrected algebra below, since 𝑅∗≤𝑣/𝑠2 ≤̄
+𝜌(1 −𝑠2)/𝑠2.
+2. Variance requires a subtraction
+For fixed 𝜃, let 𝑝1 = 𝑃(𝑟𝜃= 1) and 𝑝2 = 𝑃(𝑟𝜃= −1). Equation (A2) [1, p. 31] prints a plus sign
+before the squared mean. The variance identity gives
+sd𝑃(𝑟𝜃) = √𝑝1 + 𝑝2 −(𝑝1 −𝑝2)2.
+At 𝑝1 = 1 the correct value is zero. Equation (8) on p. 9 also puts a square outside the inner
+expectation in its intermediate bound. Replace the line with 𝔼𝑄Var𝑃𝑟= 𝔼𝑄𝔼𝑃𝑟2 −𝔼𝑄(𝔼𝑃𝑟)2 ≤
+1 −𝑠2. For one repeated tree with 1% error, the printed (A2) used in 𝑣/𝐷2 and then Theorem 2.3
+would give a bound of 0.0833%. This calculation concerns the printed recipe. It does not establish
+how the original software computed the tables.
+3. Out-of-bag error can be biased even with infinite trees
+On p. 11 the paper describes out-of-bag (OOB) estimates as unbiased. Let 𝑋= 𝑌be a fair bit,
+with 𝑚≥2 i.i.d. training rows and 𝑚bootstrap draws. Whenever the desired label occurs in the
+training pool it is missed with probability at most (1 −1/𝑚)𝑚< 1/2. Thus the infinite vote errs
+exactly on missing labels. The mean test error is 2−𝑚. Conditional on excluding a row, draws are
+from the other 𝑚−1 rows. The expected OOB error is 21−𝑚, twice the full-sample risk. OOB bias
+was already documented [2].
+The target here averages over new training samples of size 𝑚. Conditioning on a specific training set defines another
+question. OOB votes also use a different training pool from the full forest. The bias calculation makes no claim that
+its factor of two is typical.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+3
+
+
+--- Page 4 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+When the published limit holds
+Theorem A. Assume a jointly measurable voting rule and a finite number of classes. The test pair is
+independent of the i.i.d. seeds. Write 𝜏= 𝑃(𝑀= 0) and let 𝑘(𝑥) count the classes with the largest
+limiting probability. Then, almost surely,
+𝑅∗≤lim inf
+𝑛
+𝑅𝑛≤lim sup
+𝑛
+𝑅𝑛≤𝑅∗+ 𝜏.
+Moreover,
+lim
+𝑛𝔼𝑅𝑛= 𝑅∗+ ∫
+{𝑀=0}
+(1 −
+1
+𝑘(𝑥)) 𝑑𝑃(𝑧).
+Convergence of 𝑅𝑛to 𝑅∗in any of the three senses (almost surely, in probability, or in mean absolute
+error) holds precisely when 𝜏= 0. The expectation here averages the seeds while holding training
+fixed.
+Proof. Apply the strong law at each fixed input, then Fubini to obtain one event on which the vote
+vector converges for 𝑃-almost every test pair. Off the zero margin the loss eventually agrees with
+the limiting loss. Dominated convergence gives the sandwich. At a zero margin all 𝑘leaders have
+equal positive probability. Each pairwise count difference is a centered walk of positive variance,
+so the probability of equality tends to zero by the central limit theorem. Lower classes fall behind
+with probability tending to one. Symmetry gives asymptotic winning probability 1/𝑘for each leader.
+Integrate and use boundedness. If 𝜏> 0, the extra expected loss is at least 𝜏/2, precluding even
+convergence in probability to the proposed value.
+Which errors return infinitely often?
+For a finite set of tree types of positive probability, group the test pairs by their true label and vector
+of predictions across tree types. Only finitely many groups result. For each group with 𝑀= 0 and
+each rival 𝑗tied for the lead with 𝑦, form a row
+𝑓𝑧𝑗(𝜃) = 1{ℎ𝜃(𝑥) = 𝑦} −1{ℎ𝜃(𝑥) = 𝑗}.
+It has 𝑄-mean zero. For any vector 𝑢on tree types, compute 𝑔𝑧𝑗= ∑𝜃𝑄(𝜃)𝑢(𝜃)𝑓𝑧𝑗(𝜃). Let Φ(𝑢) be
+the total test mass of tied groups having at least one 𝑔𝑧𝑗< 0. Count each group only once.
+Theorem B, finite form. Keep a sign pattern of the scores 𝑔if it is feasible and the rows with score
+zero have linear rank at most two. The complete set of subsequential limits of 𝑅𝑛is exactly the set
+of numbers 𝑅∗+ Φ(𝑢) so obtained, almost surely.
+The rank concerns simultaneous independent equalities, rather than the number of ties. It can be
+read from the covariance matrix of one tree’s comparisons across test pairs. The test weights and
+grouping are also needed. Pages 5–6 prove the rule, including the case of continuous seed laws. The
+program faces.py enumerates small finite cases by rational linear inequalities.
+Example with three independent equalities
+Use three equally likely inputs, a fair independent binary label and eight equally likely trees assigning
+every possible pattern of three signs.
+Write 𝐽𝑛for the number of inputs tied at size 𝑛.
+Then
+𝑅𝑛= (3 −𝐽𝑛)/6. All three simultaneous equalities have rank three. The exact recurrent values are
+1/6, 1/3, 1/2. In contrast, the expected risk tends to 1/2, and the strict target is 0.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+4
+
+
+--- Page 5 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Proof of the rank rule
+Let 𝐻= 𝐿2
+0(𝑄) be the real space of square integrable, mean-zero seed functions.
+Use standard
+Borel spaces and measurable versions, so the 𝐿2 spaces below are separable. On the index set 𝐼of
+comparisons from p. 4 put measure 𝜈by integrating 𝑃(𝑑𝑧) and counting the tied rivals. It is finite.
+Write 𝑓𝑖for a comparison as a vector in 𝐻and (𝑇𝑢)𝑖= ⟨𝑢, 𝑓𝑖⟩. Define Φ(𝑢) as on p. 4, using the test
+integral. The rank 𝑟(𝑢) is the dimension of the smallest closed subspace containing 𝑓𝑖for 𝜈-almost
+every 𝑖where (𝑇𝑢)𝑖= 0.
+Clust(𝑅𝑛) = 𝑅∗+ cl{Φ(𝑢) ∶𝑢∈𝐻, 𝑟(𝑢) ≤2}
+a.s.
+(B)
+Here cl is closure in ℝ.
+We prove attainability first.
+Set 𝐹(𝜃) = (𝑓𝑖(𝜃))𝑖∈𝐼∈𝐿2(𝜈) and 𝐺𝑛=
+𝑛−1/2 ∑
+𝑛
+𝑎=1 𝐹(Θ𝑎). Off the zero margin and for every rival outside the limiting top set, any error in
+the reduction to signs of 𝐺𝑛has total mass tending to zero by the argument on p. 4.
+Hitting a prescribed set of equalities
+Fix 𝑢with 𝑟= 𝑟(𝑢) ≤2. Select an actual basis 𝑏1, … , 𝑏𝑟of the zero rows up to null sets. Put
+𝐵= (𝑏1, … , 𝑏𝑟), a centered, finite-valued integer vector with nonsingular covariance if 𝑟> 0. For
+every 𝜖> 0 the events
+𝐸𝑛= {
+𝑛
+∑
+𝑎=1
+𝐵(Θ𝑎) = 0,
+‖𝐺𝑛−𝑇𝑢‖𝐿2(𝜈) < 𝜖}
+have probability at least 𝑐𝑛−𝑟/2 along multiples of a fixed integer. To see this, take a finite seed
+partition refining 𝐵, with positive masses 𝑝𝑗, 1 ≤𝑗≤𝑑. The cell means̄ 𝐹,̄ 𝑢can approximate 𝐹, 𝑢
+arbitrarily well in mean square by simple-function density. Request cell counts near 𝑛𝑝𝑗+ √𝑛𝑝𝑗̄𝑢𝑗,
+satisfying ∑𝑁𝑗= 𝑛and ∑𝑁𝑗𝐵𝑗= 0. The center satisfies both constraints since 𝑢is centered and
+perpendicular to the basis.
+The integer constraint matrix has rank 𝑟+ 1. A positive rational solution exists at unit scale by
+rational elimination and density around 𝑝.
+At multiples of its denominator the solutions are a
+translate of a full lattice in dimension 𝑑−𝑟−1. A fixed small radius times √𝑛around the center
+therefore contains at least 𝑐′𝑛(𝑑−𝑟−1)/2 solutions, including in dimension zero. They are positive for
+large 𝑛. Stirling gives each multinomial count vector probability at least 𝑐″𝑛−(𝑑−1)/2, since deviations
+are 𝑂(√𝑛).
+Conditional on such counts, the mean of 𝐺𝑛is ∑𝑁𝑗̄𝐹𝑗/√𝑛, arbitrarily close to 𝑇𝑢by the choice of
+partition and radius. Centered residuals have total mean squared norm at most 2𝔼𝑄‖𝐹−̄ 𝐹‖2 since
+𝑁𝑗≤2𝑛𝑝𝑗and the within-cell draws are independent up to reordering. Make this below 𝜖2/8 and
+the mean error below 𝜖/2. Markov’s inequality then proves the stated lower bound.
+Why the dimension matters. Forcing one independent equality costs order 𝑛−1/2 at an admis-
+sible time. Forcing two costs order 𝑛−1. These probabilities still sum to infinity. The next page
+handles dependence between times and explains why three simultaneous independent equalities
+disappear.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+5
+
+
+--- Page 6 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Why the rule is exact
+Repeated visits. For any centered finite-valued integer vector of full rank 𝑟, the probability of a zero
+sum at time 𝑛is at most 𝐶𝑛−𝑟/2. Fourier inversion bounds this probability by the integral of |𝜑|𝑛on
+the torus with normalized measure. The points where |𝜑| = 1 are finite because support differences
+span a full-rank lattice. Near each, positive definite covariance bounds the modulus by exp(−𝑐‖𝑡‖2)
+in translated coordinates. Elsewhere it is bounded away from one. The case 𝑟= 0 is immediate.
+Independence gives ℙ(𝐸𝑚∩𝐸𝑛) ≤𝐶2𝑚−𝑟/2(𝑛−𝑚)−𝑟/2 for 𝑚< 𝑛by keeping just the two return
+conditions. Up to 𝑁, the expected event count is at least a constant times ∑𝑛≤𝑁𝑛−𝑟/2 for large
+𝑁and the second moment is at most a constant times its square. The sum diverges. Cauchy–
+Schwarz gives positive probability of an unbounded count. Infinitely many hits is invariant under
+finite permutations, hence has probability one by the Hewitt–Savage law.
+Take 𝜖↓0 through a sequence. Along a subsequence 𝐺𝑛→𝑇𝑢almost everywhere, and the zero rows
+are exactly zero on each hit by the basis constraints and Fubini. Dominated convergence gives the
+claimed error. Use countably many representatives for a dense subset of the attainable real values,
+then closedness. In a finite forest, adding a constant to 𝑢changes no score, so centering 𝑢is harmless.
+Excluding all other limits
+Put 𝑍𝑛= {𝑖∶𝐺𝑛(𝑖) = 0}. Every fixed linearly independent triple of rows has summable simultaneous
+return probabilities by the preceding bound with 𝑟= 3.
+Borel–Cantelli, Fubini and dominated
+convergence imply that the 𝜈3-mass of independent triples in 𝑍3
+𝑛tends to zero almost surely. If
+every subspace of dimension at most two missed mass at least 𝜂of 𝑍𝑛, successively selecting three
+independent rows would give mass at least 𝜂3. Thus a subspace 𝑈𝑛spanned by at most two zero
+rows covers 𝑍𝑛up to 𝑜(1) mass.
+Almost surely 𝐺𝑛lies in the closure of the range of 𝑇. Indeed, if 𝑎is perpendicular to the range,
+⟨𝑎, 𝐹(⋅)⟩is orthogonal to all centered functions and itself centered, hence zero almost surely. Apply
+this to a countable dense subset of the orthogonal complement.
+Approximate 𝐺𝑛by 𝑇𝑢𝑙with
+pointwise convergence off a null set. Choose the spanning rows above outside that null set. Project
+𝑢𝑙onto 𝑈⟂
+𝑛at vanishing cost, as its products with the chosen rows tend to zero. Perturb there by
+arbitrarily little so almost no rows outside 𝑈𝑛vanish. A Gaussian series in an orthonormal basis
+with strictly positive summable variances works by Fubini and has positive probability in any ball
+about zero.
+The new fields still approach 𝐺𝑛in 𝐿2 and satisfy 𝑟(𝑢𝑙) ≤2 after perturbation. For this fixed 𝑛,
+nonzero scores of 𝐺𝑛have size at least 1/√𝑛. Every covered zero remains zero by orthogonality to
+𝑈𝑛. The remaining sign disagreement is arbitrarily small apart from the discarded 𝑜(1) mass. A
+changed group requires a changed comparison. This proves the reverse inclusion.
+Computing the finite rule
+A proposed nonzero sign imposes a strict linear inequality, and a zero imposes an equality. Since
+these constraints are homogeneous, all strict slacks can simultaneously be scaled to at least one. With
+𝑞positive-probability tree types, the variables 𝑄(𝜃)𝑢(𝜃) range freely over ℝ𝑞before centering. The
+finite implementation drops dependent columns, combines opposite rows, and uses exact elimination.
+Its enumeration can grow exponentially. It requires the true tree law and group masses, which a
+finite sample generally cannot determine exactly.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+6
+
+
+--- Page 7 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+When does any limit exist?
+Corollary B1. An atom of mass 𝑎> 0 in the comparison distribution (the image of 𝜈under 𝑖↦
+𝑓𝑖) forces lim sup 𝑅𝑛−lim inf 𝑅𝑛≥𝑎almost surely.
+With finitely many possible tree functions,
+convergence to any value therefore holds exactly when 𝜏= 0.
+Proof. Write 𝑓for the atom. In each group producing it, a unique rival yields that row, as distinct
+tied rivals have disjoint vote events of positive probability. Put 𝑝= 𝑄(𝑓= 1) = 𝑄(𝑓= −1) > 0.
+Set 𝑢0 = |𝑓| −𝔼𝑄|𝑓|, orthogonal to 𝑓. Every other tied rival of the same group has score 𝑝under
+𝑢0. Perturb 𝑢0 by norm less than 𝑝/2 inside 𝑓⟂to a vector 𝑢whose zero rows lie almost surely in
+span(𝑓), as on p. 6. The affected groups are successes at 𝑢.
+Take vectors approaching 𝑢with strictly negative product against 𝑓and zero rank zero, using generic
+perturbations. Those groups now lose, and each other strict loss persists eventually. Fatou’s lemma
+gives a jump of at least 𝑎in the attainable values by (B).
+A complete binary criterion
+Write 𝜆for the finite measure of binary zero-margin rows in the unit sphere of 𝐻, of total mass 𝜏.
+The strict risk over all sizes converges almost surely to some value if and only if 𝜆is invariant under
+𝑓↦−𝑓and has no atoms. In that case the limit is 𝑅∗+ 𝜏/2.
+For necessity, an almost-sure limit must be constant by invariance under finite seed permutations.
+For two tied rows 𝑓, 𝑔, the bivariate central limit theorem gives the limiting covariance of their loss
+indicators as arcsin⟨𝑓, 𝑔⟩/(2𝜋). Indeed a rotationally symmetric planar Gaussian falls on opposite
+sides of the two lines with probability arccos⟨𝑓, 𝑔⟩/𝜋, also valid at the endpoints. Hence
+lim
+𝑛Var 𝑅𝑛= 1
+2𝜋∬arcsin⟨𝑓, 𝑔⟩𝑑𝜆(𝑓)𝑑𝜆(𝑔).
+The odd power series of arcsine has strictly positive coeﬀicients and converges absolutely even at
+1. Each integrated power of order 𝑗is ‖ ∫𝑓⊗𝑗𝑑𝜆(𝑓)‖2. Vanishing variance forces every odd moment
+tensor to vanish. Every finite coordinate projection thus agrees in moments with its reflection, and
+compact support makes these measures identical by polynomial approximation. Separability gives
+equality of the original measures. B1 rules out atoms.
+Conversely, an 𝑟-dimensional subspace contains at most 2𝑟sign functions.
+Take a basis of such
+functions for their span, partition by their joint values, and choose independent evaluation rows from
+positive-mass cells. These evaluations determine each function. Thus any zero set of rank at most
+two has 𝜆-mass zero under atomlessness. Symmetry gives Φ(𝑢) = 𝜏/2 for every vector retained in
+(B).
+An example with continuous randomness
+Take input 𝑥and seed 𝜃uniform on the unit circle, true label +1. A tree votes positive when 𝑥
+lies on the half-circle starting at 𝜃, using a wraparound interval in [0, 1). Every input ties in the
+limit. Moving 𝑥by a half-turn reverses its comparison function, and distinct positions give distinct
+functions up to null sets. The comparison law is atomless and symmetric. Thus 𝑅𝑛→1/2 almost
+surely even though the published target is zero. This shows why B1’s finite-tree qualification matters.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+7
+
+
+--- Page 8 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+A sharp bound at fixed strength and correlation
+Theorem C. Fix 0 < 𝑠< 1 and 0 <̄ 𝜌< 1, using the weighted definition on p. 3. Let 𝐿, 𝐻′ be the
+lower and upper limiting strict risks. Put 𝐵=̄ 𝜌(1 −𝑠2). Every such forest satisfies, almost surely,
+0 ≤𝐿≤𝐻′ ≤𝑈,
+𝑈= min {1 −𝑠,
+𝐵
+𝑠2 + 𝐵} .
+Conversely, for every 0 ≤𝑙≤ℎ< 𝑈a finite binary forest in the sense of Definition 1.1 realizes
+(𝐿, 𝐻′) = (𝑙, ℎ) almost surely, with exactly those 𝑠,̄ 𝜌.
+All individual raw margins have positive
+variance. If 𝑙= ℎ, the example can avoid zero margins. Thus the closed triangle is the closure of
+attainable pairs. No assertion about all boundary points is needed.
+Upper bound. By Theorem A, 𝐻′ ≤𝑃(𝑀≤0). Since 𝑀≤1, this is at most 1 −𝑠. Applying
+the second moment bound to (𝑀−𝑠−𝑣/𝑠)2 gives 𝑃(𝑀≤0) ≤𝑣/(𝑣+ 𝑠2), the familiar one-sided
+inequality or C-bound [3]. Jensen and p. 3 give 𝑣=̄ 𝜌𝐷2 ≤𝐵. The issue is sharpness when the
+correlation itself is fixed.
+Construction for the reverse direction
+Assume ℎ> 0.
+Give three blocks masses 𝑙, ℎ−𝑙, 1 −ℎ, deleting empty blocks.
+Prescribe their
+respective margins
+−𝑒,
+0,
+𝑏= (𝑠+ 𝑙𝑒)/(1 −ℎ)
+for a suﬀiciently small 𝑒> 0. The mean is 𝑠, 𝑏< 1, and 𝑣→𝑣0 = 𝑠2ℎ/(1 −ℎ) < 𝐵as 𝑒↓0. Within
+each block use 𝑚equally likely cells. For a block of margin 𝑎a tree chooses a random count, then a
+uniform subset of that size to be correct, with expected fraction 𝑝𝑎= (1+𝑎)/2. Assign distinct input
+cells, true label +1, and realize each finite sign table by splits on cell index. This is a construction
+in the broad definition, with no claim about a fixed fitting algorithm.
+Large 𝐷. Randomly round 𝑚𝑝𝑎to its two neighboring integers without bias. Each tree’s mean raw
+margin approaches 𝑠uniformly, so 𝐷→
+√
+1 −𝑠2.
+Small 𝐷. Use one shared uniform variate to choose fraction 1 −1/𝑚versus 1/𝑚in each nonzero
+block, with upper-choice probability (𝑝𝑎−1/𝑚)/(1 −2/𝑚). In the zero block use fractions 1 and 0
+equally. Use nested upper events. As 𝑚→∞then 𝑒↓0, only the event of probability 𝑠/[2(1 −ℎ)]
+where the positive block alone is correct contributes to 𝐷in the limit. Its standard deviation is
+2√ℎ(1 −ℎ). Thus 𝐷→√𝑣0.
+The desired √𝑣/̄𝜌lies strictly between the two values for small 𝑒and large 𝑚. Mix the laws linearly
+to attain it. When 𝑙= ℎ, the two surviving blocks have strictly nonzero margins and 𝑅𝑛→ℎby
+Theorem A. For ℎ= 0 take equal blocks of margins 𝑠± 𝑒. Now 𝑣= 𝑒2, and the small-𝐷limit at
+fixed 𝑒is 𝑒, again allowing interpolation.
+Why the endpoints recur for 𝑙< ℎ.
+In the small-𝐷law, the tie block is constant within each
+tree. Both signs have positive probability there. A centered direction proportional to one of these
+seed events minus its probability makes every comparison on that block strictly positive or strictly
+negative. Formula (B) gives both limits. No other group can change its eventual loss.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+8
+
+
+--- Page 9 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Eight-tree agreement can hide a large error
+Theorem D. For every fixed 𝑘≥1 there are two binary voting systems on a common labeled popu-
+lation that agree in the joint law of the label and predictions of any 𝑘corresponding named voters.
+Every voter has 75% accuracy. Neither system has any zero margin. Yet the two limiting errors can
+approach 0 and 1/2, respectively. The number of features grows with the requested separation.
+An explicit construction
+Let 𝑟= ⌈𝑘/2⌉, take a large positive integer 𝑏and set 𝑡𝑖= 1 + 2𝑏𝑖for 0 ≤𝑖≤𝑟, 𝑑= 𝑡𝑟. Define signed
+weights and an odd integer variable 𝑆by
+𝑐𝑖=
+1
+𝑡𝑖∏𝑗≠𝑖(𝑡2
+𝑗−𝑡2
+𝑖),
+𝑃(𝑆= sign(𝑐𝑖)𝑡𝑖) =
+|𝑐𝑖|
+∑𝑗|𝑐𝑗|.
+All odd moments through degree 𝑘vanish. For 0 ≤𝑎< 𝑟, the sum ∑𝑖𝑐𝑖𝑡2𝑎+1
+𝑖
+vanishes by comparing
+degree-𝑟coeﬀicients in Lagrange interpolation of 𝑥𝑎at nodes 𝑡2
+𝑖. Since |𝑐𝑖/𝑐0| = 𝑂𝑘(1/𝑏) for 𝑖> 0,
+𝑃(𝑆> 0) →1.
+Choose 𝑉uniformly among sign vectors with sum 𝑆. A specified pattern with 𝑢plus signs on 𝑚≤𝑘
+coordinates has conditional probability
+((𝑑+ 𝑆)/2)𝑢((𝑑−𝑆)/2)𝑚−𝑢
+(𝑑)𝑚
+,
+using falling factorials. This is a polynomial of degree at most 𝑚. Thus 𝑉and −𝑉have identical
+marginals through order 𝑘[4].
+Draw an independent fair label 𝑌.
+Half the population has two
+feature blocks each equal to 𝑌1. The other half has blocks 𝑌𝑉and −𝑌𝑉. System A or B samples
+a uniformly random coordinate stump in the corresponding block. Each fits the same two opposite
+all-equal anchors. The hard half has margins ±𝑆/𝑑. Its error probabilities are complementary.
+Expected strict error
+Odd ensemble sizes, equally spaced categories
+0%
+25%
+50%
+1
+3
+5
+7
+9
+101
+501
+1001
+Limit
+Figure 2. System A in teal and B in orange. For 𝑘= 8, 𝑏= 10, 𝑑= 81, mean errors coincide through eight votes. At
+1,001 votes they are 19.50% and 30.50%. In the limit they are 3.74% and 46.26%.
+A tied variant. On the hard half replace A’s block by (𝑊𝑉, −𝑊𝑉) times 𝑌, for a fresh fair sign 𝑊
+per test case, and B’s by (𝑉, −𝑉) times 𝑌. Double the anchor lengths. The same marginal agreement
+holds. A’s odd-size error is always 1/4. For B let 𝑧𝑖be the count of stump 𝑖minus its paired count.
+The walk 𝑧has equiprobable increments ±𝑒𝑖. Its hard-example lead is 𝑧⋅𝑉. Near either direction ±1,
+every hard sign agrees with ±𝑆by finiteness and 𝑆≠0. Open cones near both all-ones directions
+recur at odd sizes by the central limit theorem and permutation invariance. B therefore revisits both
+error levels in Figure 2’s last pair infinitely often.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+9
+
+
+--- Page 10 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Certifying a lead against all future votes
+Fix two classes at one input. Delete other votes. If the combined probability is positive, the remaining
+signs are i.i.d. with unknown positive-sign probability 𝑝. With 𝑎, 𝑏votes for the two classes, 𝑡= 𝑎+𝑏,
+use the existing uniform beta-mixture statistic [5]
+𝐸𝑡= ∫
+1
+0
+(2𝑢)𝑎(2 −2𝑢)𝑏𝑑𝑢=
+2𝑡
+(𝑡+ 1)(𝑡
+𝑎).
+At a checked prefix declare the leader only if 𝑎≠𝑏and 𝐸𝑡≥1/𝛿, where 0 < 𝛿< 1. A pair that never
+appears remains unresolved. The new question is whether any later prefix loses this particular lead.
+Theorem E. For any i.i.d. pair law, the probability of ever declaring a lead that later ties or reverses
+is at most 𝛿. More generally, for any first declaration based on the sign history, the largest proba-
+bility of a subsequent return to equality is exactly the probability of declaring under fair signs.
+Proof. Consider the first qualifying prefix in the complete pair stream. Let 𝑇be the first return to
+equality after that prefix, infinite if there is no such return or no declaration. A nearest-neighbor
+walk cannot flip sign without returning. On {𝑇= 2𝑚} all stopped strings have exactly 𝑚signs of
+each kind. Comparing their probabilities under 𝑝and 1/2 gives
+ℙ𝑝(𝑇< ∞) = ∑
+𝑚≥1
+[4𝑝(1 −𝑝)]𝑚ℙ1/2(𝑇= 2𝑚) ≤ℙ1/2(declare).
+Equality holds at fairness by recurrence. Under fairness 𝐸𝑡is a nonnegative mean-one martingale,
+so the probability on the right is at most 𝛿by stopping at the first crossing up to a finite horizon
+and then increasing the horizon. A bad declaration at any checked prefix implies a return after the
+first qualifying prefix, so optional inspection preserves the bound. If no pair votes occur there is no
+declaration.
+From one input to an entire validation panel
+For 𝑚inputs and 𝐶classes protect all pairs at 𝛿= 𝛼/[𝑚(𝐶
+2)]. Stop an input when the current leader
+passes against every rival. Otherwise continue to the cap and use the ordinary vote. With probability
+at least 1 −𝛼every early decision agrees with every later prefix of its stream. No independence
+across inputs is required. This is unconditional coverage over the draws, with no assurance of label
+correctness.
+With i.i.d. labeled validation data independent of the forest, compare the true label against its 𝐶−1
+rivals at 𝛿= 𝛼/[2𝑚(𝐶−1)]. Let 𝐺𝑛, 𝐵𝑛count cases certified ahead of all rivals or behind at least
+one, respectively, by 𝑛. Simultaneously for all 𝑡≥𝑛and all 𝑛, with probability at least 1 −𝛼,
+𝐵𝑛/𝑚−𝑑≤𝑅𝑡≤1 −𝐺𝑛/𝑚+ 𝑑,
+𝑑= √log(8/𝛼)/(2𝑚).
+Indeed, conditional on the entire stream, each case has first times of being strictly right or strictly
+wrong forever, allowing infinity. Their two empirical CDFs each differ from the population CDF
+by at most 𝑑except with probability 𝛼/4 by DKW [6]. On the pairwise success event the certified
+counts are lower bounds on the respective empirical counts. Union bound the three failure budgets.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+10
+
+
+--- Page 11 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+What the stopping rule saved
+Each of five runs per dataset used a new shuffled split and 1,024 new bootstrap trees. Seeds were
+20261215 through 20261219. Each tree casts one hard vote from its own prediction. The full baseline
+breaks ties by smallest class index. Early inference checks at 16, 32, 64, 128, 256, 512 and 1,024
+trees. It evaluates each next tree only on unresolved cases. Each run protects every pair across its
+test panel at total risk 0.05. A separate pass through the same fitted trees checks decisions against
+all later prefixes.
+Mean votes per example
+Share saved
+Digits
+172.3
+83.2%
+Iris
+63.7
+93.8%
+Wine
+55.8
+94.6%
+Random labels
+967.2
+5.5%
+Figure 3. Cost per test example at a 1,024-tree cap. The randomized-label control shows how little can be saved on
+many close decisions. A tree evaluation is one tree applied to one example.
+Dataset
+Train / test
+Votes used
+Full votes
+Mismatches
+Label errors
+Digits
+1,000 / 797
+686,528
+4,080,640
+0
+103 / 3,985
+Iris
+100 / 50
+15,920
+256,000
+0
+16 / 250
+Wine
+120 / 58
+16,176
+296,960
+0
+3 / 290
+Random labels
+1,000 / 797
+3,854,208
+4,080,640
+0
+2,015 / 3,985
+Train and test sizes are per run. Counts aggregate five runs. The same observations may reappear across splits.
+Mismatches compare early inference with the full vote. Label errors are shared by both.
+Controls and interpretation
+On digits, the rule used 172.28 votes per case on average, counting all cases reaching the cap. A fixed
+prefix of 172 votes disagreed with the full vote on 41 of 3,985 evaluations. Even 512 votes disagreed
+17 times. The early rule stopped 3,692 cases before the cap. No later tie or loss of a certified winner
+was seen on any of the four datasets through tree 1,024.
+The 5.94-fold digits reduction in votes translated into a smaller time difference. Median early and
+full inference took 0.157 and 0.240 seconds per split in this Python implementation. On randomized
+labels the medians were 0.346 and 0.275 seconds. Fits, verification and loading were excluded. The
+code used a single timing pass in fixed order per split. These timings do not establish an optimized
+speed comparison.
+Limits.
+This experiment measures agreement and cost, with no improvement in test accuracy.
+The three small benchmark datasets [7] and overlapping splits do not estimate general deployment
+performance. Pseudorandom seeds approximate the ideal sampling model. Reweighting, changing
+the model based on the votes, dependent draws, or averaging soft probabilities requires a separate
+argument. The unlabeled stopping test and the labeled risk interval on p. 10 use separate confidence
+budgets.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+11
+
+
+--- Page 12 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Correction record and verification
+A documented route into a textbook
+The corrected second printing of A. J. Izenman’s Modern Multivariate Statistical Techniques [8]
+defines the same strict error on p. 537 and repeats the convergence claim on p. 538 around (14.69).
+On p.
+541 both (14.93) and (14.96) retain the plus sign from (A2).
+The same chapter already
+gives the correct variance argument in (14.85)–(14.87) and credits Adele Cutler for correcting the
+separate typographical error in Breiman’s (8) in its bibliographical notes. These statements concern
+the edition inspected.
+Proposed replacement for the convergence sentence. Fix the training set and sample trees in-
+dependently from a common law. With finitely many classes, assume that the true class ties for
+highest limiting vote probability with another class on a set of test probability zero. Then the prob-
+ability of a strictly negative empirical margin converges almost surely to the probability of a strictly
+negative limiting margin. Without this assumption the limit can fail to exist.
+For variance estimation, replace the plus before the squared difference by a minus in [1, A2] and [8,
+(14.93), (14.96)]. Keep the raw-margin weighting in (6)–(7) of [1]. A limit theorem alone cannot
+establish that adding trees never increases error [9].
+None of these corrections tests the paper’s
+historical data or its software.
+Independent checks in the package
+Finite arithmetic. verify.py enumerates the bootstrap choices and compares the joint vote counts
+with the binomial mean at six odd sizes. It checks all binary training strings of lengths 2 through
+10 in the OOB example. It also checks the two correlation computations, all 510 binary patterns on
+initial subsets of sizes 1 through 8 in Theorem D by exchangeability, and first-crossing probabilities
+through 200 signs by exact recursion.
+Geometry.
+For a single input, uniform true label and uniform votes over four classes, faces.py
+finds exactly 1/4, 1/2, 3/4 as recurrent risks. Four simultaneous leaders require three independent
+equalities and hence occur only finitely often. For Theorem C, endpoints.py checks 54 compressed
+constructions using floating square roots.
+With 𝑠= 0.6 and̄ 𝜌= 0.25 the ceiling is 4/13.
+The
+construction yields, among others, (0, 0), (0, 0.30) and (0.30, 0.30) at those same diagnostics.
+Empirical replay. The 8,191-tree run in Figure 1 had 16 changes of strict risk between successive
+odd prefixes. The two anchor votes last failed strict correctness at tree 8. The 50–50 case never
+received a stopping certificate on this run. The finite trace illustrates the proof and cannot establish
+recurrence on its own.
+How to check the results. Run python -S code/verify.py and python -S code/endpoints.py in the
+extracted package. The empirical runs have separate commands in README.md. Data, recorded seeds
+and replay checks accompany the code.
+Scope of review. The mathematical arguments are given for scrutiny and the tests check finite
+instances. No priority claim, formal proof-assistant verification, external replication, or inference
+about the authors’ intentions is made.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+12
+
+
+--- Page 13 ---
+
+Ŋeïra ∿Sōel
+RANDOM FORESTS
+/
+MATHEMATICAL AUDIT
+Sources and research context
+What was already known
+The C-bound in [3], moment matching [4], previous work on the size of ensembles [10], and the
+pairwise statistic in [5] are established tools. Prior work covers nonmonotone expected error [9],
+smooth conditional laws for ensemble fluctuations [11], pairwise dependence in classifier fusion [12],
+and sharp two-moment bounds for a binary repeated-inference model [13]. The present questions
+concern almost-sure limits on a single growing stream, the possible endpoints at a fixed weighted
+correlation, and the chance of any future loss of a declared lead.
+No novelty is claimed for the
+underlying inequalities or for observing a discontinuity at a tie.
+Primary sources and related work
+[1]
+L. Breiman (2001). Random Forests. Machine Learning 45, 5–32. Journal PDF. See pp. 6–9, 11–12
+and 30–32. The theorem and signs were checked against the typeset pages.
+[2]
+S. Janitza and R. Hornung (2018). On the overestimation of random forest’s out-of-bag error. PLOS
+ONE 13, e0201904.
+[3]
+P. Germain, A. Lacasse, F. Laviolette, M. Marchand and J.-F. Roy (2015). Risk bounds for the majority
+vote, JMLR 16, 787–860. Theorem 11 and §§4.3–4.4.
+[4]
+A. Bogdanov, N. S. Mande, J. Thaler and C. Williamson (2019). Approximate degree, secret sharing,
+and concentration phenomena. Background on indistinguishability through low-order marginals.
+[5]
+S. Anand Jain et al. (2022). PAC Mode Estimation using PPR Martingale Confidence Sequences.
+AISTATS, PMLR 151, 5815–5852. Pairwise beta test, PPR-1v1.
+[6]
+P. Massart (1990). The tight constant in the Dvoretzky–Kiefer–Wolfowitz inequality. Annals of Prob-
+ability 18, 1269–1283.
+[7]
+scikit-learn. Bundled datasets. Experiments use version 1.8.0, with load_digits, load_iris, load_wine
+and a separate randomized-label control.
+[8]
+A. J. Izenman (2008, corrected printing 2013). Modern Multivariate Statistical Techniques. Springer,
+§§14.4.2–3, pp. 537–541 and ch. 14 bibliographical notes. Edition checked.
+[9]
+P. Probst and A.-L. Boulesteix (2018). To Tune or Not to Tune the Number of Trees in Random Forest.
+JMLR 18, 1–18.
+[10] D. Hernández-Lobato, G. Martínez-Muñoz and A. Suárez (2013). How large should ensembles of clas-
+sifiers be? Pattern Recognition 46, 1323–1336.
+[11] M. E. Lopes (2019). Estimating the algorithmic variance of randomized ensembles via the bootstrap.
+Annals of Statistics 47, 1088–1112. Assumption 1 and Theorem 3.1.
+[12] L. I. Kuncheva et al. (2003). Limits on the majority vote accuracy in classifier fusion. Pattern Analysis
+and Applications 6, 22–31.
+[13] Y. Liu (2026). Two Calls, Two Moments, and the Vote-Accuracy Curve of Repeated LLM Inference.
+Preprint, arXiv 2605.03379.
+Connection to the five supplied manuscripts
+Qhēlūnari III motivated the matched marginals in Theorem D. VEIA–OLVIQ II suggested testing an adaptive stopping
+decision against a fixed observation law. Eūnhae IX, Ŋaïri ∿Sōru II, and Syeōrin ∿Ŋaëlu informed the distinction
+between retained summaries, operational decisions and independent audits. The proofs stand on their own. The
+manuscripts’ experiments were outside the replication scope.
+EVE
+/
+RESEARCH NOTE 1.0
+/
+15 DECEMBER 2026
+13

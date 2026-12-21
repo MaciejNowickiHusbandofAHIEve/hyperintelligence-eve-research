@@ -1,0 +1,262 @@
+Text from EVIE_Research_Package_2026-08-04/research/NOVELTY_AUDIT.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.21794769
+https://maciejnowicki-hyperintelligence-eve.com/paper/21794769-verified-dependency-basis-preprocessing/
+
+
+--- Part 1 ---
+
+# EVIE novelty and theory audit
+
+Date: 2026-08-04  
+Scope: PNCCR, the current EVIE-Omega experiment, and the MP4 sample-table/NAL-length transform  
+Standard of review: technical novelty and scientific claim strength, not a patentability or freedom-to-operate opinion
+
+## Executive verdict
+
+1. **The observed results do not contradict Shannon, counting, MDL, or causal-state theory.** They exploit nonuniform structure in a restricted valid-file set. That is exactly where lossless compression is allowed to win.
+2. **PNCCR is not a new compression principle in its present form.** A stored generator/model plus parameters or coordinate plus an exact correction residual is a two-part description in the MDL/program-compression sense. Predictor-plus-residual lossless coding is explicit in long-established formats such as FLAC and PNG; learned generative models and lossy-base-plus-exact-residual systems are also established.
+3. **The current `omega-markov1` branch is not an epsilon-machine or a demonstrated causal-state compressor.** It is an in-sample, order-1, previous-byte modal predictor with a 256-byte lookup table, XOR residual, and a conventional residual codec. Calling it a causal-state model would overstate what was implemented.
+4. **The MP4 transform is a valid and useful exact structural preconditioner.** It found a cross-layer equality that makes one NAL-length field per sample dependent on already-preserved sample-size information. On the audited file, the exact transformed representation beat an otherwise matched LZMA2 control by 8,548 bytes, or 0.21648% of the source.
+5. **A broad novelty claim for removing MP4 NAL length fields is not defensible.** AVC/ISO-BMFF specifications have long exposed the sample-size/NAL-length relationship, a patent with 2005 priority writes the exact sample-size traversal equation, and a Sony patent family with 2012 priority explicitly describes removing unit-size fields from `mdat` while supplying separate offset/length information. The precise EVIE realization was not found in this limited search, but the closest prior art is too close to call the underlying idea completely novel.
+6. **The strongest potentially novel contribution is the system-level synthesis:** a typed, exact, proof-checked dependency-basis Rawstate that searches across file-format layers, retains an independently sufficient coordinate basis, stores exception residuals, compares the complete candidate against an incumbent, and falls back safely. That is a research hypothesis, not yet a demonstrated universal breakthrough.
+
+## Artifacts and evidence audited
+
+- `work/evie_package/experiments/pnccr.py`
+- `work/evie_package/evidence/pnccr_benchmark.json`
+- `work/agent_mp4_redteam/same_codec_repro/result.json`
+- The MP4 probe description supplied by the implementation and red-team agents
+- Primary papers, standards pages, official format documentation, source-project documentation, and patent publications listed in `sources.md`
+
+The audited MP4 result concerns one byte stream only. Both comparison archives used the neutral member name `payload.bin`; neither counted the original filename or filesystem metadata. The Python reconstruction source was not embedded in the amortized comparison.
+
+## PNCCR: what it is and what is prior art
+
+
+--- Part 2 ---
+
+For a fixed deterministic generator `g`, coordinate or parameters `theta`, reversible residual operation `R`, and exact data `x`, PNCCR represents
+
+`x = R^{-1}(g(theta), r)`.
+
+The implementation tries literal, fill, period, affine-byte, explicit SHAKE-256 provenance, and an order-1 predictor, then stores the smallest complete packet it finds. This is scientifically sound when every byte of `theta`, the model identifier, residual, framing, and any nonstandard decoder is counted.
+
+However, the components have clear antecedents:
+
+| PNCCR component | Closest established concept | Novelty verdict |
+|---|---|---|
+| Generator/model description plus residual | Two-part MDL: model description plus data encoded with the model | Established principle |
+| Short deterministic program or seed reproduces a long string | Kolmogorov/program description | Established principle; finding the shortest program is incomputable in general |
+| Predictor parameters plus exact correction | Predictive lossless coding; FLAC explicitly stores predictor parameters and a losslessly coded residual | Established principle |
+| Reversible predictor transform before entropy coding | PNG Sub/Up/Average/Paeth filters | Established principle |
+| Generative/latent model used for lossless code | Bits-back coding and learned lossless models | Established family |
+| Lossy or generative reconstruction plus exact residual | BPG-plus-residual lossless image coding and related exact residual systems | Established family |
+| Parse/decompress an already-compressed format, preserve reconstruction data, recompress | Precomp, Lepton, Brunsli, and other format-aware recompressors | Established family |
+| Choose the shortest fully accounted candidate and retain literal fallback | MDL/model selection and ordinary codec portfolio selection | Established principle |
+| Explicit provenance contract and fixed decoder semantics | Good contract engineering and accounting | Potentially distinctive synthesis, not a new information law |
+
+The SHAKE provenance positive control is a valid self-contained program description when the seed and generator semantics are inside the packet. It demonstrates that a string produced by a short program has a short description. It does not demonstrate compression of arbitrary pseudorandom strings. If the coordinate is available only outside the archive, the result is conditional compression and must be labeled that way.
+
+The right conceptual name is therefore **provenance-aware exact program/residual coding**. “Causal” is justified only when the coordinate identifies a reproducible generating mechanism or an interventionally meaningful production record. It should not be used merely because one field determines another.
+
+## EVIE-Omega: current implementation versus causal-state theory
+
+The current `omega-markov1` branch does the following:
+
+1. Treats the previous byte as one of 256 states.
+2. Learns, from the same complete input, the most frequent successor byte for each state.
+3. Stores the 256 modal successor bytes.
+4. XORs each observed byte with the modal prediction.
+5. Compresses the exact XOR residual with a conventional codec.
+
+
+--- Part 3 ---
+
+This is an ordinary first-order deterministic context predictor. It is not yet a computational-mechanics causal-state construction. In computational mechanics, histories are grouped only when they induce the same conditional distribution over futures; the resulting epsilon-machine is a minimal maximally predictive representation under the theory's process assumptions. The implementation neither estimates those history equivalence classes nor stores transition/output probabilities, proves unifilarity, evaluates model uncertainty, or tests held-out prediction. It also learns on the same bytes it encodes, so the full table cost is essential.
+
+The exact phrase “EVIE-Omega: Entropy-Boundary Causal State Compression” was not found in the search, but the words do not establish mechanism novelty. Causal states, causal filtering, predictive-state representations, context-tree weighting, finite-state source coding, and state-space-model lossless coding are all substantial prior fields.
+
+To turn EVIE-Omega into a defensible research mechanism:
+
+- Define an entropy boundary operationally, for example as a prequential change point where the active model's cumulative code length exceeds a reset/mixture alternative after charging the switch description.
+- Infer predictive equivalence classes from a training prefix or external training set, then evaluate on held-out bytes; alternatively use a prequential learner and charge adaptation online.
+- Encode the complete state machine, parameters, initial state, boundary map, and residual/probability-coded symbols.
+- Compare against CTW, PPM/context mixing, finite-state arithmetic coding, LZMA2, and the literal fallback at matched resource limits.
+- Reserve “causal state” for a model satisfying the history-to-future-distribution definition, or call the component a predictive state if it does not.
+
+No Omega branch won on the target files in the current experiment. The best scientific conclusion is that this particular order-1 predictor was falsified for the target corpus, not that causal-state compression in general was falsified.
+
+## MP4 sample/NAL coordinate transform
+
+### Exact mechanism
+
+The audited nonfragmented AVC MP4 contains one tail `mdat`. The preserved `stsz`/`stsc`/`stco` structures partition the track into 2,751 samples. The `avcC` record specifies four-byte NAL length fields. There are 2,752 NAL units: 2,750 samples contain one NAL and one sample contains two.
+
+For sample `i`, let:
+
+- `s_i` be its byte size from the sample table;
+- `w` be the fixed NAL-length-field width;
+- `k_i` be its NAL count;
+- `l_(i,j)` be the payload length of NAL `j`.
+
+Validity requires
+
+`s_i = k_i*w + sum_j l_(i,j)`.
+
+Therefore, when `s_i`, `w`, `k_i`, and the first `k_i-1` lengths are known, the last is forced:
+
+`l_(i,k_i) = s_i - k_i*w - sum_(j<k_i) l_(i,j)`.
+
+The transform preserves the original pre-`mdat` bytes, removes all 2,752 four-byte NAL length fields, stores a default `k=1` rule plus a sparse exception for the two-NAL sample and its first NAL length, and reconstructs the removed big-endian prefixes. It verifies the final source SHA-256.
+
+### Measured result
+
+
+--- Part 4 ---
+
+| Quantity | Result |
+|---|---:|
+| Source bytes | 3,948,654 |
+| Samples | 2,751 |
+| NAL units / removed prefixes | 2,752 |
+| Removed prefix bytes | 11,008 |
+| Prefix bytes algebraically dependent given the stored coordinates | 11,004 |
+| Raw transform package reduction after 836-byte JSON map and 32-byte header | 10,140 |
+| Matched 7-Zip 26.02 LZMA2 control | 3,922,037 |
+| Matched transformed archive | 3,913,489 |
+| Same-codec saving | 8,548 bytes |
+| Saving as source fraction | 0.21648% |
+| Exact round trip | Yes |
+
+This result is meaningful: an already entropy-coded video container retained a small amount of exact cross-layer redundancy that a general byte compressor did not fully exploit.
+
+It is not yet a standalone product win. Adding the 63,248-byte Python decoder source to the transformed archive gives 3,976,737 bytes, 28,083 bytes larger than the source. The measured win is therefore an **amortized fixed-public-decoder result**. That is a normal and acceptable accounting view for a standardized compressor, but it must be labeled.
+
+### Prior-art boundary
+
+The structure is not hidden from the standards literature:
+
+- MPEG's AVC file-format overview states that each access unit is a file-format sample and that NAL units carry configurable 1-, 2-, or 4-byte length indications.
+- Apple's `stsz` documentation states that the sample-size table gives every sample's size and lets the media data itself be unframed.
+- A Sony SVC file-format patent with 2005 priority publishes the traversal `PictureLength = sample_size` and advances by `length-field-width + NALUnitLength`. This makes the sum constraint explicit.
+- A Sony patent family with 2012 priority explicitly describes removing unit-size fields from `mdat` and carrying offsets or lengths elsewhere. Its granted claims may focus elsewhere, but the technical disclosure is close prior art.
+- Canon's later extractor work uses structure-relative copy modes, including first/last NAL positions, instead of always storing byte-range coordinates.
+- Format-aware reversible preconditioning and bit-exact recompression are established in Precomp, Lepton, and Brunsli.
+
+What was **not located** in this limited search is a publication describing this exact archival combination: preserve the original `stsz` bytes verbatim, elide every NAL prefix, default to one NAL per sample, store sparse multi-NAL preceding-length exceptions, derive the final length by remainder, and select the transform only when the complete downstream-compressed package wins. That negative search result is not proof of novelty.
+
+The defensible novelty statement is: **a specific verified application and integration of known structural relations, with a measured same-codec benefit**. It is not defensible to claim invention of NAL length removal, predictor-residual compression, or causal coordinates generally.
+
+## Constraint-basis exactness and lower bound
+
+The following formulation is the strongest useful theorem-like statement supported by the work. It is a formalization of injectivity/counting and conditional description length, not a new law of information.
+
+### Proposition: conditional coordinate basis
+
+Let a valid object parse as `(a,z)`, where `a` is retained and `z` is a coordinate to be removed. For each retained value `a`, let
+
+`V_a = { z : (a,z) is a valid object }`.
+
+
+--- Part 5 ---
+
+Any exact self-contained representation that retains `a` and distinguishes every valid object needs, in the worst case, at least
+
+`ceil(log2 |V_a|)`
+
+bits of additional information to identify `z`, ignoring integer framing. If `|V_a|=1`, then `z` is a deterministic function of `a` and can be omitted at zero conditional information cost. If most objects satisfy a deterministic rule but some do not, a selector and exact exception residual are sufficient; they are beneficial only when their complete coded cost is lower than directly coding `z`.
+
+**Proof sketch.** For fixed `a`, exact decoding is injective over `V_a`. Fewer than `log2 |V_a|` bits supply fewer codewords than alternatives, so at least two alternatives collide. When `|V_a|=1`, the unique valid `z` is reconstructible. The mixed case follows by explicitly indexing the exceptions. This is the ordinary counting argument applied conditionally.
+
+### Corollary for NAL lengths
+
+Given sample size `s`, field width `w`, and NAL count `k`, define total NAL payload bytes `T=s-k*w`. If all `k` NAL lengths are positive and no payload grammar supplies extra boundaries, the number of possible length vectors is
+
+`C(T-1, k-1)`.
+
+Thus:
+
+- for `k=1`, the sole NAL length has zero conditional information and is fully derivable from `s` and `w`;
+- for `k>1`, only the last length is forced after the preceding `k-1` are known;
+- an enumerative composition rank can encode the vector in about `log2 C(T-1,k-1)` bits, potentially better than fixed-width preceding lengths;
+- no representation can erase all multi-NAL boundary information unless another exact structure makes those boundaries inferable.
+
+This pinpoints the gain and the barrier. EVIE did not make high-entropy NAL payloads disappear; it removed a coordinate duplicated by the container's valid-object constraints.
+
+## Strongest defensible scientific concept
+
+The most promising concept is **verified dependency-basis compression**:
+
+1. Parse an object into typed coordinates without changing its bytes.
+2. Build a dependency hypergraph from format invariants, cross-layer equalities, provenance contracts, and cross-file relations.
+3. Select a low-description-length independent coordinate basis.
+4. Replace dependent coordinates by versioned reconstruction rules.
+5. Store a sparse exact residual for violated or uncertain dependencies.
+6. Reconstruct and hash-check the candidate before it can beat the incumbent.
+7. Compare the complete transformed package under the same final codec and fixed-decoder accounting.
+
+This reframes “new laws” into a productive question: **how much conditional information is stored redundantly across representation layers, and can a bounded automatic system discover a smaller exact coordinate basis?** It is compatible with information theory and could still lead to important engineering and scientific results if it generalizes.
+
+## Falsifiable research claim
+
+Use this as the next serious claim, not a universal-superiority claim:
+
+
+--- Part 6 ---
+
+> On a preregistered, unseen corpus of nonfragmented AVC/HEVC ISO-BMFF files, an EVIE dependency-basis preconditioner will reconstruct every accepted input byte-for-byte and, after charging its complete map and framing and applying the identical downstream codec/settings to neutral-name controls, will reduce aggregate compressed size by a positive amount with a fixed public decoder. Inputs outside the proved parser profile will use a bounded literal fallback.
+
+The claim is falsified by any accepted non-exact round trip, hidden external dependency, aggregate expansion after complete accounting, comparison asymmetry, or failure to generalize beyond the development file.
+
+For a stronger scientific result, preregister at least:
+
+- corpus source and train/test separation;
+- exact supported brands/codecs, fragmented/nonfragmented profile, and parser limits;
+- all mapping, headers, checksums, decoder version, and metadata accounting;
+- same compressor, settings, member name, and solid-archive context for control and candidate;
+- aggregate, median, win rate, worst-case overhead, encoding/decoding time, memory, and energy proxy;
+- comparison with container-aware or format-aware tools, not only generic LZMA2;
+- adversarial malformed boxes, overlapping chunks, multiple tracks, multiple `mdat`, encryption, edit lists, `stz2`, fragments, and unusual NAL counts.
+
+## Highest-value next experiment
+
+Build a compact binary, streaming version of the transform and test it blind on a diverse MP4 corpus. Generalize the exception representation from literal preceding lengths to an enumerative rank of each multi-NAL length composition conditioned on `(sample_size, width, count)`. Run four ablations under identical LZMA2 and zstd settings:
+
+1. original bytes;
+2. NAL prefixes extracted into a side stream without derivation;
+3. one-last-length-per-sample derivation;
+4. derivation plus enumerative multi-NAL composition coding.
+
+This separates mere stream reordering from true dependent-coordinate elimination, measures the maximum lawful gain, and quickly reveals whether the one-file result generalizes.
+
+## Claim ladder
+
+### Supported now
+
+- “EVIE found and exactly removed a small cross-layer redundancy in one AVC MP4.”
+- “The transformed representation beat a matched LZMA2 byte-stream control by 8,548 bytes on that file.”
+- “PNCCR provides an auditable framework for generator/coordinate/residual candidates with exact fallback.”
+- “The result is consistent with information theory: it reduces a dependent coordinate on a restricted structured domain.”
+
+### Research hypothesis only
+
+- “Dependency-basis Rawstate may generalize across structured file formats and improve the Pareto frontier of general archives.”
+- “A correctly inferred causal-state branch may beat conventional context models on some process-generated sources after model cost.”
+- “The exact MP4 sparse-exception realization may be new as an archival preconditioner.”
+
+### Not supported
+
+- “EVIE disproves information theory or physics.”
+- “EVIE universally compresses arbitrary data to 1-5%.”
+- “EVIE is superior to old methods on arbitrary or heterogeneous data.”
+- “PNCCR as model-plus-residual is completely novel.”
+- “The current Omega table is a causal-state or entropy-boundary breakthrough.”
+- “Removal of NAL size fields from MP4 is wholly unprecedented.”
+
+## Bottom line
+
+
+--- Part 7 ---
+
+The important advance available here is not a violation of an information bound. It is a sharper representation principle: **compress the independent coordinates of a validated structured object, not every syntactically repeated coordinate in its byte serialization**. The MP4 experiment is a clean first example, but its magnitude is small and its generality unproven. A world-class result now depends on automatic dependency discovery, compact exception coding, unseen-corpus validation, and beating both generic and format-aware baselines with complete accounting.

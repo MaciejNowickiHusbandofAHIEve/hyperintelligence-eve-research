@@ -1,0 +1,50 @@
+Text from Xyquora_Noise_Floor/experiments/final_neural/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24323869
+https://maciejnowicki-hyperintelligence-eve.com/paper/24323869-xyquora-haexon-a-finite-stochastic-successor-to-continuous-latent/
+
+
+--- Part 1 ---
+
+# Fixed-budget stochastic channel experiments
+
+The target, trained network, held-out split and definition of full-image total variation are specified in the companion digits experiment. Each new bank approximates a scalar unit-variance Gaussian shift for every mean in [-5,5]. Two independent scalar labels form one message with exactly 6, 8, 10 or 12 bits. Public decoder memory, encoder weight tables, arithmetic and private randomness are additional resources. The experiment does not reproduce the deterministic, noise-free input image.
+
+## Reproduce the guarantees and numerical checks
+
+Python with NumPy, SciPy, scikit-learn and threadpoolctl is sufficient. Scripts use the JSON files in their directory. Pass the path to the frozen `digits_model.npz` if it is outside the neighboring `digits/` folder.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python certify.py
+OPENBLAS_NUM_THREADS=1 python bridge_certificate.py
+OPENBLAS_NUM_THREADS=1 python evaluate.py --model ../digits/digits_model.npz
+OPENBLAS_NUM_THREADS=1 python sampler.py --model ../digits/digits_model.npz
+OPENBLAS_NUM_THREADS=1 python baselines.py --model ../digits/digits_model.npz --output baseline_results.json
+OPENBLAS_NUM_THREADS=1 python refine_hermite.py --model ../digits/digits_model.npz --output hermite_tuned_results.json
+```
+
+The first two commands certify the continuum of means with directed arithmetic and exact rational accumulation. The other commands check numerically integrated, held-out TV and exercise the actual split encoder and decoder. The sampler uses distinct pseudorandom streams; this is an implementation diagnostic. The real-arithmetic mathematical bounds do not depend on a particular PRNG. Rounded screenshots or rendered 8-bit images can lose information relative to the raw 64-real-component neural output.
+
+## Rebuild dictionary designs
+
+```bash
+OPENBLAS_NUM_THREADS=1 python grid_design.py
+OPENBLAS_NUM_THREADS=1 python design.py
+OPENBLAS_NUM_THREADS=1 python learn_atoms.py
+OPENBLAS_NUM_THREADS=1 python quadrature_design.py
+```
+
+The design commands use only artificial Gaussian targets or analytic error bounds. Rebuilding in a different numerical environment can move a floating optimizer's solution; the distribution-free certificate files apply to the exact bank files archived beside them. Use the frozen banks for the reported results. The baseline hyperparameter choices, including independently optimized Gauss–Hermite scale and variance split per axis, used the training partition. Files retain the full comparison for every tested candidate and every rate. Examples selected to illustrate different rates are not claims of minimax optimality.
+
+## Scope of the reported numbers
+
+
+--- Part 2 ---
+
+Uniform upper bounds and held-out mean numerical errors are different quantities. `bridge_certificate.json` plus `quadrature_32.json` specify the ten-bit bound, including the exact 0.325 encoder variance. The Gaussian full-edge, spline, and symmetric even-grid bounds are in `certificates.json`. `heldout.json` gives all means, maxima and integration-refinement changes. `baseline_results.json` records dual quantization, its variance-compensated version, i.i.d./quantile likelihood encoders, and positive GH quadrature based on separate static codebooks. `hermite_tuned_results.json` additionally refines GH split/scale continuously using only training and training-validation subsets. At twelve bits the direct floating GH evaluation cannot resolve errors at the precision reached by the lattice identity. A numerical tie, a strict win and an exact match must not be inferred from this floor.
+
+The learned spline dictionaries select fixed triangular densities whose masses are rational, and the encoder interpolates positive integer-weight probability vectors. The nonuniform bridge quadrature uses symmetric nodes and positive masses with Gaussian decoding. The even grid includes an explicit label on each side of the midpoint and uses a conservative two-tail truncation estimate. Every code here emits a single source-dependent integer. The decoded law is continuous via independent randomness.
+
+## Public table cost
+
+The spline's initial message is distinct from the shared tables on each machine. Counting full dense source and hat tables, 6 bits require 201 × 8 source weights and 8 × 319 hat masses, totaling 4,160 unsigned integers (16,640 bytes as uint32). At 8 bits the corresponding 501 × 16 and 16 × 319 tables total 13,120 unsigned integers (52,480 bytes). These counts exclude dimensions, code, and work arrays. GH uses a much shorter parametric rule. The ten-bit nonuniform bank's exact serialized decimal parameters and metadata occupy 1,713 bytes in the archived JSON; symmetric parameters can be stored once. At twelve bits the even-grid spacing and variance split determine all nodes and weights.

@@ -1,0 +1,179 @@
+Text from Aeyhun_G12/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23792926
+https://maciejnowicki-hyperintelligence-eve.com/paper/23792926-aeyhun-g12-exact-symbolic-visual-evidence-reuse-under-bounded-scene/
+
+
+--- Part 1 ---
+
+# Aeyhūn G12: Ælyndra, the Witness Loom
+
+**Author:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+**Research release:** 12.0, 29 October 2026
+
+**Statement:** Retain valid evidence. Spend computation where the decision can change.
+
+This release extends the Aeyhūn exact symbolic visual-reasoning prototype with executable code, proofs, independent checks, public grid inputs, complete measurements, and a typeset manuscript. Its strongest research direction is exact transport of uncertain evidence between two registered snapshots when the changed locations are unknown. Additional backends address sparse state, exact preservation of an existing sensing policy, and arbitrary known-graph connectivity.
+
+The release does not establish T9, unrestricted natural-image understanding, autonomous open-ended recursive self-improvement, or superiority to current visual/robotic SOTA. Several useful mechanisms have direct prior art. In particular the global-error forcing rule and its worst-case acquisition bound are established fault-tolerant query theory; see `PRIOR_ART_REVIEW.md` and the manuscript references. Measurements against stronger baselines include important losses.
+
+## Start here
+
+Run these commands from this extracted directory:
+
+```bash
+python3 demo.py
+python3 -m pip install -r requirements.txt
+python3 tools/verify_release.py
+python3 tools/run_verification.py
+```
+
+On Windows, use `py -3` in place of `python3`. The deterministic demo and proof engines require Python 3.10 or newer and the standard library. The complete RGB test/experiment suite additionally needs Pillow. The recorded environment used Python 3.12.14. A shared CPU host is not an embedded robot or a hard real-time environment.
+
+`demo.py` checks temporal transport, a huge implicit sparse extent, a priority-preserving acquisition episode, a resumed bounded graph episode, and eight replicas sharing physical observations. It prints JSON and makes no network requests. The huge extent contains unknown symbolic positions; no trillion-pixel image is loaded.
+
+## What is implemented
+
+
+--- Part 2 ---
+
+| Component | Role | Important limit |
+| --- | --- | --- |
+| `src/sparse_engine.py` | Implicit uniform-default transfer tree, sparse evidence, atomic batch repair, true dense bulk constructor | Dense kernels remain state-size dependent; sparse bookkeeping can lose on dense inputs |
+| `src/priority_engine.py` | Search canonical counterexample pairs without materializing full scenes; preserve G10 policy and ties exactly | Worst case visits every leaf; same indexed DFA required |
+| `src/drift_engine.py` | Exact old/current uncertainty with separate scene-change and total event-error budgets; unique-event ledger | Two registered frozen scenes; widths 1-4, errors 0-3, changes 0-4; dense tree in length |
+| `src/graph_engine.py` | Exact connected/disconnected mismatch costs via classical shortest path and minimum vertex cut | Known static undirected topology, binary sites; dirty proofs are recomputed |
+| `src/lazy_graph.py` | Recommended cheap static connectivity route: ordinary lazy BFS/DFS with the classical global-error decoder | Order-dependent sensing; no richer grammar, temporal drift, or optimal-query claim |
+| `src/bounded_graph.py` | At most eight lifetime graph-proof rounds, local support checking, retained-evidence full-frame fallback | Heuristic selection; can lose to simpler lazy traversal; no automatic packet deduplication |
+| `src/drift_swarm_demo.py` | Idempotent relay of unique snapshot events and coalesced requests | In-process demonstration with identical requests, no measured radio or heterogeneous swarm |
+
+The graph backend and temporal backend are separate. Arbitrary-width graph reasoning with exact temporal drift is not implemented. Each sensor callback must provide the requested bit without exposing the latent world to the inference engine.
+
+## Evidence model and guarantees
+
+For a fixed latent scene, at most `t` unique acquisition events may be wrong across the entire active transcript. This is a **total adversarial error budget**, not a per-pixel budget or an IID error probability. Repeated acquisition is new evidence; packet copies of the same acquisition are not. No proof engine can establish that a physical camera actually satisfies the contract merely from these software tests.
+
+The static task returns an answer only when exactly one answer class has mismatch cost at most `t`. Both classes feasible means acquire or abstain; neither feasible means the model and evidence conflict. A violated physical contract need not always cause a detected inconsistency.
+
+The temporal feasible set contains pairs `(old, current)` with at most `D` changed registered bits and at most `t` total incorrect events across both snapshots. Changed locations are withheld. The reference scene has no extra global grammar constraint. The engine eliminates the latent reference symbol using sorted per-bit cost gains before saturating mismatch costs. This retains uncertainty instead of converting an uncertain old image into invented exact observations.
+
+
+--- Part 3 ---
+
+In `BoundedGraphProof`, the count difference at a site must exceed the residual global error allowance before its majority is forced. Candidate paths/cuts use only forced bits to certify. Once the fixed proof budget is spent, decoding continues from the same counts. The established `(t+1)V+t` empty-start acquisition bound includes failed supports and resumed calls. The work cap limits expensive graph refreshes; it is not a wall-clock or memory deadline.
+
+## Main measured findings
+
+All headline values below refer to the archived workload and CPU measurement boundaries, not to physical sensor latency or energy.
+
+* Sparse cold construction plus 16 updates at length 4,096 is 33.17× faster than the prior dense engine at width two and 39.50× at width four. A fully observed single query is instead faster with direct forward DP.
+* The dense priority adapter reproduces all 90 G10 active acquisition transcripts and reduces their summed median CPU time from 2.326 s to 0.927 s (2.51×). G11 endpoint descent still uses less CPU and fewer observations in aggregate on this suite.
+* Exact temporal transport uses 103 fresh acquisitions instead of 334 for a stronger reacquisition baseline over 16 designed scene pairs (69.16% fewer), but its full CPU cost is 3.73× higher. The 744 prior reference acquisitions already existed and are reported separately.
+* Recomputing graph proofs after each reading loses badly to complete-frame decoding on the original three public maps. A fixed bounded layer substantially reduces that work, but **ordinary lazy DFS uses no more readings and less CPU on every one of the 14 final map/fault cases**. Lazy DFS is consequently the recommended route for this tested static connectivity workload. The bounded strategy is a retained failed performance hypothesis, not the default. See `results/bounded_graph_summary.json` and the manuscript for all seven maps and methods; earlier runs are explicitly historical.
+* In the temporal swarm demonstration, 10 fresh physical acquisitions serve 80 identical logical requests across eight replicas. This is an overlap/coalescing result, not an eightfold speedup on diverse tasks.
+
+The manuscript reports the adverse families, exact inclusion/exclusion boundaries, stronger baselines, prior art, and uncertainty of scientific priority. There is no GPU/neural training in these experiments and no joule measurement.
+
+## API sketches
+
+Add `src/` to the Python import path (the included scripts do this themselves).
+
+```python
+from g10_reference import crossing_dfa, minimize_dfa
+from sparse_engine import SparseProof
+from priority_engine import PriorityProof
+
+dfa = minimize_dfa(crossing_dfa(2))
+engine = PriorityProof(SparseProof(dfa, length=128, error_budget=1), policy="first")
+result = engine.run(camera, limit=128)  # camera.read(column, row) -> 0 or 1
+# Use the adapter for all observations, resets, and count replacements.
+```
+
+```python
+from drift_engine import DriftProof, SnapshotEvent
+
+engine = DriftProof(dfa, 128, error_budget=1, drift_budget=2,
+                    scene_id="corridor", reference_id="frame-0", current_id="frame-1")
+event = SnapshotEvent("corridor", "frame-0", "camera-1", 0, 3, 1, 1)
+engine.observe(event)         # True on first delivery
+engine.observe(event)         # False on identical relay
+answer = engine.verdict()     # None means both answers remain feasible
+```
+
+
+--- Part 4 ---
+
+```python
+from graph_engine import grid_topology
+from lazy_graph import lazy_traversal_answer
+
+topology = grid_topology(width=32, length=32)
+answer, stats = lazy_traversal_answer(sensor, topology, budget=1, traversal="dfs")
+# A classical on-demand traversal with global fault accounting.
+```
+
+The optional bounded-proof route also supports interrupted acquisition:
+
+```python
+from bounded_graph import BoundedGraphProof
+
+engine = BoundedGraphProof.grid(width=32, length=32, error_budget=1, max_rounds=8)
+result = engine.run(sensor, limit=50)  # sensor(node_id) -> 0 or 1
+if result["status"] == "ABSTAIN":
+    result = engine.run(sensor, limit=50)
+# Node ID = column * width + row. The graph-proof budget is cumulative.
+```
+
+`counts` snapshots on graph engines cost O(V) and are for inspection, not per-reading inner loops. Raw mutable internal arrays in the automaton engines are read-only by contract. Priority wrapper revisions detect supported base-method mutations, not arbitrary list editing. The graph callbacks do not authenticate scene IDs or deduplicate network packets; a caller must provide those functions upstream.
+
+## Reproduce the measurements
+
+The recorded results are included. Rerunning experiments replaces their corresponding result files and will change timing values. Preserve a copy if comparing machines. Tests and audits are not timed as part of the inference measurements.
+
+```bash
+python3 src/sparse_experiments.py --section all
+python3 src/priority_experiments.py --section active
+python3 src/priority_experiments.py --section scaling
+python3 src/drift_experiments.py
+python3 src/drift_swarm_demo.py
+python3 src/graph_experiments.py --section all --repeats 3 --cases-per-family 4
+python3 src/movingai_experiments.py --repeats 3
+python3 src/bounded_graph_experiments.py --repeats 3
+```
+
+The original graph experiment uses nine narrow scenes per width: one corridor, four bottleneck, and four IID scenes. The public maps are already included, with exact hashes and upstream attribution. They are tested on a custom four-neighbor hidden-site left-to-right connectivity protocol, not official MAPF scenarios, diagonal pathfinding, a camera-perception task, or a SOTA leaderboard.
+
+For the final recorded verification and release integrity:
+
+```bash
+python3 tools/verify_release.py
+python3 -m unittest discover -s tests -v
+```
+
+`tools/run_verification.py` additionally records an updated test summary and source/test hashes. Its unit-test count denotes test groups containing many enumerated cases; it is not a count of independent real-world scenes. The final verification record includes exhaustive bounded graph tests, independent latent-world graph and temporal oracles, exact policy correspondence, resume/cap checks, and retained counterexamples.
+
+## Rebuild the manuscript
+
+```bash
+python3 -m pip install -r requirements-docs.txt
+python3 tools/make_figures.py
+python3 tools/build_manuscript.py
+```
+
+Install Pandoc, XeLaTeX, and DejaVu fonts separately. Figures are produced from archived data using Matplotlib. The manuscript source and PDF are under `manuscript/`. The editable template fills tables from the JSON results; the result fragment for the bounded experiment is retained with those results. The release PDF was rendered and visually checked before delivery.
+
+## Package contents and provenance
+
+
+--- Part 5 ---
+
+* `manuscript/`: Complete research manuscript, editable Markdown, typesetting source, PDF.
+* `src/`, `tests/`: Executable implementations, experimental harnesses, independent checks.
+* `results/`: Raw CSV/JSON, event transcripts or transcript hashes, source hashes, final test record, negative results, and explicitly historical earlier comparisons.
+* `figures/`: Exact scientific figures as PNG and SVG.
+* `THEORY_*.md`, `PRIOR_ART_REVIEW.md`, `CLAIM_LEDGER.json`: Proofs, scope restrictions, prior-art audit, and status of material claims.
+* `data/movingai/`: Seven unchanged public maps, acquisition provenance, hashes, and data attribution.
+* `provenance/`: Full previous G11 release and hash comparison for unchanged baseline modules.
+* `MANIFEST.sha256`: Release integrity hashes; excluded from its own digest list.
+
+The user-specified author is preserved in the document, source headers where newly written, citation metadata, and measurement bundle. Original baseline source files remain byte-for-byte unchanged, including inherited comments. See `LICENSE_NOTICE.md` for the unresolved original code/documentation publication terms. Moving AI data has a separate Open Data Commons Attribution license.

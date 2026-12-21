@@ -1,0 +1,1096 @@
+Text from Nhoryun_Omega_III_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24208589
+https://maciejnowicki-hyperintelligence-eve.com/paper/24208589-nhoryun-iii-sharp-gradient-descent-curvature-thresholds-arbitrarily-long/
+
+
+--- Page 83 ---
+
+Chapter 10
+Certified Recursive Learning and Resource
+Allocation
+An optimization theorem becomes useful to a recursive learning system only after its decision
+contract is specified. A training objective may change when a model, optimizer, or representation changes. Improvement in that objective is then not automatically improvement in a
+common task. This chapter defines a common evaluation objective and proves guarantees for
+a controller whose proposals may depend arbitrarily on its previous outcomes. The proposal
+mechanism can itself be replaced by an accepted candidate.
+The resulting guarantees have three components. A validation rule controls false improvement claims across all proposal rounds and all chosen sample stopping times. An acceptance
+rule provides cumulative improvement and a finite comparison with every candidate actually examined.
+A resource ledger charges all attempted work and prevents the controller
+from treating failed experiments as free. These results apply to a declared model of recursive learning; they do not establish a hardware speedup or a universal solution to recursive
+self-improvement.
+10.1 A common objective across changing implementations
+Let Sbe a measurable space of candidate systems. A state s∈Smay specify a predictor, its
+architecture and parameters, an optimizer, or a complete procedure including its own proposal
+generator. Let Zdescribe a fresh task instance and any evaluation randomness. A fixed loss
+function
+l∶S× Z⟶[0, 1],
+R(s) = EZ∼Pl(s, Z)
+(10.1)
+defines the common risk. The bounded range is a theorem assumption. Known bounded
+ranges can be rescaled; clipping an unbounded loss would instead change the objective and
+must be declared as such.
+At proposal round t≥1, the incumbent is st−1 and the proposed replacement is at. Both
+may depend on all earlier proposals, training runs, validation observations, accepted changes,
+and internal randomness. They are fixed before the current validation observations are collected. The true improvement for this comparison is
+Δt= R(st−1) −R(at).
+(10.2)
+The same fresh task is used for both systems, giving paired observations
+Yt,j= l(st−1, Zt,j) −l(at, Zt,j) ∈[−1, 1].
+(10.3)
+Assumption 10.1 (Evaluation contract). Conditional on the history before round t, the
+two compared systems are fixed. For every j, the conditional mean of Yt,jgiven all information available before that observation equals Δt. The observation remains in [−1, 1]. Fresh
+independent draws from the fixed distribution Psatisfy these conditions.
+77
+
+
+--- Page 84 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+The conditional-mean formulation is slightly more general than independent sampling. It is
+also the precise point at which evaluator feedback matters. A candidate changed in response
+to its current validation observations no longer satisfies the stated contract for the original
+Δt. It can be entered as a new proposal and evaluated under a fresh comparison.
+The problem of adaptive reuse of data has a substantial literature, including reusableholdout methods [8]. The rule below uses the simpler fresh-evaluation contract. It is not a
+claim that ordinary repeated reuse of a fixed public benchmark remains valid.
+10.2 One probability guarantee for every future comparison
+The concentration tools here are classical. They are proved directly so that the exact accounting used by the controller can be audited. For broader and sharper confidence-sequence
+constructions, see Howard et al. [7]; the bounded-variable exponential method originates with
+Hoeffding [6].
+Lemma 10.2 (Conditional bounded-variable concentration). If Y∈[−1, 1] and its conditional mean is m, then for every real λ,
+E[exp{λ(Y−m)} ∣F] ≤exp(λ2/2).
+(10.4)
+Consequently, under Assumption 10.1, for each fixed nand r> 0,
+P(∣1
+n
+n
+∑
+j=1
+Yt,j−Δt∣> r∣Ft,0) ≤2e−nr2/2.
+(10.5)
+Proof. For a bounded variable, the second derivative of its log moment generating function
+is its variance under the exponentially tilted distribution. Every distribution supported on
+an interval of length two has variance at most one: the mean minimizes expected squared
+distance, and squared distance from the interval midpoint is at most one. Thus the centered
+log moment generating function Ksatisfies K′′(λ) ≤1, K(0) = 0, and K′(0) = 0. Integrating
+twice gives K(λ) ≤λ2/2. The same argument applies conditionally, proving (10.4).
+Iterating conditional expectations bounds the moment generating function of ∑
+n
+j=1(Yt,j−
+Δt) by enλ2/2. Markov’s inequality and the choice λ= rbound its upper tail at nrby e−nr2/2.
+Apply the same argument to the negative sum and add the two tail probabilities.
+Fix one error budget δ∈(0, 1) for the entire run, not a new unaccounted budget for each
+proposed improvement. Define
+rt,n(δ) = √2
+nlog 2t(t+ 1)n(n+ 1)
+δ
+,
+t, n≥1.
+(10.6)
+Theorem 10.3 (Simultaneous validity under adaptive proposals and stopping). Under Assumption 10.1, with probability at least 1 −δ, the event
+E= {∣̂Δt,n−Δt∣≤rt,n(δ) for every t, n≥1} ,̂
+Δt,n= 1
+n
+n
+∑
+j=1
+Yt,j,
+(10.7)
+holds. In particular, it holds at sample sizes chosen by any stopping rule based on the observations collected so far.
+78
+
+
+--- Page 85 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+Proof. Substitution in (10.5) makes the failure probability for a particular pair (t, n) at most
+δ
+t(t+ 1)n(n+ 1).
+This bound is conditional on the history that selected the candidate, so it also holds unconditionally after averaging over that history. The telescoping series ∑t≥1 1/[t(t+ 1)] = 1 and
+∑n≥1 1/[n(n+ 1)] = 1 show that the sum of all pairwise failure probabilities is at most δ.
+The countable union bound proves the simultaneous event. Selecting a data-dependent finite
+ncannot leave an event that already holds for every n.
+The bound is intentionally elementary. Its width is of order √[log(t/δ) + log n]/n. A sharper time-uniform boundary can improve validation cost, but is unnecessary for the correctness
+of the acceptance and resource theorems below.
+Corollary 10.4 (Bounded numerical uncertainty). Suppose the recorded values satisfy |̂Yt,j−
+Yt,j| ≤et,jwith certified et,j≥0.
+The simultaneous confidence radius for their recorded
+average is̃
+rt,n= rt,n(δ) + 1
+n
+n
+∑
+j=1
+et,j.
+(10.8)
+Proof. The difference between the true and recorded empirical averages is at most n−1 ∑jet,j.
+Add this deterministic bound to (10.7) by the triangle inequality.
+This allowance covers errors in recorded evaluation values. It does not cover an unmodeled
+change in the task distribution or an evaluation procedure that no longer measures (10.1).
+10.3 Acceptance, cumulative gain, and comparison with rejected
+candidates
+At a finite chosen validation size nt, let rtdenote a valid radius, including any numerical-error
+allowance, and define
+Lt=̂ Δt−rt,
+Ut=̂ Δt+ rt.
+(10.9)
+Choose a nonnegative required improvement γt. The controller accepts the proposal if and
+only if Lt≥γt; otherwise it keeps the incumbent. Write It= 1 for acceptance and It= 0 for
+rejection. The acceptance rule is thus
+st= {at,
+Lt≥γt,
+st−1,
+Lt< γt.
+(10.10)
+Any early-rejection policy to which the comparison theorem is applied must also end with
+Lt< γt; rejecting a certifiably acceptable proposal for an unrelated reason does not meet that
+theorem’s rule.
+Theorem 10.5 (A recursive acceptance guarantee and a finite oracle inequality). On the
+simultaneous event E, rule (10.10) satisfies, for every finite T,
+R(sT) ≤R(s0) −
+T
+∑
+t=1
+Itγt,
+(10.11)
+R(sT) ≤min {R(s0), min
+1≤t≤T[R(at) + γt+ 2rt]} .
+(10.12)
+79
+
+
+--- Page 86 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+These statements remain true when each accepted candidate changes the mechanism that
+generates later proposals, provided the common evaluation contract is maintained.
+Proof. At an accepted round, simultaneous validity gives Δt≥Lt≥γt≥0. At a rejected
+round the state does not change. Therefore
+R(st) = R(st−1) −ItΔt≤R(st−1) −Itγt.
+Telescoping proves (10.11); it also shows that the incumbent risk is nonincreasing.
+Fix any round t≤T. If its candidate was accepted, then st= atand monotonicity gives
+R(sT) ≤R(at). If it was rejected, then Lt< γt. Since Δt≤̂ Δt+ rt= Lt+ 2rt, one has
+R(st−1) < R(at) + γt+ 2rt.
+Again monotonicity gives the same upper bound for R(sT). This holds for every candidate,
+including rejected candidates, and for the initial incumbent.
+Taking the minimum yields
+(10.12).
+The proof is pathwise on E. It imposes no structural restriction on the history-dependent
+proposal generator. Replacing that generator changes the later at, but not any step of the
+argument or the conditional validation guarantee.
+The phrase “oracle inequality” in (10.12) has a precise scope. It compares the result with
+candidates that were actually examined, allowing their stated confidence widths and acceptance margins. It supplies no bound on the quality of candidates that the generator never
+proposes.
+Corollary 10.6 (A finite evaluation budget for a candidate tournament). Suppose Kproposal
+rounds are planned, each candidate is fixed before its fresh validation sample, and each round
+uses a fixed sample size
+n≥2
+ε2 log 2K
+δ.
+(10.13)
+Using the fixed-sample radius εand a common margin γ≥0 in (10.10) gives, with probability
+at least 1 −δ,
+R(sK) ≤min
+1≤t≤KR(at) + γ+ 2ε,
+R(sK) ≤R(s0).
+(10.14)
+The total evaluation count is Knpaired tasks.
+Proof. For each of the Kconditionally selected candidates, (10.5) and (10.13) give failure
+probability at most δ/K. The finite union bound and the proof of Theorem 10.5 give the
+result.
+10.3.1 Sequential decisions and validation cost
+Within a round, the controller may accept as soon as Lt,n≥γtand reject as soon as Ut,n< γt.
+While neither condition holds, it can collect another paired task, subject to its resource cap.
+A rejection at a finite cap also preserves Theorem 10.5 provided the candidate is not accepted
+and Lt,n< γt.
+80
+
+
+--- Page 87 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+Proposition 10.7 (A finite sample bound away from the decision boundary). Consider exact
+recorded observations and fix round t. Suppose the true improvement satisfies |Δt−γt| ≥g
+for some 0 < g≤1. Put
+K= 2t(t+ 1)
+δ
+,
+H= log 16K
+g2 ,
+N= ⌈64H
+g2 ⌉.
+(10.15)
+On E, the sequential rule reaches the correct side of the threshold by sample N, if the resource
+cap permits those samples. Thus a sufficient validation count is
+O(g−2 [log t
+δ+ log 1
+g]) .
+(10.16)
+Proof. Since K> 4 and g≤1, one has H> log 64 > 4. The definition of Ngives N≥64H/g2,
+N≤65H/g2, and N+ 1 ≤66H/g2. Therefore
+log(KN(N+ 1)) ≤log K+ log 4290 + 2 log H+ 4 log(1/g) < 6H.
+Indeed, the first and last terms together are at most 2H, 2 log H≤Hfor H> 4, and
+log 4290 < 3H. Consequently,
+r2
+t,N= 2
+Nlog(KN(N+ 1)) < 3g2
+16 < g2
+4 .
+On E, the lower confidence bound is at least Δt−2rt,Nand the upper confidence bound is at
+most Δt+2rt,N. If Δt≥γt+g, the lower bound strictly exceeds γtby time N. If Δt≤γt−g,
+the upper bound is strictly below it. The stated order follows by expanding log Kand H.
+The boundary case Δt= γthas no finite stopping guarantee. This is the expected information limitation of a threshold decision. The positive consequence is a conditional form of data
+efficiency: candidates far from the acceptance boundary can be decided with fewer evaluation
+samples than those close to it. These samples, including those used for early rejection, are
+charged by the ledger below.
+Example 10.8 (Why ordinary benchmark reuse changes the theorem). Draw a finite validation set from the uniform distribution on [0, 1]. Let an incumbent have constant loss 1/2.
+After seeing the validation points, choose a candidate with loss zero on precisely those points
+and loss one elsewhere. Its observed improvement is 1/2, but its true risk is one because a
+fresh continuous draw hits the finite set with probability zero. The candidate is worse by 1/2.
+This construction violates the fresh-evaluation conditional mean in Assumption 10.1; it is not
+a counterexample to the theorem. It explains why changing proposal systems and reusing
+exposed evaluation data are different operations.
+10.4 Charging every attempted computation
+A performance gate alone is not a compute-efficiency theorem. A controller may spend arbitrarily much on proposals it rejects. To include these expenditures, let ct≥0 be the actual
+cost of round t, including proposal construction, training, certification, and validation. Fix
+an exchange factor λ> 0 converting those cost units to the units of (10.1). Let B0 ≥0 be an
+initial exploration credit.
+81
+
+
+--- Page 88 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+Before starting a round, the controller declares a cost cap ctand requires
+λct≤Bt−1.
+(10.17)
+It must stop the round before exceeding that cap. After the round, with ct≤ct, update the
+certified credit by
+Bt= Bt−1 −λct+ ItLt.
+(10.18)
+For a failed or canceled attempt with no accepted candidate, the last term is zero and the
+cost is still charged. Optional validation stopping is permitted within the predeclared total
+cap.
+Theorem 10.9 (A complete resource ledger). Under (10.17)–(10.18) and the acceptance rule,
+Bt≥0 for every completed round. On E,
+λ
+T
+∑
+t=1
+ct≤B0 +
+T
+∑
+t=1
+ItLt≤B0 + R(s0) −R(sT) ≤B0 + 1
+(10.19)
+for every T. If every attempted round costs at least cmin > 0, then the number of completed
+rounds is at most (B0 + 1)/(λcmin) on that event.
+Proof. Before adding any accepted improvement, Bt−1 −λct≥Bt−1 −λct≥0. Acceptance
+implies Lt≥γt≥0, so induction proves Bt≥0. Summing (10.18) gives
+λ
+T
+∑
+t=1
+ct= B0 +
+T
+∑
+t=1
+ItLt−BT≤B0 +
+T
+∑
+t=1
+ItLt.
+On E, Lt≤Δt, and the actual accepted risk differences telescope exactly: ∑
+T
+t=1 ItΔt=
+R(s0) −R(sT).
+This proves the middle bound.
+The risk range [0, 1] proves the last one.
+Finally, ∑
+T
+t=1 ct≥Tcmin gives the round-count bound.
+The ledger is an accounting guarantee, not a source of free compute. With zero initial credit,
+no positive-cost experiment can start under (10.17). With fixed positive per-round costs and
+fixed credit, the number of experiments is finite. Accepted improvements can justify additional
+expenditures under the chosen exchange factor; they do not make expenditures disappear.
+This matters for evaluating an RSI proposal. A reported gain per accepted modification
+omits the cost of the unsuccessful search unless those attempts are explicitly charged. Equation (10.19) uses all attempts and exposes the role of the initial exploration budget.
+10.5 Using trajectory certificates to allocate the next job
+The optimization-trajectory results can inform which proposed experiment to run. Suppose
+a finite set of prospective jobs has certified benefit intervals [lj, uj] for a common declared
+objective and costs cj. Define their net intervals by
+[Vj, Vj] = [lj−λcj, uj−λcj].
+(10.20)
+Include a stop action j= 0 with V0 = V0 = 0.
+Proposition 10.10 (Robust selection from certified intervals). If the actual net utilities Vj
+lie in [Vj, Vj], then:
+82
+
+
+--- Page 89 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+1. stopping is optimal for every compatible realization if Vj≤0 for all jobs;
+2. a job jis optimal for every compatible realization if Vj≥maxi≠jVi;
+3. choosing job jhas regret at most max{0, maxi≠j(Vi−Vj)}.
+If all combinations of interval endpoints are jointly feasible, the third bound is exact.
+Proof. The first claim follows from Vj≤Vj≤0 = V0. For the second, Vj≥Vj≥Vi≥Vifor
+every other action. For the third, each competing excess satisfies Vi−Vj≤Vi−Vj, while
+regret is nonnegative and comparison with the selected action itself adds zero. If all endpoint
+combinations are feasible, set Vj= Vjand an action attaining the largest competing endpoint
+to its Vito attain the bound whenever it is positive.
+These rules exploit provable domination without requiring a point forecast. When intervals overlap, the theorem does not certify a unique best action; the controller can acquire
+information, use a declared minimax criterion, or spend exploration credit. If the intervals
+describe different training losses, they must first be related to a common objective before
+this comparison is meaningful. Validation of the resulting candidate remains separate from a
+training-curve certificate.
+10.6 Conditional convergence to the best reachable candidate
+Finite comparison guarantees do not require that the proposal mechanism eventually finds a
+good candidate. A convergence theorem must state that additional search assumption. Let A
+be a countable collection of candidate states containing the initial state and every state that
+may be accepted. Assume that every a∈Ais proposed infinitely often along the run. This is
+a fairness condition on the actual candidate schedule, not a claim that a practical generator
+satisfies it.
+Theorem 10.11 (Search consistency under fair proposals). Suppose the run has infinitely
+many completed rounds, the proposal schedule is fair for A, and the acceptance rule uses
+γt→0 and valid radii rt→0. Then, on E,
+R(st) ⟶inf
+a∈AR(a).
+(10.21)
+Proof. By Theorem 10.5, the incumbent risks form a nonincreasing sequence bounded below
+by zero. Let its limit be r∗. Since every accepted state belongs to A, one has r∗≥infa∈AR(a).
+If this inequality were strict, choose a∈Aand ε> 0 such that R(a) ≤r∗−ε. Fairness
+proposes this same candidate at arbitrarily large rounds. At each such round, Δt= R(st−1)−
+R(a) ≥ε. On E, Lt≥Δt−2rt≥ε−2rt. For a sufficiently large one of these rounds,
+2rt+ γt< ε, so the candidate is accepted. Then R(st) = R(a) ≤r∗−ε, contradicting that r∗
+is a lower bound for the entire nonincreasing incumbent sequence. Equality of the two limits
+follows.
+For the elementary confidence radius, choosing nt= t2 makes rt,nt(δ) →0. This is an
+existence schedule, not a compute-optimal prescription. In a finite candidate set, the finite
+tournament bound often answers the practical question more directly.
+The theorem also
+does not combine an infinite positive-cost run with a fixed finite ledger credit: Theorem 10.9
+rules out that combination. Asymptotic consistency requires a separate resource regime, for
+example increasing externally supplied budgets.
+83
+
+
+--- Page 90 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+10.7 Changing objectives with an explicit drift budget
+Sometimes the common evaluation task itself changes. Let the risk in round tbe Rt∶S→[0, 1],
+fixed during that round, and suppose a known sequence dt≥0 satisfies
+sup
+s∈S
+|Rt+1(s) −Rt(s)| ≤dt.
+(10.22)
+Fresh validation now estimates Δt= Rt(st−1) −Rt(at). The conditional concentration proof
+is unchanged, because it applies within each round. A drift bound is additional information;
+it is not inferred from the fact that two successive benchmark scores happen to be close.
+Theorem 10.12 (Cumulative improvement and consistency under summable drift). On the
+simultaneous validation event, the acceptance rule satisfies
+RT(sT) ≤R1(s0) −
+T
+∑
+t=1
+Itγt+
+T−1
+∑
+t=1
+dt.
+(10.23)
+If ∑tdt< ∞, then Rtconverges uniformly to a limit function R∞, and Rt(st) has a limit.
+If, in addition, the fairness and vanishing-radius conditions of Theorem 10.11 hold, then
+Rt(st) ⟶inf
+a∈AR∞(a).
+(10.24)
+Proof. Within round t, acceptance gives Rt(st) ≤Rt(st−1)−Itγt. Between rounds, Rt+1(st) ≤
+Rt(st) + dt. Alternately applying these two inequalities proves (10.23).
+For u> t, (10.22) gives sups|Ru(s) −Rt(s)| ≤∑
+u−1
+j=tdj. Summability makes the functions
+uniformly Cauchy, so they converge uniformly to a bounded function R∞. Let Dt= ∑
+∞
+j=tdj.
+The adjusted incumbent sequence
+Vt= Rt(st) + Dt
+is nonincreasing: for t≥2,
+Vt≤Rt−1(st−1) + dt−1 −Itγt+ Dt= Vt−1 −Itγt.
+It is bounded below by zero and therefore converges. Because Dt→0, the unadjusted Rt(st)
+converges to the same limit, say r∗. Uniform convergence and st∈Aimply r∗≥infa∈AR∞(a).
+If the inequality were strict, choose a∈Awith R∞(a) < r∗−3εfor some ε> 0. At
+sufficiently large rounds, uniform convergence gives Rt(a) < r∗−2ε.
+Moreover, Rt(st−1)
+tends to r∗, since its distance from Rt−1(st−1) is at most dt−1 →0. Thus at every sufficiently
+late proposal of a, the true improvement exceeds ε. Fairness supplies such proposals, and
+rt, γt→0 forces acceptance. The accepted risk would then be below r∗−2εat an arbitrarily
+late round, contradicting convergence to r∗. This proves (10.24).
+Without a bound such as (10.22), changing the objective can make an arbitrary sequence
+of systems appear to improve simply by changing what is scored. The theorem exposes the
+exact extra term needed to compare genuine progress under a changing evaluation task. It
+does not turn different metrics into interchangeable quantities.
+84
+
+
+--- Page 91 ---
+
+NHORYUN OMEGA III
+10. Certified Recursive Learning and Resource Allocation
+10.8 An auditable controller and the resulting RSI benefit
+The supplied recursive_controller.py implements the comparison gate and credit ledger using rational input values. Its logarithm is bounded above by a convergent rational series, and
+its square root is rounded upward on an explicit rational grid. Thus a computed confidence
+radius is an upper bound on (10.6), rather than an unexamined floating-point approximation.
+The code accepts separate measurement-error bounds and charges costs for rejected attempts.
+Its tests audit these arithmetic and accounting identities. The probability theorem and the
+validity of a real evaluation setup remain mathematical and modeling obligations, respectively.
+The contribution to recursive learning is a complete conditional interface. Proposals can be
+generated by changing optimizers, architectures, representations, or proposal policies. Finite
+trajectory certificates can reject impossible forecasts or eliminate provably dominated computations. Fresh paired evaluation can certify improvement in a common risk. The acceptance
+theorem carries those certificates through arbitrary adaptive future proposal choices, while
+the ledger accounts for the full search cost. Under explicit fairness and sufficient evaluation
+resources, the loop converges to the best risk in its reachable candidate set, including the
+stated summably drifting extension.
+These benefits are mathematical: valid decisions, controlled uncertainty, cumulative performance guarantees, and explicit compute accounting.
+A claim of faster practical selfimprovement would additionally require a specified candidate generator, task distribution,
+comparison policy, and measured total cost. None of those empirical quantities is supplied
+by a theorem about curve curvature alone.
+85
+
+
+--- Page 92 ---
+
+Chapter 11
+Verification, scientific scope, and use
+11.1 A claim is accompanied by its kind of evidence
+The central results are mathematical statements with quantified proofs. The executable material serves three complementary purposes: checking algebra that is tedious to audit by eye,
+verifying fully specified rational witnesses, and making the proposed decision interfaces inspectable. These purposes should remain distinct. A thousand exact finite cases do not prove
+a theorem for every positive integer; a floating-point optimum does not prove a universal
+inequality; and a statistical acceptance rule does not establish that its sampling assumptions
+hold in an application.
+The following ledger locates the principal assertions. Exact audit means integer or rational
+arithmetic unless a display approximation is explicitly marked.
+Assertion
+Mathematical evidence
+Executable evidence
+Compensation threshold
+Interpolation identity, square
+completion, strict interpolable
+counterexamples, analytic transfer
+Coefficient identities, rational
+strict slacks, horizon identities
+Adjacent threshold
+Algebraic root isolation, positive
+matrix, simultaneous negative
+curvatures above the root
+Exact polynomial coefficients,
+rational interval bounds, repaired
+rational transcript
+Arbitrary long runs
+Chamber induction, rational
+curvature identity, Gaussian tail
+control, global contraction
+Exact branch decisions and 1,026
+negative curvatures across the
+declared finite suite
+Complete finite
+prediction
+Constructive interpolation, Gram
+realization, compactness,
+separation
+Ambient/Gram equality checks
+and exact residual-certificate
+checks
+Information barriers
+Explicit indistinguishable
+objectives and finite-jet
+perturbations
+Exact common prefixes,
+continuation values, and vanishing
+derivatives
+Recursive controller
+Conditional concentration, a
+simultaneous event, telescoping,
+resource accounting
+Rational confidence allowances and
+accept/reject/reservation checks
+Every row has a written proof; none obtains its quantified conclusion by extrapolating the
+last column. The package contains no assertion that these proofs have been verified by a
+proof-assistant kernel. Internal cross-checking is also distinguished from external replication.
+11.2 The exact arithmetic suite
+The entry point is run_verification.py. It runs the seven proof-audit programs, retains their
+structured reports, and writes an aggregate summary under verification/. Its dependency
+is the Python standard library. Plotting and semidefinite exploration are separate optional
+workflows.
+86
+
+
+--- Page 93 ---
+
+NHORYUN OMEGA III
+11. Verification, scientific scope, and use
+11.2.1 Long-run geometry and algebra
+The default long-run audit uses
+m∈{1, 2, 3, 4, 8, 16, 32, 64, 128, 256, 512}.
+It constructs the actual squared-distance objective values along each rational orbit, verifies
+the active projection chambers, checks the stated gradient-descent updates, and compares
+every queried second difference with its rational upper bound. The total number of checked
+negative second differences is
+1 + 2 + 3 + 4 + 8 + 16 + 32 + 64 + 128 + 256 + 512 = 1026.
+The script also checks finite algebraic ingredients of the chamber analysis and recurrence.
+Values converted to decimal for a JSON display or a graph are not used to decide a strict
+inequality.
+The analytic objective is defined by an exact Gaussian convolution. Its analyticity, globally
+optimal curvature constants, and uniform Gaussian error bounds are established in Chapter 6.
+The verifier does not replace those arguments with quadrature. This distinction is especially
+useful when a certified negative curvature margin is very small: subtracting three nearly equal
+decimal losses would be a poor way to verify its sign.
+101
+102
+M = m + 1
+10−4
+10−3
+Gaussian standard deviation
+Certified analytic smoothing width
+101
+102
+M = m + 1
+103
+104
+Exact condition number
+Linear conditioning for long runs
+Figure 11.1: Two exact quantitative conclusions of the analytic long-run theorem, plotted
+using decimal arithmetic. The smoothing width decays as 1/[M√log M], while the optimal
+condition number is exactly 128M. The curves illustrate formulas; they are not fitted measurements or estimates from an optimizer.
+11.2.2 Sharp boundaries
+The compensation audit checks a concrete rational counterexample at h= 93/50, all twelve
+ordered interpolation inequalities among its four observed states, and a positive admissible
+strong-convexity constant. It separately verifies 100 finite-horizon scalar identities. The allparameter construction and the distinction between scalar sharpness and gradient-descent
+realizability are in Chapter 3.
+The adjacent-boundary audit uses coefficientwise polynomial arithmetic. It checks the discriminant factorization, the repeated-root identities, the endpoint signs and derivative bounds
+87
+
+
+--- Page 94 ---
+
+NHORYUN OMEGA III
+11. Verification, scientific scope, and use
+isolating h∗, and the parameter enclosures used to prove matrix positivity. A second program
+checks the negative construction and a completely rational repaired transcript at h= 233/125.
+For that repaired transcript the two curvatures are approximately −5.69⋅10−17 and −4.83⋅
+10−17. Their signs are decided by exact rational numerators. These deliberately conservative
+margins certify existence close to the boundary; they are not predictions of a measurable
+speedup. The written perturbation and smoothing arguments then establish analytic strongconvexity realizations.
+The coefficient degrees are part of the audit. When a polynomial identity is checked on
+a tensor grid, the grid contains more distinct points in each variable than the corresponding
+degree. Consequently zero values on that grid imply the polynomial is identically zero. This is
+exact polynomial interpolation, not a numerical sample test without an accompanying degree
+argument.
+11.2.3 Decision certificates and information limits
+The finite-model audit compares 200 ambient-coordinate interpolation calculations with their
+Gram-matrix forms.
+It checks positive matrix certificates at five declared steps, rejects a
+certificate outside its valid step range, and tests semidefinite corner cases including a zero diagonal with an incompatible nonzero off-diagonal entry. Twelve inexact quadratic trajectories
+check the displacement/error interface. The three-step measurement example reproduces the
+exact allowance
+4750081
+125000000000 = 0.000038000648.
+The information audit includes 18 common-history cases and 756 exact future values, together with 18 analytic finite-jet cases and 378 vanishing-jet equalities. It also checks the
+finite curvature-expenditure identity for 64 declared lengths. These are witnesses and algebraic audits of theorems whose arbitrary-history and arbitrary-finite-order quantifiers are proved
+in Chapter 9.
+−4
+−2
+0
+2
+4
+Parameter x
+−2
+0
+2
+4
+6
+8
+10
+Objective value
+Same values
+and gradients
+Identical observed half-line
+Hidden curvature 1/4
+Hidden curvature 1
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+Additional gradient steps
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+Cumulative improvement
+Different future improvement
+Remaining gap = 2
+Remaining gap = 1/2
+Figure 11.2: An information barrier in one dimension. The two objectives agree on the observed half-line, including values and gradients, but have different curvature in the unobserved
+region. Starting at the same endpoint with v= 1, μ= 1/4, L= 1, and η= 1/2, their additional gains converge to 2 and 1/2. The displayed functions are an illustrative piecewise-quadratic
+member of the construction; the separate analytic theorem preserves finite jets rather than
+an entire half-line.
+88
+
+
+--- Page 95 ---
+
+NHORYUN OMEGA III
+11. Verification, scientific scope, and use
+The recursive-controller audit comprises 39 assertion groups. Its confidence-radius implementation bounds the logarithm by an exact rational series remainder and rounds the square
+root upward on a declared rational grid.
+Thus a rounding artifact cannot silently turn a
+lower confidence bound into an overstatement. The ledger exercises completed, rejected, and
+canceled attempts, including a reservation that must be refused because it exceeds available
+credit.
+11.3 Numerical exploration and exact certification
+The optional semidefinite program illustrates how to search a feasible transcript model
+for extreme future queries.
+Its output records the solver status, interpolation residuals, and the smallest Gram eigenvalue.
+The supplied exploratory run includes the status
+optimal_inaccurate. It is retained as an explicitly numerical record and is not counted as a
+proved prediction interval.
+A usable certificate can be extracted from such a search without trusting its final floatingpoint declaration. One records candidate nonnegative interpolation weights and a candidate
+positive matrix, rounds them to rationals, and computes the residual identity exactly. The
+allowance in Chapter 7 accounts for imperfect coefficient cancellation and a quantified matrix
+defect. The resulting rational lower bound is valid if the exact audit succeeds. If it does not
+succeed, the numerical output remains a proposal for further work.
+The distinction is an architectural advantage for automated research. A large or heuristic
+search can generate useful candidates while a small independent checker determines which
+claims may enter the trusted decision state. The search algorithm and the checker need not
+have comparable complexity. This manuscript supplies instances of that separation; it does
+not claim that every difficult certificate can be found efficiently.
+11.4 Relationship to established and concurrent work
+The classical sharp 7/4 boundary and the question of consecutive concavity come from Barzilai, Shamir and Zamani [1]. Smooth strong interpolation and its application to exact finite
+performance estimation are established tools [2, 3]. Their proofs and notation are included
+here to make the constructions reproducible; their inclusion does not turn them into new
+discoveries. Hieu studies related robustness, locality, quadratic, and algorithmic questions
+[4].
+The public optcurves project already reports exact consecutive-violation examples and
+threshold brackets for lengths two through six [5]. In particular it brackets the two-violation
+threshold between 1.8634 and 1.8635, and gives two-dimensional examples. It also develops a
+condition-dependent exact one-violation threshold and selected Lean certificates. The present
+algebraic value h∗resolves that two-violation bracket. The arbitrary-length theorem adds an
+explicit two-dimensional analytic family with exact conditioning and quantitative margins.
+Bare consecutive existence and the use of interpolation certificates are therefore not claimed
+as exclusive contributions here. The cited repository’s formal artifacts have not been rerun
+as part of this package.
+For recursive validation, bounded-variable concentration and the need to protect evaluation
+against adaptive reuse are well established [6, 7, 8]. The controller specializes those ideas into
+an explicit contract with candidate comparisons, numerical allowances, an oracle inequality,
+89
+
+
+--- Page 96 ---
+
+NHORYUN OMEGA III
+11. Verification, scientific scope, and use
+and a ledger charging every attempt. Its theorem is not evidence of a new concentration
+inequality.
+The literature review was targeted: primary papers and the closely related public repository
+were inspected for direct overlap. This establishes the comparisons stated above. It does not
+establish exhaustive historical priority for every lemma or guarantee future publication impact.
+Those questions are separate from whether the proofs establish their stated mathematical
+conclusions.
+11.5 A concrete integration contract for recursive learning
+A system using these results needs to make the following decisions explicit. Each item has a
+mathematical role, rather than being an administrative label.
+1. Declare the training model. Specify the objective class, smoothness and strongconvexity bounds, update rule, observations, and error budget. Convexity assumptions
+cannot be inferred from a visually smooth loss plot.
+2. State the proposed decision. A query such as at least τfurther decrease in Nsteps
+becomes an affine loss functional. The complete model provides its attainable interval;
+a cheap universal law may already answer the query.
+3. Check the certificate. Accept a bound only after the interpolation weights, matrix
+positivity, and residual allowance have been checked. If the interval crosses the decision
+threshold, the available model leaves the decision unresolved.
+4. Generate and freeze a candidate.
+A proposed change may include the model,
+optimizer, or proposal mechanism itself.
+Its evaluation behavior must remain fixed
+during the paired comparison.
+5. Validate on the common task. Use fresh observations satisfying the conditional sampling contract. Include measurement and numerical allowances in the lower confidence
+bound. A training improvement alone need not imply an improvement in the task risk.
+6. Reserve and reconcile resources. Reserve a cost cap before the attempt. Charge
+all used compute and release unused reservations. Credit only the certified gain of an
+accepted change.
+On the simultaneous event of Chapter 10, this procedure has an auditable cumulative
+improvement guarantee and a finite comparison with every evaluated candidate. It also has a
+finite resource bound in the chosen risk units. The benefit is that recursive changes can carry
+precise, checkable evidence across iterations.
+There is a real tradeoff. More stringent acceptance thresholds reduce the set of certifiable
+changes and may require more validation samples. Small or uncertain improvements may
+be rejected even when they are beneficial. A fresh evaluation stream costs resources. Poor
+proposal generation can make the procedure stagnate. These facts are consistent with the
+theorems: certification controls what may be asserted about accepted changes; it does not
+manufacture favorable candidates.
+90
+
+
+--- Page 97 ---
+
+NHORYUN OMEGA III
+11. Verification, scientific scope, and use
+11.6 Remaining mathematical and empirical questions
+Let θmbe the infimum normalized step at which some convex smooth gradient-descent trajectory has mconsecutive strictly negative second differences, allowing arbitrary finite dimension.
+The results give
+θ1 = 7
+4,
+θ2 = h∗,
+h∗≤θm≤2 −
+1
+128(m+ 1)
+(m≥2).
+The lower bound follows because a longer run contains an adjacent pair. The upper bound is
+the explicit analytic construction. Furthermore θmis nondecreasing in m, by containment of
+the events. The upper bound tending to 2 does not prove that θmtends to 2.
+Several sharply stated problems remain. Exact algebraic thresholds for m≥3 would extend
+the local phase diagram. Uniform lower bounds on the condition number necessary for an mstep run would determine how close the linear construction is to optimal. Fixed-dimension or
+fixed-condition-number thresholds impose additional restrictions not settled by the unrestricted interpolation model. Reusable certificates for broader adaptive methods would require
+careful treatment of coefficients chosen from the observed history. Efficient algorithms for
+complete prediction would need complexity guarantees in addition to the existence of exact
+finite models.
+The application questions are different. Whether the controller improves neural-training
+efficiency, how to estimate useful model bounds, and which candidate generators produce
+favorable improvements require experiments on declared tasks. A credible evaluation would
+report all attempt costs, validation costs, accepted and rejected proposals, uncertainty coverage, and comparison with a fixed-budget baseline. None of those empirical results is asserted
+in this release.
+The broad research program is a theory of finite learning evidence: which trajectories
+are possible, which future claims follow from an observed history, which certificates can be
+checked independently, and how those claims compose under recursive changes. The exact
+boundaries, analytic constructions, information barriers, and validation ledger provide concrete mathematical components of that program.
+91
+
+
+--- Page 98 ---
+
+Appendix A
+Notation and an independent audit guide
+This appendix gives a short route through the assumptions, arithmetic, and logical implications behind the main results. It is intended for a reader reproducing a certificate without
+rerunning the numerical search that suggested it. The main chapters contain the proofs; the
+checks below identify exactly which parts can be verified by finite arithmetic and which require
+the accompanying mathematical argument.
+A.1 Notation and assumption ledger
+Notation
+Meaning and convention
+Fμ,L
+Differentiable, globally μ-strongly convex, globally L-smooth functions on a finite-dimensional Euclidean space; 0 ≤μ< L.
+The
+parameters are certified bounds unless optimality is stated.
+η, h
+The physical gradient step and its normalized value h= ηL. In an
+L= 1 proof, the step is h.
+xk, gk, fk
+Iterate, exact gradient ∇f(xk), and value f(xk) of one fixed objective,
+unless a perturbation or change is explicitly modeled.
+Dk, κk
+Dk= fk−fk+1 and κk= fk−2fk+1 +fk+2 = Dk−Dk+1. Concavity
+means κk< 0.
+dk
+Gradient difference gk+1 −gk, with this orientation used in every
+curvature certificate.
+Iij
+Ordered interpolation slack fi−fj−⟨gj, xi−xj⟩−∥gi−gj∥
+2 /(2L).
+Reversing the indices changes the slack.
+G
+Gram matrix of the gradients, Gij= ⟨gi, gj⟩. It is symmetric and
+positive semidefinite.
+K
+The feasible set of finite transcripts after fixing the method, normalization, function class, and observations. Predictions are relative to
+these declared assumptions.
+q−, q+
+Minimum and maximum of a stated affine query on a nonempty
+compact transcript set. Every intermediate value is attainable.
+hiso
+(19−
+√
+17)/8, the sharp universal endpoint for the specific law 2κk+
+κk+1 ≥0.
+h∗, r∗
+The isolated algebraic step and positive weight of Chapter 4; r∗κk+
+κk+1 ≥0 holds for every 0 < h≤h∗.
+R(s), Δt
+Common evaluation risk of a candidate system and true improvement
+in proposal round t, as defined in Chapter 10.
+Normalizing Lto one means replacing fby f/L. The gradients and loss differences are
+divided by L, the strong convexity parameter becomes μ/L, and the same iterates use step
+h= ηL. Therefore the sign of every curvature is preserved. Translations of the coordinates and
+92
+
+
+--- Page 99 ---
+
+NHORYUN OMEGA III
+A. Notation and an independent audit guide
+a common translation of function values also preserve the statements. The L= 1 convention
+alone does not assert that the smallest possible smoothness constant equals one.
+The universal curvature laws assume exact constant-step gradient descent on one fixed
+globally smooth convex objective.
+Their proofs do not require a minimizer.
+A negative
+witness additionally checks the whole finite orbit and all ordered interpolation constraints.
+Strong convexity and analyticity are supplied by separate realization arguments. The scalar
+envelope in Theorem 3.8 is sharp over nonnegative decrement sequences satisfying its stated
+constraint; that statement does not assert that every extremal sequence is realized by smooth
+gradient descent.
+The forecasting results assume a nonempty bounded model set with the normalization
+specified in Chapter 7. The recursive evaluation results use bounded paired observations with
+the conditional mean in Assumption 10.1; a changing candidate or reused evaluation data
+must still satisfy that contract. These are different assumptions from convexity of a training
+objective.
+A.2 Logical dependencies of the proofs
+The implications below provide an audit order. A numerical optimizer is not a premise of any
+theorem in this list.
+1. Global realizability from finite data. The smooth convex interpolation theorem (Theorem 2.7) is the classical interpolation result of Taylor, Hendrickx, and Glineur [2]. Its
+constructive proof and the transformation f↦f−μ‖x‖
+2 /2 give Theorem 2.9. Gram factorization then gives Theorem 7.1. The performance-estimation use of finite Gram models
+follows the framework of Drori and Teboulle [3].
+2. Universal laws. Interpolation necessity, exact coefficient identities, and positive semidefiniteness prove the curvature inequalities. The sharp 7/4 result of Barzilai, Shamir, and
+Zamani [1] is presented with its proof in Theorem 3.1. Theorems 3.2 and 4.1 use their
+displayed certificates. Summing already proved inequalities gives the filtered and horizon
+consequences.
+3. Sharpness and regularity. A negative value of a proposed quadratic certificate does
+not establish a counterexample. The negative directions first construct data obeying the
+update equations and all interpolation inequalities. The interpolation theorem realizes the
+data globally. Quantitative smoothing bounds then preserve strict curvature margins along
+the perturbed orbit. The all-length witnesses in Chapters 5–6 additionally use the explicit
+orbit recurrence and its chamber margins.
+4. Exact prediction and finite certificates. Theorem 7.5 uses realizability, compactness,
+and convexity of the transcript model. Strict certificate completeness, Theorem 7.9, uses
+finite-dimensional convex separation followed by rational approximation with a positive
+margin. It does not assume that a semidefinite dual attains an exact zero-margin boundary
+certificate.
+5. Perturbations and recursive decisions. Nonexpansiveness or contraction plus induction gives the trajectory tube in Theorem 8.1. Smoothness converts that distance bound
+into a loss error and hence a transferred linear law. The recursive validation rule instead
+uses the bounded-variable exponential inequality of Hoeffding [6] and a summable allocation of failure probabilities. Confidence-sequence methods provide broader context [7]; the
+93
+
+
+--- Page 100 ---
+
+NHORYUN OMEGA III
+A. Notation and an independent audit guide
+particular guarantees here follow from the stated evaluation contract and the direct proof
+in Chapter 10.
+A.3 A hand-checkable rational certificate
+Set L= 1 and h= 9/5. For any four consecutive gradient-descent samples, put
+S= 2
+3f0 −f1 + 1
+3f3 = 1
+3(2κ0 + κ1).
+The five interpolation multipliers, indexed by (01, 02, 20, 31, 32), are respectively
+λ= (7
+9, 2
+9, 1
+3, 2
+9, 1
+9) .
+All are nonnegative. Expansion of the interpolation slacks gives S−∑λijIij= dTQd, where
+Q= ⎛
+⎜
+⎜
+⎝
+1/15
+7/90
+0
+7/90
+17/90
+1/9
+0
+1/9
+1/6
+⎞
+⎟
+⎟
+⎠
+.
+Here dTQd= ∑
+2
+i,j=0 Qij⟨di, dj⟩.
+An exact positive factorization, requiring no eigenvalue
+calculation, is
+dTQd= 1
+15 ∥d0 + 7
+6d1∥
+2
++ 1
+6 ∥d2 + 2
+3d1∥
+2
++ 13
+540 ‖d1‖
+2 .
+(A.1)
+For example, the middle diagonal coefficient is checked by
+1
+15 (7
+6)
+2
++ 1
+6 (2
+3)
+2
++ 13
+540 = 49 + 40 + 13
+540
+= 17
+90.
+The two cross coefficients are 7/45 and 2/9. Thus the multipliers, identity, and matrix positivity are independently visible, and 2κ0 + κ1 ≥0 follows. A matrix with nonnegative diagonal
+entries alone would not suffice.
+The same procedure accommodates a rational residual. Suppose exact coefficient comparison for a different finite model gives
+Qquery −b−∑
+j
+λjlj= tr((−1
+0
+0
+2) G) + 1
+10f0 −1
+5f1 + 3,
+with λj≥0, tr G≤4, |f0| ≤1, and |f1| ≤2. Adding the identity matrix makes the residual
+matrix diag(0, 3) ⪰0. Theorem 7.8 therefore gives
+Qquery ≥b+ 3 −4 −1
+10 −2
+5 = b−3
+2.
+This small example illustrates why an indefinite rounded residual must be charged to the trace
+bound. Its negative eigenvalue cannot simply be discarded. Any normalization constraints
+that fix a value exactly can instead be eliminated before forming the residual.
+94
+
+
+--- Page 101 ---
+
+NHORYUN OMEGA III
+A. Notation and an independent audit guide
+A.4 Independently checking the algebraic endpoint
+The endpoint audit can be performed using integer and rational arithmetic, followed by the
+exact mathematical implications indicated below.
+1. Isolate the specified root. Use the coefficients of Pin (4.1) and the rational endpoints
+l, uin (4.2). Horner evaluation verifies P(l) < 0 < P(u). Let c0 = (l+u)/2, w= (u−l)/2,
+and expand P(c0 + z) = ∑
+7
+j=0 qjzjexactly. Check
+933 < q1 < 934,
+7
+∑
+j=2
+j|qj|wj−1 <
+1
+100000.
+This proves that P′ is positive throughout the interval, so the sign change identifies exactly
+one root there. No assertion about other real roots is needed.
+2. Check the algebraic elimination. Form the cubic D(r, h) from (4.7) and verify D=
+−288 det Mby coefficient comparison. With its coefficients a, b, c, d, set H= b2 −3ac
+and compute the discriminant Δ. Verify Δ = 432(h−2)P(h), then clear denominators
+in (4.8)–(4.9). At the isolated root, H> 0 makes these identities legitimate and gives
+D(r∗, h∗) = ∂rD(r∗, h∗) = 0.
+3. Check all sign conditions. Use rational interval bounds for r∗and h∗. Verify every
+interpolation multiplier is nonnegative and the first and last diagonal entries of M(r∗, h∗)
+are positive.
+The zero determinant then makes the remaining Schur complement zero.
+Check the positive semidefinite increment matrix in (4.17).
+This last step extends the
+endpoint certificate to the whole interval 0 < h≤h∗.
+4. Audit the opposite direction separately. The rational transcript at h= 233/125 is a
+finite arithmetic check: verify the updates, both strict curvature signs, and every ordered
+strong interpolation inequality. The family construction in Chapter 4 is additionally needed
+for every step arbitrarily close above h∗. Its explicit repair and smoothing margins prove
+realizability and analyticity. A single rational witness, or failure of a chosen matrix to be
+positive semidefinite, does not establish that full sharpness statement.
+The boundary and negative-direction verifiers are separate programs so that the positive
+certificate and the realizable obstruction can be audited independently.
+Decimal fields in
+the result files are convenient displays; the assertions use exact fractions. The conservative
+negative witness has a very small strict margin, which establishes existence rather than a
+practically large effect.
+A.5 Reproducing the supplied record
+From the directory containing manuscript.tex, the complete verification and typesetting entry
+points are
+python run_verification.py
+python build.py
+The exact certificate programs use Python’s standard-library rational arithmetic. The build
+requires a complete XeLaTeX installation with the fonts named in preamble.tex. To regenerate
+the mathematical figures as part of the build, use
+95
+
+
+--- Page 102 ---
+
+NHORYUN OMEGA III
+A. Notation and an independent audit guide
+python build.py --figures
+Figure generation has the plotting dependencies listed with the reproduction material. Figures
+visualize the formulas; they are not inputs to the exact verifiers.
+For a focused endpoint audit, run
+python code/verify_adjacent_boundary.py
+python code/verify_adjacent_negative.py
+python code/verify_sharp_compensation.py
+The accompanying JSON records in verification/ retain exact rational quantities and named
+assertions. The remaining exact scripts check the general certificate implementation, finite
+witness instances, and information bounds. The controller demonstration tests the declared
+acceptance and accounting rules. Numerical transcript optimization is reported separately,
+including the solver’s actual status.
+A reproduction report should distinguish three outcomes. Successful exact checks establish
+the reported finite identities and inequalities. The written arguments extend those facts to
+all dimensions, all admissible objectives, or all horizons when the theorem says so. Successful
+numerical optimization supplies a candidate or a numerical comparison. The supplied Python
+checks are not a proof-assistant formalization, and a finite sweep of horizon lengths is not a
+substitute for the all-length witness proof.
+96
+
+
+--- Page 103 ---
+
+Bibliography
+[1] Guy Barzilai, Ohad Shamir, and Moslem Zamani. Are Convex Optimization Curves Con
+vex? Transactions on Machine Learning Research, June 2025. arXiv:2503.10138v3. The
+consecutive-concavity question is in Section 5. https://arxiv.org/html/2503.10138v3.
+Journal record: https://openreview.net/forum?id=TZtpxselK2.
+[2] Adrien B. Taylor, Julien M. Hendrickx, and François Glineur. Smooth Strongly Convex
+Interpolation and Exact Worst-Case Performance of First-Order Methods. Mathematical
+Programming 161 (2017), 307–345. https://doi.org/10.1007/s10107-016-1009-3. Open
+preprint: https://arxiv.org/abs/1502.05666.
+[3] Yoel Drori and Marc Teboulle. Performance of First-Order Methods for Smooth Convex
+Minimization: A Novel Approach. Mathematical Programming 145 (2014), 451–482. ht
+tps://doi.org/10.1007/s10107-013-0653-0. Open preprint: https://arxiv.org/abs/1206.3
+209.
+[4] Le Duc Hieu. Convexity of Optimization Curves: Local Sharp Thresholds, Robustness
+Impossibility, and New Counterexamples. arXiv:2509.08954, first submitted 2025. https:
+//arxiv.org/abs/2509.08954. Inspected HTML: https://arxiv.org/html/2509.08954v1.
+[5] Abdulaziz (GitHub: AbdulazizHGA). optcurves: Gradient Descent Optimization Curves,
+Convexity and Consecutive Violations. Public research repository, version 0.3.2, 22 October 2026. Reviewed commit b36087dd48b11b457daddec70269fe75fed02ecf, accessed 13
+November 2026. https://github.com/AbdulazizHGA/optcurves/tree/b36087dd48b11b4
+57daddec70269fe75fed02ecf.
+[6] Wassily Hoeffding. Probability Inequalities for Sums of Bounded Random Variables. Jour
+nal of the American Statistical Association 58(301) (1963), 13–30. https://doi.org/10.1
+080/01621459.1963.10500830.
+[7] Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. Time-Uniform,
+Nonparametric, Nonasymptotic Confidence Sequences. The Annals of Statistics 49(2)
+(2021), 1055–1080. https://doi.org/10.1214/20-AOS1991. Open preprint: https://arxiv.
+org/abs/1810.08240.
+[8] Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, and
+Aaron Roth. The Reusable Holdout: Preserving Validity in Adaptive Data Analysis. Science 349(6248) (2015), 636–638. https://doi.org/10.1126/science.aaa9375. Author
+institution record: https://research.ibm.com/publications/the-reusable-holdout-preserv
+ing-validity-in-adaptive-data-analysis.
+97

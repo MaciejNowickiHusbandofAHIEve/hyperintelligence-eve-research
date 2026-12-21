@@ -1,0 +1,79 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24397594
+https://maciejnowicki-hyperintelligence-eve.com/paper/24397594-xyrenu-qhal-ii-the-exact-memory-cost-of-a/
+
+
+--- Part 1 ---
+
+# Xyrenū ∥ Qhal-Σ II
+
+**The exact memory cost of a future rewrite**  
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+20 November 2026
+
+The manuscript proves an exact worst-case error for a new scalar question asked after a controlled quantum state was compressed into observed measurement records. It also derives the optimal number of extra real-valued measurements for a family of future reads, a sharp bounded-noise recovery rule, and a guarantee for program changes judged on a shared state. A classical analogue permits arbitrary nonlinear writes computed from the logged history.
+
+## Start here
+
+Open **Xyrenu_Qhal_Sigma_II.pdf** for all assumptions, results, proofs and empirical comparisons. **manuscript.md** is the editable text. The full paper can be read without running code.
+
+The application receives an actual retained log or a credible joint error box. In every benchmark, the hidden state is available to the external scorer. The online task policy and proposal selection use only its three-dimensional retained record and public information.
+
+## Reproduce the computations
+
+The recorded run used Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. From the extracted directory, run the following in order. For deterministic numerical comparisons, a single BLAS thread is convenient. The scripts supply all seeds and generate their data locally.
+
+~~~sh
+python -m pip install -r requirements.txt
+python verify.py --output results.json
+python compiler.py --output compiler_checks.json
+python rewrite_search.py --output rewrite_results.json
+python replicate_search.py --output replication_results.json
+python figures.py
+~~~
+
+- **verify.py** computes the four-qubit experiments by two routes, evolves the physical ambiguity witnesses forward, tests the noisy one-qubit formula, checks the exact sketch designs, and runs the six-context task policy and classical recurrent checks.
+- **compiler.py** accepts arbitrary finite-dimensional unitary plus measure-and-prepare steps. The compiled affine decoder uses the flattened raw outcome probabilities for all steps in chronological order. With error bounds it provides a feasible numerical upper estimate on minimax error and a separately feasible lower estimate. Inspect their gap and allow for floating-point tolerances when using the output.
+- **rewrite_search.py** implements the self-editing XOR dictionary, the one-, two- and three-edit comparisons, and an external random-basis baseline at the same candidate-evaluation budget. Calibration, held-out and shifted panels are separate.
+- **replicate_search.py** reruns the frozen four-way comparison across 20 independent sets of seeds. All four methods see identical evaluation states within each trial.
+- **figures.py** rebuilds the three figures from the saved JSON outputs. All vector figures are already included.
+- **SHA256SUMS.txt** contains checksums of the release files other than the checksum list itself. Numerical JSON results from another machine can differ in their least significant digits.
+
+## Use the scalar compiler
+
+This example uses a pre-update Z measurement and a target with X and Z components. Both raw outcome probabilities have error at most 0.06.
+
+~~~python
+import numpy as np
+from compiler import Step, compile_readout
+
+
+--- Part 2 ---
+
+identity = np.eye(2)
+x = np.array([[0., 1.], [1., 0.]])
+z = np.diag([1., -1.])
+effects = ((identity + z) / 2, (identity - z) / 2)
+step = Step(identity, 0.8, effects, effects)
+
+compiled = compile_readout([step], 0.8*x + 0.6*z, errors=[0.06, 0.06])
+estimate, interval = compiled.predict([0.5, 0.5])
+print(estimate, interval, compiled.lower_radius, compiled.upper_radius)
+~~~
+
+The exact uniform radius for this case is 0.707375290674732 to the displayed precision. The affine decoder can be deployed using its offset, coefficients and upper radius. The returned witness states are needed for inspection of the lower bound. The interval from this compiler is the uniform affine guarantee. The manuscript separately gives the exact record-specific pair of semidefinite programs.
+
+## Rebuild the manuscript
+
+With Pandoc, XeLaTeX, a standard TeX Live installation, DejaVu Serif/Sans and Latin Modern Math available, run
+
+~~~sh
+python build_pdf.py Xyrenu_Qhal_Sigma_II.pdf
+~~~
+
+The script uses **preamble.tex**, the editable Markdown, and the included PDF figures. No internet access is needed once the dependencies are present.
+
+## Interpreting the evidence
+
+The guarantees concern bounded scalar queries, stated information models and explicit utility functions. The experiments exercise a small switched quantum chain and a finite decision program. The factor-of-two asymptote in the example counts selected signal payload for many instances. The reference implementation keeps dense ground truth and diagnostic arrays offline. The experiments do not measure device memory, large-model capability or quantum speedup.

@@ -1,0 +1,2620 @@
+Text from EVE_Public_Release SRA.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22664764
+https://maciejnowicki-hyperintelligence-eve.com/paper/22664764-sharp-robust-aggregation-in-federated-and-distributed-learning-exact-byzantine/
+
+
+--- Page 1 ---
+
+EVE RESEARCH MONOGRAPH
+Sharp Robust Aggregation
+and the Cost of
+Exact Communication
+Exact coefficients, interactive lower bounds,
+and compressed delayed momentum
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+Public research edition 1.0
+8 September 2026
+A standalone mathematical treatment with complete proofs, exact-arithmetic certificates, charged-bit protocol
+implementations, and an offline reproducibility package.
+This is an AI-assisted research preprint. The mathematical claims are stated with their assumptions and
+accompanied by executable checks. Independent peer review, formal proof-assistant certification, and
+historical priority have not been established.
+
+
+--- Page 2 ---
+
+Abstract
+This monograph connects three questions that must not be conflated: how accurately a robust aggregator
+can recover an honest empirical mean, how many bits are needed to compute the exact aggregator on
+distributed inputs, and how approximate stored states affect an iterative learning algorithm.
+For nonnegative fixed rank weights, we derive the exact mean-square robustness coefficient as the
+maximum of two squared isotonic-projection norms. The formula yields rational certificates and equality
+witnesses for rational weights. Symmetric and asymmetric trimmed means, all order statistics, and median
+conventions follow as explicit cases. Ordinary f-trimmed mean has coefficient f/(n−2 f) and is the
+unique minimax rule within the class of fixed nonnegative rank-weighted averages. Exact Euclidean
+geometric medians have a parity-sensitive sharp coefficient. A nonempty intersection of honest-subset
+uncertainty balls also gives a deterministic, orthogonally equivariant minimax selector.
+For exact communication, clients hold Dintegers of bbits each. In a private star with canonically
+charged binary framing, a common cyclic input family forces every client link to distinguish 2Dblabels.
+Whenever a trimmed mean retains at least two values, every exact interactive protocol costs at least
+n[Db−2 + (Db+ 2)2−Db] in the worst case, against the raw upper bound nDb. The same argument
+covers rank averages with adjacent positive weights. Separate constructions handle medians and other
+order statistics. The lower bounds extend to zero-error randomized expected communication. On a
+public blackboard, a blocked first-difference protocol gives matching leading cost (n−2 f)Dbin a stated
+high-precision regime. The leading private/public separation is therefore n/(n−2 f). The three-client,
+two-bit median has exact public cost five bits.
+For compressed delayed momentum, each client keeps an uncompressed recurrence while the server
+stores a timestamped approximate snapshot. Lazy decay does not amplify relative snapshot error with age.
+An orthogonality-aware perturbation inequality and tunable convergence theorem improve the sufficient
+constants of the preceding development. In the zero-compression limit, the admissibility condition
+approaches the sharp uncompressed heterogeneity threshold. A packed seven-bit implementation and
+finite conditional-recurrence checks accompany the analysis.
+The report distinguishes analytic theorems from finite evidence and from unverified priority claims. It
+does not determine every finite communication optimum, establish an optimal compressed-rate frontier, or
+claim a measured neural-network breakthrough.
+Eve | Public research edition
+i
+
+
+--- Page 3 ---
+
+Contents
+Abstract
+i
+Notation and reading guide
+iv
+1
+Questions, claims, and assumptions
+1
+1.1
+Three distinct mathematical tasks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+The exact robustness criterion
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+What is established in this edition
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.4
+Prior work and novelty boundaries . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2
+2
+Exact robustness of rank-weighted averages
+4
+2.1
+A subset-mean inequality . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.2
+Symmetric and asymmetric trimming
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.3
+The universal minimax value . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.4
+All order statistics and median conventions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.5
+A general exact formula via isotonic projection
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+2.6
+Computing and certifying the projections
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.7
+Uniqueness of the minimax rank weights . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+3
+Geometric medians and equivariant minimax rules
+9
+3.1
+The projection inequality for geometric medians . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+3.2
+Parity, selection conventions, and solver accuracy . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+3.3
+A deterministic orthogonally equivariant minimax selector . . . . . . . . . . . . . . . . . . . . .
+10
+3.4
+A sharp deterministic optimization consequence . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+4
+Private interactive communication
+12
+4.1
+Function, parties, and charged records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+4.2
+Counting distinct records without prefix freeness
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+4.3
+A simultaneous cut-separation principle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+4.4
+A full-alphabet family for trimmed means . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+4.5
+Extension to adjacent positive rank weights
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+4.6
+Medians, interior order statistics, and all parameters . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+4.7
+Zero-error randomization and framing variants
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+5
+Public selection and the topology separation
+17
+5.1
+A different communication resource . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+5.2
+A retained-sum rectangle lower bound . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+5.3
+Blocked first-difference selection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+5.4
+A uniform choice of block size . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+5.5
+Exact trimmed means from boundary values . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+5.6
+The sharp leading private/public separation
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+5.7
+An exact finite optimum: the five-bit median . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+6
+Compressed delayed momentum with a closed recurrence
+21
+6.1
+Why a cache-error lemma is not a convergence proof
+. . . . . . . . . . . . . . . . . . . . . . . .
+21
+6.2
+Algorithm and probabilistic assumptions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+6.3
+Age-independent relative error . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+6.4
+An orthogonality-aware perturbation inequality
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+6.5
+Tunable aggregate-error constants
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+6.6
+Dispersion and tracking recurrences . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+6.7
+Finite-horizon convergence with an exact step-size root . . . . . . . . . . . . . . . . . . . . . . .
+24
+6.8
+The improved admissibility region . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25
+6.9
+Why recursively distorting the state can fail
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26
+Eve | Public research edition
+ii
+
+
+--- Page 4 ---
+
+Sharp Robust Aggregation
+Public research edition
+7
+Reference implementations and executed evidence
+27
+7.1
+What is implemented . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+7.2
+A packed seven-bit snapshot codec . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+7.3
+Exact robustness verification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.4
+Communication protocols and transcript replay
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+7.5
+Cache and recurrence checks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+7.6
+A controlled quadratic demonstration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+8
+Release structure, reproducibility, and research status
+31
+8.1
+A standalone release rather than a patch
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+8.2
+Reproduction procedure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+8.3
+What was rerun and what was not
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+8.4
+Strengthenings in this edition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+8.5
+Resolved statements and remaining questions
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+8.6
+Attribution, publication status, and scope of credit . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+A Exact projection certificates and reproducible algorithms
+34
+A.1
+Pool-adjacent-violators invariant . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+A.2
+Independent small-instance projection enumeration . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+A.3 A worked exact rank-weight certificate . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+B
+Finite communication certificates
+36
+B.1
+Binary-word counting in closed form . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+B.2
+The 18-input certificate . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+B.3
+An independent protocol-tree recurrence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+C Proof audit map and independent review questions
+38
+C.1
+Dependencies of the principal conclusions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+C.2
+High-value checks for a mathematical referee
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+C.3
+Evidence and priority are different questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+Bibliography
+39
+Eve | 8 September 2026
+iii
+
+
+--- Page 5 ---
+
+Notation and reading guide
+Symbol
+Meaning
+n, f, h
+Number of inputs, adversary allowance, and honest-subset size h= n−f,
+with 0 ≤f< n/2.
+D
+Vector dimension; all robustness bounds use the Euclidean norm.
+H
+Any candidate honest index subset of size h.
+μH,VH
+Honest empirical mean and variance, normalized by h.
+κ★(A; f)
+Least nonnegative squared-error/variance coefficient of rule A.
+Tl,r
+Mean after removing lsmallest and rlargest values per coordinate.
+Tf
+Ordinary symmetric f-trimmed mean.
+wj, Aw
+Nonnegative normalized rank weights and their coordinatewise weighted
+average.
+Kh, Π
+Centered nondecreasing cone and Euclidean projection onto it.
+b, Q, M
+Input precision, alphabet size Q= 2b, and maximum M= Q−1.
+Bin
+Per-client input bits Db; not a heterogeneity parameter.
+m
+Retained count n−2 fin the symmetric communication problem.
+a(K)
+Minimum average length of 2Kdistinct finite binary words.
+C★, Cbb
+Private-star and public-blackboard exact communication costs.
+F, L, F∗
+Honest objective, gradient Lipschitz constant, and a lower bound.
+ζ, Bhet
+Additive and gradient-relative heterogeneity parameters.
+p, α, a, β
+Participation rate, momentum parameter, a= αp, β= 1 −a.
+mt
+i, qt
+i
+True local momentum and the server’s represented snapshot.
+ω
+Pointwise relative decoded-snapshot error bound.
+Vt, Et, Gt, Wt
+Expected momentum dispersion, tracking error, gradient norm squared, and
+update norm squared.
+The robustness results are in Chapters 2–3. Chapters 4–5 can be read independently after the definitions
+in Chapter 1. Chapter 6 uses only the definition of robustness and basic inequalities, not the communication
+lower bound. Chapters 7 and 8 explain how to reproduce and interpret the evidence. The appendices
+supply executable algorithms, detailed finite certificates, and audit guidance.
+Eve | Public research edition
+iv
+
+
+--- Page 6 ---
+
+CHAPTER 1
+Questions, claims, and assumptions
+1.1 Three distinct mathematical tasks
+An aggregation rule takes nvectors and returns one vector. Robustness asks how far that answer can be
+from the empirical mean of any n−finputs that might be honest. Exact communication asks how much
+separately informed clients must reveal to compute the specified answer. Approximate state compression
+asks whether storing an inexact object preserves an iterative algorithm’s convergence. An affirmative
+answer to one question neither answers nor contradicts the others.
+We require each theorem to name its domain and its resource. The robustness statements are pointwise
+inequalities on arbitrary real vectors. The communication statements use finite integer alphabets and
+exact rational outputs. The optimization statements concern expectations under explicitly independent
+participation and stochastic-gradient draws. The code has a finite floating-point range, which is narrower
+than an abstract real-vector compressor’s domain.
+A robust statistic can be statistically optimal for one criterion and still require nearly all input bits to
+compute exactly. Conversely, a compressed cache can be useful precisely because it does not compute the
+original exact statistic. A public broadcast bit is also a different resource from a bit transmitted separately
+to each recipient. Much of the analysis below consists of keeping these distinctions explicit rather than
+treating them as engineering footnotes.
+1.2 The exact robustness criterion
+For x1, . . . , xn∈RDand H ⊆[n] with |H| = h= n−f, put
+μH = 1
+h
+∑︁
+i∈H
+xi,
+VH = 1
+h
+∑︁
+i∈H
+∥xi−μH∥2 .
+(1.1)
+The exact coefficient of Ais the least κ≥0 such that
+∥A(x1, . . . , xn) −μH∥2 ≤κVH
+(1.2)
+for every input and every such subset. If no finite coefficient exists, write κ★(A; f) = +∞. At zero honest
+variance, a finite coefficient requires exact agreement with the common honest value. For a single-input
+identity rule we use coefficient zero.
+This criterion is the ( f, κ) framework studied by Allouah et al. [1]. Bareilles et al. [3] formalize the
+optimal coefficient and explicitly pose computing it for classical trimmed means and medians as an open
+problem in Section 6 of their February 2026 paper. We use their nondegenerate criterion while making the
+zero-variance and single-input conventions explicit. This is not a claim about population minimax risk,
+covariance-operator robustness, differential privacy, or every attack against a learned model.
+1.3 What is established in this edition
+The most general rank-weight result is an exact projection formula. If wj≥0, Í
+jwj= 1, and wj= 0
+outside f< j≤n−f, define
+c+
+i= wi,
+c−
+i= wi+ f,
+1 ≤i≤h,
+u= h−11.
+Eve | Public research edition
+1
+
+
+--- Page 7 ---
+
+Sharp Robust Aggregation
+Public research edition
+If Π projects onto the centered nondecreasing cone, then
+κ★(Aw; f) = hmax{
+ Π(c+ −u)
+ 2 , ∥Π(u−c−)∥2}.
+(1.3)
+The formula is computational, not merely variational: two pool-adjacent-violators passes produce the
+projections. Rational weights yield exact rational arithmetic and explicit worst-case inputs. Isotonic
+projection and PAV are established tools, not inventions of this report; see, for example, Németh and
+Németh [11]. Their connection to the precise contaminated rank-weight criterion is proved here without
+relying on a black-box optimization theorem.
+For trimmed means the answer reduces to
+κ★(Tl,r; f) = max
+ 
+l
+h−l,
+r
+h−r
+ 
+when l, r≥f,
+l+ r< n.
+(1.4)
+Insufficient trimming on either side gives an infinite coefficient. In particular, κ★(Tf; f) = f/(n−2 f),
+attaining the known universal lower bound. Among all fixed nonnegative normalized rank weights, this
+minimax choice is unique. No uniqueness is asserted among unrestricted aggregation rules.
+For exact private-star communication, put Bin = Dband
+a(K) = K−2 + (K+ 2)2−K,
+K∈Z≥0.
+For symmetric trimmed means retaining m= n−2 f≥2, the common-family argument gives
+na(Bin) ≤C★≤nBin.
+(1.5)
+The gap is fewer than 2nbits. This coefficient-one result requires the charged binary record model in
+Chapter 4; it is not silently transferred to a model with free timing, routing, or packet boundaries.
+For a public blackboard, with lb= ⌈log2(b+ 1)⌉,
+mDb≤Cbb ≤Dmin{nb, mb+ 4n
+√︁
+blb+ 2n2lb+ 5n}.
+(1.6)
+Thus C★∼nDband Cbb ∼mDbwhen n2 log2(b+ 1) = o(mb). The exact five-bit median example
+shows that finite interaction can matter in the public model, even when the private leading-order result
+rules out a fixed-fraction worst-case saving.
+The compressed-momentum theorem has a family of tunable constants rather than a single conservative
+numerical setting. Its sufficient high-horizon condition approaches
+√κBhet +
+√
+1 + κω
+√︃
+1 + B2
+het < 1.
+(1.7)
+At ω= 0 this becomes κB2
+het < 1. The condition is sufficient; a matching necessity theorem for arbitrary
+compressors is not claimed.
+1.4 Prior work and novelty boundaries
+The universal lower bound f/(n−2 f) and robust gradient-descent methodology predate this report [1, 2].
+The exact coefficients below sharpen sufficient bounds rather than create the robustness framework. For
+a concrete comparison, Appendix B.2 of the April 2026 version of Robust Federated Inference uses
+6 f(n−2 f)−1[1 + f/(n−2 f)] [5]. At n= 25, f= 5, it is 8/3 instead of 1/3. That is an eightfold
+tightening of that displayed coefficient, not an eightfold measured gain in prediction quality.
+Private coordinator and public blackboard communication are established distinct models [13]. Functiondisambiguation arguments on networks, multiparty selection, and public transcript rectangles also have
+substantial prior literature [7, 4, 6]. Our lower-bound proof uses those standard ideas with an explicit
+Eve | 8 September 2026
+2
+
+
+--- Page 8 ---
+
+Sharp Robust Aggregation
+Public research edition
+cyclic family that is hard for all client cuts at once. The precision and framing hypotheses are part of the
+theorem, not claims about every model called “distributed communication.”
+Delayed momentum aggregation and its corrected recurrence are due to Otsuka, Takezawa, and
+Yamada [12]. Their May 2026 version identifies server-cache compression as a future direction. Robust
+compressed momentum and compression with partial participation are already studied in other algorithms [9,
+8, 10]. The contribution here is the specified snapshot construction and its recurrence-aware proof, not the
+invention of quantization, momentum, lazy decay, or partial participation.
+The literature review was bounded and checked primary sources through the date of this edition. It
+does not establish that every result or consequence is historically new. The manuscript presents proofs for
+inspection rather than relying on a “world first” label. Earlier supplied EVE packages are retained for
+provenance; none is required to understand the mathematics in this monograph.
+Eve | 8 September 2026
+3
+
+
+--- Page 9 ---
+
+CHAPTER 2
+Exact robustness of rank-weighted averages
+2.1 A subset-mean inequality
+The basic variance calculation will be used repeatedly. It is useful both as a proof tool and as a check on
+normalizations: the variance here is divided by the number of honest entries, not by that number minus
+one.
+Lemma 2.1 (Subset means). Let y1, . . . , yh∈RDhave mean μand variance V= h−1 Í
+i∥yi−μ∥2. For
+a subset Sof size r, 1 ≤r≤h, its mean satisfies
+∥μS−μ∥2 ≤h−r
+r
+V.
+(2.1)
+Proof. Write zi= yi−μ. Since Í
+izi= 0, the difference μS−μis a linear combination of the ziwith
+coefficient 1/r−1/hon Sand −1/helsewhere. The squared coefficient norm is
+r(1/r−1/h)2 + (h−r)/h2 = h−r
+rh.
+Cauchy–Schwarz in the product Euclidean space and Í
+i∥zi∥2 = hVprove the claim.
+□
+Equality is possible with only two distinct honest values, one on the selected subset and one on its
+complement. This observation explains why two-level constructions suffice for many of the sharp constants
+below.
+2.2 Symmetric and asymmetric trimming
+For nonnegative integers l, rwith l+ r< n, let Tl,raverage ranks l+ 1 through n−r, separately in each
+coordinate. No symmetry is imposed in this definition. Write Tl= Tl,lwhen both ends are trimmed
+equally.
+Theorem 2.2 (Every trimmed window). For 0 ≤f< n/2 and h= n−f,
+κ★(Tl,r; f) =
+ 
+ 
++∞,
+min(l, r) < f,
+max
+ 
+l
+h−l,
+r
+h−r
+ 
+,
+l, r≥f.
+(2.2)
+The formula holds in every dimension D≥1.
+Proof. Work first in one coordinate. Sort honest values as y1 ≤· · · ≤yh, and all values as x(1) ≤· · · ≤x(n).
+When l, r≥f, interlacing gives
+yl+j−f≤x(l+ j) ≤yl+ j,
+1 ≤j≤k= n−l−r.
+All indices are valid. The lower honest block runs from l−f+ 1 through h−r. Adjoin its l−fsmaller
+predecessors; this cannot increase its average. The upper block runs from l+ 1 through n−r. Adjoin its
+r−flarger successors; this cannot decrease its average. Hence
+1
+h−r
+h−r
+∑︁
+i=1
+yi≤Tl,r≤
+1
+h−l
+h
+∑︁
+i=l+1
+yi.
+(2.3)
+Eve | Public research edition
+4
+
+
+--- Page 10 ---
+
+Sharp Robust Aggregation
+Public research edition
+Lemma 2.1 bounds the left endpoint’s squared deviation by rV/(h−r) and the right endpoint’s by
+lV/(h−l). A point between them satisfies the larger bound. Summing the coordinatewise inequalities
+gives the vector result with no factor D.
+For the upper deviation, use lhonest zeros, h−lhonest ones, and farbitrary ones. The output is one,
+and the ratio is l/(h−l) when l> 0. For the lower deviation, use h−rhonest zeros, rhonest ones, and
+farbitrary zeros. The output is zero, and the ratio is r/(h−r) when r> 0. The zero cases follow directly.
+Thus both candidate constants are attained whenever they are positive.
+If r< f, take all honest values zero and all bad values positive. Since l+ r< n, at least one bad value
+remains in the retained window, even if the lower trim removes some bad entries after exhausting the zeros.
+The output is nonzero while honest variance is zero. If l< f, use negative bad values instead. No finite
+coefficient is possible.
+□
+Corollary 2.3 (Symmetric trimming). For f≤l< n/2,
+κ★(Tl; f) =
+l
+n−f−l.
+In particular, ordinary f-trimmed mean has coefficient f/(n−2 f).
+Overtrimming has an exact, monotone cost in this criterion. The quantity l/(h−l) strictly increases
+with l. For a fixed total number of discarded values, the asymmetric formula is minimized by balancing
+the two ends as closely as the integer constraints allow. This is a pointwise robustness statement, not an
+assertion that balanced trimming is optimal under every skewed population distribution.
+2.3 The universal minimax value
+Theorem 2.4 (Universal lower bound and attainment). Among all aggregation rules,
+inf
+Aκ★(A; f) =
+f
+n−2 f.
+(2.4)
+Ordinary f-trimmed mean attains the value.
+Proof. The lower bound is prior art [1, 3]; we include its short proof to keep the argument self-contained.
+For f> 0, present h= n−fzeros and fones. The all-zero subset of size hhas zero variance, so
+any finite-coefficient rule must output zero. The same input admits an honest subset containing n−2 f
+zeros and fones. Its mean is f/hand variance is f(n−2 f)/h2. The forced output therefore has ratio
+f/(n−2 f). For f= 0, the lower bound is zero. Corollary 2.3 supplies attainment in all cases.
+□
+Under an expected-squared-error definition for randomized aggregators, the same lower bound holds:
+zero expected error on the first honest subset forces the output to be zero almost surely. Randomization
+does not evade this construction.
+2.4 All order statistics and median conventions
+Let Ajreturn rank jin each coordinate, with ranks increasing from the smallest value.
+Theorem 2.5 (Order-statistic coefficient). A finite coefficient exists exactly when f< j≤n−f. In that
+range,
+κ★(Aj; f) = max
+ 
+j−1
+n−f−j+ 1, n−j
+j−f
+ 
+.
+(2.5)
+Eve | 8 September 2026
+5
+
+
+--- Page 11 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Interlacing gives yj−f≤x( j) ≤yj. When yjlies above the honest mean, the average of the largest
+h−j+ 1 honest values is at least yj. Lemma 2.1 bounds that positive deviation by ( j−1)V/(h−j+ 1).
+The average of the smallest j−fhonest values similarly bounds the negative deviation of yj−fby
+(n−j)V/( j−f).
+To attain the first term, take j−1 honest zeros, h−j+ 1 honest ones, and fbad ones. To attain the
+second, take j−fhonest zeros, n−jhonest ones, and fbad zeros. Outside the displayed finite range,
+signed bad values can make the statistic nonzero while honest values are identically zero.
+□
+Median convention
+Exact coefficient
+Odd n, middle rank
+(n−1)/(n+ 1 −2 f)
+Even n, average of middle pair
+(n−2)/(n+ 2 −2 f)
+Even n, lower middle rank
+n/(n−2 f)
+Even n, upper middle rank
+n/(n−2 f)
+The even averaged median is the symmetric trimmed mean with l= (n−2)/2. It is not interchangeable
+with an arbitrary selection from the middle interval. At n= 2, f= 0, the averaged median is the honest
+mean and has coefficient zero; either endpoint has coefficient one.
+2.5 A general exact formula via isotonic projection
+Fix weights w1, . . . , wn≥0 with Í
+jwj= 1. Define the scalar rule Aw(x) = Í
+jwjx( j) and apply it
+coordinatewise to vectors. Weights are fixed before seeing the input. Data-dependent weights and signed
+weights are outside the theorem.
+Define the closed convex cone
+Kh= {z∈Rh: z1 ≤· · · ≤zh, Í
+izi= 0}.
+Every sorted, centered honest sample belongs to this cone. Its geometry is exactly the constraint that an
+unconstrained Cauchy–Schwarz calculation would ignore.
+Lemma 2.6 (Support over a cone). Let Kbe a closed convex cone, a∈Rh, and p= ΠK(a) its Euclidean
+projection. Then ⟨a−p, p⟩= 0, ⟨a−p, z⟩≤0 for z∈K, and
+sup
+z∈K, ∥z∥≤1
+⟨a, z⟩= ∥p∥.
+Proof. The projection minimizes ∥a−z∥2.
+Comparing pwith p+ t(z−p) for 0 ≤t≤1 gives
+⟨a−p, z−p⟩≤0. Taking z= 0 and z= 2pyields ⟨a−p, p⟩= 0; the remaining polar inequality follows.
+Therefore ⟨a, z⟩≤⟨p, z⟩≤∥p∥∥z∥. For p≠0, equality holds at z= p/∥p∥; for p= 0, the maximum is
+zero at z= 0.
+□
+Theorem 2.7 (Exact rank-weight formula). The coefficient of Awis finite if and only if wj= 0 for j≤f
+and j> h. In the finite case, set
+c+ = (w1, . . . , wh),
+c−= (wf+1, . . . , wn),
+u= h−11.
+With projection onto Kh,
+κ★(Aw; f) = hmax{
+ Π(c+ −u)
+ 2 , ∥Π(u−c−)∥2}.
+(2.6)
+Every positive term on the right has a finite equality witness. The formula is independent of the vector
+dimension.
+Eve | 8 September 2026
+6
+
+
+--- Page 12 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. A positive weight among the first franks permits negative bad values to move the output when
+all honest values are zero. A positive weight among the last franks permits the positive counterpart.
+Nonnegativity prevents cancellation, proving necessity.
+Now assume the support restriction. Monotonicity of every order statistic in every input shows that, for
+fixed sorted honest values y, the minimum is attained when all bad values lie below y1, and the maximum
+when they lie above yh. Thus
+⟨c−, y⟩≤Aw(x) ≤⟨c+, y⟩.
+(2.7)
+Both endpoint weights sum to one. Center yto obtain z∈Khand V= ∥z∥2 /h. The upper positive
+deviation is bounded by ⟨c+ −u, z⟩; the lower negative deviation is bounded by ⟨u−c−, z⟩. Lemma 2.6
+therefore bounds squared error by the right side of (2.6) times V.
+For an upper equality witness take the honest vector z= Π(c+ −u) and all bad values larger than its
+maximum. If z≠0, the projection identities give Aw−μ= ⟨c+ −u, z⟩= ∥z∥2, so the ratio is h∥z∥2.
+For the lower endpoint use z= Π(u−c−) and bad values smaller than its minimum. If both projections
+vanish, the upper bound gives coefficient zero. Finally, apply the scalar bound in each coordinate and sum;
+scalar witnesses embedded in one coordinate prove dimension-independent sharpness.
+□
+The “finite” witnesses use a bad value just one unit beyond the relevant honest extreme; no infinitevalued input is needed. The argument also shows why separate lower and upper projections are essential
+for asymmetric weights.
+2.6 Computing and certifying the projections
+The input vectors to the projection in Theorem 2.7 have sum zero. Projecting such a vector onto the
+ordinary nondecreasing cone automatically preserves its sum, so the ordinary isotonic projection also lies
+in Kh. One way to see sum preservation is to translate every projected component by a common constant:
+optimality forces the residual sum to vanish.
+The pool-adjacent-violators procedure starts with singleton blocks, each storing its sum and size.
+Whenever the last two block means are decreasing, merge the blocks. At termination, replace each block
+by its mean. Every observation is inserted once, and each merge reduces the number of blocks by one.
+Thus there are O(h) arithmetic operations. With rational arithmetic, bit-operation cost also depends on
+numerator and denominator lengths; an unqualified linear bit-time claim would be inaccurate.
+For an independent certificate, let pbe the output for target aand define Rk= Ík
+i=1(ai−pi). The
+exact conditions are
+p1 ≤· · · ≤ph,
+Rk≥0,
+Rh= 0,
+Rk(pk+1 −pk) = 0 (k< h).
+(2.8)
+For any nondecreasing z, summation by parts gives
+⟨a−p, z⟩= −
+∑︁
+k<h
+Rk(zk+1 −zk) ≤0,
+⟨a−p, p⟩= 0.
+These are the projection inequalities, so the conditions certify the answer without rerunning the merging
+algorithm. Appendix A gives the full algorithmic invariant and reference code. The executable tests
+also compare PAV with an independent, exponential enumeration of every contiguous partition on small
+instances.
+For example, at n= 5, f= 1, the central weights (1/4, 1/2, 1/4) have coefficient 3/8, whereas equal
+central weights have 1/3. One exact upper witness for the former is
+y= (−1/4, 0, 1/8, 1/8),
+xbad = 9/8.
+The central weights (1/2, 1/4, 1/4) instead have coefficient 1/2, witnessed on the lower side. The median
+alone has coefficient one. These differences are pointwise worst-case facts; they are not estimates from a
+population sampling experiment.
+Eve | 8 September 2026
+7
+
+
+--- Page 13 ---
+
+Sharp Robust Aggregation
+Public research edition
+2.7 Uniqueness of the minimax rank weights
+The minimax value by itself does not identify an estimator. Here the projection formula also gives a
+rigidity statement inside the fixed nonnegative rank-weight class.
+Theorem 2.8 (Unique minimax rank average). For fixed nand f< n/2, Awhas coefficient f/(n−2 f) if
+and only if
+wj=
+(
+(n−2 f)−1,
+f< j≤n−f,
+0,
+otherwise.
+(2.9)
+Proof. Sufficiency follows from Corollary 2.3. Suppose first that f> 0 and write m= n−2 f. Finiteness
+forces the endpoint weights to vanish. Let t1, . . . , tmbe the remaining weights, summing to one. For the
+upper target a= c+ −u, consider
+p0 = (−1/h, . . . , −1/h, 1/m−1/h, . . . , 1/m−1/h),
+with fentries in the first block and min the second.
+It belongs to Kh, ∥p0∥2 = f/(hm), and
+⟨a, p0⟩= ∥p0∥2, independently of t.
+If the upper projection norm is no larger than ∥p0∥, all inequalities in
+∥p0∥2 = ⟨a, p0⟩≤⟨Π(a), p0⟩≤∥Π(a)∥∥p0∥≤∥p0∥2
+are equalities. Therefore Π(a) = p0. Its residual is zero in the first block and tj−1/min the second. The
+prefix inequalities in (2.8) imply
+k
+∑︁
+j=1
+tj≥k/m,
+1 ≤k< m.
+(2.10)
+For the lower target u−c−, the analogous equality projection has its first mentries 1/h−1/mand last f
+entries 1/h. Its residual prefix inequalities imply Ík
+j=1 tj≤k/m. Combining with (2.10) gives tj= 1/m
+for every j.
+When f= 0, the minimax coefficient is zero. Taking arbitrary strictly increasing honest values, the
+weighted mean must equal the ordinary mean. A linear form that vanishes on that open set has all
+coefficients zero, so wj= 1/n.
+□
+This excludes a broad class of apparently more selective fixed rank reweightings from matching
+the exact minimax constant. It does not exclude nonlinear, data-dependent, rotationally equivariant, or
+randomized rules. Chapter 3 explicitly constructs minimax rules outside the fixed rank-average class.
+Eve | 8 September 2026
+8
+
+
+--- Page 14 ---
+
+CHAPTER 3
+Geometric medians and equivariant minimax rules
+3.1 The projection inequality for geometric medians
+A Euclidean geometric median is any exact minimizer of z↦→Ín
+i=1 ∥xi−z∥. Existence follows from
+continuity and coercivity, except for the trivial cases where the conclusion is immediate; uniqueness need
+not hold. The theorem below covers every exact minimizer, but its sharpness statement distinguishes even
+scalar samples from genuinely multidimensional inputs.
+Lemma 3.1 (Positive projections). If a1, . . . , ah∈[−1, 1], Í
+iai≤f, and n= h+ f, then
+∑︁
+i:ai>0
+a2
+i≤⌊n/2⌋.
+Proof. Let sbe the number of positive entries. Their squared sum is at most s. Because a2
+i≤aifor a
+positive entry, it is also at most the positive sum, which is bounded by
+f−
+∑︁
+ai≤0
+ai≤f+ h−s= n−s.
+Thus the squared sum is at most min(s, n−s) ≤⌊n/2⌋.
+□
+Theorem 3.2 (Sharp geometric-median coefficient). Put q= ⌊n/2⌋and h= n−f. Every exact geometric
+median gsatisfies
+∥g−μH∥2 ≤
+q
+h−qVH.
+(3.1)
+For odd n, the coefficient is exact in every dimension D≥1. For even n≥4 and D≥2, it is exact for
+every selection rule, even when sharpness is tested only on inputs with a unique geometric median.
+Proof. Translate so that g= 0. Convex optimality supplies vectors uisuch that
+ui= xi/∥xi∥
+(xi≠0),
+∥ui∥≤1
+(xi= 0),
+∑︁
+i
+ui= 0.
+Indeed, the negative of these vectors is a valid collection of subgradients of the distance functions at
+zero. Therefore
+ Í
+i∈H ui
+  ≤f. Write ri= ∥xi∥, so that xi= riuialso when ri= 0. If μ= μH ≠0, put
+v= μ/∥μ∥and ai= ⟨v, ui⟩for honest indices. The preceding lemma applies and gives
+h∥μ∥=
+∑︁
+i∈H
+riai≤
+∑︁
+ai>0
+riai≤
+√︄
+q
+∑︁
+i∈H
+r2
+i.
+The identity Í
+i∈H r2
+i= h(VH + ∥μ∥2) then yields (h−q) ∥μ∥2 ≤qVH. For μ= 0, the bound is immediate.
+For n= 1, the rule is the identity and its coefficient is zero. For odd n= 2q+ 1 ≥3, take qhonest
+points at e1, the remaining h−qhonest points at zero, and all fbad points at zero. A strict majority
+of all points are at zero, making it the unique geometric median. The mean is (q/h)e1 and variance is
+q(h−q)/h2. The ratio is exactly q/(h−q).
+For even n= 2q≥4, work in a plane. Take qpoints at c= e1, q−1 points at zero, and one point at
+εe2 with ε> 0. At c, the sum wof the ordinary gradients contributed by the points not at csatisfies
+∥w∥2 = (q−1)2 + 1 + 2(q−1)
+√
+1 + ε2 < q2.
+Eve | Public research edition
+9
+
+
+--- Page 15 ---
+
+Sharp Robust Aggregation
+Public research edition
+For any z≠c, convexity of their distance functions shows that the total objective increase is at least
+q∥z−c∥+ ⟨w, z−c⟩≥(q−∥w∥) ∥z−c∥> 0.
+Thus cis the unique geometric median. Declare all qpoints near zero and q−fcopies of chonest. The
+ratio is
+q2 + ε2
+q(q−f) + (h−1)ε2 −→
+q
+q−f=
+q
+h−q.
+(3.2)
+Because every example has a unique minimizer, no tie-breaking convention can remove the limiting lower
+bound. Embedding the plane handles every D≥2.
+□
+3.2 Parity, selection conventions, and solver accuracy
+In one dimension with even n, the median set is the interval between the two middle order statistics.
+Choosing its midpoint gives the smaller averaged-median coefficient in Chapter 2; choosing an endpoint
+gives n/(n−2 f). At n= 2, f= 0 in any dimension, every point on the segment joining the two inputs is
+a geometric median. The segment midpoint is the honest mean, but an endpoint attains coefficient one. At
+n= 1, the only minimizer is the input, with coefficient zero.
+The even multidimensional example is informative because the worse coefficient is not merely an
+artifact of selecting a bad point from a flat interval of optima. Its minimizer is unique. The supremum is
+approached as a planar perturbation vanishes, so the theorem does not assert that a noncollinear finite
+example must attain the supremum exactly.
+An approximate median routine is not covered simply because it minimizes the same objective
+numerically. If a solver returns bgwith a certified distance ∥bg−g∥≤δto an exact minimizer, the
+elementary valid statement is
+∥bg−μH∥≤
+√︂
+q
+h−qVH + δ.
+An absolute tolerance generally cannot be absorbed into a scale-free coefficient when VH can be arbitrarily
+small. A fixed objective-gap tolerance also requires a separate error-bound argument to imply distance to
+the minimizing set. The current implementation therefore does not use an approximate geometric-median
+solver as evidence for the exact theorem.
+3.3 A deterministic orthogonally equivariant minimax selector
+Coordinatewise trimmed mean depends on the coordinate axes. Its minimax constant does not imply
+that axis dependence is necessary for attaining that constant. The following construction is finite and
+geometric, though potentially expensive.
+Let κ0 = f/(n−2 f) and define the uncertainty region
+U(X) =
+Ù
+H⊆[n]
+|H|=h
+{z∈RD: ∥z−μH∥2 ≤κ0VH}.
+(3.3)
+Each candidate honest subset contributes a closed ball, possibly a singleton.
+The region requires
+simultaneous consistency with every allowed honest interpretation.
+Theorem 3.3 (Equivariant minimax completion). For every input X, U(X) is nonempty, compact, and
+convex. If  ̄x= n−1 Í
+ixi, the rule
+Aeq(X) = arg min
+z∈U(X)
+∥z− ̄x∥2
+(3.4)
+is well defined, deterministic, permutation invariant, translation equivariant, orthogonally equivariant,
+and equivariant under common nonzero scalar rescaling. Its exact robustness coefficient is κ0.
+Eve | 8 September 2026
+10
+
+
+--- Page 16 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Theorem 2.4 shows that the coordinatewise trimmed mean belongs to every ball in (3.3). Thus
+the intersection is nonempty. A finite intersection of closed convex balls is closed and convex; inclusion
+in any one ball makes it bounded, hence compact. The strictly convex squared-distance objective has a
+unique minimizer on this convex set.
+Permutation of the input indices leaves the family of subsets unchanged. Under xi↦→sUxi+ a, with U
+orthogonal and s≠0, every subset mean transforms in the same way and every variance is multiplied by
+s2. Consequently U transforms into sUU + a, while  ̄xhas the same transformation. Uniqueness of the
+projection proves the stated equivariances. Membership in every ball gives coefficient at most κ0; the
+universal lower bound proves equality.
+□
+The construction consists of a convex quadratic objective and  n
+h
+  second-order cone constraints after
+taking the known radii. It establishes an explicit mathematical selector; it is not a claim of a scalable
+exact implementation. Finite-precision numerical optimization would need a feasibility certificate before
+inheriting the exact constant.
+More generally, a rule is minimax for the universal coefficient precisely when its output belongs to
+U(X) on every input. The region can contain more than one point, so uniqueness of fixed rank weights
+does not imply uniqueness of minimax aggregation. The construction also avoids an unjustified conclusion
+that rotational symmetry itself must incur the larger geometric-median constant.
+3.4 A sharp deterministic optimization consequence
+Let F= h−1 Í
+i∈H Fibe differentiable, bounded below by F∗, with an L-Lipschitz gradient, L> 0.
+Assume
+1
+h
+∑︁
+i∈H
+∥∇Fi(x) −∇F(x)∥2 ≤ζ2 + B2
+het ∥∇F(x)∥2 .
+(3.5)
+At each iterate aggregate exact local gradients by Tf, while the remaining inputs are arbitrary, and update
+xt+1 = xt−vt/L.
+Corollary 3.4 (Deterministic stationarity bound). If n> (2 + B2
+het) f, then
+1
+T
+T−1
+∑︁
+t=0
+∥∇F(xt)∥2 ≤
+fζ2
+n−(2 + B2
+het) f
++ 2L(n−2 f)(F(x0) −F∗)
+T[n−(2 + B2
+het) f]
+.
+(3.6)
+Proof. Smoothness and completion of the square give
+F(xt+1) ≤F(xt) −1
+2L∥∇F(xt)∥2 + 1
+2L∥vt−∇F(xt)∥2 .
+The sharp robustness coefficient and (3.5) bound the last squared norm by κ0(ζ2 + B2
+het ∥∇F(xt)∥2). Sum,
+use F≥F∗, and divide by T(1 −κ0B2
+het). Substitution of κ0 = f/(n−2 f) gives the formula.
+□
+The descent framework and worst-case breakdown threshold are established prior results [2]. The
+exact coefficient identifies ordinary trimmed mean as an explicit rule achieving that threshold for this
+guarantee. No stochastic-gradient assumption was used here; the stochastic momentum problem requires
+the additional analysis in Chapter 6.
+Eve | 8 September 2026
+11
+
+
+--- Page 17 ---
+
+CHAPTER 4
+Private interactive communication
+4.1 Function, parties, and charged records
+There are nclients, each holding xi∈{0, . . . , M}D, where Q= 2band M= Q−1. Every combination
+of client inputs is legal. For the symmetric function, set m= n−2 f. The output server must return the
+exact rational vector
+Tk(X) = 1
+m
+n−f
+∑︁
+r= f+1
+x(r),k,
+1 ≤k≤D.
+(4.1)
+Ties are treated as multisets. Computing the retained sum and computing the mean have the same
+communication cost because mis public.
+In the private-star model the server has no input. Each client communicates only with the server, and
+both directions of every link are charged. Local computation and the server’s final local output are free.
+Protocols are deterministic, exact, and terminating unless randomness is explicitly introduced. They can
+have unboundedly many adaptive rounds and variable-length messages.
+The numerical leading coefficient requires canonical binary framing: each link’s complete charged
+binary record, together with the public protocol, determines the sequence of messages, boundaries, and
+directions observed on that link. Input-bearing requests, control, delimiters, and routing information are
+included whenever not already implied. A fixed-width one-shot upload is allowed at its raw bit length.
+No information is conveyed by uncharged waiting time, input-dependent empty events, invisible packet
+boundaries, or a free input-dependent schedule. A party cannot send an integer by waiting that many free
+clock ticks. Activation and message interpretation are determined by the protocol and communicated
+history, not by an uncharged side channel. The complete local records need not be prefix-free: the server
+can stop using a link without sending a separate global termination notification to that client.
+Let C★be the infimum of worst-case total charged length in this model. The upper bound nDbis
+attained by fixed-width raw uploads. The central lower bound will be within fewer than 2nbits of this
+upper bound, but it will not be replaced by equality without an additional argument.
+The clients here follow the protocol with fixed private inputs. The parameter fdefines the trimmed
+function; the communication theorem does not implement Byzantine agreement, force a malicious party
+to remain consistent, authenticate a gradient, or preserve privacy. Network fault tolerance and malicious
+protocol deviations would require a separate model.
+4.2 Counting distinct records without prefix freeness
+Lemma 4.1 (Shortest distinct binary words). For 2Kequally likely labels, any injective assignment of
+finite binary words has average length at least
+a(K) = K−2 + K+ 2
+2K
+,
+K∈Z≥0.
+(4.2)
+In particular, a(0) = 0 and a(K) ≥K/3 for every positive integer K.
+Proof. The minimum total length is obtained by taking every word of lengths 0 through K−1 and one
+Eve | Public research edition
+12
+
+
+--- Page 18 ---
+
+Sharp Robust Aggregation
+Public research edition
+word of length K. The shorter words number 2K−1. Therefore the average is
+ÍK−1
+j=0 j2j+ K
+2K
+= (K−2)2K+ 2 + K
+2K
+= a(K).
+At K= 0, the single empty word gives zero. The inequality a(K) ≥K/3 is checked directly at K= 1, 2;
+for K≥3, already K−2 ≥K/3.
+□
+The loss of fewer than two bits is deliberate. Applying the Kraft inequality to each local projection of
+a global transcript would require a prefix-free property that the model does not assume. The counting
+lemma uses only injectivity and therefore avoids that gap.
+4.3 A simultaneous cut-separation principle
+Let a labeled family of inputs be X(z) = (φ1(z), . . . , φn(z)). Write Xi←v(u) for X(u) with only client i’s
+input replaced by φi(v).
+Lemma 4.2 (One family hard on many links). Suppose a family has 2Klabels and, for every client iin a
+set Iand distinct labels u, v, at least one of
+T(Xi←v(u)) ≠T(X(u)),
+T(Xi←u(v)) ≠T(X(v))
+holds. Then the complete record on each link i∈Iis injective over the labels, and any valid private-star
+protocol has worst-case cost at least |I|a(K).
+Proof. Assume the link record for iis identical on X(u) and X(v). Canonical framing makes the
+corresponding local message histories identical, including directions and boundaries. Separate client i
+from the server and all other clients.
+Splice the local input from the vexecution into the rest of the uexecution. Induct over communication
+events. The substituted client receives the same local history as in the vexecution and sends the same
+outgoing messages. The server and all other clients receive the messages from their uexecution and
+preserve that execution’s behavior. Thus the output on Xi←v(u) is unchanged from X(u). The reverse
+splice gives the analogous conclusion at v. At least one unchanged output is incorrect by the hypothesis, a
+contradiction.
+Choose a single uniform family label Z. Every relevant link has 2Kdistinct records, so Lemma 4.1 and
+linearity of expectation give
+max
+XCP(X) ≥EZCP(X(Z)) =
+n
+∑︁
+i=1
+EZ|τi(X(Z))| ≥|I|a(K).
+The same random label is used in every summand. No incompatible collection of separately chosen
+worst-case inputs is combined.
+□
+The mixed inputs in the proof need not belong to the hard family. Correctness is required on the entire
+Cartesian input domain, so they remain legal. A promise problem restricted to the correlated family would
+not justify this splicing argument.
+Eve | 8 September 2026
+13
+
+
+--- Page 19 ---
+
+Sharp Robust Aggregation
+Public research edition
+4.4 A full-alphabet family for trimmed means
+Theorem 4.3 (Near-raw private cost). If m= n−2 f≥2, then
+n
+ 
+Db−2 + Db+ 2
+2Db
+ 
+≤C★(n, D, b, f) ≤nDb.
+(4.3)
+Proof. Let σ(z) = (z+ 1) mod Q, applied coordinatewise. Split the clients into fixed groups Lof size
+f+ 1 and Hof size n−f−1 = f+ m−1. For every z∈{0, . . . , M}D, give the Lclients vector zand
+the Hclients vector σ(z). There are QD= 2Dblabels.
+Take distinct labels and choose a coordinate where their values differ. Call those values u< v. It
+suffices to change the required output in this coordinate. For a client in L, start with the family at uand
+replace its value uby v. The base point does not wrap, so for f≥1 the retained sum changes from
+u+ (m−1)(u+ 1)
+to
+m(u+ 1),
+an increase of one. If f= 0, the ordinary sum increases by v−u> 0.
+For a client in H, first let v< M. Start at the family at vand replace one high value v+ 1 by u+ 1 ≤v.
+When f≥1, the retained sum changes from
+v+ (m−1)(v+ 1)
+to
+2v+ (m−2)(v+ 1),
+a decrease of one. If f= 0, the ordinary sum decreases directly.
+Finally, if v= M, the high value in the later family is σ(M) = 0. Start instead at the family at uand
+replace one high value u+ 1 by zero. For f≥1, the new lower value and f−1 of the copies of uare
+trimmed; two copies of uremain among the retained values. The same retained-sum decrease of one
+results. For f= 0, the ordinary sum decreases by u+ 1.
+Every client satisfies Lemma 4.2 on this one common family. Take K= Dband I= [n]. The
+raw-upload protocol gives the upper bound.
+□
+The modular successor is important: using only nonwrapping adjacent values would discard one
+alphabet choice per coordinate. The explicit wraparound case keeps all 2Dblabels. At least two retained
+values are needed for the high-client crossing; a median cannot be handled by silently substituting m= 1
+into this construction.
+For any sequence with m≥2 and Db→∞, even if nand fvary,
+C★
+nDb−→1.
+For n= 25, f= 5, D= 1024, b= 10, raw transmission costs 256,000 bits. The lower bound is strictly
+larger than 255,950, so a deterministic integer worst-case cost is at least 255,951. At most 49 bits, less
+than 0.0196%, can be saved in the worst case relative to this raw input baseline. Fixed transport overhead
+is not included in the baseline; input-bearing adaptive control is not free.
+4.5 Extension to adjacent positive rank weights
+The cyclic argument uses more than the uniformity of a trimmed window. It only needs positive sensitivity
+on two neighboring sorted ranks.
+Theorem 4.4 (Adjacent-rank communication bound). Let Awbe a coordinatewise rank-weighted average
+with nonnegative fixed weights. If wj> 0 and wj+1 > 0 for some 1 ≤j< n, any exact private-star
+computation satisfies C≥na(Db). Raw transmission still gives C≤nDb.
+Eve | 8 September 2026
+14
+
+
+--- Page 20 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Use the cyclic family with jlow clients at zand n−jhigh clients at σ(z). For labels with
+coordinate u< v, raising a low client’s value in the ufamily removes one of the jlow entries. Sorted rank
+jincreases from uto at least u+ 1, while no rank decreases. The output strictly increases because wj> 0.
+For a high client with v< M, replacing a high entry in the vfamily by u+ 1 ≤vcreates j+ 1 entries at
+or below v. Rank j+ 1 strictly decreases and no rank increases. At wraparound, use the ufamily and
+replacement zero. Again rank j+ 1 decreases. Its positive weight gives strict output change. Apply
+Lemma 4.2 to all clients.
+□
+Every asymmetric trimmed window retaining at least two values has adjacent positive weights, so its
+private leading term is also nDb. This conclusion is independent of whether the window is sufficiently
+trimmed for the statistical robustness criterion. A function can be nonrobust yet just as expensive to
+compute exactly.
+4.6 Medians, interior order statistics, and all parameters
+Theorem 4.5 (Repeated-core bound). For every valid symmetric trimmed-mean parameter tuple,
+(n−f)a(Db) ≤C★≤nDb.
+Consequently nDb/6 ≤C★≤nDb, uniformly over all parameters.
+Proof. Fix fclients at zero and give the remaining h= n−fclients a common arbitrary vector z. For
+distinct labels choose a coordinate u< vand start at the family at v. Replacing one core client’s value
+by uchanges the retained sum from mvto u+ (m−1)v, including endpoint ties. Thus all hcore links
+distinguish all 2Dblabels on one family. Lemma 4.2 proves the bound. Since h> n/2 and a(Db) ≥Db/3,
+the uniform constant follows.
+□
+The construction includes binary coordinatewise medians and arbitrary coding across the Dcoordinates.
+It is not a scalar lower bound multiplied by Dwithout justification.
+Theorem 4.6 (High-precision interior order statistics). For the coordinatewise jth order statistic with
+1 < j< n, any exact private-star protocol satisfies C≥na(D(b−1)). For odd-sample medians this
+combines with Theorem 4.5 to give
+max{(n−f)a(Db), na(D(b−1))} ≤C★≤nDb.
+Proof. Choose coordinatewise odd centers c= 2z+ 1 with z∈{0, . . . , Q/2 −1}D. Give j−1 clients
+c−1, one client c, and the remaining n−jclients min(c+ 1, M). Rank jis c, and there are 2D(b−1)
+labels. For two differing centers a< c, one has c−a≥2. Replacing a low or central client in the earlier
+family by its value from the later family raises rank jto a+ 1. Replacing a high client in the later family
+by its earlier value a+ 1 ≤c−1 lowers rank jto c−1. This also holds at c= M, where the central and
+upper points tie. All clients satisfy the cut lemma.
+□
+Thus every interior order statistic has private cost asymptotic to nDbas b→∞. For a median the
+lower ratio is at least 1 −1/b−2/(Db). This does not settle the leading coefficient at fixed b= 1 and
+D→∞. For the minimum and maximum, the all-equal family xi= zis already cut-separating on the full
+alphabet: change one value downward for the minimum or upward for the maximum. It gives na(Db) for
+these endpoint statistics as well.
+Eve | 8 September 2026
+15
+
+
+--- Page 21 ---
+
+Sharp Robust Aggregation
+Public research edition
+4.7 Zero-error randomization and framing variants
+Theorem 4.7 (Zero-error expected communication). Every private lower bound above also bounds
+supXERCP(X; R) for a protocol that is correct and terminates almost surely on every input, using
+input-independent public or private randomness.
+Proof. The input domain is finite. For each input, almost every random tape is correct and terminating.
+Intersecting these probability-one sets over all inputs still has probability one. Fix a tape in this intersection;
+the deterministic protocol satisfies the uniform hard-family expected-length bound. Average over tapes
+and interchange finite input averaging with nonnegative cost expectation. Some input has expected cost at
+least the same lower bound.
+□
+Finite fingerprints with nonzero collision probability do not satisfy this zero-error hypothesis unless
+residual ambiguity is resolved. The theorem does not prohibit approximate answers or bounded-error
+randomized computation.
+If each link symbol is instead a directed bit from a four-element alphabet, but is charged only one
+unit, injectivity still holds. Encoding each such symbol with two binary bits gives C≥(n/2)a(Db) for
+adjacent-positive rules and C≥((n−f)/2)a(Db) for the general symmetric case. Linear order survives,
+but this argument no longer supplies coefficient one. If invisible boundaries, schedules, or clocks carry
+additional symbols, even that encoding may omit information. The synchronized-bit literature illustrates
+why such conventions must be kept distinct [14].
+When f= 0, the exact sum has cost nDbin both charged models. The full transcript rectangle
+argument in Chapter 5 applies directly, or a canonically framed private protocol can be revealed publicly
+while simulated parties ignore messages they would not yet see. With independent uniform inputs, its
+singleton transcript leaves also give the same expected bound for zero-error randomization.
+Eve | 8 September 2026
+16
+
+
+--- Page 22 ---
+
+CHAPTER 5
+Public selection and the topology separation
+5.1 A different communication resource
+In the public-blackboard model, each posted bit is visible to every client and the passive output server
+but is charged only once. The next speaker, the interpretation of a field, and its length are determined by
+public parameters and the transcript already posted. Thus the protocol is a binary public communication
+tree, without hidden input-dependent scheduling or timing. We write Cbb for its minimum worst-case
+exact bit cost.
+The common reception is genuine. Simulating a public post by separate private transmissions to many
+clients changes its cost. The private and public bounds below are not competing estimates of the same
+physical network protocol. The distinction is standard in multiparty communication [13], while the finite
+bit accounting here is stated directly for the particular one-integer-per-client selection problem.
+5.2 A retained-sum rectangle lower bound
+Lemma 5.1 (Public transcript rectangles). For a fixed deterministic public transcript, the set of input
+tuples consistent with it is a Cartesian product of one set of possible inputs per client.
+Proof. Fix the transcript prefix before a posted bit. The speaker is known from that prefix. Its bit imposes
+a constraint only on its own input, since the preceding transcript is fixed. Intersecting these per-speaker
+constraints over the whole transcript preserves product form.
+□
+This standard property is recorded in, for example, Huang et al. [6]. The short proof is included because
+the exact lower bound depends on the full product structure, not on a count of distinct output values alone.
+Theorem 5.2 (Public lower bound). For every symmetric trimmed-mean parameter tuple,
+Cbb ≥mDb.
+(5.1)
+Proof. Fix fclients at the zero vector and fothers at the all-Mvector. Let the remaining mclients range
+freely. Their multiset is exactly the retained multiset, even at endpoint ties, so the output is their ordinary
+average.
+At a leaf, the consistent active inputs form a rectangle. A rectangle on which the exact sum is constant
+must fix every active client’s entire vector: holding the other inputs fixed and changing that vector changes
+the sum. There are QmD= 2mDblegal active tuples, so at least that many leaves are necessary. A binary
+tree of depth Chas at most 2Cleaves. Therefore C≥mDb.
+□
+This is a joint vector lower bound. It does not assume coordinatewise communication or multiply a
+scalar bound without a direct-sum justification. Counting the number of possible averages would give a
+much weaker result; the rectangle argument forces the transcript to distinguish tuples that happen to share
+the same sum as well.
+For zero-error randomized expected public cost, use independent uniform active inputs. Fix almost
+any random tape as in Theorem 4.7. Singleton leaf rectangles and prefix-free full binary transcripts have
+average length at least mDb. Averaging over tapes preserves the lower bound. The deterministic upper
+bounds below therefore remain valid comparisons even when zero-error randomization is allowed.
+Eve | Public research edition
+17
+
+
+--- Page 23 ---
+
+Sharp Robust Aggregation
+Public research edition
+5.3 Blocked first-difference selection
+Fix a desired rank r∈{1, . . . , n} and public block size s∈{1, . . . , b}. The protocol maintains an active
+client set A, a common binary prefix of length d, and a rank within that active set. Initially all clients are
+active, the prefix is empty, and the rank is r.
+When at least two clients remain and d< b, set t= min(s, b−d). The least-indexed active client is the
+leader. It posts its next tbits. Every other active client posts a code in {0, 1, . . . , t} using the fixed width
+ct= ⌈log2(t+ 1)⌉.
+Code zero means equality with the leader’s full block. Code j> 0 gives the position of the first differing bit.
+The value of that bit is necessarily the complement of the leader’s bit, so a separate comparison-direction
+bit would be redundant.
+Each code describes a binary-prefix interval. The zero group has the entire leader block and advances the
+common prefix by tbits. A nonzero group jhas the leader’s first j−1 bits followed by the complementary
+bit, and advances by jbits. These intervals are disjoint and can be publicly ordered by their lower
+endpoints. Their group sizes are also public. Keep the group containing the desired rank and subtract the
+sizes of all preceding groups from that rank.
+If one active client remains, it posts its remaining suffix. If the prefix reaches length b, the selected
+value is already known. Every round advances the prefix by at least one bit, so the protocol terminates.
+Its invariant is that all active values share the maintained prefix and the original target is exactly the
+maintained rank among them. The ordered partition preserves the invariant, including duplicates.
+The construction is related in purpose to existing exact multiparty selection protocols [4].
+A
+comparison count alone is insufficient for the present goal, because comparing two b-bit values has its
+own communication cost. The following accounting charges every actual field in the stated protocol.
+Theorem 5.3 (Selection bit bound). The blocked protocol returns the exact order statistic with cost at most
+S(n, b, s) = b+ (n−1)s+ (n−1) ⌈b/s⌉+ n−1 ⌈log2(s+ 1)⌉.
+(5.2)
+Proof. A round retaining a nonzero code eliminates its leader, so at most n−1 such rounds occur. Their
+leader blocks cost at most (n−1)s. A zero-code round advances a full block except possibly the final
+shorter block. There are at most ⌈b/s⌉such rounds. Their leader bits, together with the final singleton
+suffix, occupy disjoint parts of the selected final prefix and cost at most bin total.
+Each round has at most n−1 nonleader code fields, each of length at most ⌈log2(s+ 1)⌉. The total
+number of rounds is at most ⌈b/s⌉+ n−1. Adding these costs gives (5.2).
+□
+The speaker and field width need no input-bearing metadata because every receiver derives them from
+the public state. The logs contain descriptive labels for auditing, but the independent receiver checks the
+expected sender and width without using the labels as extra data. It never sees client inputs.
+5.4 A uniform choice of block size
+Put lb= ⌈log2(b+ 1)⌉and choose s= ⌈√blb⌉. Since 1 ≤lb≤b, this is a valid choice. Using
+s≤√blb+ 1, b/s≤
+√︁
+b/lb, and ⌈log2(s+ 1)⌉≤lbin Theorem 5.3 gives
+S(n, b, s) ≤b+ 2n
+√︁
+blb+ n+ n2lb.
+(5.3)
+The square-root terms respectively pay for possibly wasted leader blocks and for code fields in successful
+full-block rounds. The quadratic-in-nterm pays for leader-elimination rounds. It is an explicit sufficient
+overhead, not a claim that this overhead is optimal.
+Eve | 8 September 2026
+18
+
+
+--- Page 24 ---
+
+Sharp Robust Aggregation
+Public research edition
+The supplied implementation chooses the smallest proved bound among a finite public candidate set:
+the square-root choice, powers of two, 1, b, and ⌈b/n⌉. No input data are consulted to make this choice.
+The raw alternative is also selected from public parameter bounds, so there is no uncharged fallback flag.
+5.5 Exact trimmed means from boundary values
+Theorem 5.4 (Finite public upper bounds). For a public block size s, the exact symmetric trimmed mean
+has per-coordinate cost at most
+ 
+ 
+S(n, b, s),
+m= 1,
+2S(n, b, s),
+m= 2,
+2S(n, b, s) + 3n+ (m−2)b,
+m≥3.
+(5.4)
+Each may be replaced by its minimum with nb, and vector coordinates may be processed in fixed order,
+multiplying the bound by D.
+Proof. Select L= x( f+1) and U= x(n−f). A median needs only one selection. When m= 2, the entire
+retained multiset is (L,U), so its average is known after two selections without category messages. This
+small case improves the earlier generic bound.
+For m≥3, if L= U, the answer is already known. Otherwise each client posts one of five categories in a
+three-bit field: below L, equal to L, strictly between the boundaries, equal to U, or above U. Strict-interior
+clients additionally post their full b-bit values. Every such value is retained, and there are at most m−2 of
+them, because at least one retained value equals each boundary.
+The retained boundary multiplicities are publicly known:
+rL= #{i: xi≤L} −f,
+rU= #{i: xi≥U} −f.
+Both are positive. If kstrict-interior clients remain, then rL+ rU+ k= m, and the answer is
+rLL+ Í
+L<xi<Uxi+ rUU
+m
+.
+The asserted cost pays for two selections, all category fields, and all strict-interior values. Fixed-width raw
+transmission is an exact alternative selected from public bounds.
+□
+An asymmetric window has the analogous boundary multiplicities rL= #{xi≤L} −land rU=
+#{xi≥U} −r. The same public algorithm and proof apply with retained count n−l−r. The released
+network simulator exposes the symmetric interface; the asymmetric statement is an analytic extension, not
+a separately benchmarked network implementation.
+5.6 The sharp leading private/public separation
+Theorem 5.5 (Leading topology separation). For m= n−2 fand lb= ⌈log2(b+ 1)⌉,
+mDb≤Cbb ≤Dmin{nb, mb+ 4n
+√︁
+blb+ 2n2lb+ 5n}.
+(5.5)
+Whenever n2 log2(b+ 1) = o(mb) along a parameter sequence,
+Cbb ∼mDb,
+C★∼nDb,
+C★
+Cbb
+∼n
+m.
+(5.6)
+Eve | 8 September 2026
+19
+
+
+--- Page 25 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Combine Theorems 5.2 and 5.4 with (5.3). The median and two-value cases have smaller bounds,
+so the common displayed upper bound remains valid for them. Let δ= n2lb/(mb) →0. The normalized
+overhead terms satisfy
+n√blb
+mb
+=
+√︁
+δ/m→0,
+n2lb
+mb= δ→0,
+n
+mb≤δ→0.
+Thus the public bounds match. The condition forces b→∞, since m≤n. The private leading term
+follows from Theorem 4.3 for m≥2 and Theorem 4.6 for medians with n≥3. For n= 1 the identity
+costs Dbin either model. Taking the ratio proves the result.
+□
+The ratio cannot exceed n/munder these baselines: C★≤nDband Cbb ≥mDbalready imply that
+inequality. The theorem attains this maximal leading factor in the stated regime. For odd n→∞, a
+median has m= 1; choosing b= n3 gives a separation asymptotic to n.
+The theorem does not determine the best second-order overhead, the exact public optimum at low
+precision, or the exact private optimum in the remaining additive gap. These are specific finite-parameter
+questions rather than reasons to abandon the leading-order analysis.
+5.7 An exact finite optimum: the five-bit median
+Theorem 5.6 (Three two-bit values). Three clients holding one value each in {0, 1, 2, 3} have deterministic
+exact public median complexity five bits. Independent simultaneous encoders require six bits in the worst
+case.
+Proof. Call the clients A, B, C. Clients Aand Bfirst post their high bits. If the high bits agree at h, they
+post their low bits. If these also agree, their common value is the median regardless of C. Otherwise their
+values are 2hand 2h+ 1, and the single bit [C≥2h+ 1] selects the median.
+If the first two high bits differ, Cposts its high bit. Exactly two values now lie in the same half of the
+range. The median is their maximum in the lower half or their minimum in the upper half. Their low bits
+determine this with at most two further posted bits. Every branch costs at most five.
+For the lower bound take the 18 distinct permutations of
+(0, 0, 1),
+(0, 1, 2),
+(1, 2, 3),
+(2, 3, 3).
+Inputs with different medians cannot share a monochromatic transcript rectangle. For two distinct
+permutations of (a, b, c) with a< b< c, if the positions of adiffer, a coordinatewise crossing contains
+two copies of aand has median below b. If those positions agree, the positions of cdiffer and a crossing
+contains two copies of c, giving a median above b. For (0, 0, 1), two different permutations place the
+minority value 1 in different positions; a crossing contains two ones and changes the median. For (2, 3, 3)
+use two copies of the minority value 2. Thus no two of the 18 inputs share a monochromatic rectangle. At
+least 18 leaves are required, but a depth-four binary tree has at most 16 leaves. Five bits are necessary.
+For simultaneous encoders, hold the other two clients at 0 and 3. The median is the remaining client’s
+value, so its encoder must distinguish all four possibilities and has a worst-case message length at least
+two. The three encoders are independent, so their individual worst inputs can be chosen simultaneously,
+requiring six bits. Raw messages attain it.
+□
+The complete 64-input transcript ledger is included. An independently implemented search over
+all local binary partitions also returns optimal depth five. The analytic rectangle proof remains the
+mathematical certificate; the finite search is a consistency check, not an external peer review.
+Eve | 8 September 2026
+20
+
+
+--- Page 26 ---
+
+CHAPTER 6
+Compressed delayed momentum with a closed recurrence
+6.1 Why a cache-error lemma is not a convergence proof
+An error bound for one decoded vector does not by itself control a momentum method. Momentum is
+recurrent: an error fed back into its state can reappear, couple to future gradients, and accumulate. Partial
+participation introduces an additional time dependence, because the server may represent a client using a
+value last received many rounds ago. The analysis must therefore identify the true recurrence, the stored
+approximation, and the objective descent in the same argument.
+The design here deliberately separates local state from its server representation. Honest clients keep
+uncompressed momentum. The server stores a compressed snapshot and a timestamp, and decays that
+snapshot lazily. It never sends its quantized cache back as the honest client’s next recurrent state. This
+changes persistent server storage, not the mathematical local recurrence.
+Delayed momentum aggregation and its corrected decay originate in DeMoA [12]. The snapshot
+extension below is a specified construction under independent Bernoulli participation. It does not cover
+arbitrary adversarial absence patterns merely because the pathwise cache lemma has no maximum-delay
+assumption.
+6.2 Algorithm and probabilistic assumptions
+Let p∈(0, 1], α∈(0, 1], a= αp, and β= 1 −a. For honest clients and t≥1, define
+mt
+i= βmt−1
+i
++ αrt
+igt
+i(xt),
+rt
+i∼Bernoulli(p).
+(6.1)
+The factor is 1 −αp, not 1 −α. Client icomputes a fresh stochastic gradient only when it participates. A
+client absent since τcan update lazily at its next participation by computing βt−τmτ
+i+ αgt
+i(xt).
+Assume F= h−1 Í
+i∈H Fiis L-smooth and bounded below by F∗, and that (3.5) holds. Conditional on
+the past and the current iterate,
+E[gt
+i(xt) | past] = ∇Fi(xt),
+E[
+ gt
+i(xt) −∇Fi(xt)
+ 2 | past] ≤σ2.
+(6.2)
+Honest participation draws and oracle noises are conditionally independent across clients; participation is
+independent of the current oracle noise. The current iterate is measurable with respect to the preceding
+history. These assumptions are used to obtain the factor 1/hin mean noise variance.
+There is one authenticated server slot per client. At most fslots may be arbitrary. Bad clients may
+adapt to honest messages; the robust coefficient is pointwise and therefore does not require their messages
+to be independent of the honest ones. Authentication of the honest slots is an assumption, not a feature
+proved by the reference codec.
+Let Q(z) denote the decoded snapshot of vector z, with
+∥Q(z) −z∥≤ω∥z∥,
+Q(0) = 0.
+(6.3)
+The compressor may be biased. At the last participating time τi(t), store its compressed record. The
+represented cache vector at time tis
+qt
+i= βt−τi(t)Q(mτi(t)
+i
+).
+(6.4)
+Eve | Public research edition
+21
+
+
+--- Page 27 ---
+
+Sharp Robust Aggregation
+Public research edition
+Initialize m0
+iand its snapshot consistently. Zero initialization is allowed; an initial full-gradient communication round is not needed for the mathematical theorem if the initial state is chosen to be zero.
+At every round aggregate all nrepresented slots, not only the active clients:
+vt= A(qt
+1, . . . , qt
+n),
+xt+1 = xt−ηvt.
+(6.5)
+The aggregator has coefficient κ. Ordinary trimmed mean permits κ= f/(n−2 f). Bad represented values
+may be arbitrary finite vectors, regardless of whether they obey the honest recurrence or encoding format.
+6.3 Age-independent relative error
+Lemma 6.1 (Lazy snapshot error). For every honest client and time, in exact real arithmetic,
+ qt
+i−mt
+i
+  ≤ω
+ mt
+i
+  .
+(6.6)
+No bound on snapshot age is required.
+Proof. Between the last participation and time t, the true recurrence only multiplies the client state by β.
+Thus mt
+i= βt−τi(t)mτi(t)
+i
+. The identical scalar multiplies the snapshot and its error in (6.4). Apply (6.3).
+At age zero the claim is the compressor assumption. If β= 0 and age is positive, both represented and
+true values are zero.
+□
+The same proof works for a product of publicly known scalar decays that vary between rounds. Only
+this pathwise lemma has that extension; the finite-horizon convergence constants below assume fixed
+p, α, βwithin a run.
+A numerical decay approximation can be budgeted separately. Suppose the exact decay is d> 0 and its
+computed value obeys | bd−d| ≤εdd. Then
+ bdQ(z) −dz
+  ≤[ω+ εd(1 + ω)] ∥dz∥.
+(6.7)
+Indeed, split the difference into d(Q(z) −z) + ( bd−d)Q(z) and use ∥Q(z)∥≤(1+ω) ∥z∥. A floating-point
+underflow to zero may violate a small relative-decay budget; it is not covered by calling the algorithm
+“lazy.”
+6.4 An orthogonality-aware perturbation inequality
+For honest states mi, represented values qi, and errors ei= qi−mi, define
+ ̄m= 1
+h
+∑︁
+i
+mi,
+V= 1
+h
+∑︁
+i
+∥mi− ̄m∥2 ,
+S= 1
+h
+∑︁
+i
+∥ei∥2 .
+All sums in this section are over honest clients. Let  ̄e= h−1 Í
+ieiand Ve= h−1 Í
+i∥ei− ̄e∥2. The
+mean/centered decomposition is orthogonal, so S= Ve+ ∥ ̄e∥2.
+Lemma 6.2 (Orthogonal cache perturbation). For any aggregator with coefficient κ,
+∥A(q) − ̄m∥≤
+√
+κV+
+√︁
+(1 + κ)S.
+(6.8)
+Under (6.6),
+∥A(q) − ̄m∥≤√κ
+√
+V+ s
+√︃
+V+ ∥ ̄m∥2,
+s=
+√
+1 + κω.
+(6.9)
+Eve | 8 September 2026
+22
+
+
+--- Page 28 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Centering the product vector is an orthogonal projection. Minkowski’s inequality therefore bounds
+the honest standard deviation of qby
+√
+V+ √Ve. Robustness and the mean shift yield
+∥A(q) − ̄m∥≤√κ
+√
+V+ √κ
+√︁
+Ve+ ∥ ̄e∥.
+Cauchy–Schwarz on the last two terms bounds them by
+√
+1 + κ
+√︃
+Ve+ ∥ ̄e∥2 =
+√︁
+(1 + κ)S. Finally, (6.6)
+implies S≤ω2h−1 Í
+i∥mi∥2 = ω2(V+ ∥ ̄m∥2).
+□
+A cruder triangle inequality would use (1 + √κ)
+√
+S. The improvement to
+√
+1 + κ
+√
+Suses the fact that a
+fixed total error energy cannot simultaneously be spent fully in the mean and fully in the centered part. No
+independence or unbiasedness of the compressor is required.
+6.5 Tunable aggregate-error constants
+Fix positive numbers λ1, λ2, λ3 with sum one and ρ> 0. Define
+K= κ
+λ1
++ s2
+λ2
+,
+J= 1
+λ3
++
+ 
+1 + 1
+ρ
+  s2
+λ2
+,
+R= (1 + ρ) s2
+λ2
+.
+(6.10)
+For any target gradient g, put E= ∥ ̄m−g∥2 and G= ∥g∥2. Then
+∥A(q) −g∥2 ≤KV+ JE+ RG.
+(6.11)
+To prove it, add
+√
+Eto the right side of (6.9), apply weighted Cauchy–Schwarz to its three nonnegative
+terms, and use ∥ ̄m∥2 ≤(1 + ρ)G+ (1 + 1/ρ)E. This gives exactly (6.10), with no hidden assumption on
+the direction of the mean error.
+An untuned alternative is useful for comparison with the preceding development. Set u= √κ+ s.
+Splitting the square root in (6.9) and applying (a+ b)2 ≤2a2 + 2b2 twice gives valid constants
+K= 4u2,
+J= 2 + 8s2,
+R= 8s2.
+(6.12)
+Replacing sby the larger (1 + √κ)ωrecovers the earlier conservative certificate used to select the saved
+demonstration step sizes. Those trajectories are kept unchanged for reproducibility; no apparent empirical
+gain is manufactured by silently retuning the experiment after deriving a stronger bound.
+6.6 Dispersion and tracking recurrences
+Define expected quantities
+Vt= E1
+h
+∑︁
+i∈H
+ mt
+i− ̄mt
+ 2 ,
+Et= E ∥ ̄mt−∇F(xt)∥2 ,
+Gt= E ∥∇F(xt)∥2 ,
+Wt= E ∥vt∥2 ,
+ ̄mt= 1
+h
+∑︁
+i∈H
+mt
+i.
+Assume finite initial second moments and deterministic x0. Write
+C= σ2 + (1 −p)ζ2,
+U= (1 −p)(1 + B2
+het),
+ch= 1 −1
+h.
+(6.13)
+Eve | 8 September 2026
+23
+
+
+--- Page 29 ---
+
+Sharp Robust Aggregation
+Public research edition
+Lemma 6.3 (State recurrences). For t≥1,
+Vt≤βVt−1 + a(ζ2 + B2
+hetGt) + α2pch(C+ UGt),
+(6.14)
+Et≤βEt−1 + β2L2η2
+a
+Wt−1 + α2p
+h(C+ UGt).
+(6.15)
+Proof. Set ξt
+i= rt
+igt
+i(xt) −p∇Fi(xt). Conditional on the past, Eξt
+i= 0 and
+E
+ ξt
+i
+ 2 ≤p{σ2 + (1 −p) ∥∇Fi(xt)∥2}.
+The average squared local-gradient norm is at most ζ2 + (1 + B2
+het) ∥∇F(xt)∥2. Hence the averaged noise
+variance, after expectation, is at most p(C+ UGt).
+Conditional independence gives E
+ h−1 Í
+iξt
+i
+ 2 = h−2 Í
+iE
+ ξt
+i
+ 2. Subtracting this mean-noise variance
+from the average individual noise variance shows that the average centered noise variance is exactly ch
+times the latter, even when individual variances differ. This factor is sometimes lost by bounding centering
+only as a contraction.
+Center (6.1). Since β+ a= 1, convexity of squared norm bounds the deterministic centered part by β
+times the preceding dispersion plus atimes the current gradient heterogeneity. The zero-mean noise cross
+term vanishes. Add the centered noise variance to obtain (6.14).
+For tracking, averaging the recurrence and subtracting the current honest gradient gives
+ ̄mt−∇F(xt) = β{  ̄mt−1 −∇F(xt−1)
++ ∇F(xt−1) −∇F(xt)} + α
+h
+∑︁
+i
+ξt
+i.
+For 0 < a< 1, Young’s inequality gives
+β2 ∥z+ y∥2 ≤β∥z∥2 + β2
+a∥y∥2 .
+Use L-smoothness and xt−xt−1 = −ηvt−1, then add the mean noise variance. This proves (6.15). If
+a= 1, β= 0 and the same result follows directly.
+□
+No 1/hnoise reduction is asserted without the conditional independence assumption. The pointwise
+robustness bound does permit adaptive bad messages, but it does not make the honest gradient noises
+independent when the sampling model is changed.
+6.7 Finite-horizon convergence with an exact step-size root
+Theorem 6.4 (Closed compressed-cache bound). Let K, J, Rbe any nonnegative constants with J> 0 for
+which (6.11) holds. Define
+θ= 1 −R−KB2
+het −αU(Kch+ J/h).
+(6.16)
+If θ> 0 and
+0 < η≤
+2
+L
+ 
+1 +
+√︁
+1 + 4Jβ2/a2
+  ,
+(6.17)
+then for every T≥1,
+1
+T
+T−1
+∑︁
+t=0
+Gt≤1
+θ
+ 2(F(x0) −F∗)
+ηT
++ KV0 + JE0
+aT
++ Kζ2 + αC(Kch+ J/h)
+ 
+.
+(6.18)
+The tunable constants (6.10) are one admissible family.
+Eve | 8 September 2026
+24
+
+
+--- Page 30 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. Sum (6.14) and (6.15) over the time range needed for t= 0, . . . ,T−1, discard nonnegative terminal
+terms, and extend nonnegative sums when necessary. One obtains
+∑︁
+t<T
+Vt≤V0
+a+ T(ζ2 + αchC) + (B2
+het + αchU)
+∑︁
+t<T
+Gt,
+∑︁
+t<T
+Et≤E0
+a+ β2L2η2
+a2
+∑︁
+t<T
+Wt+ α
+h
+ 
+TC+ U
+∑︁
+t<T
+Gt
+!
+.
+(6.19)
+For example, summing the first recurrence from 1 to T−1 gives aÍ
+t<TVt≤V0 + ÍT−1
+t=1 forcing terms,
+after dropping βVT−1. The displayed extension adds only nonnegative terms. It is valid also at T= 1.
+Smoothness admits the completed-square identity
+F(xt+1) ≤F(xt) −η
+2 ∥∇F(xt)∥2 + η
+2 ∥vt−∇F(xt)∥2
+−η
+2 (1 −Lη) ∥vt∥2 .
+(6.20)
+Take expectations, use (6.11), sum, and insert (6.19). The coefficient of ÍWt, divided by η/2, is
+−(1 −Lη) + Jβ2L2η2
+a2
+.
+Condition (6.17) is exactly the positive-root condition making this quantity nonpositive: for z= Lη, it is
+z+ (Jβ2/a2)z2 ≤1. If β= 0, the same formula gives η≤1/L.
+Drop that nonpositive term. The remaining coefficient of Í Gton the descent side is ηθ/2. Use F≥F∗
+and divide by Tηθ/2 to obtain (6.18).
+□
+The exact quadratic root is less restrictive than inserting η≤1/(2L) early and then requiring
+η≤a/(2L
+√
+J). The improvement is algebraic; it is not an empirical learning-rate recommendation
+independent of the theorem’s other assumptions.
+6.8 The improved admissibility region
+The tunable constants yield a transparent limiting condition. For fixed κ, ωand Bhet, their zero-αloss of
+margin is
+KB2
+het + R=
+κB2
+het
+λ1
++
+s2(B2
+het + 1 + ρ)
+λ2
+.
+Weighted Cauchy–Schwarz shows that its infimum as λ3 ↓0, ρ↓0 is
+ √κBhet + s
+√︃
+1 + B2
+het
+ 2
+.
+(6.21)
+For positive numerators, choose λ1 : λ2 proportional to √κBhet : s
+√︃
+1 + B2
+het + ρand let their sum
+approach one. When a numerator vanishes, approach the corresponding boundary through positive weights.
+This proves the infimum claim without allowing an infinite Jin any actual run.
+Corollary 6.5 (Sufficient asymptotic margin). If
+√κBhet +
+√
+1 + κω
+√︃
+1 + B2
+het < 1,
+(6.22)
+then there are fixed, strictly positive tuning parameters and sufficiently small positive αfor which
+Theorem 6.4 applies. At ω= 0 the limiting condition is κB2
+het < 1.
+Eve | 8 September 2026
+25
+
+
+--- Page 31 ---
+
+Sharp Robust Aggregation
+Public research edition
+Proof. The strict inequality and (6.21) permit finite positive tuning choices with 1 −R−KB2
+het > 0. Fix
+those choices. Then Jis finite and the final term in (6.16) tends to zero with α. A sufficiently small α
+makes θ> 0, and (6.17) supplies a positive step size.
+□
+For fixed p> 0, choose a horizon-dependent constant α≍T−1/2 and a constant within each run
+η≍αp/L. With the fixed tuning above, (6.18) gives an O(1/(p
+√
+T)) transient and a heterogeneity
+neighborhood. When ζ= 0, the time-average expected squared gradient tends to zero with fixed relative
+compression accuracy. No nonvanishing term depending only on ωis needed.
+The condition is not asserted necessary for every compressor or every objective. In the zero-compression
+limit it recovers the sharp uncompressed heterogeneity threshold for the underlying robustness framework,
+while finite tunings retain some slack. For nonzero ζ, compression changes the neighborhood constants;
+exact preservation of the uncompressed neighborhood is not claimed.
+As a checked example, take κ= 1/3, ω= 0.03, h= 20, p= 0.5, α= 0.02, Bhet = 1.2, L= 1, and
+(λ1, λ2, λ3, ρ) = (0.8, 0.15, 0.05, 0.1). Then
+K≈0.424667,
+J= 20.088,
+R= 0.0088,
+θ≈0.345329,
+ηmax ≈0.00225116.
+The earlier untuned certificate has a negative margin even as α↓0 for this example. The strengthened
+analysis therefore certifies a parameter regime excluded by that earlier bound, without changing the
+underlying snapshot algorithm.
+6.9 Why recursively distorting the state can fail
+Proposition 6.6 (A relative-error feedback counterexample). Consider full participation and F(x) = x2/2.
+For k= 1 + ε> 1, define
+qt= k{(1 −α)qt−1 + αxt−1},
+xt= xt−1 −ηqt.
+If k(1 −α) > 1, the state-transition matrix has spectral radius greater than one for every positive η.
+Proof. For state (xt−1, qt−1), the matrix is
+ 1 −ηkα
+−ηk(1 −α)
+kα
+k(1 −α)
+ 
+,
+det M= k(1 −α).
+If both eigenvalues had modulus at most one, their product would have modulus at most one. The
+determinant contradicts that. An initial condition with a component in an unstable mode therefore fails to
+converge.
+□
+The map Q(z) = (1 + ε)zsatisfies the relative-distortion assumption but is not a bit-saving codec. Thus
+the proposition proves that relative distortion alone is insufficient for the recursive-feedback architecture;
+it does not prove that every practical quantizer diverges. At α= 0.01, ε= 0.02, the determinant is 1.0098.
+The saved numerical check confirms the corresponding instability for a specified initial state.
+Eve | 8 September 2026
+26
+
+
+--- Page 32 ---
+
+CHAPTER 7
+Reference implementations and executed evidence
+7.1 What is implemented
+The release separates mathematical objects from their executable representations. rank_robustness.py
+computes exact rational rank-weight certificates, including projection residuals and equality witnesses.
+protocols.py implements public selection, exact trimmed means, a receiver that sees only the paid
+transcript, and the five-bit median protocol. snapshot_codec.py implements timestamped seven-bit
+cache records and blockwise aggregation. momentum_bounds.py evaluates the improved sufficient
+convergence certificate.
+The orthogonally equivariant intersection-of-balls selector is a proved mathematical construction,
+not an implemented scalable solver. Likewise, the private communication lower bound is established
+analytically and checked on finite crossing families; there is no purported implementation that finds an
+optimal protocol for arbitrary parameters. The distinction prevents a proof of existence from becoming an
+unsupported software claim.
+7.2 A packed seven-bit snapshot codec
+Partition a vector into blocks of s0 = 64 coordinates. The reference format requires a positive dimension
+divisible by 64. For a nonzero block z, use signed integer codes kj∈{−63, . . . , 63} and a common
+positive scale Δ. The decoded coordinate is bzj= Δkj, with kjobtained by rounding zj/Δ to the nearest
+integer. Choose Δ by rounding max j|zj|/63 to float32 and moving one representable step toward positive
+infinity. This outward scale prevents saturation of valid input values.
+On the documented finite normal-scale range, the outward scale obeys
+max j|zj|
+63
+≤Δ ≤(1 + 2−22) max j|zj|
+63
+.
+A rounding error of at most Δ/2 per coordinate therefore gives
+∥bz−z∥≤
+√
+64
+126 (1 + 2−22) ∥z∥=: ω7 ∥z∥,
+ω7 ≈0.063492079.
+(7.1)
+The block inequalities sum in squared norm to give the same relative bound for the full vector. All-zero
+blocks are represented exactly. Unsupported scale underflow, overflow, and nonfinite input are rejected;
+the codec does not silently apply the theorem outside its numerical range. Rounding and decoding use the
+implementation’s stated floating-point operations; the finite tests check their behavior, rather than treating
+them as a formal verification of all machine arithmetic.
+The signed code is stored as the seven-bit unsigned value kj+ 63. Code 127 is invalid. Each block
+has one float32 scale. The record also contains a server-assigned unsigned 64-bit timestamp. Scales and
+the timestamp use little-endian byte order; packed code bits use the bit order explicitly specified by the
+encoder and decoder. The layout is defined by the code. A fixed known-answer vector, its complete record
+bytes, and an independent byte-parser comparison are saved in codec_known_answer.json.
+For Ddivisible by 64, the exact persistent record length is
+7D
+8 + 4D
+64 + 8 = 15D
+16 + 8
+bytes.
+(7.2)
+The comparison below is against FP32 values alone, without a timestamp.
+Eve | Public research edition
+27
+
+
+--- Page 33 ---
+
+Sharp Robust Aggregation
+Public research edition
+Dimension
+Packed record
+FP32 values
+Ratio
+1024
+968 bytes
+4096 bytes
+4.2314
+4096
+3848 bytes
+16384 bytes
+4.2578
+This is a persistent-record accounting result. It excludes Python object overhead, client-local uncompressed
+state, the common model, working memory, authentication data, and transport framing. It is not a
+measurement of whole-system memory or network traffic.
+A server can decode and aggregate one block across all nslots at a time. This uses O(64n) decoded
+temporary coordinates rather than a persistent nDdecoded cache, plus the common output vector. The
+implementation still reads every client’s cache when forming the robust aggregate. Storage reduction does
+not imply reduced aggregation work. Lazy decay avoids rewriting an inactive record; it does not certify
+arbitrarily long floating-point decay without the additional budget in (6.7).
+7.3 Exact robustness verification
+verify_sharp.py uses integer and rational arithmetic to enumerate scalar inputs, honest subsets,
+trimming choices, order statistics, and the projection inequality used in the geometric-median proof. Its
+three largest inequality families contain
+Family
+Checked inequalities
+Trimmed-mean bounds
+1,060,148
+Order-statistic bounds
+1,913,975
+Geometric-median positive-projection bound
+3,339,245
+Total for these three families
+6,313,368
+There were no failures. Additional checks cover 70 sharp trimmed examples, 40 insufficient-trimming
+examples, 1,325 odd-median constructions, and 1,274 even unique-median parameter choices with three
+positive perturbation sizes each. The finite projection checks do not numerically solve a geometric-median
+optimization problem; they test the precise scalar inequality on which the analytic subgradient proof
+depends.
+The extension suite verify_extensions.py adds exact PAV certificates, an independent contiguouspartition projection calculation, and rank-weight equality witnesses.
+Extension check
+Cases
+Rational extremal witnesses
+296
+Unique-minimax weight checks
+296
+Independent partition/projection comparisons
+592
+Rank-weight inequalities on finite inputs
+29,964
+Asymmetric closed-form coefficients
+256
+Additional seeded rational-weight witnesses
+380
+Adjacent-positive-rank cyclic crossings
+19,565
+Interior-order-statistic crossings
+4,655
+All passed. The seed for the additional rational cases is 20260908. Enumerating finite weights does
+not prove the uniqueness theorem for arbitrary real weights; that theorem is established by the two
+complementary prefix inequalities in Chapter 2.
+Eve | 8 September 2026
+28
+
+
+--- Page 34 ---
+
+Sharp Robust Aggregation
+Public research edition
+7.4 Communication protocols and transcript replay
+Every public protocol produces a paid-bit ledger. A separately written receiver uses only that ledger
+and public parameters, not the original client inputs, to reconstruct the answer. This checks a frequent
+simulator mistake: computing part of the answer directly from inputs that a genuine receiver would not
+know.
+The communication suite records the following executed checks.
+Check
+Cases
+Original common-family crossing instances
+34,971
+Exhaustive rank-selection executions
+346,978
+Independent input-free receiver replays
+346,978
+Exhaustive exact trimmed-mean executions
+183,396
+Analytic selection-bound parameter checks
+735
+Three-client, two-bit median inputs
+64
+Wide-precision selection trials
+90
+The private-family checks consist of 17,010 repeated-core, 17,766 cyclic, and 195 odd-center cases. The
+new adjacent-rank and general order-statistic checks are reported separately above. The active public
+trimmed-mean code includes the two-retained-value improvement: after the two boundary selections, it
+returns their average without category messages. Its exhaustive tests use the strengthened bound.
+A further receiver in receiver.py reads only the concatenated binary string, without even the ledger’s
+sender, width, or descriptive metadata. It reconstructs field lengths and protocol branches from public
+parameters. The additional suite passed 50,542 selection decodes, 52,324 complete trimmed-mean decodes
+(including 17,224 two-retained-value cases), and all 64 five-bit median decodes. It rejected 128 truncated
+or trailing median transcripts and one nonbinary transcript. These are input-free reconstruction checks,
+not authentication against arbitrary inconsistent senders.
+The five-bit protocol used four bits on 32 inputs and five on the other 32. Its 18-point fooling set has 153
+unordered pairs. The 36 same-output pairs have explicit crossing witnesses with a different median. An
+independent dynamic program explored 652 cached canonical states and returned optimal depth five. The
+dynamic program is supporting finite evidence; the 18-leaf lower bound is the short analytic certificate.
+The wide-precision trials use three saved seeds and six input families at each parameter setting. They
+test transcript correctness and the proved bound, not an adversarial search for the exact worst-case cost.
+n
+b
+Observed selection bits
+Bound
+Raw bits
+3
+27
+35–61
+85
+81
+5
+125
+168–241
+405
+625
+9
+729
+878–1270
+2329
+6561
+17
+4913
+5373–7529
+13569
+83521
+33
+35937
+36775–58726
+85281
+1185921
+A selection bound can exceed raw transmission at small parameters, as the first row shows. The complete
+protocol can select the raw fallback using public parameters alone. No claim about latency, throughput, or
+energy follows from these abstract bit counts.
+7.5 Cache and recurrence checks
+The inherited cache suite tests 400 codec/decay instances and 4,000 client-time lazy-state updates. The
+largest observed relative errors were approximately 0.01629 and 0.01844, respectively, below (7.1). The
+Eve | 8 September 2026
+29
+
+
+--- Page 35 ---
+
+Sharp Robust Aggregation
+Public research edition
+largest difference between explicit and lazy client recurrences was 3.13 × 10−15 in the tested floating-point
+runs. Three invalid numerical-range examples were rejected. Block-streamed and fully decoded aggregates
+agreed within the documented tolerance.
+There are 48 enumerated conditional-recurrence cases in the inherited suite, including all participation/noise outcomes of each small case. The improved suite adds 36 exact rational centered-dispersion
+recurrence cases and 1,350 multidimensional orthogonality-aware perturbation tests. The latter allow
+numerical tolerance 10−10; the largest positive residual was 4.45 × 10−16, consistent with roundoff. These
+tests supplement the conditional-expectation proof and do not replace its independence assumptions.
+The recursive-feedback counterexample was also evaluated at α= 0.01, ε= 0.02, and η= 0.1. Its
+determinant is 1.0098 and spectral radius is approximately 1.004888. The growth agrees with the analytic
+instability criterion. Because the multiplicative map is not a bit-saving codec, the example is used only to
+refute a generic recurrence argument based on relative distortion alone.
+7.6 A controlled quadratic demonstration
+The saved paired experiment uses 25 clients, five bad slots, dimension 128, 800 rounds, and seeds 11,
+29, and 47. Honest objectives are quadratic with L= 1, zero relative heterogeneity parameter, additive
+heterogeneity ζ2 = 0.04, and gradient-noise bound σ2 = 0.01. The momentum parameter is α= 0.2; the
+initial squared honest gradient norm is nine. Participation probabilities are 0.1 and 0.5.
+At participating bad slots the synthetic attack uses the negative honest momentum mean and coordinatewise spread. It is an omniscient controlled attack, not a characterization of every real deployment.
+The compressed and uncompressed runs use paired random draws. The uncompressed reference computes
+in float64; the FP32 table above is a storage-format baseline, not the numerical precision of that reference
+trajectory.
+p
+Uncompressed mean final G
+Compressed mean final G
+Compressed SD
+0.1
+0.04843582
+0.04844814
+0.00932393
+0.5
+0.00781533
+0.00781556
+0.00012415
+These results support implementation consistency on this small example. Three seeds and one quadratic
+family do not establish neural-network accuracy, practical superiority, or an optimal codec. The previous
+conservative theorem determined the saved step sizes; the stronger analysis in this edition does not
+retroactively turn these trajectories into a new performance benchmark.
+Eve | 8 September 2026
+30
+
+
+--- Page 36 ---
+
+CHAPTER 8
+Release structure, reproducibility, and research status
+8.1 A standalone release rather than a patch
+Every mathematical definition needed for the stated results appears in this report. The proof of the
+universal lower bound is reproduced with attribution, rather than requiring access to an earlier draft. The
+communication models, finite-alphabet conventions, zero-error definition, and framing assumptions are
+stated before their use. The momentum chapter defines its recurrence, oracle, initialization, and cache
+invariant before presenting a convergence theorem.
+The package contains the complete native LATEX source, bibliography, reference implementations,
+saved machine-readable results, reproducibility driver, review guide, and checksums. Three supplied
+predecessor archives are retained unchanged under provenance/. They are historical evidence, not
+required dependencies for running the active research code. Their claims are superseded by the explicit
+assumptions and qualifications of this edition whenever wording differs.
+Path
+Purpose
+EVE_Public_Release.pdf
+This standalone monograph.
+manuscript/
+Native source and bibliography.
+code/
+Exact certificates, protocols, codec, and test suites.
+results/
+Saved JSON evidence for active suites.
+validation/
+Reproduction and document-validation records.
+provenance/
+Unmodified supplied research archives.
+reproduce.py
+Isolated numerical/exact verification driver.
+build_pdf.sh
+Source-to-PDF build command.
+MANIFEST.sha256
+Integrity checksums for release files.
+REVIEWER_GUIDE.md
+Targeted theorem and implementation audit.
+8.2 Reproduction procedure
+The mathematical certificate and communication code use the Python standard library. The cache,
+numerical perturbation tests, and quadratic demonstration also use NumPy. The tested interpreter and
+NumPy versions are recorded in environment.json. The PDF build requires a LATEX installation with
+the packages listed in the source. No network access is needed once those dependencies are present.
+From the extracted release directory, run
+python reproduce.py
+The driver verifies the release manifest, copies the active code into an isolated temporary directory, and
+regenerates each result file there. It compares exact integer, string, and rational fields exactly. Floating-point
+fields use a stated relative tolerance of 10−10 and absolute tolerance of 10−12. Saved evidence is never
+overwritten by the reproduction procedure. A final hash comparison checks that it remained unchanged.
+Do not run the verification with Python’s optimization flag, which disables assertions.
+The full suites can also be inspected and run individually. For example, from a copy of the release tree:
+Eve | Public research edition
+31
+
+
+--- Page 37 ---
+
+Sharp Robust Aggregation
+Public research edition
+python code/verify_extensions.py
+python code/verify_momentum_extensions.py
+python code/verify_interactive.py
+Individual scripts write their designated JSON outputs, so the isolated driver is the preferred command for
+verifying an immutable release. The exact API in rank_robustness.py can be imported independently;
+no saved result is consulted when constructing a certificate.
+To rebuild the manuscript, run
+bash build_pdf.sh
+A local rebuild can differ in PDF metadata, font-subsetting order, or engine details. The release manifest
+authenticates the supplied bytes; it does not assert byte-identical PDF generation on every operating
+system. Rebuilding the PDF intentionally changes a manifested artifact, so verify the original package
+before rebuilding it.
+8.3 What was rerun and what was not
+The inherited sharp-robustness, cache, quadratic, and interactive suites were rerun during preparation. The
+original interactive suite reproduced all four saved evidence files byte-for-byte. The original robustness
+driver verified its predecessor manifest and matched exact fields and floating-point fields under its
+documented tolerances. The oldest supplied archive’s theorem-only reproduction also matched its saved
+result.
+The active release adds the rank-projection and improved-momentum extension suites and reruns
+the public protocol after the two-retained-value optimization. Its final validation record identifies each
+command, status, and result comparison. Older experimental files inside the provenance archives are
+retained, but experiments not selected for the active release are not represented as newly rerun. A saved
+file is not silently relabeled as a fresh experiment.
+The finite verification is not a formal proof assistant and was produced within the same research
+workflow as the arguments. Independent receiver replay and independent partition enumeration reduce
+specific shared-error risks, but do not amount to independent peer review. Public readers should check the
+algebra, models, and source rather than infer correctness solely from the number of passing cases.
+8.4 Strengthenings in this edition
+The main extensions beyond the supplied reports are the general rank-weight projection formula, its exact
+certificates, the unique-minimax characterization within that class, and the asymmetric trimmed-window
+formula. The geometric results now include a precise orthogonally equivariant minimax construction,
+while retaining the parity and selector exceptions for geometric medians.
+The communication treatment now includes adjacent-positive-rank averages and every interior order
+statistic, not only symmetric trimmed means and odd medians. The public protocol removes unnecessary
+category communication when exactly two ranks are retained. The report gives complete framing
+definitions and preserves the distinction between a coefficient-one binary-record theorem and weaker
+results under looser control conventions.
+The momentum analysis replaces the loose mean-plus-dispersion perturbation factor by an orthogonalityaware factor, introduces tunable constants, retains the exact 1 −1/hcentered-noise factor, and solves
+the step-size inequality at its quadratic root. The resulting sufficient asymptotic margin approaches the
+Eve | 8 September 2026
+32
+
+
+--- Page 38 ---
+
+Sharp Robust Aggregation
+Public research edition
+sharp uncompressed robustness threshold as compression vanishes. No stronger convergence statement is
+inferred for sampling models that violate the stated independence assumptions.
+These are mathematical extensions relative to the supplied development. The word “new” in a change
+log refers to that version comparison, not a verified claim that no other researcher has obtained a related
+result.
+8.5 Resolved statements and remaining questions
+The exact robustness coefficients and their finite witnesses are fully specified mathematical statements.
+Their proofs cover every real input under the relevant rule and convention, rather than only the enumerated
+alphabets. The private communication result gives a near-exact bound with a gap below 2nbits for retained
+counts at least two, and the public result gives a matching leading term in its explicit high-precision regime.
+The five-bit example is an exact finite optimum.
+This does not establish the exact finite private optimum for every tuple (n, D, b, f). For fixed low
+precision and a growing number of median coordinates, the order bounds do not identify a universal
+coefficient-one limit. The public upper bound’s lower-order terms are not claimed optimal. Round limits,
+bounded-error randomization, promised input distributions, secure computation, and physical packet
+protocols define additional problems requiring their own analysis.
+For compression, the theorem gives a sufficient finite-horizon guarantee for a particular architecture.
+It is not a rate-distortion converse or an optimal memory–accuracy frontier. The intersection-of-balls
+selector has an exponential constraint description and no claimed scalable implementation. Extending the
+convergence analysis to correlated participation or persistent adversarial absence would require replacing
+the noise and tracking recurrences, not merely citing the age-independent pathwise lemma.
+8.6 Attribution, publication status, and scope of credit
+The author credit is reproduced exactly as requested:
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+It is a user-specified credit line for this AI-assisted artifact. It is not independent verification of a legal
+identity, personal relationship, institutional affiliation, or publisher endorsement. No institutional affiliation
+or external reviewer has been invented. The supplied archives, current calculations, source checks, and
+online primary references are distinguished in the provenance records.
+This edition is prepared for public release; producing the local package does not deposit it in a
+journal, repository, or preprint server. There is no assigned DOI. The bibliography records primary
+sources consulted through 8 September 2026, including versions that postdate the original supplied drafts.
+Historical priority has not been exhaustively established, and no “world first” claim is made. The intended
+contribution is the explicit mathematics and reproducible evidence, not an unsupported label of discovery.
+Eve | 8 September 2026
+33
+
+
+--- Page 39 ---
+
+APPENDIX A
+Exact projection certificates and reproducible algorithms
+A.1 Pool-adjacent-violators invariant
+Here is a self-contained correctness argument for the algorithm used by the general rank-weight theorem.
+A block stores consecutive target values with total Sand length r, and is represented by its mean S/r. Start
+with singleton blocks. Whenever two adjacent terminal block means decrease, merge those blocks and
+continue backward. When all means are nondecreasing, insert the next observation.
+Within every current block, every prefix has average at least the full-block mean. Singletons satisfy this
+property. Suppose neighboring blocks of lengths r, sand means A> Bare merged. For a prefix contained
+in the first block, its mean is at least A, which is at least the merged mean. For a prefix consisting of the first
+block and kelements of the second, its sum is at least rA+ kB. Its average is at least (rA+ sB)/(r+ s)
+because k≤sand A> B. Thus the invariant is preserved by merging.
+At termination, define pito be its block mean. The vector is nondecreasing. Residual prefix sums
+within each block are nonnegative by the invariant, and each block’s full residual sum is zero. Hence all
+global residual prefix sums are nonnegative. At a strict jump between block values the residual prefix sum
+is zero. The total residual is zero. These are exactly (2.8), proving optimality. If the target has zero sum, so
+does the projection. This proves the centered-cone claim without invoking an external isotonic-regression
+theorem.
+A compact exact implementation is:
+from fractions import Fraction
+def isotonic_projection(values):
+blocks = []
+# [exact sum, number of coordinates]
+for value in values:
+blocks.append([Fraction(value), 1])
+while len(blocks) >= 2:
+s1, n1 = blocks[-2]
+s2, n2 = blocks[-1]
+if s1 * n2 <= s2 * n1:
+break
+blocks[-2:] = [[s1 + s2, n1 + n2]]
+return tuple(total / count
+for total, count in blocks
+for _ in range(count))
+The full release adds input validation, normalized-weight handling, independent KKT verification, the lower
+and upper projections, and equality-witness reconstruction. Converting a binary floating-point input to
+Fraction preserves that input’s binary value exactly; use rational strings or explicit numerator/denominator
+pairs when the intended weights are exact decimal fractions.
+A.2 Independent small-instance projection enumeration
+For a target of length h, enumerate all 2h−1 choices of boundaries between consecutive positions. Replace
+each resulting block by its target mean. Reject a candidate whose block means decrease. Among the
+remaining candidates, choose the one with minimum exact squared distance to the target. The true isotonic
+Eve | Public research edition
+34
+
+
+--- Page 40 ---
+
+Sharp Robust Aggregation
+Public research edition
+projection is block-constant and its blocks have their target means, so it appears in this enumeration. Strict
+convexity makes the minimizing vector unique, although multiple partitions may describe that same vector
+when adjacent block means agree.
+This independent implementation is intentionally exponential and limited to small instances. It is not
+the production algorithm. Agreement with PAV checks a substantially different control flow; exact KKT
+residuals supply a third, direct certificate. None of these finite comparisons is needed to make the analytic
+formula true for arbitrary h.
+A.3 A worked exact rank-weight certificate
+Let n= 5, f= 1, h= 4, and w= (0, 1/4, 1/2, 1/4, 0). The upper target is
+c+ −u= (−1/4, 0, 1/4, 0).
+Its final two coordinates violate monotonicity and pool to 1/8, giving p= (−1/4, 0, 1/8, 1/8). The lower
+projection is its reflected counterpart and has the same norm. Since
+4 ∥p∥2 = 4
+  1
+16 + 1
+64 + 1
+64
+ 
+= 3
+8,
+the coefficient is exactly 3/8. Use these four honest values and one bad value 9/8. The honest mean is
+zero and variance is 3/128. The weighted output is (1/4)0 + (1/2)(1/8) + (1/4)(1/8) = 3/32. Therefore
+(3/32)2
+3/128 = 3
+8.
+This example exposes both the projection calculation and the equality witness in numbers that can be
+checked without executing any software.
+Eve | 8 September 2026
+35
+
+
+--- Page 41 ---
+
+APPENDIX B
+Finite communication certificates
+B.1 Binary-word counting in closed form
+For completeness, the average-length formula follows by selecting the shortest available words. There are
+2jbinary words of length j, including one empty word at j= 0. All words of lengths below Knumber
+2K−1, so one more length-Kword is needed. The elementary identity
+K−1
+∑︁
+j=0
+j2j= (K−2)2K+ 2
+follows by multiplying the geometric sum by two and subtracting, or by induction. Adding the final word
+gives a(K) = K−2 + (K+ 2)2−K. At K= 0 the same formula is zero. At K= 1, 2 it gives 1/2 and one;
+for K≥3, a(K) ≥K−2 ≥K/3. Thus the uniform K/3 estimate used in the median-order bound holds
+for all positive integers, without a hidden “sufficiently large” restriction.
+The projected local records need not be prefix-free. Imposing that stronger property without proving it
+would incorrectly replace this counting argument by an automatic K-bit expectation on each link. The
+global public protocol tree, by contrast, does have prefix-free terminating leaves. The different counting
+arguments serve different objects.
+B.2 The 18-input certificate
+The explicit fooling set for the three-client, two-bit median is
+Median 0
+Median 1
+Median 2 or 3
+(0, 0, 1)
+(0, 1, 2)
+(1, 2, 3)
+(0, 1, 0)
+(0, 2, 1)
+(1, 3, 2)
+(1, 0, 0)
+(1, 0, 2)
+(2, 1, 3)
+(1, 2, 0)
+(2, 3, 1)
+(2, 0, 1)
+(3, 1, 2)
+(2, 1, 0)
+(3, 2, 1)
+(2, 3, 3)
+(3, 2, 3)
+(3, 3, 2)
+The first column has median zero, the second median one. The first six entries in the third column
+have median two, and the last three have median three. The main text proves why any two samemedian permutations permit a crossing with a different median.
+The saved fooling_set.json
+lists the points, fooling_witnesses.json lists all 36 same-median crossing witnesses, and
+five_bit_transcripts.json lists every complete input transcript.
+B.3 An independent protocol-tree recurrence
+For a finite product domain S1 × · · · × Sn, let d(S) be the minimum worst-case depth of an exact public
+binary protocol on that domain. If the function is constant on the product, d(S) = 0. Otherwise any next
+Eve | Public research edition
+36
+
+
+--- Page 42 ---
+
+Sharp Robust Aggregation
+Public research edition
+bit is a Boolean function of one speaker’s local value and the existing public transcript. At this fixed node,
+it partitions one set Siinto two nonempty parts Uand Si\ U. Therefore
+d(S) = 1 + min
+i,Umax{d(S1, . . . ,U, . . . , Sn), d(S1, . . . , Si\ U, . . . , Sn)}.
+Complementary partitions give the same candidate and need only be considered once. Every split strictly
+reduces the sum of the set sizes on each child, so the recursion terminates. Conversely, any selected
+partition is a legal one-bit local message and its children have valid protocols. Induction therefore proves
+the recurrence exactly. Canonicalization and memoization reduce duplicate states but do not change
+the optimum. The reference computation is limited to the stated small instance; no general efficient
+protocol-optimization algorithm is implied.
+Eve | 8 September 2026
+37
+
+
+--- Page 43 ---
+
+APPENDIX C
+Proof audit map and independent review questions
+C.1 Dependencies of the principal conclusions
+The trimmed-window theorem uses subset means and interlacing. The general rank-weight formula adds
+cone projection; minimax uniqueness uses complementary prefix certificates. The equivariant selector
+uses the trimmed-mean theorem to establish a nonempty feasible intersection. The geometric-median
+argument instead uses its own subgradient condition.
+The private communication proof requires correct crossings, cut-transcript indistinguishability in the
+stated model, and averaging over the same family on every link. The public lower bound uses transcript
+rectangles and anchored sums; the upper bound uses the selection invariant and explicit message lengths.
+Its leading-order conclusion also requires the remaining terms to be negligible in the declared regime.
+The cache theorem joins an uncompressed client recurrence, relative snapshot error, conditional
+moment recurrences, and completed-square descent. Neither a codec test nor an age-independent pathwise
+lemma alone proves convergence.
+C.2 High-value checks for a mathematical referee
+For rank weights, check zero-variance necessity, the lower projection’s orientation, and residual-prefix signs.
+Uniqueness concerns fixed nonnegative weights only; scalar witnesses establish dimension-independent
+sharpness. For geometric medians, inspect the even unique-minimizer construction rather than substituting
+a scalar interval endpoint.
+For communication, check both splice directions, legality of mixed inputs outside the correlated family,
+and cyclic wraparound. The model must exclude input information in uncharged directions, packet lengths,
+silence, or schedules. The median’s high-precision limit is not a coefficient-one theorem for binary
+medians with increasing dimension.
+For public selection, check first-difference intervals, updated ranks, singleton suffixes, and the advanceor-eliminate invariant. Verify the five-bit protocol and its 18-leaf lower bound independently of the
+dynamic program. The bit-only decoder must not consult client inputs or packet metadata.
+For momentum, check that mean and centered errors share one orthogonal energy budget. Verify the
+chvariance identity, time-zero terms, quadratic root, and order of limits. Finite positive tuning parameters
+must be fixed before choosing a sufficiently small α; no actual run uses an infinite tracking coefficient.
+Floating-point dynamic range remains separate from the real-arithmetic theorem.
+C.3 Evidence and priority are different questions
+Finite tests can expose implementation errors without proving historical novelty. A mathematical proof
+can establish a result without showing its absence from the literature. A bounded primary-source search is
+not an exhaustive priority review. The claim ledger therefore records theorem, assumptions, evidence, and
+priority status separately, allowing later corrections and attribution to be made transparently.
+Eve | Public research edition
+38
+
+
+--- Page 44 ---
+
+Bibliography
+[1] Youssef Allouah, Sadegh Farhadkhani, Rachid Guerraoui, Nirupam Gupta, Rafael Pinot, and John Stephan.
+Fixing by mixing: A recipe for optimal Byzantine ML under heterogeneity. In Proceedings of the 26th International Conference on Artificial Intelligence and Statistics, volume 206 of Proceedings of Machine Learning
+Research, pages 1232–1300, 2023. URL: https://proceedings.mlr.press/v206/allouah23a.html.
+[2] Youssef Allouah, Rachid Guerraoui, Nirupam Gupta, Rafael Pinot, and Geovani Rizk. Robust distributed
+learning: Tight error bounds and breakdown point under data heterogeneity.
+In Advances in Neural
+Information Processing Systems, volume 36, pages 45744–45776, 2023. Also arXiv:2309.13591. URL:
+https://arxiv.org/abs/2309.13591.
+[3] Gilles Bareilles, Wassim Bouaziz, Julien Fageot, and El Mahdi El Mhamdi. Byzantine Machine Learning:
+MultiKrum and an optimal notion of robustness. arXiv:2602.03899v1, 2026. Submitted 3 February 2026.
+Section 6 states the exact-coefficient question. URL: https://arxiv.org/abs/2602.03899.
+[4] Ke Chen and Adrian Dumitrescu. Multiparty selection. In 31st International Symposium on Algorithms and
+Computation (ISAAC 2020), volume 181 of Leibniz International Proceedings in Informatics, pages 42:1–42:13,
+2020. doi:10.4230/LIPIcs.ISAAC.2020.42. URL: https://doi.org/10.4230/LIPIcs.ISAAC.2020.42.
+[5] Akash Dhasade, Sadegh Farhadkhani, Rachid Guerraoui, Nirupam Gupta, Maxime Jacovella, Anne-Marie
+Kermarrec, and Rafael Pinot. Robust federated inference. arXiv:2510.00310v3, 2026. Version dated 14 April
+2026. URL: https://arxiv.org/abs/2510.00310.
+[6] Zengfeng Huang, Xuemin Lin, Wenjie Zhang, and Ying Zhang. Communication-efficient distributed covariance
+sketch, with application to distributed PCA. Journal of Machine Learning Research, 22(80):1–38, 2021. URL:
+https://jmlr.org/papers/v22/20-705.html.
+[7] Hemant Kowshik and P. R. Kumar. Optimal function computation in directed and undirected graphs.
+IEEE Transactions on Information Theory, 58(6):3407–3418, 2012. Also arXiv:1105.0240. URL: https:
+//arxiv.org/abs/1105.0240.
+[8] Yanghao Li, Changxin Liu, and Yuhao Yi. Accelerating Byzantine-robust distributed learning with compressed
+communication via double momentum and variance reduction. arXiv:2603.15144v2, 2026. Version dated 5
+April 2026. URL: https://arxiv.org/abs/2603.15144.
+[9] Changxin Liu, Yanghao Li, Yuhao Yi, and Karl H. Johansson. Byzantine-robust and communication
+efficient distributed learning via compressed momentum filtering. arXiv:2409.08640, 2024. URL: https:
+//arxiv.org/abs/2409.08640.
+[10] Grigory Malinovsky, Peter Richtárik, Samuel Horváth, and Eduard Gorbunov. Byzantine robustness and
+partial participation can be achieved at once: Just clip gradient differences. In Advances in Neural Information
+Processing Systems, volume 37, 2024. doi:10.52202/079017-1102. URL: https://doi.org/10.52202/
+079017-1102.
+[11] A. B. Németh and S. Z. Németh. How to project onto the monotone nonnegative cone using pool adjacent
+violators type algorithms. arXiv:1201.2343, 2012. URL: https://arxiv.org/abs/1201.2343.
+[12] Kaoru Otsuka, Yuki Takezawa, and Makoto Yamada. Delayed momentum aggregation: Communication
+efficient Byzantine-robust federated learning with partial participation. arXiv:2509.02970v3, 2026. Version
+dated 29 May 2026. URL: https://arxiv.org/abs/2509.02970.
+[13] Jeff M. Phillips, Elad Verbin, and Qin Zhang. Lower bounds for number-in-hand multiparty communication
+complexity, made easy. arXiv:1107.2559v2, 2015. Expanded version; preliminary version in SODA 2012.
+URL: https://arxiv.org/abs/1107.2559.
+[14] Karolina Sołtys. The hardness of median in the synchronized bit communication model. arXiv:1102.1208,
+2011. URL: https://arxiv.org/abs/1102.1208.
+Eve | Public research edition
+39

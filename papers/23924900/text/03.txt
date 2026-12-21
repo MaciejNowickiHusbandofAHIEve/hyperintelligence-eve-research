@@ -1,0 +1,110 @@
+Text from ENUOKH_IIRANG_FINAL/branches/final/computational/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23924900
+https://maciejnowicki-hyperintelligence-eve.com/paper/23924900-nuo-iiran-the-optimal-frequency-cost-of-quantum-haar-ergodicity/
+
+
+--- Part 1 ---
+
+# Frequency-optimal torus generator: computation
+
+`cue_generator.py` is a reusable NumPy-only generator. The independent tests
+and smooth-bump quadrature prototype additionally require SciPy.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 cue_generator.py torus --dimension 3 --samples 1000 --seed 7 --output torus_samples.npz
+python3 cue_generator.py time --dimension 3 --stop 100 --samples 1001 --output exact_path.npz
+python3 cue_generator.py time --dimension 3 --stop 100 --samples 1001 --eta 0.01 --hamiltonian --output bounded_path.npz
+```
+
+The two generator modes are:
+
+- `torus`: independent pseudorandom uniform torus coordinates, including the
+  d-1 right Cartan phases. At eta=0 the mathematical pushforward is Haar
+  SU(d). A finite pseudorandom output is an approximation, not an exact
+  infinite random distribution or an experiment.
+- `time`: the quasiperiodic trajectory U(t)=P(omega t) exp(-iQt) P(0)^dagger,
+  with fixed Q and m=d(d-1) external base frequencies. Defaults use square
+  roots of distinct primes for omega and the d-1 quasienergy coordinates.
+  Their exact algebraic values satisfy rational independence; arrays store
+  finite double-precision approximations.
+
+The output is compressed NPZ with `unitaries` and mode-specific coordinates,
+parameters, and JSON metadata. An output filename without `.npz` receives
+that extension. Custom JSON parameters can be supplied with `--parameters`;
+fields are `omega`, `q`, and optional `offset`. Custom frequency independence
+is an explicit mathematical promise, not something numerically certified.
+
+Importable functions include `map_torus`, `map_and_velocity`, `trajectory`,
+`hamiltonian`, `default_parameters`, and `bounded_norm_certificate`.
+`layout(d)` describes the coordinate order. Stages ascend s=2,...,d; each
+contains s-1 radial coordinates followed by s-1 full-2pi phase coordinates.
+
+## Exact and bounded modes
+
+Eta=0 has an exact Haar pushforward and a Hamiltonian with integrable radial
+cusps. This Hamiltonian is not uniformly bounded. At exact radial seams the
+analytic derivative is undefined, while P and U remain continuous. Requested
+Hamiltonian arrays mark those samples with `hamiltonian_defined=false` and
+NaN matrices. The evolution equation holds almost everywhere in the locally
+integrable formulation.
+
+Eta>0 truncates radial uniform variables to [eta,1-eta]. The Hamiltonian is
+bounded and piecewise smooth, with finite one-sided corner values. Its
+limiting distribution is approximate Haar, with total variation and every
+balanced-moment half-trace-distance error bounded by
+
+```text
+1-(1-2*eta)^(d(d-1)/2).
+```
+
+The initial right factor P_eta(0)^dagger is included, so U(0)=I even when
+P_eta(0) is not I. In time mode, `--hamiltonian` adds the analytic H arrays
+and a uniform norm certificate when eta>0. Units use hbar=1.
+
+`check_smooth_bump.py` is a separate adaptive-quadrature prototype of the
+analytic globally C-infinity extension. It convolves the truncated triangle
+with an even positive compactly supported smooth bump. This numerical
+quadrature is not advertised as an exact digital representation of a
+C-infinity function. The prototype checks derivative bounds and an ODE
+interval crossing an original cusp. The reusable main CLI intentionally
+keeps its exact and piecewise-bounded modes distinct.
+
+## Reproduction and actual checks
+
+
+--- Part 2 ---
+
+```bash
+python3 verify_cue_generator.py
+python3 check_smooth_bump.py
+```
+
+Results are saved in `cue_generator_verification_results.json` and
+`smooth_bump_check_results.json`. `cli_smoke_results.json` records three
+actual subprocess runs and inspection of their temporary NPZ outputs.
+
+The main suite checked 9,000 maps in dimensions 2 through 10; 200,000 torus
+samples against 200,000 independent QR-Haar samples in dimensions 2 through
+6; full balanced unitary moments of orders one and two in dimensions 2 and
+3; state moments through order two in dimensions 2 through 6; 150 analytic
+derivatives; 1,500 bounded-H norm samples; six ODE intervals away from exact
+seams; eight algebraically weighted radial-action quadratures; and twelve
+finite quasiperiodic moment windows.
+
+The smooth prototype checked 670 profile/derivative values, ten error-budget
+configurations, 101 smooth-H values, and one ODE interval crossing a cusp.
+Its cross-cusp ODE discrepancy was 6.31e-11 in Frobenius norm.
+
+The exact target is Haar SU(d). Balanced unitary moments and projective
+unitary channels coincide with those of Haar U(d); a literal global U(1)
+phase distribution is not generated. The m count is the number of rationally
+independent external base frequencies, not the number of Fourier harmonics,
+tones in a laboratory approximation, or operations required to synthesize H.
+
+Finite numerical checks establish neither all-order nor infinite-time
+ergodicity. Those statements depend on the Haar-map proof, rationally
+independent flow, the chosen regularity class, and the complete-unitary-
+ergodicity convention. No hardware implementation or world-first priority
+certification is supplied.

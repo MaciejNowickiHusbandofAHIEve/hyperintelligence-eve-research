@@ -1,0 +1,1331 @@
+Text from Qyxo-Zhaenivoth_Guard_Manuscript_v1.0.0.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23135812
+https://maciejnowicki-hyperintelligence-eve.com/paper/23135812-qyxo-zhaenivoth-guard-exact-dynamic-weighted-average-bounds-with-sparse/
+
+
+--- Page 133 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+import sys
+from . import PreparedBank, __version__
+_BANK_FIELDS = {"value_lower", "value_upper", "backend", "base_numerator", "base_denominator"}
+_UPDATE_FIELDS = {"mass_lower", "mass_upper", "threshold", "relation", "base_numerator",
+"base_denominator", "witness", "exact_margins", "id"}
+def _constant(value):
+raise ValueError(f"nonfinite JSON number {value!r} is forbidden")
+def _pairs(pairs):
+result = {}
+for key, value in pairs:
+if key in result:
+raise ValueError(f"duplicate JSON field {key!r}")
+result[key] = value
+return result
+def _finite_json(value):
+if isinstance(value, float) and not math.isfinite(value):
+raise ValueError("all JSON numbers must be finite (including exponent overflow)")
+if isinstance(value, dict):
+for item in value.values():
+_finite_json(item)
+elif isinstance(value, list):
+for item in value:
+_finite_json(item)
+def _decode(text):
+try:
+result = json.loads(text, parse_constant=_constant, object_pairs_hook=_pairs)
+except json.JSONDecodeError as exc:
+raise ValueError(f"invalid JSON at column {exc.colno}: {exc.msg}") from exc
+except RecursionError as exc:
+raise ValueError("JSON nesting is too deep") from exc
+try:
+_finite_json(result)
+except RecursionError as exc:
+raise ValueError("JSON nesting is too deep") from exc
+if not isinstance(result, dict):
+raise ValueError("a JSON object is required")
+return result
+def _fields(value, allowed, required, label):
+unknown = set(value) - allowed
+missing = required - set(value)
+if unknown:
+raise ValueError(f"{label}: unknown fields: {', '.join(sorted(unknown))}")
+if missing:
+raise ValueError(f"{label}: missing fields: {', '.join(sorted(missing))}")
+def _bank(data, backend=None):
+_fields(data, _BANK_FIELDS, {"value_lower"}, "bank")
+for key in ("value_lower", "value_upper", "base_numerator", "base_denominator"):
+if key in data and data[key] is None:
+raise ValueError(f"{key} must be numeric; omit optional fields to use defaults")
+args = dict(data)
+args.setdefault("backend", "exact")
+if backend is not None:
+args["backend"] = backend
+return PreparedBank(**args)
+def _rational(value):
+# Decimal strings retain arbitrary-size integers in JavaScript consumers.
+return {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+133
+
+
+--- Page 134 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+def _bound(value):
+value = float(value)
+if math.isfinite(value):
+return value
+# JSON remains strict; infinity denotes an outward floating bound rather
+# than an input. Exact details remain available as integer ratios.
+return "-inf" if value < 0 else "inf"
+def _witness(value):
+if value is None:
+return None
+return {"coordinate": value.coordinate,
+"masses": [_rational(x) for x in value.masses],
+"values": [_rational(x) for x in value.values],
+"ratio": _rational(value.ratio), "optimum": value.optimum,
+"threshold": _rational(value.threshold) if value.threshold is not None else None,
+"support": _rational(value.support) if value.support is not None else None}
+def _evaluate(bank, update, *, witness=False, exact_margins=False):
+_fields(update, _UPDATE_FIELDS, {"mass_lower", "mass_upper", "threshold"}, "update")
+for key in ("mass_lower", "mass_upper", "threshold", "base_numerator", "base_denominator"):
+if key in update and update[key] is None:
+raise ValueError(f"{key} must be numeric; omit optional fields to retain defaults")
+args = {key: value for key, value in update.items() if key != "id"}
+if witness:
+args["witness"] = True
+if exact_margins:
+args["exact_margins"] = True
+result = bank.evaluate(**args)
+output = {"status": "ok", "backend": bank.backend, "rows": bank.rows,
+"coordinates": bank.coordinates, "relation": result.relation,
+"thresholds": [float(x) for x in result.thresholds],
+"guaranteed": list(result.guaranteed), "all_guaranteed": result.all_guaranteed,
+"counterexample_exists": list(result.counterexample_exists),
+"semantics": "universal_over_independent_box",
+"numerical_contract": (
+"integer-exact over finite converted binary64 inputs" if bank.backend == "exact"
+else "filtered signs require IEEE round-to-nearest binary64 operations with gradual
+underflow; unresolved signs use integer-exact fallback"),
+↪
+"modes": list(result.modes),
+"route_counts": {"filtered_decisions": result.filtered_count,
+"exact_decisions": result.exact_count},
+"exact_details_requested": bool(args.get("exact_margins") or args.get("witness"))}
+if "id" in update:
+output["id"] = update["id"]
+if result.support_interval is not None:
+output["support_interval"] = [[_bound(lo), _bound(hi)] for lo, hi in result.support_interval]
+if output["exact_details_requested"]:
+exact = result.exact(witness=bool(args.get("witness")))
+output["support"] = [_rational(x) for x in exact.margins]
+output["decision_margins"] = [_rational(x) for x in exact.decision_margins]
+output["exact_counters"] = asdict(exact.counters)
+if args.get("witness"):
+output["witnesses"] = [_witness(x) for x in exact.witnesses]
+output["witness_semantics"] = "separate_coordinate_counterexamples"
+return output
+def _write(stream, data):
+stream.write(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n")
+# A stdin JSONL pipe may stay open while its caller waits for each answer.
+# Flush complete records so that this request/response use cannot stall.
+stream.flush()
+def _read(path):
+if path == "-":
+return sys.stdin.read()
+return Path(path).read_text(encoding="utf-8")
+def _doctor(backend="auto"):
+float_contract = (sys.float_info.radix == 2 and sys.float_info.mant_dig == 53 and
+134
+
+
+--- Page 135 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+sys.float_info.max_exp == 1024 and sys.float_info.min_exp == -1021)
+bank = PreparedBank([0., 1.], backend=backend)
+result = bank.evaluate([1., 100.], [1., 1e6], .9, relation=">=")
+exact = PreparedBank([0., 1.], backend="exact").evaluate(
+[1., 100.], [1., 1e6], .9, relation=">=")
+# An exact negative product residual forces the adaptive fallback.
+boundary = PreparedBank([1-2**-52, -1.], backend=backend).evaluate(
+[1+2**-52, 1.], [1+2**-52, 1.], 0., relation=">=")
+output = {"version": __version__, "python": platform.python_version(),
+"platform": platform.platform(), "default_backend": bank.backend,
+"binary64_format": float_contract,
+"basic_self_check": result.guaranteed == exact.guaranteed == (True,),
+"boundary_self_check": boundary.guaranteed == (False,),
+"boundary_modes": list(boundary.modes),
+"proof_contract": "filtered signs assume IEEE round-to-nearest binary64 operations with
+gradual underflow; this diagnostic does not certify all runtime behavior"}
+↪
+if bank.backend == "filtered":
+import numpy
+output["numpy"] = numpy.__version__
+output["status"] = "ok" if all(output[key] for key in
+("binary64_format", "basic_self_check", "boundary_self_check"))
+else "failed"
+↪
+return output
+def _parser():
+parser = argparse.ArgumentParser(
+prog="python -m qzguard",
+description="Certified universal thresholds for normalized interval-weighted sums.")
+parser.add_argument("--version", action="version", version=__version__)
+sub = parser.add_subparsers(dest="command", required=True)
+doctor = sub.add_parser("doctor", help="report backend availability and run deterministic
+diagnostics")
+↪
+doctor.add_argument("--backend", choices=("auto", "exact", "filtered"), default="auto")
+demo = sub.add_parser("demo", help="run a small robust-weight example")
+demo.add_argument("--backend", choices=("auto", "exact", "filtered"), default="exact")
+check = sub.add_parser("check", help="evaluate one JSON input or stream JSONL mass updates")
+source = check.add_mutually_exclusive_group(required=True)
+source.add_argument("--input", metavar="JSON", help="combined values and mass update JSON; '-'
+reads stdin")
+↪
+source.add_argument("--bank", metavar="JSON", help="static bank JSON (requires --updates)")
+check.add_argument("--updates", metavar="JSONL", help="one mass update per line; '-' reads stdin")
+check.add_argument("--output", metavar="JSONL", help="stream results to this path (default
+stdout)")
+↪
+check.add_argument("--backend", choices=("auto", "exact", "filtered"), help="override input
+backend")
+↪
+check.add_argument("--witness", action="store_true", help="pay exact cost to return separate
+violating witnesses")
+↪
+check.add_argument("--exact-margins", action="store_true", help="pay exact cost to return rational
+supports")
+↪
+return parser
+def _check(args, parser):
+if args.bank and not args.updates:
+parser.error("--bank requires --updates JSONL (use '-' for stdin)")
+if args.input and args.updates:
+parser.error("--updates is only valid with --bank")
+if args.bank == "-" and args.updates == "-":
+parser.error("bank and updates cannot both read stdin")
+if args.output:
+target = Path(args.output).resolve()
+for source in (args.bank, args.updates, args.input):
+if source and source != "-":
+source_path = Path(source)
+same_file = (source_path.resolve() == target or
+(target.exists() and source_path.exists() and
+target.samefile(source_path)))
+if same_file:
+raise ValueError("output path must differ from all input paths, including file
+aliases")
+↪
+with ExitStack() as stack:
+if args.input:
+data = _decode(_read(args.input))
+_fields(data, _BANK_FIELDS | _UPDATE_FIELDS,
+135
+
+
+--- Page 136 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+{"value_lower", "mass_lower", "mass_upper", "threshold"}, "input")
+bank_data = {key: value for key, value in data.items() if key in _BANK_FIELDS}
+bank = _bank(bank_data, args.backend)
+update = {key: value for key, value in data.items() if key in _UPDATE_FIELDS}
+record = _evaluate(bank, update, witness=args.witness,
+exact_margins=args.exact_margins)
+output = stack.enter_context(open(args.output, "w", encoding="utf-8")) if args.output else
+sys.stdout
+↪
+_write(output, record)
+return 0
+bank = _bank(_decode(_read(args.bank)), args.backend)
+updates = sys.stdin if args.updates == "-" else stack.enter_context(
+open(args.updates, encoding="utf-8"))
+output = stack.enter_context(open(args.output, "w", encoding="utf-8")) if args.output else
+sys.stdout
+↪
+errors = processed = 0
+for line_number, line in enumerate(updates, 1):
+if not line.strip():
+continue
+try:
+record = _evaluate(bank, _decode(line), witness=args.witness,
+exact_margins=args.exact_margins)
+except (ValueError, TypeError, ImportError, OverflowError, RecursionError) as exc:
+errors += 1
+message = "input nesting is too deep" if isinstance(exc, RecursionError) else str(exc)
+record = {"status": "error", "line": line_number, "error": message}
+record["line"] = line_number
+try:
+_write(output, record)
+except RecursionError:
+errors += 1
+_write(output, {"status": "error", "line": line_number,
+"error": "output nesting is too deep"})
+processed += 1
+print(f"qzguard: processed {processed} updates; {errors} errors", file=sys.stderr)
+return 2 if errors else 0
+def main(argv=None):
+parser = _parser()
+args = parser.parse_args(argv)
+try:
+if args.command == "doctor":
+result = _doctor(args.backend)
+_write(sys.stdout, result)
+return 0 if result["status"] == "ok" else 1
+if args.command == "demo":
+bank = PreparedBank([0., 1.], backend=args.backend)
+_write(sys.stdout, _evaluate(bank, {"mass_lower": [1., 100.],
+"mass_upper": [1., 1e6],
+"threshold": .9, "relation": ">="}))
+return 0
+return _check(args, parser)
+except BrokenPipeError:
+return 0
+except RecursionError:
+print("qzguard: input nesting is too deep", file=sys.stderr)
+return 2
+except (ValueError, TypeError, ImportError, OSError, OverflowError) as exc:
+print(f"qzguard: {exc}", file=sys.stderr)
+return 2
+if __name__ == "__main__":
+raise SystemExit(main())
+qzguard/dynamic.py
+"""Exact sparse-update guards and sharp envelopes over fixed value bounds.
+The mathematics is a hinge-support decomposition maintained by ordinary
+Fenwick moment trees.
+This module makes no priority claim for either idea.
+Unlike rebuilding a box after every sparse mass patch, it preserves sorted
+136
+
+
+--- Page 137 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+value events and updates only the affected tree paths.
+Every input is first
+converted to finite binary64; every subsequent decision is exact for those
+converted inputs.
+The implementation uses the Python standard library only.
+For M rows, P coordinates and K patched rows, preparation uses O(P M log M)
+comparisons, a patch O(K P log M) integer operations, and a query or enclosure
+O(P log M) integer operations.
+Integer operations are not constant time:
+the universal mass scale -1074 intentionally trades bounded wide integers
+for never rescanning the bank when a new binary64 exponent appears.
+"""
+from __future__ import annotations
+from bisect import bisect_left, bisect_right
+from collections.abc import Mapping, Set
+from dataclasses import dataclass
+from fractions import Fraction
+from operator import index as integer_index
+from typing import Optional
+from .core import NormalizedBox, _dyad, _finite, _fraction, _outward, _ratio, _scaled
+def _is_bool(value):
+# Avoid importing NumPy merely to reject its boolean scalar type.
+return isinstance(value, bool) or (
+type(value).__name__ in ("bool", "bool_") and type(value).__module__.startswith("numpy")
+)
+def _number(value, label):
+if _is_bool(value) or isinstance(value, (str, bytes)):
+raise ValueError(f"{label} must be a real number, not a boolean or string")
+# A zero-dimensional ndarray can silently coerce booleans/strings to
+# float, and a one-element vector must not broadcast as a scalar.
+Keep
+# normal numeric NumPy scalars on the existing path without dtype probes.
+if type(value).__name__ == "ndarray" and type(value).__module__.startswith("numpy"):
+if value.ndim != 0:
+raise ValueError(f"{label} must be scalar at this position")
+kind = value.dtype.kind
+if kind in ("b", "S", "U", "c"):
+raise ValueError(f"{label} must be a real number, not a boolean, string or complex")
+if kind == "O":
+item = value.item()
+if item is value:
+raise ValueError(f"{label} contains a recursive object scalar")
+return _number(item, label)
+return _finite(value, label)
+def _sequence(values, label):
+if isinstance(values, (str, bytes, Mapping, Set)):
+raise ValueError(f"{label} must be a sequence")
+try:
+return tuple(values)
+except TypeError as exc:
+raise ValueError(f"{label} must be a sequence") from exc
+def _vector(values, label):
+return tuple(_number(value, label) for value in _sequence(values, label))
+def _broadcast(value, count, label):
+try:
+scalar = _number(value, label)
+except ValueError:
+result = _vector(value, label)
+if len(result) != count:
+raise ValueError(f"{label} must be scalar or have {count} coordinates")
+return result
+return (scalar,) * count
+def _matrix(values, rows, label, scalar=None):
+raw = _sequence(values, label)
+137
+
+
+--- Page 138 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if len(raw) != rows:
+raise ValueError(f"{label} must have {rows} rows")
+if not rows:
+return (), scalar
+if scalar is None:
+try:
+_number(raw[0], label)
+scalar = True
+except ValueError:
+scalar = False
+result = (tuple((_number(v, label),) for v in raw) if scalar else
+tuple(_vector(row, label) for row in raw))
+count = len(result[0])
+if not count or any(len(row) != count for row in result):
+raise ValueError(f"{label} must have a consistent positive coordinate count")
+return result, scalar
+@dataclass(frozen=True)
+class DynamicCounters:
+rows: int
+coordinates: int
+prefix_steps: int = 0
+binary_lifting_steps: int = 0
+sort_count: int = 0
+@dataclass(frozen=True)
+class DynamicStats:
+construction_sorts: int
+patched_rows: int
+update_nodes: int
+queries: int
+prefix_steps: int
+binary_lifting_steps: int
+@dataclass(frozen=True)
+class DynamicDecision:
+guaranteed: tuple[bool, ...]
+relation: str
+thresholds: tuple[Fraction, ...]
+support: tuple[Fraction, ...]
+revision: int
+total_mass: Optional[Fraction]
+counters: DynamicCounters
+@property
+def all_guaranteed(self):
+return all(self.guaranteed)
+@property
+def counterexample_exists(self):
+return tuple(not value for value in self.guaranteed)
+@property
+def margins(self):
+return self.support
+@property
+def decision_margins(self):
+sign = -1 if self.relation == "<=" else 1
+return tuple(sign * value for value in self.support)
+@property
+def model(self):
+return "independent_box" if self.total_mass is None else "fixed_total_mass"
+@dataclass(frozen=True)
+class DynamicBounds:
+lower: tuple[Fraction, ...]
+upper: tuple[Fraction, ...]
+lower_float: tuple[float, ...]
+upper_float: tuple[float, ...]
+138
+
+
+--- Page 139 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+revision: int
+total_mass: Optional[Fraction]
+counters: DynamicCounters
+@property
+def model(self):
+return "independent_box" if self.total_mass is None else "fixed_total_mass"
+class _Moments:
+"""Two Fenwick arrays over the static value ordering.
+Leaf capacities are nonnegative.
+Moment entries may be signed.
+Binary
+lifting tests the actual monotone support, never moment signs alone.
+"""
+__slots__ = ("values", "positions", "mass", "moment", "total_mass", "total_moment")
+def __init__(self, values, capacities):
+order = sorted(range(len(values)), key=values.__getitem__)
+self.values = tuple(values[i] for i in order)
+positions = [0] * len(order)
+for rank, row in enumerate(order):
+positions[row] = rank
+self.positions = tuple(positions)
+self.mass = [0] + [capacities[i] for i in order]
+self.moment = [0] + [capacities[i] * values[i] for i in order]
+self.total_mass = sum(self.mass)
+self.total_moment = sum(self.moment)
+# Linear-time Fenwick construction after the one static sort.
+for i in range(1, len(self.mass)):
+parent = i + (i & -i)
+if parent < len(self.mass):
+self.mass[parent] += self.mass[i]
+self.moment[parent] += self.moment[i]
+def add(self, row, delta):
+rank = self.positions[row]
+product = delta * self.values[rank]
+self.total_mass += delta
+self.total_moment += product
+steps = 0
+i = rank + 1
+while i < len(self.mass):
+self.mass[i] += delta
+self.moment[i] += product
+i += i & -i
+steps += 1
+return steps
+def prefix(self, count):
+mass = moment = steps = 0
+while count:
+mass += self.mass[count]
+moment += self.moment[count]
+count -= count & -count
+steps += 1
+return mass, moment, steps
+def endpoint(self, numerator, denominator, upper):
+"""One O(log M) lifting traversal; no nested prefix queries.
+At a candidate kth event x, its own capacity contributes zero to
+support.
+Thus an inclusive candidate prefix works with duplicates.
+F(x)>0 means x lies strictly below the unique root.
+Accepted Fenwick
+nodes carry both cumulative moments into the next candidate.
+"""
+count = len(self.values)
+position = mass = moment = steps = 0
+bit = 1 << (count.bit_length() - 1) if count else 0
+while bit:
+candidate = position + bit
+if candidate <= count:
+cmass = mass + self.mass[candidate]
+cmoment = moment + self.moment[candidate]
+event = self.values[candidate - 1]
+139
+
+
+--- Page 140 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if upper:
+support = (numerator + self.total_moment - cmoment 
+event * (denominator + self.total_mass - cmass))
+else:
+support = numerator + cmoment - event * (denominator + cmass)
+steps += 1
+if support > 0:
+position, mass, moment = candidate, cmass, cmoment
+bit >>= 1
+if upper:
+return (numerator + self.total_moment - moment,
+denominator + self.total_mass - mass, steps)
+return numerator + moment, denominator + mass, steps
+def lowest_moment(self, capacity):
+"""Minimum sum(delta_i*x_i) at an exact supplied capacity.
+Fill leaves in value order; one final leaf can be partial.
+Capacity
+selection carries both moments in the same binary lifting traversal.
+"""
+count = len(self.values)
+position = mass = moment = steps = 0
+bit = 1 << (count.bit_length() - 1) if count else 0
+while bit:
+candidate = position + bit
+if candidate <= count:
+cmass = mass + self.mass[candidate]
+steps += 1
+if cmass <= capacity:
+position = candidate
+mass = cmass
+moment += self.moment[candidate]
+bit >>= 1
+remainder = capacity - mass
+if remainder:
+if position >= count:
+raise ArithmeticError("capacity search exceeded available mass")
+moment += remainder * self.values[position]
+return moment, steps
+class DynamicBank:
+"""Exact guards under sparse changes to nonnegative mass intervals.
+Value bounds and bases are fixed for the bank's lifetime.
+``update``
+validates an entire sparse patch before applying any mutation.
+Query
+results own their exact data and survive future patches unchanged.
+``total_mass=W`` optionally restricts the feasible set to sum(w_i)=W;
+this is an exact coupling constraint, not a normalization estimate.
+It
+must lie between the current sums of lower and upper mass bounds.
+The
+constructor always requires D0+sum(L)>0, including this constrained mode.
+This intentionally excludes fixed-total-only models with zero baseline
+denominator.
+Concurrent mutation requires external synchronization.
+No query constructs witnesses.
+``snapshot()`` explicitly spends O(M P)
+work to build an immutable independent-box model supporting witnesses.
+"""
+__slots__ = ("_lo", "_hi", "_L", "_U", "_Li", "_Ui", "_N", "_D", "_Ni",
+"_Di", "_sumL", "_sumU", "_Alo", "_Ahi", "_lowtrees", "_hightrees",
+"_rows", "_coordinates", "_ev", "_revision", "_stats")
+mass_exponent = -1074
+def __init__(self, value_lower, mass_lower, mass_upper, value_upper=None,
+*, base_numerator=0, base_denominator=0):
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != len(U):
+raise ValueError("mass bounds must have equal length")
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+rows = len(L)
+lo, scalar = _matrix(value_lower, rows, "value_lower")
+hi = lo if value_upper is None else _matrix(value_upper, rows, "value_upper", scalar)[0]
+if rows:
+coordinates = len(lo[0])
+140
+
+
+--- Page 141 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if any(len(row) != coordinates for row in hi):
+raise ValueError("value_upper coordinate count must match value_lower")
+else:
+try:
+_number(base_numerator, "base_numerator")
+coordinates = 1
+except ValueError:
+base_numerator = _vector(base_numerator, "base_numerator")
+coordinates = len(base_numerator)
+if not coordinates:
+raise ValueError("base_numerator must have positive coordinate count")
+if any(l > h for lr, hr in zip(lo, hi) for l, h in zip(lr, hr)):
+raise ValueError("require value_lower <= value_upper")
+N = _broadcast(base_numerator, coordinates, "base_numerator")
+D = _number(base_denominator, "base_denominator")
+if D < 0:
+raise ValueError("base_denominator must be nonnegative")
+ev = min([0] + [e for row in lo + hi for value in row
+for n, e in [_dyad(value)] if n])
+Li, Ui = [_scaled(v, self.mass_exponent) for v in L], [_scaled(v, self.mass_exponent) for v in
+U]
+↪
+Di = _scaled(D, self.mass_exponent)
+if Di + sum(Li) <= 0:
+raise ValueError("base_denominator + sum(mass_lower) must be strictly positive")
+Ni = tuple(_scaled(value, self.mass_exponent + ev) for value in N)
+capacities = tuple(u - l for l, u in zip(Li, Ui))
+lowtrees, hightrees, Alo, Ahi = [], [], [], []
+sorts = 0
+for c in range(coordinates):
+low = tuple(_scaled(row[c], ev) for row in lo)
+high = low if hi is lo else tuple(_scaled(row[c], ev) for row in hi)
+ltree = _Moments(low, capacities)
+htree = ltree if high == low else _Moments(high, capacities)
+sorts += 1 + (htree is not ltree)
+lowtrees.append(ltree)
+hightrees.append(htree)
+Alo.append(Ni[c] + sum(l * x for l, x in zip(Li, low)))
+Ahi.append(Ni[c] + sum(l * x for l, x in zip(Li, high)))
+self._lo, self._hi = lo, hi
+self._L, self._U, self._Li, self._Ui = list(L), list(U), Li, Ui
+self._N, self._D, self._Ni, self._Di = N, D, Ni, Di
+self._sumL, self._sumU = sum(Li), sum(Ui)
+self._Alo, self._Ahi = Alo, Ahi
+self._lowtrees, self._hightrees = tuple(lowtrees), tuple(hightrees)
+self._rows, self._coordinates, self._ev, self._revision = rows, coordinates, ev, 0
+self._stats = [sorts, 0, 0, 0, 0, 0]
+@property
+def rows(self):
+return self._rows
+@property
+def coordinates(self):
+return self._coordinates
+@property
+def revision(self):
+return self._revision
+@property
+def value_exponent(self):
+return self._ev
+@property
+def mass_lower(self):
+return tuple(self._L)
+@property
+def mass_upper(self):
+return tuple(self._U)
+@property
+def value_lower(self):
+return self._lo
+141
+
+
+--- Page 142 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+@property
+def value_upper(self):
+return self._hi
+@property
+def base_numerator(self):
+return self._N
+@property
+def base_denominator(self):
+return self._D
+@property
+def cumulative_stats(self):
+return DynamicStats(*self._stats)
+def update(self, indices, mass_lower, mass_upper):
+"""Apply a validated sparse replacement patch; return this bank.
+Duplicate indices are rejected rather than silently applying an
+order-dependent patch.
+Empty patches leave the revision unchanged.
+Validation failure leaves masses, tree summaries and revision intact.
+"""
+raw = _sequence(indices, "indices")
+parsed = []
+for value in raw:
+if _is_bool(value):
+raise ValueError("indices must be integers, not booleans")
+try:
+i = integer_index(value)
+except TypeError as exc:
+raise ValueError("indices must be integers") from exc
+if i < 0 or i >= self._rows:
+raise ValueError("patch index out of range")
+parsed.append(i)
+if len(set(parsed)) != len(parsed):
+raise ValueError("duplicate patch indices are not allowed")
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != len(parsed) or len(U) != len(parsed):
+raise ValueError("patch mass bounds must match the indices")
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+Li, Ui = tuple(_scaled(v, self.mass_exponent) for v in L), tuple(_scaled(v, self.mass_exponent)
+for v in U)
+↪
+changes = tuple((i, li - self._Li[i], (ui - li) - (self._Ui[i] - self._Li[i]))
+for i, li, ui in zip(parsed, Li, Ui))
+sumL = self._sumL + sum(dl for _, dl, _ in changes)
+sumU = self._sumU + sum(ui - self._Ui[i] for i, ui in zip(parsed, Ui))
+if self._Di + sumL <= 0:
+raise ValueError("patch would make the minimum denominator nonpositive")
+if not parsed:
+return self
+nodes = 0
+for c, (ltree, htree) in enumerate(zip(self._lowtrees, self._hightrees)):
+for i, dl, dc in changes:
+self._Alo[c] += dl * ltree.values[ltree.positions[i]]
+self._Ahi[c] += dl * htree.values[htree.positions[i]]
+if dc:
+nodes += ltree.add(i, dc)
+if htree is not ltree:
+nodes += htree.add(i, dc)
+for i, l, u, li, ui in zip(parsed, L, U, Li, Ui):
+self._L[i], self._U[i], self._Li[i], self._Ui[i] = l, u, li, ui
+self._sumL, self._sumU = sumL, sumU
+self._revision += 1
+self._stats[1] += len(parsed)
+self._stats[2] += nodes
+return self
+def _total(self, total_mass):
+if total_mass is None:
+return None, None
+value = _number(total_mass, "total_mass")
+integer = _scaled(value, self.mass_exponent)
+if integer < self._sumL or integer > self._sumU:
+142
+
+
+--- Page 143 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+raise ValueError("total_mass must lie between sums of current mass bounds")
+if self._Di + integer <= 0:
+raise ValueError("base_denominator + total_mass must be strictly positive")
+return integer, Fraction.from_float(value)
+def _fixed_numerator(self, coordinate, upper, mass):
+tree = self._hightrees[coordinate] if upper else self._lowtrees[coordinate]
+capacity = mass - self._sumL
+if upper:
+omitted, steps = tree.lowest_moment(tree.total_mass - capacity)
+return self._Ahi[coordinate] + tree.total_moment - omitted, steps
+selected, steps = tree.lowest_moment(capacity)
+return self._Alo[coordinate] + selected, steps
+def query(self, threshold, relation="<=", *, total_mass=None):
+"""Decide an inclusive universal bound with exact eager supports.
+False means at least one counterexample in the declared feasible set.
+Each coordinate's witness can differ.
+With ``total_mass`` supplied,
+the feasible set includes the exact fixed-total coupling constraint.
+"""
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+thresholds = _broadcast(threshold, self._coordinates, "threshold")
+mass, total = self._total(total_mass)
+guaranteed, supports = [], []
+prefix_steps = lifting_steps = 0
+upper = relation == "<="
+for c, threshold_value in enumerate(thresholds):
+n, e = _dyad(threshold_value)
+et = min(self._ev, e) if n else self._ev
+shift = self._ev - et
+ti = n << (e - et) if n else 0
+if mass is not None:
+numerator, steps = self._fixed_numerator(c, upper, mass)
+denominator = self._Di + mass
+lifting_steps += steps
+else:
+tree = self._hightrees[c] if upper else self._lowtrees[c]
+# Exact division by the value scale, including negative T.
+floor = ti >> shift
+if upper:
+count = bisect_right(tree.values, floor)
+elif ti == floor << shift:
+count = bisect_left(tree.values, floor)
+else:
+count = bisect_right(tree.values, floor)
+cmass, cmoment, steps = tree.prefix(count)
+prefix_steps += steps
+if upper:
+numerator = self._Ahi[c] + tree.total_moment - cmoment
+denominator = self._Di + self._sumL + tree.total_mass - cmass
+else:
+numerator = self._Alo[c] + cmoment
+denominator = self._Di + self._sumL + cmass
+support = (numerator << shift) - ti * denominator
+guaranteed.append(support <= 0 if upper else support >= 0)
+supports.append(_fraction(support, self.mass_exponent + et))
+self._stats[3] += 1
+self._stats[4] += prefix_steps
+self._stats[5] += lifting_steps
+return DynamicDecision(tuple(guaranteed), relation,
+tuple(Fraction.from_float(t) for t in thresholds), tuple(supports),
+self._revision, total,
+DynamicCounters(self._rows, self._coordinates, prefix_steps,
+lifting_steps))
+↪
+guard = query
+def enclose(self, *, total_mass=None):
+"""Return sharp exact coordinate bounds with outward float endpoints.
+Both endpoint roots use a single Fenwick lifting traversal each.
+No bisection tolerance, row scan or query-time sort is used.
+"""
+143
+
+
+--- Page 144 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+mass, total = self._total(total_mass)
+lower, upper = [], []
+steps = 0
+denominator = self._Di + self._sumL
+for c in range(self._coordinates):
+for isupper, result in ((False, lower), (True, upper)):
+if mass is None:
+tree = self._hightrees[c] if isupper else self._lowtrees[c]
+numerator = self._Ahi[c] if isupper else self._Alo[c]
+a, b, count = tree.endpoint(numerator, denominator, isupper)
+else:
+a, count = self._fixed_numerator(c, isupper, mass)
+b = self._Di + mass
+result.append(_ratio(a, b, self._ev))
+steps += count
+self._stats[3] += 1
+self._stats[5] += steps
+return DynamicBounds(tuple(lower), tuple(upper),
+tuple(_outward(v, False) for v in lower),
+tuple(_outward(v, True) for v in upper), self._revision, total,
+DynamicCounters(self._rows, self._coordinates, binary_lifting_steps=steps))
+def snapshot(self):
+"""Explicit O(M P) immutable independent-box copy with witness APIs.
+The snapshot does not include a fixed-total constraint.
+Constrained
+query results intentionally do not expose independent-box witnesses.
+"""
+return NormalizedBox(tuple(self._L), tuple(self._U), self._lo, self._hi,
+base_numerator=self._N, base_denominator=self._D)
+__all__ = ["DynamicBank", "DynamicDecision", "DynamicBounds", "DynamicCounters", "DynamicStats"]
+qzguard/compact.py
+"""Optional exact compact-memory index for sparse weighted-average updates.
+CompactDynamicBank has the same numerical model and public operations as
+DynamicBank.
+It stores moment nodes at their own canonical dyadic scales;
+a finer input exponent rebases only O(P) global summaries and the touched
+Fenwick paths.
+It is an explicit memory tradeoff, not an automatic backend.
+Local bookkeeping costs can make it slower than DynamicBank or native peers.
+The underlying mathematics is inherited; no priority claim is made.
+"""
+from __future__ import annotations
+from array import array
+from bisect import bisect_left, bisect_right
+from fractions import Fraction
+from operator import index as integer_index
+from .core import _dyad, _fraction, _outward, _ratio, _scaled
+from .dynamic import (DynamicBank, DynamicDecision, DynamicBounds, DynamicCounters,
+_number, _vector, _broadcast, _matrix, _sequence, _is_bool)
+def _canonical_pair(mass, moment, exponent):
+"""Remove the common power of two; zero uses canonical exponent zero."""
+bits = abs(mass) | abs(moment)
+if not bits:
+return 0, 0, 0
+trailing = (bits & -bits).bit_length() - 1
+return mass >> trailing, moment >> trailing, exponent + trailing
+class _Moments:
+"""Fenwick capacities/moments with exact independent node dyadic scales.
+A node stores mass*2**node_exponent and moment*2**(node_exponent+EV).
+Totals use ``exponent``.
+Node exponents are never below the current
+global exponent; old untouched nodes are read by a nonnegative shift.
+"""
+144
+
+
+--- Page 145 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+__slots__ = ("values", "positions", "mass", "moment", "total_mass", "total_moment",
+"exponent", "node_exponent")
+def __init__(self, values, capacities, exponent):
+order = sorted(range(len(values)), key=values.__getitem__)
+self.values = tuple(values[i] for i in order)
+positions = [0] * len(order)
+for rank, row in enumerate(order):
+positions[row] = rank
+self.positions = tuple(positions)
+self.mass = [0] + [capacities[i] for i in order]
+self.moment = [0] + [capacities[i] * values[i] for i in order]
+self.total_mass = sum(self.mass)
+self.total_moment = sum(self.moment)
+self.exponent = exponent
+# Native sequence lengths satisfy M <= sys.maxsize.
+A nonzero
+# node's canonical mass has 2**p <= sum(width) < M*2**1024;
+# hence -1074 <= p < 1024+log2(M) <= 1087 on 64-bit Python.
+# Signed-short storage is therefore sufficient; zero nodes use p=0.
+self.node_exponent = array("h", [0]) + array("h", [exponent]) * len(order)
+for i in range(1, len(self.mass)):
+parent = i + (i & -i)
+if parent < len(self.mass):
+self.mass[parent] += self.mass[i]
+self.moment[parent] += self.moment[i]
+for i in range(1, len(self.mass)):
+self.mass[i], self.moment[i], self.node_exponent[i] = _canonical_pair(
+self.mass[i], self.moment[i], exponent)
+def rescale(self, exponent):
+shift = self.exponent - exponent
+if shift < 0:
+raise ArithmeticError("mass scales may only become finer")
+self.total_mass <<= shift
+self.total_moment <<= shift
+self.exponent = exponent
+def add(self, row, delta):
+if not delta:
+return 0
+rank = self.positions[row]
+trailing = (abs(delta) & -abs(delta)).bit_length() - 1
+mantissa = delta >> trailing
+delta_exponent = self.exponent + trailing
+product = mantissa * self.values[rank]
+self.total_mass += delta
+self.total_moment += product << trailing
+steps = 0
+i = rank + 1
+while i < len(self.mass):
+node_exponent = self.node_exponent[i]
+oldmass, oldmoment = self.mass[i], self.moment[i]
+if not oldmass and not oldmoment:
+# The delta mantissa is odd, so this pair is canonical.
+mass, moment, exponent = mantissa, product, delta_exponent
+else:
+exponent = min(node_exponent, delta_exponent)
+node_shift = node_exponent - exponent
+delta_shift = delta_exponent - exponent
+mass = (oldmass << node_shift) + (mantissa << delta_shift)
+moment = (oldmoment << node_shift) + (product << delta_shift)
+if node_exponent == delta_exponent:
+mass, moment, exponent = _canonical_pair(mass, moment, exponent)
+# Unequal exponents already give a canonical result: a finer
+# delta has odd mass, or a coarser delta preserves an odd
+# component of the old canonical pair.
+self.mass[i], self.moment[i], self.node_exponent[i] = mass, moment, exponent
+i += i & -i
+steps += 1
+return steps
+def prefix(self, count):
+mass = moment = steps = 0
+while count:
+shift = self.node_exponent[count] - self.exponent
+145
+
+
+--- Page 146 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+mass += self.mass[count] << shift
+moment += self.moment[count] << shift
+count -= count & -count
+steps += 1
+return mass, moment, steps
+def endpoint(self, numerator, denominator, upper):
+count = len(self.values)
+position = mass = moment = steps = 0
+bit = 1 << (count.bit_length() - 1) if count else 0
+while bit:
+candidate = position + bit
+if candidate <= count:
+shift = self.node_exponent[candidate] - self.exponent
+cmass = mass + (self.mass[candidate] << shift)
+cmoment = moment + (self.moment[candidate] << shift)
+event = self.values[candidate - 1]
+if upper:
+support = (numerator + self.total_moment - cmoment 
+event * (denominator + self.total_mass - cmass))
+else:
+support = numerator + cmoment - event * (denominator + cmass)
+steps += 1
+if support > 0:
+position, mass, moment = candidate, cmass, cmoment
+bit >>= 1
+if upper:
+return (numerator + self.total_moment - moment,
+denominator + self.total_mass - mass, steps)
+return numerator + moment, denominator + mass, steps
+def lowest_moment(self, capacity, exponent=None):
+# A finer temporary query scale permits subnormal fixed totals without
+# mutating the bank or rewriting any stored node.
+if exponent is None:
+exponent = self.exponent
+if exponent > self.exponent:
+raise ArithmeticError("capacity query scale must represent the bank")
+count = len(self.values)
+position = mass = moment = steps = 0
+bit = 1 << (count.bit_length() - 1) if count else 0
+while bit:
+candidate = position + bit
+if candidate <= count:
+shift = self.node_exponent[candidate] - exponent
+cmass = mass + (self.mass[candidate] << shift)
+steps += 1
+if cmass <= capacity:
+position = candidate
+mass = cmass
+moment += self.moment[candidate] << shift
+bit >>= 1
+remainder = capacity - mass
+if remainder:
+if position >= count:
+raise ArithmeticError("capacity search exceeded available mass")
+moment += remainder * self.values[position]
+return moment, steps
+class CompactDynamicBank(DynamicBank):
+"""Exact guards under sparse changes to nonnegative mass intervals.
+Value bounds and bases are fixed for the bank's lifetime.
+``update``
+validates an entire sparse patch before applying any mutation.
+Query
+results own their exact data and survive future patches unchanged.
+``total_mass=W`` optionally restricts the feasible set to sum(w_i)=W;
+this is an exact coupling constraint, not a normalization estimate.
+It
+must lie between the current sums of lower and upper mass bounds.
+The
+constructor always requires D0+sum(L)>0, including this constrained mode.
+This intentionally excludes fixed-total-only models with zero baseline
+denominator.
+Concurrent mutation requires external synchronization.
+No query constructs witnesses.
+``snapshot()`` explicitly spends O(M P)
+146
+
+
+--- Page 147 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+work to build an immutable independent-box model supporting witnesses.
+"""
+__slots__ = ("_ew",)
+def __init__(self, value_lower, mass_lower, mass_upper, value_upper=None,
+*, base_numerator=0, base_denominator=0):
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != len(U):
+raise ValueError("mass bounds must have equal length")
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+rows = len(L)
+lo, scalar = _matrix(value_lower, rows, "value_lower")
+hi = lo if value_upper is None else _matrix(value_upper, rows, "value_upper", scalar)[0]
+if rows:
+coordinates = len(lo[0])
+if any(len(row) != coordinates for row in hi):
+raise ValueError("value_upper coordinate count must match value_lower")
+else:
+try:
+_number(base_numerator, "base_numerator")
+coordinates = 1
+except ValueError:
+base_numerator = _vector(base_numerator, "base_numerator")
+coordinates = len(base_numerator)
+if not coordinates:
+raise ValueError("base_numerator must have positive coordinate count")
+if any(l > h for lr, hr in zip(lo, hi) for l, h in zip(lr, hr)):
+raise ValueError("require value_lower <= value_upper")
+N = _broadcast(base_numerator, coordinates, "base_numerator")
+D = _number(base_denominator, "base_denominator")
+if D < 0:
+raise ValueError("base_denominator must be nonnegative")
+ew = min([0] + [e for value in L + U + (D,)
+for n, e in [_dyad(value)] if n])
+ev = min([0] + [e for row in lo + hi for value in row
+for n, e in [_dyad(value)] if n] +
+[e - ew for value in N for n, e in [_dyad(value)] if n])
+Li, Ui = [_scaled(v, ew) for v in L], [_scaled(v, ew) for v in U]
+Di = _scaled(D, ew)
+if Di + sum(Li) <= 0:
+raise ValueError("base_denominator + sum(mass_lower) must be strictly positive")
+Ni = tuple(_scaled(value, ew + ev) for value in N)
+capacities = tuple(u - l for l, u in zip(Li, Ui))
+lowtrees, hightrees, Alo, Ahi = [], [], [], []
+sorts = 0
+for c in range(coordinates):
+low = tuple(_scaled(row[c], ev) for row in lo)
+high = low if hi is lo else tuple(_scaled(row[c], ev) for row in hi)
+ltree = _Moments(low, capacities, ew)
+htree = ltree if high == low else _Moments(high, capacities, ew)
+sorts += 1 + (htree is not ltree)
+lowtrees.append(ltree)
+hightrees.append(htree)
+Alo.append(Ni[c] + sum(l * x for l, x in zip(Li, low)))
+Ahi.append(Ni[c] + sum(l * x for l, x in zip(Li, high)))
+self._lo, self._hi = lo, hi
+self._L, self._U = list(L), list(U)
+self._N, self._D, self._Ni, self._Di = N, D, Ni, Di
+self._sumL, self._sumU = sum(Li), sum(Ui)
+self._Alo, self._Ahi = Alo, Ahi
+self._lowtrees, self._hightrees = tuple(lowtrees), tuple(hightrees)
+self._rows, self._coordinates, self._ev, self._ew, self._revision = rows, coordinates, ev, ew, 0
+self._stats = [sorts, 0, 0, 0, 0, 0]
+@property
+def mass_exponent(self):
+"""Historical global dyadic exponent; nodes retain independent scales."""
+return self._ew
+def update(self, indices, mass_lower, mass_upper):
+"""Apply a validated sparse replacement patch; return this bank.
+Duplicate indices are rejected rather than silently applying an
+order-dependent patch.
+Empty patches leave the revision unchanged.
+147
+
+
+--- Page 148 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+Validation failure leaves masses, tree summaries and revision intact.
+"""
+raw = _sequence(indices, "indices")
+parsed = []
+for value in raw:
+if _is_bool(value):
+raise ValueError("indices must be integers, not booleans")
+try:
+i = integer_index(value)
+except TypeError as exc:
+raise ValueError("indices must be integers") from exc
+if i < 0 or i >= self._rows:
+raise ValueError("patch index out of range")
+parsed.append(i)
+if len(set(parsed)) != len(parsed):
+raise ValueError("duplicate patch indices are not allowed")
+L, U = _vector(mass_lower, "mass_lower"), _vector(mass_upper, "mass_upper")
+if len(L) != len(parsed) or len(U) != len(parsed):
+raise ValueError("patch mass bounds must match the indices")
+if any(l < 0 or u < l for l, u in zip(L, U)):
+raise ValueError("require 0 <= mass_lower <= mass_upper")
+ew = min([self._ew] + [e for value in L + U
+for n, e in [_dyad(value)] if n])
+Li, Ui = tuple(_scaled(v, ew) for v in L), tuple(_scaled(v, ew) for v in U)
+oldL = tuple(_scaled(self._L[i], ew) for i in parsed)
+oldU = tuple(_scaled(self._U[i], ew) for i in parsed)
+changes = tuple((i, li - oldl, (ui - li) - (oldu - oldl))
+for i, li, ui, oldl, oldu in zip(parsed, Li, Ui, oldL, oldU))
+shift = self._ew - ew
+sumL = (self._sumL << shift) + sum(dl for _, dl, _ in changes)
+sumU = (self._sumU << shift) + sum(ui - oldu for ui, oldu in zip(Ui, oldU))
+if (self._Di << shift) + sumL <= 0:
+raise ValueError("patch would make the minimum denominator nonpositive")
+if not parsed:
+return self
+if shift:
+# Only O(P) baselines and totals move to the new bank scale.
+# No per-row mass integer arrays exist, and old tree nodes retain
+# their compact local exponents until a future patch touches them.
+self._Di <<= shift
+self._Ni = tuple(n << shift for n in self._Ni)
+self._Alo = [n << shift for n in self._Alo]
+self._Ahi = [n << shift for n in self._Ahi]
+for ltree, htree in zip(self._lowtrees, self._hightrees):
+ltree.rescale(ew)
+if htree is not ltree:
+htree.rescale(ew)
+self._ew = ew
+nodes = 0
+for c, (ltree, htree) in enumerate(zip(self._lowtrees, self._hightrees)):
+for i, dl, dc in changes:
+self._Alo[c] += dl * ltree.values[ltree.positions[i]]
+self._Ahi[c] += dl * htree.values[htree.positions[i]]
+if dc:
+nodes += ltree.add(i, dc)
+if htree is not ltree:
+nodes += htree.add(i, dc)
+for i, l, u in zip(parsed, L, U):
+self._L[i], self._U[i] = l, u
+self._sumL, self._sumU = sumL, sumU
+self._revision += 1
+self._stats[1] += len(parsed)
+self._stats[2] += nodes
+return self
+def _total(self, total_mass):
+if total_mass is None:
+return None, None, self._ew
+value = _number(total_mass, "total_mass")
+n, e = _dyad(value)
+ew = min(self._ew, e) if n else self._ew
+integer = _scaled(value, ew)
+shift = self._ew - ew
+if integer < (self._sumL << shift) or integer > (self._sumU << shift):
+raise ValueError("total_mass must lie between sums of current mass bounds")
+148
+
+
+--- Page 149 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+if (self._Di << shift) + integer <= 0:
+raise ValueError("base_denominator + total_mass must be strictly positive")
+return integer, Fraction.from_float(value), ew
+def _fixed_numerator(self, coordinate, upper, mass, exponent):
+tree = self._hightrees[coordinate] if upper else self._lowtrees[coordinate]
+shift = self._ew - exponent
+capacity = mass - (self._sumL << shift)
+if upper:
+omitted, steps = tree.lowest_moment((tree.total_mass << shift) - capacity, exponent)
+return ((self._Ahi[coordinate] << shift) +
+(tree.total_moment << shift) - omitted), steps
+selected, steps = tree.lowest_moment(capacity, exponent)
+return (self._Alo[coordinate] << shift) + selected, steps
+def query(self, threshold, relation="<=", *, total_mass=None):
+"""Decide an inclusive universal bound with exact eager supports.
+False means at least one counterexample in the declared feasible set.
+Each coordinate's witness can differ.
+With ``total_mass`` supplied,
+the feasible set includes the exact fixed-total coupling constraint.
+"""
+if relation not in ("<=", ">="):
+raise ValueError("relation must be '<=' or '>='")
+thresholds = _broadcast(threshold, self._coordinates, "threshold")
+mass, total, mass_exponent = self._total(total_mass)
+guaranteed, supports = [], []
+prefix_steps = lifting_steps = 0
+upper = relation == "<="
+for c, threshold_value in enumerate(thresholds):
+n, e = _dyad(threshold_value)
+et = min(self._ev, e) if n else self._ev
+shift = self._ev - et
+ti = n << (e - et) if n else 0
+if mass is not None:
+numerator, steps = self._fixed_numerator(c, upper, mass, mass_exponent)
+denominator = (self._Di << (self._ew - mass_exponent)) + mass
+lifting_steps += steps
+else:
+tree = self._hightrees[c] if upper else self._lowtrees[c]
+# Exact division by the value scale, including negative T.
+floor = ti >> shift
+if upper:
+count = bisect_right(tree.values, floor)
+elif ti == floor << shift:
+count = bisect_left(tree.values, floor)
+else:
+count = bisect_right(tree.values, floor)
+cmass, cmoment, steps = tree.prefix(count)
+prefix_steps += steps
+if upper:
+numerator = self._Ahi[c] + tree.total_moment - cmoment
+denominator = self._Di + self._sumL + tree.total_mass - cmass
+else:
+numerator = self._Alo[c] + cmoment
+denominator = self._Di + self._sumL + cmass
+support = (numerator << shift) - ti * denominator
+guaranteed.append(support <= 0 if upper else support >= 0)
+supports.append(_fraction(support, mass_exponent + et))
+self._stats[3] += 1
+self._stats[4] += prefix_steps
+self._stats[5] += lifting_steps
+return DynamicDecision(tuple(guaranteed), relation,
+tuple(Fraction.from_float(t) for t in thresholds), tuple(supports),
+self._revision, total,
+DynamicCounters(self._rows, self._coordinates, prefix_steps,
+lifting_steps))
+↪
+guard = query
+def enclose(self, *, total_mass=None):
+"""Return sharp exact coordinate bounds with outward float endpoints.
+Both endpoint roots use a single Fenwick lifting traversal each.
+No bisection tolerance, row scan or query-time sort is used.
+149
+
+
+--- Page 150 ---
+
+Qyxo-Zhaenivoth
+Guard release 1.0.0
+"""
+mass, total, mass_exponent = self._total(total_mass)
+lower, upper = [], []
+steps = 0
+denominator = self._Di + self._sumL
+for c in range(self._coordinates):
+for isupper, result in ((False, lower), (True, upper)):
+if mass is None:
+tree = self._hightrees[c] if isupper else self._lowtrees[c]
+numerator = self._Ahi[c] if isupper else self._Alo[c]
+a, b, count = tree.endpoint(numerator, denominator, isupper)
+else:
+a, count = self._fixed_numerator(c, isupper, mass, mass_exponent)
+b = (self._Di << (self._ew - mass_exponent)) + mass
+result.append(_ratio(a, b, self._ev))
+steps += count
+self._stats[3] += 1
+self._stats[5] += steps
+return DynamicBounds(tuple(lower), tuple(upper),
+tuple(_outward(v, False) for v in lower),
+tuple(_outward(v, True) for v in upper), self._revision, total,
+DynamicCounters(self._rows, self._coordinates, binary_lifting_steps=steps))
+__all__ = ["CompactDynamicBank"]
+150

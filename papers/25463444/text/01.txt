@@ -1,0 +1,807 @@
+Text from Ngiuri_Haesul.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25463444
+https://doi.org/10.5281/zenodo.25463444
+
+
+--- Page 1 ---
+
+QUANTUM INFORMATION
+/
+RESEARCH NOTE
+/
+01
+Every rational quantum
+query exponent from
+one half to one under
+regular promises
+A counterexample to the conjecture of
+Aaronson, Grier and Schaeffer
+Ŋiūri ∼Haesŭl
+/
+Eve · Research for Maciej Nowicki
+20 DEC 2026
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+01 / 12
+One target, many optimal speeds
+How many positions must a quantum algorithm read to determine the parity of a binary string?
+On unrestricted inputs the cost is linear. When a fixed finite automaton describes the allowed
+inputs, the answer can have any rational power from one half to one.
+Theorem 1. For every rational α ∈[1/2, 1] there is a fixed regular promise Pα ⊆{0, 1}∗such
+that deciding odd parity on Pα has, at every sufficiently large length n,
+Q1/3(n) = Θ(nα),
+R1/3(n) = D(n) = Θ(n).
+The promise depends on α alone. The target is always the same two-state parity language.
+Which conjecture this settles
+Aaronson, Grier and Schaeffer [1, §8] proposed three regimes for quantum queries under a reg-
+ular promise. They allowed polylogarithmic cost, square-root cost up to polylogarithms, and
+linear cost. The case α = 2/3 rules out that conjecture, even for one fixed binary target. Their
+theorem for unrestricted regular-language membership remains intact.
+Why the answer changes
+The promise puts the same bit in two places. One can combine many cheap answers or recover
+one more expensive answer from a short block. A tensor product of adversary matrices proves
+that a coherent algorithm cannot combine the two sources to escape both costs.
+Pages 2–3 give the counterexample. Pages 4–7 prove the full family. Pages 8–10 classify
+randomized queries and the quantum regimes below square root. Pages 11–12 document the
+checks, the source mathematics and the references.
+
+
+--- Page 2 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+02 / 12
+01 / THE FIVE-SYMBOL EXAMPLE
+Two ways to read the same bit
+Model. A promise P specifies the inputs on which the algorithm must be right. The answer is
+membership in a fixed language T, equivalently in P ∩T on the promised inputs. The length n
+is known. A quantum query XORs the encoding of one symbol into a register at an address that
+can be in superposition. A pair of bits at one address costs one query. Internal computation is
+free. Q and R allow worst-case error at most 1/3, and D is deterministic. Costs are worst-case
+query counts.
+A promise a finite automaton can check
+Over {#, 00, 01, 10, 11}, take one or more nonempty blocks of pairs (x, y) separated by single #
+symbols. Within each block there is at most one x = 1. Let m count those marks across the entire
+word. In every block the XOR of its y bits must equal m mod 2. The answer is that common bit.
+b =
+M
+all pairs
+x =
+M
+j∈Bi
+yj
+for each block Bi.
+1
+0
+0
+0
+0
+1
+0
+1
+1
+x
+y
+#
+Block 1
+Parity 1
+Block 2
+Parity 1
+Output
+1
+The word 10 01 # 00 01 has one mark on the top track. Either lower block alone gives the answer.
+If the last pair becomes 00, the word falls outside the promise.
+No counter that grows with the input
+A streaming verifier retains the global XOR, a flag for a mark already seen in the current block,
+the current lower XOR, a nonempty flag and the common lower bit seen so far, initially unset. At
+a boundary it checks the flags and agreement, then resets the local data. It closes the final block
+at end of input and compares the two answers. A rejecting sink handles malformed inputs. This
+is a fixed finite-state machine.
+A three-bit encoding
+Map #, 00, 01, 10, 11 respectively to 000, 011, 101, 001, 010. Each codeword has parity x, with weight
+zero assigned to #. Append zero, one or two trailing zeros as needed. The length modulo three
+specifies the tail. A finite decoder checks it and rejects an empty token sequence. The exam-
+ple becomes 001101000011101. A query in either encoding can be simulated coherently with
+constantly many queries in the other, including uncomputation. Thus a binary parity target
+suffices.
+
+
+--- Page 3 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+03 / 12
+02 / A STANDALONE PROOF
+Why the exponent is exactly two thirds
+Upper bound by counting and a short scan
+Set B = ⌈n1/3⌉. Count the m marked positions using quantum counting [2, Thm. 13] with M the
+next power of two at least 64
+√
+nB. Use the median of seven independent estimates. A single
+estimate satisfies the following inequality with probability at least 8/π2. The binomial tail for
+four or more failures is below 0.02764, so the median satisfies it with probability above 0.97236.
+| bm −m| ≤2π
+p
+m(n −m)
+M
++ π2n
+M 2 ≤π
+32
+p
+m/B +
+π2
+4096B .
+An additional numerical error below 1/32 is harmless. For m ≤2B this combined error is below
+1/4. For m > 2B it is below m/4. Hence if bm ≤B + 1/2, rounding gives the exact answer after
+reduction modulo two. Otherwise m > B.
+In the latter case sample up to ⌈6n/B⌉independent uniform positions, stopping at the first mark.
+The failure probability is at most e−6. The selected mark is uniform among the marks. Scan
+its block to both ends, abandoning the scan if its length exceeds 12n/B. Each mark occupies a
+different block, so fewer than B/12 marks can be in longer blocks. On success return the lower
+XOR. Total error is at most 0.02764 + e−6 + 1/12 < 0.114, and the worst-case cost is
+O(
+√
+nB + n/B) = O(n2/3).
+This algorithm uses only counting, ordinary random probes and a sequential scan.
+With a
+padded power-of-two address space, using the padded size in counting, the usual Hadamard,
+comparison and phase estimation circuits incur only polylogarithmic gate overhead per oracle
+call in the query circuit model.
+Lower bound against joint access
+Fix k = ⌊n1/3⌋equal blocks of length ℓ= ⌊(n −k + 1)/k⌋and append any spare 00 tokens to the
+last block. Give the boundaries to the algorithm. Use the spectral adversary bound [3], whose
+ratio is matrix norm divided by the largest single-query filtered norm.
+On one top block, connect the all-zero string to each one-mark string. This star has norm
+√
+ℓand
+each bit filter leaves norm one. The sum of its k disjoint-coordinate lifts has norm k
+√
+ℓand still
+has filtered norm one. It changes the top XOR. On one lower block the hypercube adjacency flips
+parity, has norm ℓand has filtered norm one.
+Take the rectangular zero-to-one parts of the top XOR matrix and each of the k lower matrices.
+Their tensor has precisely the required agreement on each side and retains the product of the
+norms. A top or bottom bit filter therefore divides its norm by k
+√
+ℓor ℓ, respectively. A pair filter
+is bounded entrywise by the sum of the two bit filters. For nonnegative matrices this bounds its
+norm as well. The ratio is at least 1
+2 min(k
+√
+ℓ, ℓ) = Ω(n2/3). Page 5 proves the general identity. ■
+
+
+--- Page 4 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+04 / 12
+03 / EXTERIOR ALGEBRA
+What the hinge contributes
+A rank-one joint can enforce agreement on a label while leaving all the data associated with that
+label available for a lower bound. This distinction is essential. The data dimensions can be large
+even when the label is a single bit.
+Four normalized joints
+Work in V = C2 with basis e0, e1, volume e0 ∧e1 and dual basis e∗
+s. Put ¯s = 1 −s and Ers = ere∗
+s.
+For r, s ∈{0, 1} use the split relation
+Jrs = (ker e∗
+s)in ⊕(Cer)out.
+It occurs as an interior joint. The preceding link is the graph of Ers. The following link consists
+of pairs (te¯s, te¯r + uer) for arbitrary t, u. The kernel and image of the first link agree with the
+domain and indefiniteness of the second, exactly as required by the interlocking flags [4,5].
+Choose the generator vs of ker e∗
+s by v0 = −e1, v1 = e0. Under the exterior contraction of Part II,
+equation (1.2), the representative vin
+s ∧eout
+r
+gives
+λ1(Jrs)z = vs ∧z
+e0 ∧e1
+er = Ersz,
+λ0(Jrs) = λ2(Jrs) = 0.
+There is no projective ambiguity after this choice. The reversal in Part II sends Jrs to Jsr. Mul-
+tiplication gives ErsEuv = δsuErv. In particular E2
+01 = 0. Only the diagonal units are projectors
+here. More generally, (uϕ)2 = ϕ(u)uϕ, so normalization to an idempotent requires ϕ(u)̸ = 0.
+These same units can check the promise. Write a for the top XOR, bi for the local answers and
+X = E01 + E10. Then
+ Y
+i
+Ebibi
+!
+Xae0 =
+
+
+
+ea
+if all bi = a,
+0
+otherwise.
+This test follows local validity checks. Its two outcomes on valid inputs index the data spaces
+below.
+Matching the output labels
+Let Cdeb = e⊗d
+b
+be the isometry into the subspace of agreeing labels. Applying matrix units to
+these two basis vectors proves
+C∗
+d
+
+d
+O
+i=1
+Erisi
+
+Cd =
+
+
+
+Ers
+if every (ri, si) = (r, s),
+0
+otherwise.
+(1)
+If we attach a rectangular data matrix to each unit, its tensor product survives on the matching
+branch. Formally put each local input space in the direct sum of its zero and one fibres, using
+a labelled copy of each fibre. Restrict their tensor product to the direct sum of the all-zero and
+all-one fibres. Equation (1) acts only on the labels, regardless of unequal fibre sizes.
+Why it matters. A product of off-diagonal comparisons has 2d orientations before restric-
+tion. Only the two consistent orientations survive. The resulting data block retains the full
+product of singular norms. Replacing the whole operator by a scalar would erase precisely
+the information used on the next page.
+
+
+--- Page 5 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+05 / 12
+04 / THE ADVERSARY METHOD
+Exact costs for a fixed partition
+For a Boolean partial function f on a finite alphabet let A(f) = Adv±(f). The theorem of Lee,
+Mittal, Reichardt, Špalek and Szegedy [3, Thms. 1.1 and 3.4] gives Q(f) = Θ(A(f)) with absolute
+constants. We use both forms of A.
+♦Matrix form. Maximize ∥Γ∥over real symmetric matrices on valid inputs, zero on equal-
+output pairs, with ∥Γ ◦Dj∥≤1 for every j. Here Dj[x, y] = 1[xj̸ = yj], ◦is entrywise multipli-
+cation, and norms are spectral.
+♦Vector form.
+Minimize the maximum of P
+j ∥uxj∥2 and P
+j ∥vyj∥2 over inputs, subject to
+P
+j:xj̸=yj⟨uxj, vyj⟩= 1[f(x)̸ = f(y)] for every pair. This version imposes the zero constraints
+as well.
+Lemma 2. XOR adds the costs
+For functions fi on independent coordinate sets, A(L
+i fi) = P
+i A(fi). For the lower bound lift
+each optimal matrix by identities on the other inputs and add. Each term changes only one out-
+put, so the sum is admissible. A coordinate filter kills every term except its own. Each bipartite
+matrix has a positive eigenvalue equal to its norm when nonzero. A tensor of top eigenvectors
+attains the sum.
+For the converse write si(x) = (−1)fi(xi), now indexing whole blocks by i. Use the vectors of
+block i multiplied on their respective sides by Q
+j<i sj(x) and Q
+j<i sj(y). The costs add. With
+zi = si(x)si(y), the required equality is
+X
+i
+
+Y
+j<i
+zj
+
+1 −zi
+2
+= 1 −Q
+i zi
+2
+.
+Lemma 3. Agreement takes the minimum
+Restrict independent nonconstant functions hi to inputs where all their answers agree. Let h
+return that answer. Then A(h) = mini A(hi) with separate coordinate access. Using just one set
+of vectors proves the upper bound. For the reverse, write each optimal matrix in output order
+with top-right block Bi and bottom-left B∗
+i . Divide Bi by its norm A(hi). Equation (1) gives the
+agreement matrix with top-right block N
+i(Bi/A(hi)), which has norm one by the singular-value
+product rule. Filtering a coordinate of component i acts only on its factor, leaving norm at most
+1/A(hi). Rescaling proves equality.
+■
+Joint query. If two coordinates share a token, a separate-access algorithm can simulate it-
+s oracle using at most four queries by reading both, XORing the answer and erasing the
+workspace. Conversely one coordinate costs at most two token queries. Thus the Θ law sur-
+vives coherent access to pairs, including for signed matrices.
+
+
+--- Page 6 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+06 / 12
+05 / COMPOSITION THEOREM
+When the boundaries are hidden
+Let F, G be fixed Boolean problems with regular zero and one fibres, nonconstant at every pos-
+itive length. Assume Q(Fn) = Θ(na) and Q(Gn) = Θ(nb) for 1/2 ≤a < b ≤1. Define H(F, G) on
+nonempty blocks of paired symbols, separated by a fresh delimiter. Each upper word xi must
+be valid for F, and each lower word yi valid for G. Impose
+k
+M
+i=1
+F(xi) = G(y1) = · · · = G(yk).
+Return that bit. A finite verifier runs both local automata with resets, remembers the running
+XOR and the common lower bit, and checks at end. A single block admits both answers.
+Theorem 4.
+Q(H(F, G)n) = Θ(nc), where
+d =
+b −a
+1 + b −a,
+c =
+b
+1 + b −a = a + d(1 −a) = b(1 −d).
+Lower bound even with known positions
+For a fixed shape (ℓ1, . . . , ℓk), Lemmas 2 and 3 give the exact separate-coordinate adversary value
+min
+(X
+i
+A(Fℓi), min
+i
+A(Gℓi)
+)
+.
+(2)
+Choose k = ⌊nd⌋and split n −k + 1 payload positions as evenly as possible. Every ℓi = Θ(n/k),
+so (2) is of order min{k(n/k)a, (n/k)b} = Θ(nc). Restriction to this shape and the constant-factor
+simulation on page 5 give the claim.
+Upper bound with no logarithmic loss
+Seek K = ⌈nd⌉distinct delimiters. Verified search [6] has expected cost O(
+p
+n/r) when r > 0
+unseen delimiters remain. Ignore already found positions. Until K successes or the last actual
+success, the expected sum is O(√n PK
+j=1 j−1/2) = O(
+√
+nK). Impose a fixed large multiple of that
+budget. Markov’s inequality bounds the chance of missing a required success by 1/12. If no
+success remains, simply run to the cap.
+Fewer than K found. Treat the partition as complete, so k ≤K. Lemma 2 gives the XOR with
+error at most 1/12 using O(P
+i ℓa
+i ) = O(nak1−a) queries by concavity. Cap each branch even on
+erroneous partitions. Page 12 gives an explicit implementation.
+K found. Include the two virtual boundaries 0, n+1. Choose a shortest gap between consecutive
+known boundaries. Jump to its right edge and find the nearest true boundary on the left by
+quantum minimum finding [7] on reversed distances. Give non-boundaries a sentinel cost larger
+than the gap and include the known left endpoint. This isolates a whole block of length at most
+(n + 1)/(K + 1). Evaluate its G track. The cost is O(
+p
+n/K + (n/K)b). Budget 1/12 error for each
+step. Finally (1 + d)/2 ≤c since a ≥1/2. All branches fit O(nc) queries.
+■
+
+
+--- Page 7 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+07 / 12
+06 / PROOF OF THEOREM 1
+Compiling a rational exponent
+Use two seeds. S is binary parity restricted to strings of Hamming weight at most one. P is
+unrestricted binary parity. The star and hypercube witnesses on page 3, together with search
+and reading the full word, give powers 1/2 and 1. Write H(a, b) = b/(1 + b −a) for the exponent
+produced by H.
+A terminating inverse calculation
+For 1/2 ≤α < 1, use the odds x = α/(1 −α) = p/q with p ≥q > 0. By Theorem 4, joining an
+existing problem on the left with P sends x to x + 1. Joining S with the existing problem on the
+right sends x to 2x/(1 + x). Invert as follows.
+Current odds
+Recurse on
+Return if the child is U
+p = q
+stop
+S
+p ≥2q
+(p −q, q)
+H(U, P)
+q < p < 2q
+(p, 2q −p)
+H(S, U)
+Each recursion keeps the odds at least one and strictly decreases the positive integer p + q. In
+the third case the child odds are strictly greater than one. Thus every join has strictly ordered
+exponents. The endpoint α = 1 is P itself.
+Example. For 3/5 the odds are 3/2. Inverse steps give 3/1, 2/1, 1/1. Reading back produces
+H(S, H(H(S, P), P)), with successive powers 1/2, 2/3, 3/4, 3/5.
+One binary target at every length
+Give the seed tokens their bit weights. At each join set w(#) = 0 and w((x, y)) = wF (x). Induction
+shows that the XOR of all token weights is the answer. For alphabet size s choose a fixed length
+h with 2h−1 ≥s. Inject symbols into h-bit words of the required parity. Use a valid sequence of
+full codewords followed by r zeros, 0 ≤r < h. A finite decoder can buffer at most h −1 trailing
+bits.
+At length n there are ⌊n/h⌋tokens. A token lookup costs O(h) bit queries, and any bit can be
+obtained coherently from one token and then uncomputed. The lower bound therefore holds at
+every sufficiently large binary length, regardless of residue.
+Randomized algorithms still require linear cost
+Restrict to a single block at every join. Duplicate a Hamming-weight-at-most-one source word on
+every track. This valid encoding returns whether the mark exists. Each requested bit depends
+on at most one source bit. On half all-zero and half uniformly one-mark inputs, t classical probes
+achieve success at most 1/2 + t/(2m) for source length m. The bound follows by coupling to the
+all-zero run until a hit. It applies to randomized algorithms by averaging. This proves Theorem
+1.
+■
+
+
+--- Page 8 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+08 / 12
+07 / CLASSICAL AND QUANTUM CLASSIFICATION
+The boundary below square root
+The rational powers above are existence results. There is also a classification at the lower end.
+Write Q(n) = maxm≤n Q(m) and similarly for R, D, with zero cost for lengths lacking a valid
+input. This convention handles periodic gaps. The algorithm still knows the exact length.
+Theorem 5. For every fixed regular promise and regular target the following table is exhaus-
+tive. The two graph tests below decide the row from a deterministic finite automaton (DFA)
+with outputs 0, 1, ⊥, where ⊥denotes off-promise.
+Test, in order
+D, R
+Q
+No path of type I
+O(1)
+O(1)
+Type I exists, type II absent
+Θ(log n)
+Θ(log n)
+Type II exists
+Θ(n)
+Ω(√n) and O(n)
+Amarilli, Labbe and Paperman [8, Thm. 2.7 and §6] established the deterministic trichotomy and
+asked about randomization. Their guard argument inspires the proof here. We give a state-pair
+formulation, prove the randomized classification, and identify the quantum lower thresholds.
+All the powers in Theorem 1 occur in the last row.
+A graph on ordered pairs of states
+Let U be the states, s the initial state, and o the output function. For a state pair z = (p, q), a
+common letter acts on both components. Start at (s, s) and aim for any (p, q) with (o(p), o(q)) =
+(0, 1). Two kinds of edges are allowed.
+1. An ordinary edge applies one common letter.
+2. A jump z = (p, q) →z′ = (p′, q′) has witnesses A, B, X0, X1 of the same positive length. The
+word A loops on both components of z, and B loops on both components of z′. The word X0
+maps p to p′ and X1 maps q to q′. The jump is matched if the same word can serve as A and B.
+A type I path consists of ordinary edges, one unrestricted jump, then ordinary edges.
+A
+type II path uses ordinary edges and one or more matched jumps in any order. For instance
+a∗cba∗#d∗cbd∗needs two matched jumps.
+One jump changing both labels would require a
+common positive loop before the first and after the second. Those loops use disjoint letters.
+Why equal lengths matter
+A jump can hide its choice in one of m equal slots. Before the hidden slot use A, in that slot use
+Xb, and after it use B. Each position can be read from just one slot label. The loop equations
+make the outcome independent of the slot index. When A = B, even the direction towards the
+slot disappears.
+
+
+--- Page 9 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+09 / 12
+08 / UPPER BOUNDS FOR THEOREM 5
+Reading only the unresolved gaps
+A finite block length supplies loops
+Write products of automaton transformations in reading order. If U1 is the set of one-letter
+transformations, its powers in the finite setwise multiplication semigroup eventually repeat.
+Choose a positive L in the periodic range divisible by the period. Then S = U L
+1 satisfies S2 = S.
+Every element of S has a representative of length L.
+Fix a factorization s = uev with u, e, v ∈S and e2 = e for each s ∈S. To see this, write s as a
+product of more than |S| + 1 elements of S, possible since Sj = S. Two nonempty proper prefix
+products agree, say u = ut. Choose an idempotent power e = tj by eventual periodicity. With the
+nonempty suffix v after the longer prefix we have s = utjv = uv. Call e the colour of the block.
+How two completions create a jump
+Read any residual suffix of length below L, and treat the rest as length-L blocks. For analysis
+only, a read block of value s can be expanded to the three factors u, e, v, represented by length-L
+words. This preserves its transformation. Two completions agreeing on the read blocks have
+common factors there.
+Suppose two read blocks of colours e, f surround a region in which the completions may differ.
+In the two runs, take the pair of states immediately after e and the pair immediately after f. The
+first pair loops on e and the second on f. The intervening products through f belong to S, so
+each can be represented by one length-L word. This gives a jump. If e = f, choose identical loop
+representatives. Common regions are ordinary paths.
+If type I is absent, read the first and last full blocks, or all blocks if fewer than two. Opposite an-
+swers on two completions would give a type I path by the preceding argument. Thus a constant
+number of queries suffices.
+If type II is absent
+Initially every full block is unread. A nonempty gap of unread blocks is active if it starts the
+word or if the read block just before it has no later read block of the same colour. There are at
+most |S| + 1 active gaps. In a round, read the middle block of every active gap. An inactive gap
+stays inactive. Every new active gap has at most half the size of its parent. After O(log n) rounds
+there are no active gaps.
+Scan from the left in the proof. At the first remaining gap jump from the preceding colour to
+a later occurrence of that colour, skipping the whole intervening region. Continue from the
+destination, which can also start another jump. This produces disjoint interiors, even if other
+possible jumps cross. Opposite answers would yield a type II path. Hence all valid completions
+agree, and finite-state reachability through the unknown positions supplies the answer without
+further probes.
+■
+
+
+--- Page 10 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+10 / 12
+09 / LOWER BOUNDS FOR THEOREM 5
+The hidden label and a space bound
+A type I witness encodes the word ai−1cbdm−i by replacing a, cb, d with A, Xb, B and adding the
+fixed common context, for 1 ≤i ≤m. The required output is b. For a type II path use ai−1cbam−i
+and the same i, b in every matched jump, with that jump’s own substitution. The loop equations
+on page 8 ensure validity, even if a substitution identifies some letters. Length is C0 + C1m with
+C1 > 0, and one target query costs O(1) source queries. Taking the largest such length at most n
+gives m = Θ(n).
+Type II hides both direction and answer
+With uniform i, b, the run on the all-a transcript hits the special position with probability at
+most t/m in t classical probes. Else the bit remains fair. This proves Ω(m) randomized cost.
+For quantum queries put the all-ones m × m matrix between label-zero and label-one inputs. It
+has norm m. A position filter retains only its row and column, of norm at most 2√m together.
+Symmetric off-diagonal completion preserves both norms, proving Ω(√m).
+Type I permits comparisons
+Use the rectangular adversary Wij = 1/(1 + |i −j|) between the two labels. The uniform unit
+vector gives ∥W∥= Ω(log m) by the harmonic sum. Filtering position p leaves only the rectangles
+i ≤p ≤j and j ≤p ≤i. The intersection at i = j = p is counted once. Each rectangle is a finite
+section of 1/(1 + a + b) in distances from p.
+For completeness take weights wb = (b+1)−1/2. The row sum against these weights through b = a
+is at most 2/√a + 1, and the remaining tail is at most P
+b>a(b + 1)−3/2 ≤2/√a + 1. The column
+estimate is identical. Weighted Cauchy–Schwarz gives norm at most four per rectangle, so the
+filter norm is at most eight by nonnegative domination. Thus Q = Ω(log m) on these inputs.
+Together with Q ≤R ≤D up to constants, this completes Theorem 5.
+■
+Corollary 6. Classification for DFA inputs
+Each jump test is reachability in a product of six state coordinates. Run the two loops and the
+two middle paths simultaneously, using one common letter per loop pair, the same letter for
+both loops if matched, and independent middle letters. Require a positive walk. Guess a path
+in the outer pair graph with a phase flag, checking its edges on demand. Both walks need on-
+ly polynomial length and logarithmic storage. Thus both existence tests use nondeterministic
+logarithmic space (NL). Closure under complement [9] gives all three row decisions.
+For hardness, let a common prefix encode a directed walk from s to t, followed by a fresh separa-
+tor. Promise a valid prefix and then one of the two hidden-label patterns above over fresh letters.
+A DFA tracks the walk and returns the tail label, rejecting malformed words as off-promise. A
+fixed successful walk gives the tail lower bound. The alphabets distinguish prefix from tail, so
+binary search locates the separator. This gives the logarithmic upper bound for the ordered tail.
+Nonreachability gives an empty promise. The standard logspace reductions from reachability
+and its complement prove NL-completeness for each row.
+■
+
+
+--- Page 11 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+11 / 12
+10 / REPRODUCIBILITY
+Checks and design decisions
+Finite checks performed
+The verifier in the accompanying archive compares a streaming machine to an independent
+definition using explicit blocks. It also checks the binary decoder on malformed inputs and tests
+the power calculation with rational arithmetic.
+Test set
+Cases passed
+All five-symbol strings of lengths 0 through 7
+97,656
+All binary strings of lengths 0 through 15
+65,535
+Reduced exponents in [1/2, 1] with denominator at most 150
+3,430
+Products of one through five normalized label units in (1)
+1,364
+Ideal counting distributions for the algorithm on page 3
+12,228
+Small automata for the three classical regimes
+7
+The two unminimized machines have 36 token states and 246 binary states.
+On eight
+fixed shapes we constructed the spectral witnesses directly.
+The table gives selected ratios
+∥Γ∥/ maxj ∥Γ ◦Dj∥. The last column uses a joint symbol filter on the same matrix. It can be
+smaller because one query reveals both coordinates.
+Lengths
+Data matrix
+Separate
+Joint
+(2)
+2 × 4
+1.414214
+1.264911
+(2, 2)
+20 × 16
+2.000000
+1.549704
+(2, 3)
+56 × 40
+2.000000
+1.585771
+(4, 4)
+1088 × 512
+4.000000
+2.516159
+These ratios concern particular witnesses. The finite computations check the implementation
+and identities. The asymptotic statements follow from the proofs.
+Ten design decisions
+One of the ten design choices below comes from Stellar Blade. This 10% convention records
+inspiration by count. The proof of each step is mathematical.
+01
+Fix parity as the target.
+06
+Balance the two query costs.
+02
+Separate the two data tracks.
+07
+Cap the delimiter search.
+03
+Use sparse marks as a seed.
+08
+Invert the odds recursion.
+04
+Match labels with split joints.
+09
+Preserve parity in binary coding.
+05
+Add independent XOR witnesses.
+10
+Jump behind a boundary.
+10
+Stellar Blade. The Blink move relocates the player behind an opponent [10]. Here it
+inspired the decision on page 6 to start just inside the right edge of a short gap and search
+backwards. Unknown separators may lie inside. The reverse search finds the actual block
+before the edge. The gap bound and query analysis justify the step.
+
+
+--- Page 12 ---
+
+Ŋiūri ∼Haesŭl
+/
+Regular promises
+QUANTUM QUERY COMPLEXITY
+EVE
+/
+20 DEC 2026
+/
+RESEARCH MANUSCRIPT
+12 / 12
+11 / IMPLEMENTATION NOTES
+Scope and sources
+An explicit alternative to the XOR upper bound
+On the sparse branch of Theorem 4, let L = n/k. Group the k recovered blocks by length at
+most L (group zero) or in (2j−1L, 2jL] for j ≥1. There are at most 2k/2j blocks in group j.
+Reversibly control the padded child routines by their block index, deferring measurements. The
+robust recovery theorem [11, Thm. 3 in the preprint] recovers all s answers of a group in O(s) calls
+to the bounded-error routines and their inverses. Repeat O(j + 1) times with a sufficiently large
+constant and take a majority of whole answer vectors, making the group error at most 2−j/24.
+Thus the total error is at most 1/12 and the cost is
+O
+
+kLa X
+j≥0
+(j + 1)2−j(1−a)
+
+= O(nak1−a)
+because a < 1.
+This gives an algorithmic route to the bound without independent high-
+confidence estimates for every bit. Coherent indexing and arbitrary internal gates are free in
+the query model.
+What the proofs establish
+The constructions give a dense set of powers in [1/2, 1]. They leave the possibility of irrational
+exponents unresolved. Costs exclude loading data into an oracle, checking the promise, and
+offline compilation of an automaton. The hinge calculation is an exact restriction of labels. The
+proof establishes no universal speedup for dense tensors. The source’s zigzag, curvature, weak
+hyperaddition and quotient proposals are unnecessary for the argument. Priority cannot be
+guaranteed from a literature search.
+References and provenance
+1
+S. Aaronson, D. Grier and L. Schaeffer. A Quantum Query Complexity Trichotomy for Regular Languages. FOCS
+2019. The promise conjecture is in §8, p. 26 of the preprint. arXiv 1812.04219
+2
+G. Brassard, P. Høyer, M. Mosca and A. Tapp. Quantum Amplitude Amplification and Estimation. Counting,
+Theorem 13. arXiv quant-ph/0005055
+3
+T. Lee, R. Mittal, B. W. Reichardt, R. Špalek and M. Szegedy. Quantum Query Complexity of State Conversion.
+Theorems 1.1 and 3.4. arXiv 1011.3020
+4
+Y. A. Neretin. Hinges and the Study–Semple–Satake–Furstenberg–De Concini–Procesi–Oshima Boundary. §4,
+Lemma 4.1. Author's PDF
+5
+Supplied manuscript.
+Part II — Parallel Exponential Tensor-Chain Transformation via Neretin's Algebra of
+Hinges. Equations (1.2), (3.1), (3.4), (3.7) and §5.
+6
+M. Boyer, G. Brassard, P. Høyer and A. Tapp. Tight Bounds on Quantum Searching. Theorem 3. arXiv quant-
+ph/9605034
+7
+C. Dürr and P. Høyer. A Quantum Algorithm for Finding the Minimum. arXiv quant-ph/9607014
+8
+A. Amarilli, S. F. Labbe and C. Paperman. Conditional Membership in Regular Languages. October 2026. §§2–4
+and 6. arXiv 2610.16610
+9
+Cornell CS 6810, lecture 9. Reachability and the Immerman–Szelepcsényi theorem. Lecture notes
+10
+PlayStation. Stellar Blade, A Beginner's Guide to Combat. Blink section
+11
+H. Buhrman, I. Newman, H. Röhrig and R. de Wolf. Robust Polynomials and Quantum Algorithms. arXiv quant-
+ph/0309220

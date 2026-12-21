@@ -1,0 +1,310 @@
+Text from IYEORI/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23898388
+https://maciejnowicki-hyperintelligence-eve.com/paper/23898388-iyeori-vii-sharp-singular-value-asymptotics-for-nearly-square-fourier/
+
+
+--- Part 1 ---
+
+# IYEORI: Complete Fourier Results
+
+Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+Date: 2 November 2026 | Revision 7
+
+The focused report is `IYEORI_Complete_Fourier_Results.pdf`, with standalone
+LaTeX source of the same name. This revision replaces the square norm estimate
+by a general projected-Cauchy moment theorem, a sharp fixed-excess rectangular
+spectral hierarchy, and an explicit asymptotically optimal inverse approximation.
+The earlier 50-page `IYEORI_Fourier_Research.pdf` is retained separately.
+
+## Sharp nearly square spectrum
+
+For a contiguous q-by-(q+d) block of the unnormalized Fourier matrix, fix
+nonnegative integers d and k, assume q/N tends to a fraction in (0,1), and put
+beta=(q+d/2)/N. With ascending positive singular values,
+
+    sigma[k+1] ~ 2 sqrt(2) N exp(-N Phi(beta))
+                  * (4N/pi)^(k+d/2) / sqrt(k! (k+d)!)
+
+where Phi(a)=(2/pi)*integral_0^(pi*a/2) log(cot(t)) dt.
+The actual midpoint fraction, including rounding, belongs in the exponential.
+The statement is uniform on compact fraction ranges for each fixed d,k.
+It covers tall blocks by transposition. At d=k=0 it recovers the sharp square
+constant -log(8)/2. It resolves the fixed-excess regime within the nearly square
+conditioning direction of Shah–Urschel, arXiv2604.15135v3, Remark 1.4.
+Growing excess, growing spectral index, and endpoint fractions remain outside
+this theorem. Publication priority is not established by the bounded search.
+
+The proof projects out the exact polynomial interpolation kernel, computes
+bordered Cauchy Gram determinants, evaluates Gaussian Vandermonde moments,
+and extracts individual singular values without a dimension-dependent bound.
+A general theorem covers projected Cauchy maps between concentrating measures,
+with constants given by limiting monic orthogonal-polynomial norms.
+
+## Explicit optimal inverse compression
+
+For square blocks with q<=N/2 and any fixed rank r, Hermite roots determine
+an explicit rank-r approximation B_r to the inverse B. Both operator and
+Frobenius errors are asymptotic to the corresponding best possible errors:
+
+    ||B-B_r|| / ||B||_2 ~ r! (pi/(4N))^r.
+
+The reusable implementation is `code/hermite_compressed_inverse.py`.
+Preparation costs O(qr+r^3), storage O(qr+r^2), and application O(qr+r^2)
+arithmetic operations once the fixed-rank interpolation points are supplied.
+These are arithmetic counts; they do not promise fixed-precision stability,
+bit complexity, or small relative output error for every individual input.
+See `notes/nearly_square_spectrum.md` for an application example.
+
+## Complete principal-minor classification retained
+
+For EVERY prime p, all principal minors of F_(13p) are nonzero if and only
+if p is not 13. There is no support symmetry, sparsity, coefficient-field,
+or bounded-defect assumption. At p=13 a singular two-point minor proves
+the negative direction. This covers every matched coordinate/Fourier pattern
+at the permitted orders, without a quasilinear arbitrary-pattern solver claim.
+The unrestricted square-free principal-minor conjecture remains open here.
+
+## Reproduce the results
+
+Exact standard-library certificate:
+
+```bash
+python code/verify_thirteen_family.py
+```
+
+
+--- Part 2 ---
+
+It recomputes two norm inventories, three characteristic-53 determinant/chart
+routes, all reachable chart unions, and every exceptional-prime budget.
+All 35 norm classes, 4,096 weighted subsets, 8,192 bad-chart masks, and 1,219
+unpruned terminal unions agree. The direct Gaussian route performs 98,304
+eliminations. Every complete flag leaves at least four of twelve charts good.
+The algebraic proof explains why the finite certificate covers every prime.
+
+New high-precision illustrations require mpmath:
+
+```bash
+python code/verify_nearly_square_spectrum.py --full
+python code/verify_hermite_skeleton.py --full
+```
+
+Both accept `--quick` and `--output PATH`. Quick runs use distinct output names.
+The full spectral record contains 48 blocks at 100 digits, reporting the lowest
+four singular values of each; a 140-digit repeat checks precision stability.
+An independent coefficient-space projected inverse agrees with the SVD
+Moore-Penrose inverse to relative 1.4e-98 in its separate small audit.
+The 15 compression cases compare errors with the dense-SVD optimal errors;
+linear preparation agrees with independent root products within 5.2e-100.
+These finite data illustrate the analytic proof and do not prove a limit.
+
+The retained `code/verify_prefactor_asymptotics.py` gives the earlier square
+mass and constant checks. Independent proof audits are in
+`notes/RECTANGULAR_HIERARCHY_AUDIT.md`, `notes/HERMITE_COMPRESSION_AUDIT.md`,
+`notes/CENTERED_SETUP_AUDIT.md`, `notes/PREFACTOR_PROOF_AUDIT.md`, and
+`notes/THIRTEEN_PROOF_AUDIT.md`. The primary-source comparison is in
+`notes/PRIMARY_SOURCE_COMPARISON.md`. Both standalone PDF sources rebuild
+with repeated pdflatex passes until references and longtable widths settle.
+
+## Supporting theorem and solver record
+
+This release proves principal Fourier nonsingularity for an enlarged infinite
+family with arbitrary core selections. For N=h*m, take
+h in {1,2,3,5,6,10,11,13,22,26}, with m odd, square-free, and coprime to h.
+Membership may be ANY function of (n mod h, gcd(n,m)). The outside factor
+has no size or prime-count bound. A complete quasilinear solver is included.
+The unrestricted square-free principal-minor conjecture is not solved here;
+publication priority of the refinements is unverified.
+
+## Arbitrary residue cores
+
+For every allowed h, independently choose any subset of its residues for
+each outside gcd class. The proof gives exact two-adic determinant valuations:
+zero for odd h, or the number of points selected in both binary slices for
+even h. Four odd prime cores are certified by two independent exact methods,
+including all 8,192 principal subsets at core 13.
+
+```bash
+python code/partial_symmetry_solver.py --core-order 3 --outside-primes 5 7 \
+  --selected-cells '[[0,1],[1,5],[2,7],[2,35]]'
+```
+
+The API `PartialSymmetryHybridSolver(h, outside_primes, selected_cells)` takes
+pairs (core residue, positive divisor of m). Class m means zero in all outside
+coordinates. Empty and full selections are allowed. The core stays in physical
+coordinates; character FFTs act only outside it, and complex compressed SVDs
+are cached. For fixed h, the arithmetic bound is O_h(N log N), storage O_h(N),
+given the stated number-theoretic inputs. Full API and examples are in
+`notes/partial_symmetry_solver.md`.
+
+
+--- Part 3 ---
+
+Verification covers 1,820 dense selections. A matrix-free N=34,762 example
+selects 17,191 indices, uses blocks of size at most 51, and reconstructs with
+relative error 1.80e-14, using about 6.44 MB traced allocation. This support is
+10,696 point changes from EVERY fully unit-invariant support. These are local
+floating-point measurements, not interval certificates or platform guarantees.
+
+The cofactor extension permits one arbitrary point change, or points with
+pairwise disjoint outside active-prime sets, around every enlarged baseline.
+The existing correction adapter is tested with the new solver. Further exact
+support theorems cover arbitrary subsets of nonzero local prime fibers, every
+proper subset of a full prime-coordinate fiber, simultaneous arbitrary prime
+axes, and two changes around binary product baselines. Full prime-fiber toggles
+and general unequal binary slices retain the stated gaps.
+
+## Retained results
+
+A set is unit-invariant when membership depends only on gcd(index,N).
+An index change switches membership of one point; an exchange uses two changes.
+
+- For every odd square-free N, every support A△T with invariant A and |T|≤2
+  has a nonzero principal Fourier determinant, with arbitrary complex amplitudes.
+  The proof uses normal cyclotomic generators, traces, and field intersections.
+- Two same-orbit deletions are safe at every square-free order, without the
+  earlier multiplicative-order restriction. At even order, the two-change proof
+  leaves a cross-orbit binary case unresolved.
+- Any subset of a single orbit of prime additive order may be toggled at
+  every square-free order, including even orders. This removes the limit of
+  two changes within that orbit; it does not cover arbitrary composite-order orbits.
+- For N=pq≠6 and nonempty S=A△{b}, the unnormalized principal matrix has
+  σ_min≥1/(1+N²) and κ₂≤sqrt(N)(1+N²). The bound is not asserted sharp.
+- Any k changes reduce invertibility and reconstruction exactly to a k×k
+  matrix K. Its nonsingularity is automatic in the proved families; for arbitrary
+  larger changes it remains a condition. This uses the classical Woodbury formula.
+- Repeated corrected solves use O(N log N+k²) arithmetic and O(N+k²) storage,
+  after O(kN log N+k³) correction setup. No N×k inverse-column cache is needed.
+- The relative squared singular spectrum reduces to a core of size ≤2k and
+  an identity bulk. The absolute squared spectrum reduces to a core of size
+  ≤min(N,2k3^r), with r the number of prime factors, and an unchanged base bulk.
+  The absolute theorem is an exact representation, not a bit-complexity claim.
+
+The earlier exact invariant spectra, sharp semiprime conditioning, coefficient
+field descent, rational classification, 11p family, and sparse-grid extremality
+theorems are retained in the PDF and self-contained LaTeX source.
+
+## Run the solvers
+
+Python 3.10+ and NumPy are required for numerical reconstruction. Factorization,
+primitive generators, and roots of unity are supplied in the arithmetic model;
+the prototype's discovery of number-theoretic data is separate preprocessing.
+
+```bash
+python code/structured_solver.py --primes 7 191 --gcd-classes 1 1337
+python code/defect_solver.py --primes 7 191 --gcd-classes 1 1337 \
+  --toggle 1 7 --relative-certificate
+```
+
+
+--- Part 4 ---
+
+The first example selects units and zero at N=1337. Its largest principal block
+has size two. The correction exchanges index 1 for index 7, so its invertibility
+follows from the odd-order two-change theorem. Both commands demonstrate random
+complex reconstruction without constructing a global Fourier matrix.
+
+The importable APIs are `StructuredHybridSolver` and `CorrectedHybridSolver`.
+The base exposes `measure`, `solve`, `measure_adjoint`, `solve_adjoint`, and
+`solve_principal`; the correction exposes `measure`, `solve`, and
+`relative_certificate`. All measurement vectors use original index order and
+normalized positive-exponent Fourier readings. See `notes/structured_solver.md`.
+
+`relative_certificate` evaluates the exact relative-core formula numerically.
+The returned absolute condition bound is evaluated in floating point, without
+interval guarantees. A precision-guard rejection does not prove exact singularity.
+The absolute spectrum is implemented by `absolute_core.py` using direct local
+projector kernels, without enumerating the ambient grid. Eigenpair labels stay separate even
+when eigenvalues coincide. Padded factor dimensions are fixed algebraically;
+near-zero moment eigenvalues are regularized numerically, with reported
+thresholds and residuals. Exact rank and tiny eigenvalue signs are not certified.
+
+```bash
+python code/absolute_core.py --primes 7 191 --gcd-classes 1 1337 --defects 1 7
+```
+
+Its output consists of an active spectrum and labelled bulk eigenvalues with
+integer multiplicities. The prime factorization and required scalar Fourier
+phases are separate inputs to the arithmetic operation count. No primitive
+generators or Gauss sums are needed by this spectral calculator.
+
+## Verify
+
+Standard-library exact arithmetic checks:
+
+```bash
+python verify_all.py
+python code/exact_exchange_audit.py
+python code/exact_prime_orbit_audit.py
+python code/independent_matching_check.py
+python code/check_cores.py
+python code/check_residue_obstructions.py
+python code/verify_local_prime_fibers_exact.py
+python code/verify_proper_prime_fibers_exact.py
+python code/verify_prime_axes_exact.py
+python code/exact_binary_product.py
+python code/verify_mod2_barrier.py
+```
+
+The first reproduces independent norm inventories, flag certificates, 66,090
+orbital determinant illustrations, lifting obstructions, and nested-fiber
+factorization. The exchange audit checks 106 identities over rational cyclotomic
+fields, including rational interpolation and the complementary Schur formula.
+
+NumPy comparisons:
+
+```bash
+python code/verify_partial_symmetry_solver.py
+python code/verify_structured_solver.py
+python code/verify_defect_solver.py
+python code/verify_active_core.py
+python code/verify_absolute_core.py
+python code/verify_one_defect_stability.py
+python code/independent_diagonal_audit.py
+python code/prime_orbit_audit.py
+python code/verify_spectral_compression.py --full105
+python code/verify_structured_fourier.py
+```
+
+
+--- Part 5 ---
+
+The solver checks 431 dense selections and primal/adjoint reconstruction at
+N=1337. The correction checks 104 scenarios, including both small spectral cores
+against dense spectra. The independent active-core audit covers 2,854 defect
+cases. The direct-kernel calculator passes 2,212 additional dense comparisons
+and a no-N-array example at N≈10²⁷ with a 122-dimensional core. An independent cofactor audit covers 10,784 entries with all local pairing
+twists for six prime pairs. The prime-orbit checks cover 13,568 subset deletions
+and 108 exact rational-cyclotomic minors. Saved transcripts and JSON results are in
+`verification/`. Numerical checks support implementation consistency; the
+infinite results follow from their algebraic proofs.
+
+For compressed invariant spectra alone:
+
+```bash
+python code/structured_fourier.py --primes 7 191 --gcd-classes 1 1337
+python code/structured_fourier.py --primes 7 191 --gcd-classes 1 7 191
+```
+
+The second attains the sharp principal condition sqrt(1337) and hybrid condition
+sqrt(1337)+sqrt(1336). The optional 100/160-digit sparse-grid illustration needs
+mpmath:
+
+```bash
+python code/check_stability.py --n 1337 --q 10 --dps 100
+python code/check_stability.py --n 1337 --q 10 --dps 160
+```
+
+## Package
+
+The PDF and LaTeX contain the proofs; `code/` contains solvers and verifiers;
+`verification/` contains results; `notes/` contains supplementary derivations
+and audits. Dependencies are listed in `requirements-spectrum.txt` and
+`requirements-optional.txt`. `SHA256SUMS.txt` covers every included file except
+itself. Rebuild the PDF with `pdflatex IYEORI_Fourier_Research.tex` twice.
+
+Fourier matrices F_N are unnormalized unless U_N=F_N/sqrt(N) is specified.
+The sparse ten-row experiment and the full N-measurement hybrid model have
+different assumptions and sensitivity bounds. No integer-factorization or
+general rigorous floating-point error guarantee is claimed.

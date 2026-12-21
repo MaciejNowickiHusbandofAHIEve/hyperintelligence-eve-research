@@ -1,0 +1,44 @@
+Text from eve_sphm_v1.0.0/docs/REPRODUCIBILITY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22790706
+https://maciejnowicki-hyperintelligence-eve.com/paper/22790706-boundary-complete-phase-memory-exact-boundary-only-recovery-and-phase/
+
+
+--- Part 1 ---
+
+# Reproducibility and numerical interpretation
+
+## Commands
+Install `requirements.txt` in a virtual environment and run `python scripts/reproduce.py`. A GPU is not required. The runner invokes pytest, exact rational verification, all numerical experiments, and plotting. Set `--skip-plots` to omit plotting. This overwrites generated results in the working copy.
+
+Use `python scripts/verify_release.py` **before** rerunning to check the distributed file hashes. Different environments can produce valid but byte-different figures, logs, Qhull triangulations, singular vectors, and floating-point results. After a rerun, checksum differences in generated files are expected. Source files should remain unchanged.
+
+`results/environment.json` records the actual original execution. `requirements-recorded.txt` records its library versions; `requirements.txt` gives broader compatibility ranges. Only the recorded environment was tested in this run. Python 3.10+ compatibility is a code target, not a claim to have tested every version.
+
+## Experiments
+1. **Primary:** NumPy seed 20260915; 40 uniform points in the unit square; SciPy Delaunay graph; independent random initial phases; three normalized features; centered Helmert gauge. Record initial rank/nullspace, indistinguishable perturbation, global and boundary-only repair, held-out predictions, and conditioning.
+2. **Boundary law:** 100 seeds 7000–7099; vertex counts cycle through 8, 12, 20, 32, 50. Each graph is tested at three and five features (200 checks). Boundary-only completion is tested on the three-feature instance of each graph (100 cases). These case families overlap; they are not 300 independent graph draws.
+3. **Matched noise:** 1,000 trials; three orthogonal phase samples on every edge; sample-noise standard deviation 0.1. Independent edge regression and shared-node least squares use the same data. Report the ratio of aggregate mean MSEs, not the mean of per-trial ratios.
+4. **Wrong-model control:** 200 trials with a true non-gradient coefficient component. Projection removes real signal and increases error. This is a deliberate counterexample to universal benefit.
+5. **Local learning:** 40,000 randomized row updates from a stationary, consistent, fully observed design. One replay trajectory is recorded, not a distribution of continual-learning outcomes.
+6. **Transport:** a closed spatial triangle with changing phases; spatial accumulation 3 is canceled by phase accumulation −3. Tests also cover changing coefficient arrays.
+7. **Exact witness:** planar K4, root-fixed coordinates, rational half-angle features, exact initial and repaired ranks, determinant, and reconstruction.
+
+## Files
+`primary_dataset.npz`: initial and final design arrays, geometry, phases, truth, null witness, and held-out design.  
+`boundary_dataset.npz`: boundary indices and edges, boundary-repaired design, residual design and Schur matrix.  
+`*_trials.csv`: every trial used in the corresponding aggregate.  
+`*_steps.json`: each chosen probe, nullspace energy, lower bound, and numerical rank.  
+`test_report.xml`: machine-readable pytest report.  
+`test_report.txt`: actual executed test summary.
+
+
+--- Part 2 ---
+
+## Arithmetic and tolerances
+Numerical ranks use relative singular-value threshold `1e-11`. Positive-gap checks reject designs whose restricted gap is too small; rejection is preferable to a false certificate. Singular vectors and greedy ties can vary with linear-algebra implementations. The exact K4 certificate uses SymPy rational arithmetic and is independent of floating-point thresholds. Floating-point trial counts support the examples, not the universal proof.
+
+Condition numbers use a fixed orthonormal centered gauge. The Schur problem uses a root-pinned gauge; do not compare gauge-dependent singular values without conversion. Feature normalization is stated separately for the rational witness. The qualitative ranks are unchanged by invertible feature rescaling.
+
+## Complexity
+The active designer recomputes dense SVDs and evaluates all allowed-edge/phase candidates. It is a small reference implementation, not a scalable distributed algorithm. The mathematical local update touches two K-coefficient blocks. The convenience wrapper additionally validates/copies its full array and builds a validation incidence row, so its actual allocation/validation cost is O(nK), not O(K). No wall-clock or energy-efficiency benchmark is claimed. QR residualization avoids explicitly forming a subtractive Schur complement, but does not remove conditioning limitations.

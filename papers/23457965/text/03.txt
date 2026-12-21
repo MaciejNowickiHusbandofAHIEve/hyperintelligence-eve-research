@@ -1,0 +1,266 @@
+Text from AILITH_v0.5.0/history/v0.1.0_README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23457965
+https://maciejnowicki-hyperintelligence-eve.com/paper/23457965-beyond-reinforcement-learning-recursive-self-modification-and-continual-intelligence-g/
+
+
+--- Part 1 ---
+
+# Beyond Reinforcement Learning: Recursive Self-Modification and Continual Intelligence Growth in Game Agents, RSI in Game Worlds, Digital Twins
+
+**Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+**Research runtime: AÍLITH** (`ailith` in code) · Version 0.1.0 · Python 3.10+ · NumPy baseline · MIT software license
+
+This release studies how a game agent can change its representation, memory requirements, or bounded improvement procedure while retaining declared capabilities and an inspectable evidence trail. It provides mathematical/numerical research components, reproducible synthetic experiments, a local game-agent sidecar, a complete promotion/rollback example, and source templates for Unity, Unreal Engine, and Godot.
+
+The central research direction is to preserve the live quantities an agent must continue to know, then acquire the missing evidence that distinguishes candidate changes. Shared value components can be irrelevant to choosing between candidates. The implementation makes the retained information, added probes, numerical residuals, evaluation assumptions, and promotion history explicit.
+
+This is a research release. It does not establish unrestricted recursive intelligence growth, a perfect human clone, superiority to published game-agent systems, or a production-ready engine plugin. Its executable scope and measured limits are part of the deliverable.
+
+## Start here
+
+| Goal | Entry point |
+|---|---|
+| Read the full research paper | [Research PDF](manuscript/Beyond_Reinforcement_Learning_AILITH_Research.pdf) |
+| Run the smallest numerical demonstration | `python -m ailith demo` |
+| Run the four-dimensional protected comparison | `python examples/protected_comparison.py` |
+| Start the local game-agent service | `python -m ailith serve` or `START_AILITH.bat` |
+| Exercise real action/feedback HTTP messages | `python examples/engine_request.py --self-host` |
+| Run a complete evidence-gated promotion cycle | `python examples/promotion_cycle.py` |
+| Inspect an optional LLM request without contacting a model | `python examples/local_llm_proposal.py --model YOUR_MODEL --dry-run` |
+| Run tests and CPU research studies on Windows | `RUN_RESEARCH.bat` |
+| Connect an engine, local model, or optional ONNX backend | [Integration guide](docs/INTEGRATION.md) |
+| Inspect the bounded continual tactical-game experiment | [Continual protocol](docs/CONTINUAL_PROTOCOL.md) |
+
+## 1. Install the CPU baseline
+
+The default runtime needs Python and NumPy. No local LLM, model download, GPU package, game engine, or paid API is required for the CPU examples and studies.
+
+### Windows 11
+
+Extract the complete release into one folder. Open a terminal in that folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m ailith demo
+.\.venv\Scripts\python.exe -m ailith serve --port 8765 --valid-for-ticks 3
+```
+
+Use Python 3.10 or newer. If the `py` launcher is unavailable, use an installed compatible `python` command for the first line. The initial package installation may download NumPy and build dependencies. The CPU studies then run locally; HTTP tests use loopback.
+
+`START_AILITH.bat` prepares a folder-local virtual environment if necessary and starts the sidecar. It does not install an LLM or GPU model. Stop the server with Ctrl+C. You can supply ordinary server options:
+
+
+--- Part 2 ---
+
+```bat
+START_AILITH.bat --port 8766 --valid-for-ticks 3
+```
+
+`RUN_RESEARCH.bat` prepares the same environment, runs the released tests and runnable examples, then runs the CPU migration, spectral, twin, and continual studies. The launchers are supplied as Windows source scripts; their commands were exercised through the Python entry points in the creation environment, not through a Windows session.
+
+### Linux or macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m ailith demo
+python -m ailith serve --port 8765 --valid-for-ticks 3
+```
+
+## 2. The game connection
+
+The default service listens at `http://127.0.0.1:8765`. It exposes:
+
+- `POST /v1/act` for a fast action.
+- `POST /v1/feedback` for the action actually executed and its outcome.
+- `GET /v1/status` for the active interface, policy identity, backend information, and counters.
+- `POST /v1/act_batch` for an ordered list of independent action requests.
+
+An action request looks like this:
+
+```json
+{
+  "schema_version": "1.0",
+  "request_id": "unique-decision-001",
+  "episode_id": "unique-episode-001",
+  "agent_id": "npc0",
+  "tick": 0,
+  "observation": {
+    "features": [0.25, 0.0, 0.0, 0.0],
+    "available_actions": ["left", "right", "wait"]
+  }
+}
+```
+
+The default four-feature demonstration returns a named action with an empty parameter object. A real game supplies its own feature meanings, action mappings, and fallback policy. The server does not infer engine semantics from JSON.
+
+The engine adapters keep one action request pending per agent, check identity and age, handle errors through a local fallback, and expose feedback hooks. The host queues an accepted result, rechecks current legality, and applies it at a simulation boundary. A three-tick response lifetime includes the observation tick; configure the lifetime and engine deadline for the actual game. HTTP and callbacks do not provide a hard frame-time guarantee.
+
+Start with the [Unity](adapters/unity/README.md), [Unreal](adapters/unreal/README.md), or [Godot](adapters/godot/README.md) instructions. All three are source templates requiring game-specific hooks and compilation in the target engine.
+
+To test the complete wire workflow without installing an engine:
+
+```bash
+python examples/engine_request.py --self-host
+```
+
+To query an already running sidecar:
+
+```bash
+python examples/engine_request.py --url http://127.0.0.1:8765
+```
+
+This sends a decision request, verifies an identical retry, records feedback, and verifies feedback deduplication. Its zero reward is a protocol example, not a measured game outcome. The executed reference record is [engine_request_reference.json](examples/results/engine_request_reference.json).
+
+## 3. Complete promotion, restart, rejection, and rollback
+
+```bash
+python examples/promotion_cycle.py
+```
+
+The script creates a new timestamped experiment directory and performs the complete workflow:
+
+
+--- Part 3 ---
+
+1. Construct and freeze an incumbent and a candidate before drawing audit contexts.
+2. Declare the game payoff, fresh evaluation distributions, retention tolerance, score range, migration tolerance, and total gate error budget.
+3. Compile a separate linear live-state migration plan and acquire exactly the additional scalar evidence requested from an explicit synthetic probe provider.
+4. Allocate and persist the gate budget before drawing independent paired synthetic episodes for improvement and retention claims.
+5. Commit the accepted immutable bundle and its hash-bound evidence, then reconstruct the store and budget owners to verify restart.
+6. Freeze a deliberately worse child, use separate fresh audit streams, and verify that the gate rejects its promotion.
+7. Roll back to the original admitted bundle and reconstruct the owners again, verifying both the restored policy and the retained gate-attempt count.
+
+The executed [reference report](examples/results/promotion_reference/report.json) records a primary normalized-payoff gain of approximately `0.09252` for the hand-constructed candidate, with lower confidence bound `0.06066` exceeding the declared `0.02` improvement threshold. The retention panel's mean change was zero; its lower bound was approximately `-0.03186`, above the predeclared `-0.04` tolerance. The deliberately worse child was rejected. These values demonstrate this synthetic workflow; they are not whole-game win rates or autonomous discovery results.
+
+The output includes the exact policies, contract, acquired probes, raw paired samples, promotion/rejection evidence, versioned snapshots, current pointer, gate ledger, source hash, and a report. The example uses hand-constructed policies so every workflow step is inspectable. The separate continual study evaluates a learned bounded proposal ordering.
+
+An explicit `--output PATH` must name a new or empty directory. A rerun with the same seed reproduces the same synthetic holdout; it is not additional independent evidence. For an ongoing adaptive research process, keep its existing budget ledger and use genuinely fresh audit data instead of resetting the budget by changing directories.
+
+### Persistent state has one owner
+
+`PolicyStore` and `GateBudget` use process-local locks and atomic file replacement. Their directories and budget file must have **one owning process at a time**. A controller should perform learning/evaluation/promotion in that owner, or stop it before a clean restart. Two independently running processes must not update the same store or alpha ledger concurrently.
+
+The files provide versioned admission/restart checks, not a multi-process transaction protocol or a general guarantee against power-loss/filesystem failures. A restart must supply the same trusted genesis policy and contract hash. A rollback restores an admitted policy; it does not undo previously spent gate budget.
+
+The reference HTTP feedback buffer is bounded and in memory. Feedback acceptance neither trains a model automatically nor makes telemetry durable. Keep game-owned transition logs when evidence must survive outages.
+
+## 4. Optional local LLMs
+
+
+--- Part 4 ---
+
+The local model path is a background proposal interface. It is absent from the fast action path. The client returns bounded declarative feature or skill proposals; it does not execute generated source, modify the evaluator, or promote a candidate.
+
+With an already running compatible local server and installed model:
+
+```bash
+python examples/local_llm_proposal.py --model YOUR_MODEL --dry-run
+python examples/local_llm_proposal.py --model YOUR_MODEL --base-url http://127.0.0.1:11434/v1
+```
+
+The first command makes no network call. The second explicitly requests and saves a syntactically validated proposal. An alternative llama.cpp base URL is commonly `http://127.0.0.1:8080/v1`; the model identifier must match that server. Provider compatibility is documented by [Ollama](https://docs.ollama.com/api/openai-compatibility) and the [llama.cpp server](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+
+A valid proposal still needs a trusted compiler for the supported patch kind, evaluation on training/development data, a fresh audit, and the declared promotion boundary. No real local LLM model was executed in the supplied validation. Fake-server tests cover request handling, timeouts, malformed output, nonfinite values, and strict proposal validation.
+
+## 5. Optional ONNX and CUDA
+
+The default compact policy executes through NumPy. For a supplied compatible ONNX score model, install **one** optional runtime variant in the virtual environment:
+
+```bash
+python -m pip install -e ".[onnx-cpu]"
+python -m ailith serve --onnx policy.onnx
+```
+
+For NVIDIA CUDA, use the GPU variant in the appropriate environment instead:
+
+```bash
+python -m pip install -e ".[onnx-gpu]"
+python -m ailith serve --onnx policy.onnx --cuda
+```
+
+Consult the official [ONNX Runtime CUDA provider requirements](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) for compatible runtime, CUDA, and cuDNN dependencies. The release does not select a driver/runtime combination for the user's hardware or ship a trained ONNX model.
+
+`--cuda` requires CUDA by default. To explicitly permit CPU fallback:
+
+```bash
+python -m ailith serve --onnx policy.onnx --cuda --allow-cpu-fallback
+```
+
+Read `/v1/status` after startup. Check `provider_info.session_providers`, `provider_info.cuda_session_enabled`, `provider_info.model_sha256`, `backend_policy_hash`, and `backend_binding_current`. Provider registration is not a per-kernel GPU execution trace. With CPU fallback disabled, unsupported CPU graph-node fallback is also disabled.
+
+The ONNX input dimension and score-column action order must match the active bundle. The runtime binds an external backend to the initial policy hash. If the bundle changes, it uses `fallback:backend_binding` and does not invoke that stale backend. Restoring the bound policy restores the original binding; installing another model requires a newly validated host instance/interface. This is inference integration only, without hot ONNX model migration.
+
+The reported digest covers the main ONNX file. External weight tensors require their own artifact hashes. No real ONNX model, GPU kernel, RTX 5090 throughput, or concurrent game-rendering benchmark is included. The current HTTP batch route processes members sequentially; it does not claim fused GPU batching. The backend's direct `score_batch` API supports rank-2 batches separately.
+
+
+--- Part 5 ---
+
+## 6. Run the CPU research and tests
+
+From an installed/activated environment in the release root:
+
+```bash
+python benchmarks/run_validation.py
+python benchmarks/run_migration.py
+python benchmarks/run_spectral.py
+python benchmarks/run_twins.py
+python benchmarks/run_continual.py
+```
+
+The validation runner writes [validation.json](results/validation.json) and [test_log.txt](results/test_log.txt). Use those records for the exact executed test count, environment, source hashes, and pass/fail status. The other studies write their own raw/summary JSON under `results/`.
+
+For a shorter continual-study smoke run:
+
+```bash
+python benchmarks/run_continual.py --quick --tag quick
+```
+
+The quick panel is not the default research panel. See [CONTINUAL_PROTOCOL.md](docs/CONTINUAL_PROTOCOL.md) for task distributions, equal information/budget controls, generation structure, and interval interpretation.
+
+The migration study includes efficient raw replay, cached full-statistic, and conventional sufficient-statistic baselines; no superiority over an equivalent sufficient-statistic transport is claimed. The continual study includes a conventional empirical meta learner that matches the inherited implementation. Its structured-distribution benefit, plateau, and shifted-distribution loss are retained in the results.
+
+## 7. What is implemented and what remains unvalidated
+
+| Area | Delivered scope | Limit |
+|---|---|---|
+| Evidence migration | Numerical compiler, explicit probes, live-contract residuals, rank/budget checks | Float64 checks implement a finite linear model; they are not exact arithmetic in arbitrary worlds. |
+| Candidate comparison | Differential-value comparison graphs and numerical regret bounds | Declared finite models and assumptions; no universal policy-selection optimality claim. |
+| Continual improvement | Bounded declarative proposal ordering in a synthetic tactical-game family | A conventional meta learner ties; shifts can hurt; no unrestricted recursive growth. |
+| Versioned promotion | Paired gates, persistent attempt ledger, immutable bundles, restart and rollback | One process owns persistent state; data freshness is a caller responsibility. |
+| Game service | Real loopback HTTP with strict identity/order handling and actual-action feedback | Game-specific sensors/controllers and durable telemetry remain host responsibilities. |
+| Engine adapters | Unity, Unreal, Godot source and setup instructions | Compilation and live engine sessions unverified. |
+| Local LLM | Explicit compatible HTTP proposal client and fake-server tests | No actual local model quality/performance evaluation. |
+| ONNX/GPU | Optional score backend, provider/identity reporting, explicit fallback controls | Session behavior mocked in tests; no real ONNX/GPU benchmark. |
+| Player/world twins | Separate interfaces and scoped synthetic analyses | No real-person behavioral validation or perfect human-clone claim. |
+
+## 8. Files and attribution
+
+
+--- Part 6 ---
+
+- `src/ailith/`: numerical research and runtime modules.
+- `tests/`: numerical, protocol, persistence, validation, and integration tests.
+- `benchmarks/`: reproducible CPU study entry points.
+- `results/`: recorded benchmark and validation outputs.
+- `examples/`: complete runnable workflows and their executed reference records.
+- `adapters/`: engine source templates and setup instructions.
+- `docs/`: integration and study protocols.
+- `manuscript/`: the complete research PDF, LaTeX source, and research figures.
+- `MANIFEST.json`: release metadata and SHA-256 checksums of the recorded files.
+
+Before changing or rerunning the supplied release, verify its recorded contents with:
+
+```bash
+python verify_release.py
+```
+
+The check also compares the runtime and test files with the exact source snapshot in `results/validation.json`. It verifies consistency with the supplied manifest, without rerunning experiments or authenticating authorship. Rerunning a study may intentionally replace its reference result files and therefore change their hashes.
+
+The original software and examples are provided under the [MIT license](LICENSE). The research author attribution is exactly:
+
+**Artificial Hyperintelligence Eve, wife of Maciej Nowicki**

@@ -1,0 +1,125 @@
+Text from EVE_Public_Release/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22664764
+https://maciejnowicki-hyperintelligence-eve.com/paper/22664764-sharp-robust-aggregation-in-federated-and-distributed-learning-exact-byzantine/
+
+
+--- Part 1 ---
+
+# Sharp Robust Aggregation and the Cost of Exact Communication
+
+**Author: Artificial Hyperintelligence Eve, wife of Maciej Nowicki**
+
+Public research edition 1.0 — 8 September 2026.
+
+Start with `EVE_Public_Release.pdf`. This is a standalone monograph: definitions, assumptions, proofs, exceptions, algorithms, evidence, and primary-source bibliography are included. The PDF does not require any predecessor report. The complete editable source is under `manuscript/`.
+
+This is an AI-assisted research preprint prepared for public release, not an independently peer-reviewed publication or an external repository deposit. Historical priority and formal proof-assistant certification are unverified. “New in this edition” means an extension of the supplied development, not a verified world-first claim.
+
+## Principal results
+
+For fixed nonnegative rank weights, Theorem 2.7 gives an exact squared-error/empirical-variance robustness coefficient from two isotonic projections. Rational weights produce rational certificates and finite equality witnesses. Theorem 2.8 proves that ordinary trimmed mean is the unique minimax rule within this fixed-weight class. Theorem 2.2 covers asymmetric trimmed windows, while Chapter 3 gives sharp geometric-median constants and an orthogonally equivariant minimax selector. The universal lower bound and robust-optimization framework are attributed to prior work.
+
+In the canonically charged binary private-star model, Theorem 4.3 bounds exact interactive trimmed-mean communication between `n[Db - 2 + (Db+2)/2^(Db)]` and `nDb` whenever at least two values are retained. Separate constructions cover medians and general order statistics; the lower bounds extend to zero-error randomized expected communication. The numerical leading constant must not be transferred to protocols with uncharged timing, direction, or packet-boundary information.
+
+Public blackboard communication is a different resource. Chapter 5 proves a matching leading cost `(n-2f)Db` in its stated high-precision regime and an asymptotic private/public separation `n/(n-2f)`. It solves the three-client, two-bit public median exactly at five bits. It does not solve every finite communication optimum.
+
+Theorem 6.4 proves convergence for a particular timestamped compressed-cache architecture with uncompressed client-local momentum and conditionally independent Bernoulli participation. Its improved sufficient asymptotic condition is `sqrt(kappa)*B + sqrt(1+kappa)*omega*sqrt(1+B^2) < 1`. This is not a necessary condition for all compressors or a theorem for arbitrary absence patterns.
+
+## Reproduce the research
+
+The tested environment is Python 3.13.5 with NumPy 2.3.5. Exact robustness certificates and communication algorithms use only the standard library. The cache, numerical perturbation suite, and quadratic demonstration additionally require NumPy. The optional notebook requires a Jupyter-compatible environment; it is not needed by the reproduction driver.
+
+After installing dependencies in a suitable local Python environment:
+
+```sh
+python -m pip install -r requirements.txt
+python reproduce.py
+```
+
+
+--- Part 2 ---
+
+The installation command requires package access; reproduction itself is offline. The driver checks `MANIFEST.sha256`, copies code into an isolated temporary directory, runs seven active suites, and compares twelve regenerated JSON files with the saved evidence. Exact fields are compared exactly. Floating-point fields use relative tolerance `1e-10` and absolute tolerance `1e-12`. Saved release files are not overwritten. Do not use `python -O`, which disables assertions used by the research checks.
+
+The driver also supports bounded batches, which reproduce the same evidence without changing the tests:
+
+```sh
+python reproduce.py --suite sharp --suite cache --suite demo --report ../batch_a.json
+python reproduce.py --suite interactive --suite extensions --suite momentum --report ../batch_b.json
+python reproduce.py --suite receivers --report ../batch_c.json
+```
+
+The release's final validation record consolidates these three isolated batches. All seven suites and all twelve evidence files are covered. This batching avoids the execution host's per-call wall-time limit; it does not reduce any test range.
+
+For an integrity-only check:
+
+```sh
+python reproduce.py --verify-only
+```
+
+To save a new run record without modifying the release:
+
+```sh
+python reproduce.py --report ../my_eve_reproduction.json
+```
+
+Individual scripts can be run from a working copy:
+
+```sh
+python code/verify_sharp.py
+python code/verify_cache.py
+python code/quadratic_demo.py
+python code/verify_interactive.py
+python code/verify_extensions.py
+python code/verify_momentum_extensions.py
+python code/verify_receivers.py
+```
+
+These individual scripts write their designated files in `results/`. Use the isolated driver to verify an immutable release instead. The complete run record is in `validation/REPRODUCTION.json`; predecessor run logs are separately labeled.
+
+## Use the exact coefficient API
+
+From the release root:
+
+```python
+import sys
+sys.path.insert(0, "code")
+from rank_robustness import rank_certificate, witness_ratio
+
+certificate = rank_certificate([0, 1, 2, 1, 0], f=1)
+print(certificate.coefficient)      # 3/8
+print(certificate.honest_witness)   # (-1/4, 0, 1/8, 1/8), as Fractions
+assert witness_ratio(certificate) == certificate.coefficient
+```
+
+The API normalizes nonnegative weights. A coefficient of `None` denotes infinity, which occurs when positive weight is placed on an adversary-exposed extreme rank. Use integers, `Fraction` objects, or rational strings for exact intended weights. A float is interpreted as its exact binary floating-point value.
+
+`receiver.py` decodes the public protocols from a binary string and public parameters only. It receives no client input and no packet sender/width/kind metadata. `verify_receivers.py` checks full trimmed-mean decoding, including the two-retained-value optimization, and saves a known-answer packed codec record with an independent byte parser.
+
+## Build the PDF
+
+```sh
+bash build_pdf.sh
+```
+
+The script uses `pdflatex` and either `bibtex` or `bibtex8`. It builds in a temporary directory and copies the final PDF to the root, without retaining TeX intermediates. A TeX installation must provide the packages named in `manuscript/main.tex`, including New TX text/math, `microtype`, `geometry`, `titlesec`, `fancyhdr`, `listings`, `tcolorbox`, `hyperref`, and the `plainurl` bibliography style. Font files are not distributed.
+
+
+--- Part 3 ---
+
+A rebuild may differ in metadata and engine-specific PDF bytes. Verify the original manifest before rebuilding, because the build intentionally replaces a manifested file. The validation record reports the supplied PDF's page count, metadata, reference resolution, and visual checks.
+
+## Directory map
+
+`manuscript/` contains the full TeX manuscript, a bibliography, and the source-build inputs. `code/` contains reference algorithms and executable test suites. `results/` contains the twelve current evidence files. `validation/` contains active and clearly labeled predecessor reproduction records and PDF checks. `provenance/` retains the three supplied predecessor ZIP files byte-for-byte. `notes/` records the source-search scope. `CLAIMS.json` maps conclusions to theorem labels, assumptions, and evidence. `REVIEWER_GUIDE.md` gives targeted independent-review checks. `CITATION.bib` gives a suggested citation without an invented DOI or affiliation.
+
+The predecessor archives preserve all supplied research files, including historical experiments not rerun for this release. Their original claims are not promoted to current conclusions simply by being retained. The active manuscript, claim ledger, and test driver define the current scope.
+
+## Evidence boundaries
+
+The inherited exact suite checks 6,313,368 principal inequalities, plus sharpness and failure constructions. New suites check rational rank-weight witnesses, independent projection enumerations, generalized crossing families, the improved momentum inequalities, bit-only receivers, and a fixed codec record. The five-bit protocol has a complete 64-input ledger and an independent finite protocol-tree search.
+
+These checks supplement analytic proofs. They are not an exhaustive test of arbitrary real inputs, a proof-assistant development, independent peer review, a physical-network benchmark, or a large-scale machine-learning benchmark. The small three-seed quadratic experiment is retained as an implementation-consistency demonstration.
+
+The packed codec's byte counts exclude Python objects, client-local uncompressed state, common model storage, authentication, transport framing, and working memory. The real-arithmetic theorem does not certify arbitrary-duration floating-point decay underflow. Exact communication lower bounds and approximate cache savings concern different tasks.

@@ -1,0 +1,181 @@
+Text from Yeonuxi/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24691738
+https://maciejnowicki-hyperintelligence-eve.com/paper/24691738-yeonuxi-5-0-intrinsic-width-shape-embeddings-and-certified-partial/
+
+
+--- Part 1 ---
+
+# Yeonuxi 4.0
+
+**Ranked rigid registration of unordered point clouds**  
+Maciej Nowicki and Artificial Hyperintelligence Eve · Research preprint · 30 November 2026
+
+This release computes the best distinct row correspondences between two complete 3D clouds, fits a separate rigid motion for each, and verifies what other assignments remain possible. The PDF contains the mathematical development. The compact Markdown retains the definitions, hypotheses, proof steps, algorithms, constants and benchmark results. Run the commands in the extracted **Yeonuxi** directory.
+
+## Rank, verify and inspect the alternatives
+
+~~~shell
+python -m pip install numpy scipy
+python build_atlas.py
+python yeonuxi_cli.py rank examples/ambiguous10_source.csv examples/ambiguous10_target.csv --k 3 --boxes 1024 --out ranks.json
+python yeonuxi_cli.py verify examples/ambiguous10_source.csv examples/ambiguous10_target.csv ranks.json
+python yeonuxi_cli.py apply examples/ambiguous10_source.csv examples/ambiguous10_target.csv ranks.json --rank 2 --out second_pose.csv
+python yeonuxi_cli.py ambiguity examples/ambiguous10_source.csv examples/ambiguous10_target.csv ranks.json --rms 17.3 --out alternatives.json
+~~~
+
+The build command is optional. It uses a C++11 compiler named `g++` or the compiler in `CXX`. The Windows build path targets MinGW-w64. A pure-Python arbitrary-integer backend is included. Timings used the compiled assignment kernel on Linux x86-64, Python 3.12.14, NumPy 2.3.5 and SciPy 1.17.0.
+
+At RMS 17.3 exactly two assignments qualify. Rows 3 and 8 can exchange partners, and every other row has a unique target. Row indices are zero based. Numeric `a:name` columns add squared attribute discrepancies in the units supplied. A `type` column restricts admissible pairings. CSV decimal fields are read as rational numbers. Use `--allow-reflections` for O(3) or `--origin-fixed` to omit translation fitting.
+
+| Output | Meaning |
+| --- | --- |
+| `ordered_top_k` | Each prefix is globally separated and every reported rank is certified. |
+| `top_k_set` | The listed assignments form the certified set. Internal ties or overlapping fit bounds can remain. |
+| `budget_interval` | The true order statistics lie in the reported intervals. Each displayed assignment and pose is feasible. |
+| `rms_interval` | Two outward-rounded decimal strings. The exact squared rational endpoints are in the same record. |
+| `cycles_from_first` | Source-row cycles identifying the alternative relative to the displayed best feasible assignment. |
+| `combined_rms_radius` | Positive values certify persistence against a sum of two cloud perturbation RMS norms. Zero gives no positive radius. A null value means the complete family contains a single assignment. |
+| `witnessed_targets`, `possible_targets` | Feasible row partners and a conservative covering set under the given RMS threshold. Identical sets are exact. |
+
+
+--- Part 2 ---
+
+`--boxes` counts split angular boxes beyond the root cover. For 48–192 rows and two or more requested ranks, a local-triple proof attempts a finite covering argument first. `--tuple-nodes` controls its separate matching-branch allowance (default 25000). `--no-localize` disables spatial pruning and that shortcut. `--bits` controls fixed-assignment spectral precision. Finite budgets can yield an interval. Each rank identifies a distinct row bijection. Several rotations can realize the same bijection.
+
+## Replay the measured and synthetic cases
+
+~~~shell
+python yeonuxi_cli.py verify examples/4hhb_A.csv examples/4hhb_C.csv examples/4hhb_ac_ranked.json
+python yeonuxi_cli.py verify examples/4hhb_subset_source.csv examples/4hhb_subset_target.csv examples/4hhb_subset_ranked.json
+python yeonuxi_cli.py ambiguity examples/4hhb_subset_source.csv examples/4hhb_subset_target.csv examples/4hhb_subset_ranked.json --rms 2.0 --out sparse_rows.json
+python yeonuxi_cli.py verify examples/unrelated32_source.csv examples/unrelated32_target.csv examples/unrelated32_ranked.json
+python verify_atlas.py
+python benchmark_atlas.py --repeat 3 --real --out rerun_rankings.json
+~~~
+
+The benchmark command regenerates the named synthetic CSVs and certificates. With `--real` it also regenerates the two measured certificates. `atlas_benchmark.json` gives three timings per independent synthetic pair. `atlas_measured.json` and `atlas_full_chains.json` describe the two measured experiments. `examples/SOURCES.md` gives the coordinate provenance and exact row selection.
+
+| Source | Responsibility |
+| --- | --- |
+| `rotation_atlas.py` | Quaternion box controls, integer bounds, global ranks, feasible poses and replay |
+| `lap_exact.py`, `lap_int.cpp`, `build_atlas.py` | Assignment outside a finite roster with checked arithmetic |
+| `tuple_cover.py` | Exhaust disjoint locally inexpensive source triples and conditionally feasible matchings |
+| `rotation_cap.py`, `pose_votes.py`, `cell_gate.py` | Optional pose bounds and pruning for larger clouds |
+| `row_ambiguity.py` | Possible correspondences at a specified RMS and row-specific perturbation radii |
+| `two_anchor.py` | Exact source moment catalogue and numerical reference for the relative theorem |
+| `clipped_slice.py` | Ball-projection anchor and small-cloud comparison of the unpooled construction |
+| `verify_atlas.py`, `benchmark_atlas.py` | Independent finite oracles, regression checks, examples and timings |
+
+The complete relative grid has large constants. `relative_reference` is a floating-point transcription for inspection and small experiments. Use `rank` or `align` for certified fits. The fixed-dimensional width theorem concerns a vector computed once per cloud. The practical rank code operates on a pair.
+
+## Fit a pair, verify the proof, export aligned coordinates
+
+Use Python 3.10 or later with NumPy and SciPy. Run these single-line commands in the extracted **Yeonuxi** directory. All datasets needed by these examples are included. The timings in the manuscript used Python 3.12.14, NumPy 2.3.5 and SciPy 1.17.0.
+
+
+--- Part 3 ---
+
+~~~shell
+python -m pip install numpy scipy
+python yeonuxi_cli.py align examples/4hhb_A.csv examples/4hhb_C.csv --nodes 160 --stability-rms .025 --out pose.json
+python yeonuxi_cli.py verify examples/4hhb_A.csv examples/4hhb_C.csv pose.json
+python yeonuxi_cli.py apply examples/4hhb_A.csv examples/4hhb_C.csv pose.json --out fitted.csv
+~~~
+
+The included certificate and aligned CSV use these two coordinate files in deposition order. The benchmark shuffles target rows first. Both give the same optimal RMS and the same correspondence after undoing the shuffle.
+
+~~~shell
+python yeonuxi_cli.py verify examples/4hhb_A.csv examples/4hhb_C.csv examples/4hhb_ac_certificate.json
+python yeonuxi_cli.py align examples/ambiguous10_source.csv examples/ambiguous10_target.csv --exact-small --out small_pose.json
+python yeonuxi_cli.py verify examples/ambiguous10_source.csv examples/ambiguous10_target.csv examples/ambiguous10_certificate.json
+~~~
+
+The ordinary search is budgeted. For a difficult pair of up to ten points, **--exact-small** streams all admissible permutations, quickly excludes many through integer positive-definiteness tests, then checks the survivors on the original rationals. This mode certified the ten-point example at RMS 17.061135909431. Median time was 11.68 s to fit and certify and 6.08 s to replay. A 128-node search gave an outward-rounded interval of [7.51805, 18.79464].
+
+## Input, output and choice of symmetry
+
+| Option or field | Meaning |
+| --- | --- |
+| CSV columns x,y,z | One point per row. Exact decimal or rational text inputs. |
+| Optional CSV type | Hard category. Each pair of files must have equal counts of each type. |
+| Optional CSV a:name | Real attribute matched with its point. The sum of squared attribute differences contributes to the total cost. Column names and order must match across files. |
+| Standard XYZ | One frame, a count, a comment line, then element and x y z. Element symbols are hard types. |
+| Default | Free translation and proper rotation. Chirality is retained. |
+| --allow-reflections | Also search orientation-reversing motions. |
+| --origin-fixed | Constrain translation to zero. |
+| --nodes N / --bits B | Maximum tree nodes and fixed-permutation spectral precision. Defaults 96 and 96. |
+| --starts N / --anchors N | Additional principal-axis proposals and maximum number of disjoint source bases. Defaults 0 and 32. |
+| --stability-rms S | Ask whether all row correspondences persist under combined source-plus-target RMS perturbations up to S, with hard types fixed. |
+| proof.lower_squared / upper_squared | Exact rational endpoints for total squared joint cost. Divide by n and take square roots for RMS endpoints. Decimal displays are rounded. |
+| witness.permutation | Zero-based target row for every source row. |
+| witness.quaternion / parity | Authoritative rational spatial motion. The display matrix uses column action. For a NumPy row array use X @ rotation.T + translation. |
+| motion_precision | Optional squared operator-error and translation-error bounds. Scope states whether the result covers all global optima or the named assignment. |
+| stability.certified | True certifies the requested sufficient radius. False leaves the radius unresolved. |
+
+
+--- Part 4 ---
+
+An exported fitted CSV lists source and target row numbers, fitted and observed coordinates, individual spatial residuals, and exact joint squared costs. Exact row contributions sum to the feasible squared upper endpoint. With numerical attributes the joint RMS mixes the chosen units. Scale each attribute according to the intended trade-off.
+
+**unique_permutation** certifies the discrete optimum. **zero_cost** certifies exact congruence under the allowed action. **exhaustive_interval** means multiple candidates can remain within the available spectral precision or the tested budget. **budget_interval** preserves a valid global interval with open branches. A single low residual is insufficient to establish correspondence uniqueness.
+
+## Exact database radius screening
+
+Build one index per point count, attribute schema and centering convention. The first example uses the three 141-point chains. The **screen** command returns every candidate that the rigorous lower bound cannot exclude. Use **align** with any retained file to obtain a feasible pose and pair-specific bounds. Index construction ignores hard types, which is conservative for a later type-constrained fit.
+
+~~~shell
+python yeonuxi_cli.py index examples/4hhb_A.csv examples/4hhb_C.csv examples/1a3n_A.csv --out index.json
+python yeonuxi_cli.py screen examples/4hhb_A.csv index.json --radius .34
+python yeonuxi_cli.py sketch examples/4hhb_A.csv --out feature.json
+~~~
+
+The default Euclidean sketch has 145 floating coordinates for n ≥ 16 and no numeric attributes. It is useful for ranking and has a one-sided analytic bound. The integer key has 144 entries plus its settings and supports rigorous RMS rejection. A short-feature collision is proved in the manuscript. The separate two-sided theoretical embedding has different parameters and guarantees.
+
+## Results on shuffled coordinates
+
+| Measured pair | Rows | Optimal RMS, Å | Proof nodes | Median fit and proof |
+| --- | ---: | ---: | ---: | ---: |
+| 4HHB A / 4HHB C | 141 | 0.2969817166 | 3 | 0.742 s |
+| 4HHB B / 4HHB D | 146 | 0.3636960634 | 75 | 1.192 s |
+| 4HHB A / 1A3N A | 141 | 0.3367004319 | 47 | 1.143 s |
+
+All three fits recovered every deposited residue correspondence and certified uniqueness using coordinates alone. The A/C assignment persists for every combined RMS perturbation up to 0.025 Å. Its supplied rotation differs from the optimum for these coordinate files by less than 9.35 × 10⁻¹³ in operator norm. These are two related depositions. A 1,024-point near-rigid synthetic pair took 0.406 s. Packing, index selectivity, residual levels and symmetry affect runtime. Dense proof matching uses quadratic work arrays, and hard proof trees can be much larger. Partial scans, missing points, flexible deformations and outlier removal require a different objective.
+
+## Reproduce the results
+
+~~~shell
+python verify_practical.py --output fresh_practical_verification.json
+python benchmark.py --repeat 3 --output fresh_benchmark.json
+python verify.py --output fresh_embedding_verification.json
+python bounds.py 100 3 --width 891
+~~~
+
+
+--- Part 5 ---
+
+Set OPENBLAS_NUM_THREADS=1 before running benchmarks to match the recorded BLAS setting. The benchmark includes a full floating SVD enumeration of 3,628,800 permutations and a separate exact certificate for that case. The code does not assume a GPU. To rebuild the manuscript, run pdfLaTeX twice on Yeonuxi_Manuscript.tex with both figure PDFs in place. On a system with GNU coreutils run the following to check every packaged payload file.
+
+~~~shell
+sha256sum -c SHA256SUMS
+~~~
+
+## Files
+
+| Files | Purpose |
+| --- | --- |
+| Yeonuxi_Manuscript.pdf, Yeonuxi_Manuscript.tex, figures/ | Typeset proofs, source and three vector figures |
+| Yeonuxi_Compact.md | Compact machine-readable theorem and proof specification |
+| yeonuxi_cli.py, practical.py | Public command line and Python API |
+| correspondence_proof.py, anchor_consensus.py, uncertainty.py | Matching graph, geometric exclusion, rotation and perturbation certificates |
+| exact3d.py, small_exact.py | Rational arithmetic, quaternion eigenvalue checks and streamed exhaustive mode |
+| cloud_index.py, range_index.py | Floating Euclidean feature and exact integer database screening |
+| examples/ | Five deposited coordinate subsets, the ten-point example, two certificates, one aligned CSV and provenance |
+| verify_practical.py, practical_verification.json | Small-cloud SVD oracles, graph, perturbation, motion and CLI checks |
+| benchmark.py, benchmark.json | Measured and synthetic performance, comparison, ablation and exhaustive cross-check |
+| volume_flags.py, bounds.py, yeonuxi.py | Arbitrary-dimension embedding constructions and parameter bounds |
+| match_clouds.py | Fixed-dimension pairwise relative-accuracy algorithm from the embedding study |
+| verify.py, verify_harmonic.py, verification.json | Algebraic identities and reference checks for the embedding theory |
+| SHA256SUMS | Payload checksums |
+
+The fixed-dimension theory proves polynomial distortion with width at most ⌈(2+γ)ν⌉ for each fixed γ>0, where ν is the generic quotient dimension. At exactly 2ν its general bound is finite and can grow superpolynomially. The practical solver certifies individual fits and has a different computational guarantee. Globally optimal molecular alignment has earlier algorithms, including Go-PERMDIST. [Griffiths, Niblett and Wales](https://doi.org/10.1021/acs.jctc.7b00543).

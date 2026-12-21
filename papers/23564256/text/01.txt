@@ -1,0 +1,4051 @@
+Text from EVE_AITHRAEL_Manuscript.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23564256
+https://maciejnowicki-hyperintelligence-eve.com/paper/23564256-eve-aithrael-reliable-calibration-of-latent-causal-models-exact-fault/
+
+
+--- Page 1 ---
+
+EVE–AITHRÆL
+Reliable Calibration
+of Latent Causal Models
+Exact Fault Tolerance, Hardware Constraints,
+and Computational Limits
+A research monograph and reproducible mathematical package
+Prepared for Maciej Nowicki
+Eve, OpenAI AI assistant
+Derivation, computational implementation, and internal adversarial review
+21 October 2026
+Version 2.0
+Status. Complete proofs are supplied for the finite, aligned calibration model defined
+in this monograph. Exact computations check the accompanying implementations and
+examples. This is an internally reviewed research draft, not external peer review or a
+proof-assistant certificate. Worldwide priority and field-level significance are unconfirmed.
+
+
+--- Page 2 ---
+
+Abstract
+Soft interventions may determine a latent causal representation only up to a structured change
+of coordinates. The supplied calibration manuscript characterized the remaining ambiguity by a
+finite family of linear spaces and counted freely designed noiseless readouts. This monograph
+extends that design problem to constrained readout architectures, missing channels, arbitrary
+channel corruption, and quantitative recovery.
+The central reduction uses the inverse of the remaining causal transformation. For a calibrated
+reference matrix B0 and an aligned new readout mixing matrix D, the measured discrepancy
+DB0 −C equals CQ, where Q belongs to the same columnwise ambiguity spaces as the original
+transformation. This makes the error model operational under an explicit alignment assumption.
+The original causal coefficients are recovered by the finite nilpotent inverse (I + Q)−1.
+For sensor a with admissible row subspace Ha and residual column space Ej, let νj(V ) count
+the sensors whose admissible rows do not annihilate V ≤Ej. We prove that the largest achievable
+minimum channel distance is
+max
+(
+0, min
+j:Ej̸=0
+min
+0̸=V ≤Ej
+ νj(V ) −dim V + 1
+ 
+)
+.
+A single generic choice of all sensor rows simultaneously attains every required subset rank.
+The proof uses classical Rado independent representatives, then identifies the exact cut that
+creates a surviving causal ambiguity. The same construction gives every threshold for the number
+of ambiguity dimensions released by channel deletion. Correction of f known erasures and t
+arbitrary corrupted channels is possible exactly when the distance exceeds f +2t. Freely designed
+dense readouts therefore have the sharp count d∗+ f + 2t, where d∗= maxj dim Ej, with zero
+readouts required when all residual spaces vanish.
+The monograph gives finite positive dense constructions, exact certificates and decoders,
+noise bounds governed by restricted singular values, a distinction between adaptive and universal
+calibration, and a fault-aware resource selection objective. It also proves that arbitrary rational
+kernels occur as the sole ambiguity column of a depth-one causal star. Consequently exact
+certification of worst-case robustness is coNP-complete even in this elementary graph class, by a
+reduction from rational spark. This is separate from the earlier NP-completeness of choosing
+baseline calibrations.
+The contribution is a specific synthesis and extension for calibrated causal quotients, including
+the inverse-coordinate measurement bridge, constrained architecture theorem, complete failure
+profile, and shallow causal complexity realization. Rado’s theorem, coding distance, generic
+cospark, generalized Hamming weights, and submodular cover are established antecedents and
+are credited. No unrestricted causal representation learning problem, nonlinear identifiability
+problem, famous conjecture, or experimentally validated sensing advantage is claimed solved.
+i
+
+
+--- Page 3 ---
+
+How to read and reproduce this
+monograph
+The scientific question is precise: after an aligned latent causal model has been recovered up
+to its known ambiguity, what additional calibrated information makes the model uniquely and
+reliably recoverable? A readout is a repeatedly available channel with known coefficients in the
+latent coordinates. It is not one scalar sample. A trusted calibration is assumed exact; corruption
+applies to the newly considered readout observations unless explicitly stated otherwise.
+Readers interested in the main theorem can start with Chapters 1, 3, and 4. The derivation
+of the inherited causal model and noiseless frontier is retained in Chapter 2. Chapter 5 develops
+exact counts and quantitative stability. Chapters 6 and 7 distinguish information-theoretic
+feasibility from computational design. The examples and software chapters make the claims
+testable without treating bounded computation as a universal proof.
+The full package includes editable LATEX sources, standard-library Python programs, exact
+JSON inputs and certificates, an audit of solved and unresolved questions, a bibliography,
+and checksums. The original uploaded archive is preserved as an input artifact in the release;
+new results are separated from inherited results in the claim ledger. The executable verifier
+uses rational arithmetic for rank, null spaces, measurement equality, and finite decoding tests.
+Optional figures use numerical plotting only for illustration.
+The notation N usually denotes a transformation from a reference model, whereas Q = U−1−I
+denotes the transformation obtained linearly from new calibrated observations. Both lie in the
+same residual matrix space. Chapters that study a general linear measurement code may call its
+unknown N or Q without changing that space. This is a change of parameter, not an assumption
+that the original transformation is directly measured.
+All references to “generic” quantify over a finite-dimensional real parameter space with
+independent design parameters for the different sensor rows.
+A generic assertion permits
+exceptional choices. When a numerical design is delivered, its ranks are checked directly. A
+numerical tolerance cannot establish exact algebraic rank; no such tolerance is used in the exact
+certificates.
+The date attached to literature checks is 21 October 2026. A source search can document
+close antecedents and prevent obvious priority errors, but cannot establish that a result has never
+appeared elsewhere. The manuscript therefore uses “proposed contribution” for the extension
+and reserves “proved” for statements whose derivations are supplied.
+ii
+
+
+--- Page 4 ---
+
+Contents
+Abstract
+i
+How to read and reproduce this monograph
+ii
+1
+Questions, results, and exact scope
+1
+1.1
+The design problem left by causal ambiguity . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+Resolved questions and their status . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+The main formula at two levels . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2
+1.4
+The role of errors and of repeated observations
+. . . . . . . . . . . . . . . . . . .
+3
+1.5
+What the word exact means . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+1.6
+An assessment calibrated to the evidence . . . . . . . . . . . . . . . . . . . . . . .
+4
+2
+The inherited causal model and noiseless calibration frontier
+5
+2.1
+Question and scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.2
+The inherited ambiguity and its exact parametrization . . . . . . . . . . . . . . .
+6
+2.3
+Three different calibration resources
+. . . . . . . . . . . . . . . . . . . . . . . . .
+6
+2.4
+The exact calibration frontier . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.4.1
+Construction and certificates
+. . . . . . . . . . . . . . . . . . . . . . . . .
+8
+2.4.2
+An explicit mixed-calibration example . . . . . . . . . . . . . . . . . . . .
+8
+2.5
+Planning before coefficient values are known . . . . . . . . . . . . . . . . . . . . .
+9
+2.6
+Hardness despite scalar ambiguity columns
+. . . . . . . . . . . . . . . . . . . . .
+9
+2.7
+A certifiable design algorithm across sensor budgets
+. . . . . . . . . . . . . . . .
+10
+3
+From calibrated observations to a linear ambiguity code
+12
+3.1
+Why the observable must be specified
+. . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.2
+Inverse closure with trusted resources
+. . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.3
+The exact measurement bridge
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+3.4
+A three-node calculation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+3.5
+Faults in the measured mixing matrix
+. . . . . . . . . . . . . . . . . . . . . . . .
+14
+3.6
+Stability of the final causal reconstruction . . . . . . . . . . . . . . . . . . . . . .
+15
+3.7
+What this bridge does and does not remove . . . . . . . . . . . . . . . . . . . . .
+16
+4
+Constrained channels and exact failure tolerance
+17
+iii
+
+
+--- Page 5 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+4.1
+Objects that are known, objects that are chosen, and objects that are measured .
+17
+4.2
+A self-contained representative theorem
+. . . . . . . . . . . . . . . . . . . . . . .
+19
+4.3
+One design that is optimal for every surviving set . . . . . . . . . . . . . . . . . .
+20
+4.4
+The exact channel-distance law . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+4.5
+Erased channels, corrupted channels, and strict causal alternatives . . . . . . . .
+23
+4.6
+The complete ambiguity-severity profile
+. . . . . . . . . . . . . . . . . . . . . . .
+24
+4.7
+The coordinate case and its precise limits
+. . . . . . . . . . . . . . . . . . . . . .
+25
+4.8
+Finite exact construction and constrained positive choices . . . . . . . . . . . . .
+27
+4.9
+What this resolves and what it leaves to other questions . . . . . . . . . . . . . .
+28
+5
+Dense readouts, noise, and uncertain geometry
+29
+5.1
+A distance for a whole ambiguity family . . . . . . . . . . . . . . . . . . . . . . .
+29
+5.2
+The sharp dense-channel count
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+5.3
+A finite positive construction
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+5.4
+Decoding, rather than existence alone
+. . . . . . . . . . . . . . . . . . . . . . . .
+33
+5.5
+Quantitative noise certificates . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+5.6
+Calibration-matrix perturbations . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+5.7
+Estimated residual spaces . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+5.8
+Exact positivity does not imply stable recovery . . . . . . . . . . . . . . . . . . .
+36
+5.9
+Choosing sensors before the residual spaces are known . . . . . . . . . . . . . . .
+36
+5.10 When the subspace label is not supplied . . . . . . . . . . . . . . . . . . . . . . .
+37
+5.11 What this chapter resolves . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+38
+6
+A depth-one boundary for exact robustness
+39
+6.1
+A simple graph can contain a hard numerical question . . . . . . . . . . . . . . .
+39
+6.2
+Rational spark and the decision direction
+. . . . . . . . . . . . . . . . . . . . . .
+39
+6.3
+Realizing every kernel by a causal star . . . . . . . . . . . . . . . . . . . . . . . .
+40
+6.4
+Sharp certification complexity . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+6.5
+Architecture feasibility has the same barrier . . . . . . . . . . . . . . . . . . . . .
+42
+6.6
+Why structural matching does not settle the question . . . . . . . . . . . . . . . .
+42
+6.7
+Fixed budgets and useful tractable subcases . . . . . . . . . . . . . . . . . . . . .
+43
+6.8
+Consequences for the research claim
+. . . . . . . . . . . . . . . . . . . . . . . . .
+43
+7
+Selecting resources under channel failures
+44
+7.1
+From feasibility to cost . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+7.2
+The generic restriction ranks are matroid ranks . . . . . . . . . . . . . . . . . . .
+44
+7.3
+A tempting robust objective fails submodularity . . . . . . . . . . . . . . . . . . .
+45
+7.4
+Scenario expansion restores a valid cover formulation . . . . . . . . . . . . . . . .
+45
+7.5
+The classical greedy guarantee, with its true cost . . . . . . . . . . . . . . . . . .
+46
+7.6
+One-dimensional columns become multicover
+. . . . . . . . . . . . . . . . . . . .
+46
+7.7
+How much ambiguity returns after a specified failure?
+. . . . . . . . . . . . . . .
+47
+iv
+
+
+--- Page 6 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+7.8
+Probabilistic reliability from an exact failure table
+. . . . . . . . . . . . . . . . .
+48
+7.9
+Design decisions the results support
+. . . . . . . . . . . . . . . . . . . . . . . . .
+48
+8
+Worked calibration architectures and failure certificates
+49
+8.1
+A complete four-vertex graph: six parameters and three noiseless channels . . . .
+49
+8.2
+Reading a concrete certificate rather than a genericity claim . . . . . . . . . . . .
+50
+8.3
+Five channels: an explicit pair of indistinguishable observations . . . . . . . . . .
+51
+8.4
+A five-vertex star whose distance is three
+. . . . . . . . . . . . . . . . . . . . . .
+52
+8.5
+Doubling support: distance six with two residual parameters
+. . . . . . . . . . .
+53
+8.6
+The same zero pattern can have different fault tolerance . . . . . . . . . . . . . .
+53
+8.7
+A direction that several dense-looking sensors cannot see . . . . . . . . . . . . . .
+54
+8.8
+What the finite architecture enumeration establishes . . . . . . . . . . . . . . . .
+54
+8.9
+A decoder must reject a feasible family of alternatives
+. . . . . . . . . . . . . . .
+55
+8.10 Returning to the mixed calibration in the supplied package
+. . . . . . . . . . . .
+55
+8.11 Positive coefficients do not supply a uniform noise margin . . . . . . . . . . . . .
+56
+8.12 Figures derived from the executed examples . . . . . . . . . . . . . . . . . . . . .
+56
+9
+Exact algorithms and reproducible verification
+59
+9.1
+Data model and basis conventions
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+59
+9.2
+A complete small input
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+60
+9.3
+Residual-space construction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+60
+9.4
+Computing every generic subset rank . . . . . . . . . . . . . . . . . . . . . . . . .
+61
+9.5
+From subset ranks to complete failure profiles . . . . . . . . . . . . . . . . . . . .
+62
+9.6
+Certified finite search . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+62
+9.7
+Exact decoding and a corrected failure mode
+. . . . . . . . . . . . . . . . . . . .
+63
+9.8
+The executed finite suite . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+63
+9.9
+Reproduction and interpretation
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+64
+10 Prior art, claim boundaries, and resolved questions
+66
+10.1 The scientific claim made by this manuscript
+. . . . . . . . . . . . . . . . . . . .
+66
+10.2 The inherited causal ambiguity . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+67
+10.3 Trusted constraints and the measurement contract . . . . . . . . . . . . . . . . .
+67
+10.4 Independent representatives and sensor architecture
+. . . . . . . . . . . . . . . .
+68
+10.5 Distance, higher failure thresholds, and established coding theory . . . . . . . . .
+69
+10.6 Why generic cospark algorithms do not solve every case here
+. . . . . . . . . . .
+70
+10.7 The depth-one realization and the complexity direction . . . . . . . . . . . . . . .
+70
+10.8 Research questions resolved in the declared model
+. . . . . . . . . . . . . . . . .
+71
+10.9 Questions that remain outside the theorem
+. . . . . . . . . . . . . . . . . . . . .
+72
+10.10Evidence standard and release status . . . . . . . . . . . . . . . . . . . . . . . . .
+73
+11 Unresolved problems and a testable research program
+74
+v
+
+
+--- Page 7 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+11.1 What is complete . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+74
+11.2 Raw-data acquisition and alignment
+. . . . . . . . . . . . . . . . . . . . . . . . .
+74
+11.3 Unknown graph and uncertain trusted calibrations . . . . . . . . . . . . . . . . .
+75
+11.4 Finite alphabets, limited precision, and implementability . . . . . . . . . . . . . .
+75
+11.5 Efficient decoding near the exact threshold
+. . . . . . . . . . . . . . . . . . . . .
+75
+11.6 Stable architecture optimization
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+76
+11.7 Nonlinear and non-nilpotent ambiguities . . . . . . . . . . . . . . . . . . . . . . .
+76
+11.8 An empirical protocol that could challenge the theory
+. . . . . . . . . . . . . . .
+77
+11.9 Release-level conclusions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+77
+A Uncertainty, quantization, and convex decoding certificates
+78
+A.1 A null-space perturbation estimate with its rank assumption . . . . . . . . . . . .
+78
+A.2 Quantizing a certified sensing design . . . . . . . . . . . . . . . . . . . . . . . . .
+79
+A.3 An efficient decoder needs a stronger certificate . . . . . . . . . . . . . . . . . . .
+80
+A.4 A disciplined composition of error bounds . . . . . . . . . . . . . . . . . . . . . .
+81
+B Reading the exact certificates
+82
+B.1 What a certificate records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+82
+B.2
+Checking a cut by hand . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+82
+B.3
+Checking a numerical failure witness . . . . . . . . . . . . . . . . . . . . . . . . .
+83
+B.4 Why exact fractions are used
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+83
+B.5
+Independent checks versus duplicated calculations . . . . . . . . . . . . . . . . . .
+83
+B.6 What bounded verification cannot establish . . . . . . . . . . . . . . . . . . . . .
+84
+B.7
+Reproduction order . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+84
+vi
+
+
+--- Page 8 ---
+
+Chapter 1
+Questions, results, and exact scope
+1.1
+The design problem left by causal ambiguity
+An identifiability theorem can stop at an equivalence class even when its assumptions are
+fully satisfied. In a latent linear causal model, interventions can determine important causal
+information while preserving a family of changes of coordinates. The existence of that family
+does not mean that every additional observation is equally helpful. Some added measurements
+have known meaning in latent coordinates and constrain the family; others merely enlarge an
+unknown observation map and carry no such calibration.
+The supplied research made this resource distinction explicit. It described a structured
+ambiguity matrix N, trusted left constraints MN = 0, and the surviving column spaces
+Ej = RIj ∩ker M,
+dj = dim Ej,
+d∗= max
+j
+dj.
+The total number of scalar ambiguity parameters is P
+j dj, but the number of freely designed
+noiseless channels is d∗. The same row is reused across all labeled columns. Confusing these two
+measurement contracts produces an incorrect sum in the channel count.
+That result leaves several substantive questions. An experiment may not allow every sensor
+to access every latent coordinate. A sensor may be unavailable for an entire experiment family.
+Another may produce arbitrary wrong values, with its identity unknown. Even a mathematically
+injective map may amplify small errors so much that exact uniqueness has little practical value.
+Finally, a formula that defines an optimum does not necessarily provide a polynomial-time way
+to certify it.
+This work answers those questions in a finite model where the graph, coordinate normalization,
+aligned response operators, and trusted calibration rows are already supplied. This is the strongest
+level at which the proofs are established here. Recovering that input from raw observations is an
+upstream inference problem whose statistical assumptions cannot be inferred from the algebra
+alone.
+1.2
+Resolved questions and their status
+1
+
+
+--- Page 9 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+ID
+Precisely stated question
+Resolution in this monograph
+R1
+Can actual aligned calibrated readout
+responses be expressed as linear observations of the remaining causal freedom?
+Yes. The inverse-gauge identity DB0 −C =
+CQ gives an exact bridge and finite reconstruction of causal parameters.
+R2
+For fixed trusted calibrations and arbitrary sensor row subspaces, what is
+the best attainable worst-column fault
+distance?
+A sharp subspace cut formula, common
+generic attainment, finite rank certificates,
+and obstruction witnesses.
+R3
+How many channel deletions are needed
+to release k ambiguity dimensions?
+An exact formula for every 1 ≤k ≤dj,
+simultaneously attained by one generic design.
+R4
+What is the exact dense readout count
+for f known erasures and t unknown
+corrupted channels?
+d∗+ f + 2t for a nonzero residual family;
+zero for an already rigid family. Positive
+readouts attain the count.
+R5
+Does simple causal graph structure
+make
+exact
+robustness
+certification
+easy?
+No. Every rational kernel is realizable on
+a depth-one star, giving coNP-complete robust certification and NP-complete failure
+detection.
+R6
+Can fault-aware resource selection retain a valid greedy covering guarantee?
+Yes, through a sum over deletion scenarios.
+A direct worst-scenario rank minimum need
+not be submodular.
+R7
+What condition controls bounded-noise
+recovery once the exact design is fixed?
+The smallest restricted singular value after
+f + 2t deletions; exhaustive decoding gives
+a bound within a factor of two of the twopoint lower bound.
+R8
+Does a sensor designed for a known onedimensional residual work for all future
+one-dimensional residuals?
+Generally no. Exact universal design can
+require the entire ambient coordinate dimension; the information supplied to the
+decoder matters.
+These are resolved research questions of the model stated here. The word “open” in the
+release ledger refers to gaps left by the supplied manuscript or to precisely posed extensions
+developed in this investigation. It does not assert that R1–R8 were recognized, named open
+problems in the wider literature. Some answers are applications of classical theorems; the claim
+ledger records that distinction.
+1.3
+The main formula at two levels
+At the geometric level, channel a can implement a row in a known linear space Ha ≤(Rq)∗. For
+a nonzero subspace V ≤Ej, define
+νj(V ) = #{a : some h ∈Ha has h|V̸ = 0}.
+This counts channels that can see at least one direction of V . If νj(V ) is small, even an optimal
+choice of weights has too few independent opportunities to distinguish all directions in V . The
+2
+
+
+--- Page 10 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+exact optimal distance is
+D∗= max
+ 
+0, min
+j:dj>0
+min
+0̸=V ≤Ej[νj(V ) −dim V + 1]
+!
+.
+(1.1)
+The offset +1 is essential. It is the difference between the largest number of deletions that can
+be guaranteed harmless and the smallest number that can make two models indistinguishable.
+At the finite computational level, restrict each allowed row space to Ej and set
+Waj = Ha|Ej,
+rj(T) = dim
+X
+a∈T
+Waj.
+For m candidate channels, the distance of the best design on column j is
+D∗
+j = max
+ 
+0,
+min
+T⊆[m]: rj(T)<dj
+[m −|T| + rj(T) −dj + 1]
+!
+.
+(1.2)
+There are only finitely many cuts. A single choice of the actual sensor rows attains D∗
+j for every
+column at once; choosing different sensors for different columns is unnecessary. Formula (1.2)
+also makes the possible exponential cost of transparent exhaustive certification visible. A finite
+exact formula is not a claim of efficient evaluation in every representation.
+The physically simple specialization uses coordinate access sets Sa: a sensor may choose
+arbitrary weights on coordinates in Sa and zero elsewhere. If the residual space is an uncalibrated
+coordinate space Ej = RIj, the criterion becomes a Hall condition with a fault margin:
+#{a : Sa ∩U̸ = ∅} ≥|U| + f + 2t
+for every nonempty U ⊆Ij.
+Trusted calibration can rotate or couple the surviving directions, so this purely combinatorial
+condition does not replace the full subspace formula for arbitrary M.
+1.4
+The role of errors and of repeated observations
+A channel is a row of the calibrated response matrix. An arbitrary channel error can change
+all entries in that row. The same channel may therefore be consistently wrong across many
+intervention contexts or innovation directions. This shared-row model is stronger than a model
+in which only one scalar entry is corrupted, and weaker than an unrestricted adversary who can
+modify every entry independently without a row budget.
+If two candidate models explain the same data after at most t corrupted rows each and f
+erased rows, their noiseless responses can differ on at most f + 2t rows. This elementary fact is
+the origin of the factor two. Erased locations are supplied to the decoder. Corrupted locations
+are not. The magnitude of a corruption is unrestricted, so repeating the same erroneous reading
+cannot by itself remove it.
+One calibrated scalar channel supplies a complete aligned response row in the formal contract.
+Obtaining that row may require many observations and an inference method. Neither the
+noiseless channel count nor the fault margin is a sample-complexity statement. The supplied
+Python decoder operates on those response values and explicitly does not ingest raw images,
+time series, or unaligned observational samples.
+3
+
+
+--- Page 11 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+1.5
+What the word exact means
+There are four distinct uses of precision in this subject. Algebraic exactness means that equalities
+and ranks are interpreted over the reals or rationals, without a floating-point threshold. Statistical
+accuracy concerns how closely an estimated operator approximates its population value. Numerical
+conditioning concerns how that approximation is amplified by reconstruction. Physical calibration
+concerns whether the coefficients of a readout are actually known in the chosen latent units.
+The proofs establish algebraic statements and conditional perturbation bounds. The exact
+verifier uses rational arithmetic. It checks actual minors and null-space witnesses rather than
+rounding small singular values to zero. The stability chapter then treats operator error separately
+through explicit norms. None of these steps proves that a laboratory sensor can implement an
+arbitrary rational row with the prescribed cost or error distribution.
+1.6
+An assessment calibrated to the evidence
+The extension is stronger than a restatement of the supplied noiseless result. It supplies a
+measurement bridge, arbitrary linear hardware constraints, exact fault-distance and failureseverity formulas, an elementary-graph complexity obstruction, and a reproducible decoding
+contract. Those are mathematically useful consequences within the problem class.
+The evidence does not justify a field-defining or epochal scientific rating. Closely related
+theories already study independent representatives, erasure correction, sparse corruption, and code
+distance. The literature audit therefore narrows the proposed novelty to the causal calibration
+synthesis and its explicit realizations. Demonstrated significance is that of a specialist theoretical
+contribution with internally checked proofs; broader importance depends on external expert
+review, operational examples, and independent use.
+This distinction changes the structure of the release. The package includes a table of what is
+inherited, what is derived here, what is a classical specialization, and what remains conjectural
+or unproved. There is no need to label an established coding law as a new universal principle in
+order for the particular causal theorem to be useful.
+4
+
+
+--- Page 12 ---
+
+Chapter 2
+The inherited causal model and
+noiseless calibration frontier
+The material in this chapter is inherited from the supplied version 1 package. It is retained with
+full proofs so that the present extension is self-contained. The surrounded-node ambiguity has
+external prior art; the mixed-resource calibration law and depth-three Set Cover construction
+were already present in the supplied research. The new fault-tolerant architecture and inverseobservation results begin in subsequent chapters.
+2.1
+Question and scope
+A latent linear causal model has a known finite DAG G on q vertices, coefficient matrix Λ in
+child-by-parent convention, and observations
+Z = (I −Λ)−1ε,
+Y = FZ.
+Write B = I −Λ, T = B−1 and A = FT. Every baseline edge coefficient is nonzero. The number
+of observation channels p may be less than q.
+We work after latent labels and units, the graph, and mixing columns across intervention
+contexts have been aligned. The available incoming coefficient changes at target k span the full
+coordinate space on pa(k). Every A[:, k] is nonzero. These are explicit input hypotheses. Prior
+data-identification theorems impose further distributional and mixing assumptions [4, 2, 9]; none
+is silently imported to claim raw-data recovery here.
+The question is a design problem within this normalized model: which additional calibrated
+resources remove all remaining compatible coordinate transformations, and how expensive is
+selecting such resources? A known readout means that its numerical coefficients in the latent
+coordinates are fixed across candidate models. It is stronger than adding an uncalibrated observed
+variable. One channel is repeatedly available throughout experiments, not one scalar sample.
+Channel counts do not measure bits, gain, hardware complexity or monetary cost.
+Strict support is required at the baseline and any specified finite list of original control
+contexts: existing edges and stipulated incoming changes and updated coefficients are nonzero.
+Allowed support describes the full linear algebraic family. We do not require strict support at
+every strength of an unbounded continuum.
+5
+
+
+--- Page 13 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+2.2
+The inherited ambiguity and its exact parametrization
+Define
+sur(i) = pa(i) ∩
+\
+k∈ch(i)
+pa(k),
+Ij = {i : j ∈sur(i)}.
+For a sink, the intersection over its empty child set imposes no additional restriction. Thus
+j ∈sur(i) precisely when j →i and ch(i) ⊆ch(j). This is the rich-coefficient surrounded-node
+pattern studied in prior work [4, 2]. The following derivation fixes the coordinate convention
+used here.
+Lemma 2.1 (Known rich-action gauge). Within the fixed aligned graph model, the permittedsupport alternatives have
+U = I + N,
+Nij = 0 (i /∈Ij),
+X = I −BU,
+F ′ = FU,
+δ′
+α = δαU.
+(2.1)
+Strict alternatives form the subset avoiding the finitely specified zero conditions. Every sufficiently
+small allowed N satisfies those conditions if they hold at N = 0.
+Proof. For a target-k incoming change δα, the aligned response difference is Aα −A = A[:, k]dα
+with dα = δαT and dα[k] = 0. The baseline forces F ′ = A(I −X); multiplying the intervention
+equation forces δ′
+α = dα(I −X) because A[:, k]̸ = 0. Put U = T(I −X) to obtain (2.1).
+Rich control spans imply that row i of U is supported in pa(k) whenever i ∈pa(k). If j̸ = i
+is not a parent of i, baseline support in BU = I −X gives
+0 = Uij −
+X
+v∈pa(i)
+ΛivUvj.
+Every summand vanishes by rich support at target i, so Uij = 0. The diagonal is one in a
+common topological order. Combining this baseline restriction with rich support at every child
+of i gives precisely sur(i).
+Conversely, the displayed pattern makes every parent row space invariant: if i ∈pa(k),
+then {i} ∪sur(i) ⊆pa(k). Hence all transported controls and X retain permitted support, and
+direct multiplication proves equality of all aligned contexts. Acyclicity makes U invertible. Each
+specified nonzero coefficient or change is continuous in N and nonzero at zero, proving the last
+assertion.
+The surrounded relation is transitive, so the allowed N form a nilpotent matrix algebra. In
+particular inverses of I + N retain the same pattern. This observation is used only to describe
+the exact remaining transformations; the inherited ambiguity itself is not claimed as new.
+2.3
+Three different calibration resources
+Let C0 denote already installed known readouts; K the targets with a calibrated nonunit incoming
+row gain; and L the targets whose baseline incoming coefficients are known.
+6
+
+
+--- Page 14 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Resource
+What remains fixed
+Constraint
+Known linear readout
+Its latent-coordinate map
+C0
+C0N = 0
+Known row gain at k
+Incoming row multiplied by
+ak̸ = 1
+N[k, :] = 0
+Known baseline row l
+X[l, :] = Λ[l, :]
+B[l, :]N = 0
+For the readout, the original latent vector equals U times the candidate latent vector, so
+preserving the same known channel is C0U = C0. This is equivalent to C0N = 0. For the gain
+resource, the transported increment is (ak −1)Λ[k, :]U, whereas calibrated candidate semantics
+requires (ak −1)X[k, :]. Since X = ΛU −N, they agree exactly when N[k, :] = 0. A unit gain
+supplies no constraint. Finally X −Λ = −BN proves the baseline-row formula.
+Stack the known left constraints in
+M =
+ 
+ 
+C0
+(eT
+k )k∈K
+B[L, :]
+ 
+ .
+(2.2)
+Only calibrated rows of B are needed to construct this numerical matrix. The full unknown Λ is
+not needed for the design once the graph and those calibrations are available.
+2.4
+The exact calibration frontier
+For a coordinate set I, let RI mean its zero-extended coordinate subspace in Rq. Define
+Ej = RIj ∩ker M,
+dj = |Ij| −rank M[:, Ij],
+d∗= max
+j
+dj.
+(2.3)
+Theorem 2.2 (Residual ambiguity and minimum added readouts). Under the stated model, the
+permitted-support residual ambiguity is
+N[:, j] ∈Ej
+independently for every j.
+Strict alternatives form its open subset around the identity. Its local dimension is P
+j dj, and it
+is trivial exactly when every dj = 0. A particular additional calibrated readout C ∈Rr×q removes
+it exactly when
+ker C ∩Ej = {0}
+for every j.
+(2.4)
+The minimum number of freely designed additional channels is exactly d∗. Almost every d∗× q
+matrix succeeds for the fixed existing calibrations. No matrix with fewer rows succeeds.
+Proof. The pattern in Lemma 2.1 separates by columns, and MN = 0 imposes exactly MN[:
+, j] = 0. Rank-nullity gives (2.3) and the dimension sum. Adding CN = 0 gives (2.4).
+If r < dj, the map C|Ej has nonzero kernel. Put such a vector in column j of N and zeros
+elsewhere. Taking a sufficiently small nonzero scalar multiple gives an actual strict alternative
+by Lemma 2.1. Since B is invertible, X −Λ = −BN̸ = 0. Necessity therefore is not merely a
+tangent-space count.
+For sufficiency, choose a full-column-rank basis matrix Zj for each nonzero Ej. For r ≥dj,
+some C makes CZj full rank, hence one of its dj-minors is a nonzero polynomial in the entries of
+7
+
+
+--- Page 15 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+C. The product of one such witnessing minor for each nonzero space is nonzero. Its zero set
+has measure zero, so a common generic C is injective on all finitely many spaces simultaneously.
+This includes d∗= 0, where no channel is required.
+The constrained transformations remain inverse-closed: MN = 0 implies MNh = 0 for every
+h ≥1, hence M((I + N)−1 −I) = 0. Thus the theorem describes the exact residual family, rather
+than an unjustified differential approximation.
+2.4.1
+Construction and certificates
+Compute bases Zj by Gaussian elimination. A proposed C has the finite certificate rank(CZj) =
+dj for every j. Left inverses LjCZj = Idj give reconstruction maps ZjLj and can also be
+checked exactly. For additive readout error ηj, the reconstructed column error is bounded by
+∥ZjLj∥op∥ηj∥. This is a conditional stability certificate, not a sample-complexity theorem.
+Corollary 2.3 (Deterministic positive-integer readouts). Exactly d∗additional rows suffice using
+rows of the form
+v(t) = (1, t, t2, . . . , tq−1),
+1 ≤t ≤q(q −1) + 1.
+For rational calibrated inputs they can be found by polynomially many exact rank tests. Their
+integer entries have O(q log(q + 1)) bits.
+Proof. Start with no added rows. At a stage let a residual spaces Ej ∩ker C be nonzero. Choose
+one nonzero vector wj in each. The polynomial v(t)wj is nonzero of degree at most q −1, so
+at most a(q −1) integers are forbidden by their product. Among 1, . . . , a(q −1) + 1, some row
+is nonzero on every active residual space. Adding it lowers each positive residual dimension by
+exactly one. Find such a row by checking the actual ranks. After exactly d∗stages all spaces
+vanish; the lower bound is Theorem 2.2. The number of trials is at most d∗[q(q −1) + 1], and
+the displayed bound on t gives the bit bound.
+This is a design using repeated access to calibrated weighted-sum channels, not one scalar
+observation. An arbitrary fixed sensor need not work for all adversarial future calibrations.
+Channel count gives no uniform conditioning guarantee: nearly singular restrictions can have
+arbitrarily large inverse gains. Scaling a successful C preserves rank while changing the noise
+cost.
+2.4.2
+An explicit mixed-calibration example
+Take the complete five-node DAG i →k for 0 ≤i < k ≤4, with all baseline weights one. Install
+C0 = (1, 2, 3, 4, 5), calibrate baseline row 2, and calibrate a nonunit incoming gain at target 3.
+The only remaining column is j = 0, with
+E0 = span{(0, 1, 1, 0, −1)T },
+Ej = {0}
+(j > 0).
+Indeed C0 annihilates this vector, baseline row B[2, :] = (−1, −1, 1, 0, 0) annihilates it, and its
+coordinate 3 is zero. Thus d∗= 1 exactly. The additional sum row (1, 1, 1, 1, 1) has value one on
+that basis vector and removes the ambiguity. The verifier constructs a nonzero N of size 1/10 in
+this direction and checks all ten spanning control contexts with p = 2 < q = 5. It then constructs
+the one added channel that distinguishes the alternatives.
+8
+
+
+--- Page 16 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+2.5
+Planning before coefficient values are known
+When constraints comprise only baseline and gain rows, a generic design can be computed from
+G without knowing the baseline edge values. Keep each baseline resource and each gain resource
+as a distinct row vertex. A baseline row lis adjacent to coordinate i if l= i or i →lis an edge
+of G; a gain row k is adjacent only to coordinate k.
+Theorem 2.4 (Generic matching certificate). For any selected baseline and gain resources and
+any column set Ij, the generic rank of M[:, Ij] equals the maximum matching size in this bipartite
+resource-coordinate graph restricted to Ij.
+Proof. Give every baseline edge an independent indeterminate. Each appears in exactly one
+entry of M. A determinant term is a matching. Its monomial determines all selected variable
+entries uniquely. After fixing those, each remaining constant-only row has exactly one possible
+column, its own coordinate, so at most one constant matching can complete it. Two determinant
+terms cannot have the same monomial and cancel. Baseline and gain rows sharing a diagonal
+coordinate either compete for that column or are distinguished by a variable entry; this does not
+create a second term with the same monomial. Thus a minor is nonzero exactly when its support
+admits a perfect matching. Maximizing minor size proves the claim, the classical structural-rank
+argument in this particular calibration matrix.
+This is a generic statement. Exceptional numerical cancellations must be checked after
+calibration. Arbitrary fixed non-coordinate rows C0 can have dependencies not captured by this
+pattern; Theorem 2.2 then uses their actual ranks. The argument does not identify independent
+intervention variables with baseline variables.
+For an explicit exceptional case, use edges 0 →1, 0 →2, 0 →3, 0 →4, 1 →3, 1 →4, 2 →
+3, 2 →4, calibrate baseline rows 3, 4 and gains at 3, 4. The remaining root-column block has
+determinant Λ31Λ42−Λ32Λ41. Generic matching predicts rigidity. If all weights equal one, its rank
+drops and N[:, 0] = (0, −1, 1, 0, 0)T survives. This falsifies a uniform numerical interpretation of
+graph-only matching, while agreeing with the exact rank theorem.
+2.6
+Hardness despite scalar ambiguity columns
+Define the baseline-row design decision problem on rational inputs: given G, a numerical reference
+Λ for design, and a budget b, do at most b baseline-row calibrations remove the normalized
+rich-action ambiguity? The reference describes the point at which the design is assessed; it is not
+itself side information fixing all candidate coefficients. Only selected calibrated rows are held
+fixed. Graph-only generic planning avoids needing the uncalibrated numerical rows.
+Theorem 2.5 (Depth-three calibration hardness). This decision problem is NP-complete even
+when all reference edge coefficients equal one, the DAG has longest path length at most three,
+and |Ij| ≤1 for every j. Uncalibrated candidate coefficients may be arbitrary nonzero values.
+Proof. Start with a Set Cover instance: a universe E and nonempty sets S1, . . . , Sm covering it.
+For each element e, create je, ue and edge je →ue. For each set s, create rs, ts and edge rs →ts.
+For every incidence e ∈Ss, add ue →rs and je →rs. These four levels give longest path length
+three.
+The only surrounded pairs are je ∈sur(ue) and rs ∈sur(ts). The first holds since ch(ue)
+consists of the incident rs and is contained in ch(je). The second holds since ts is a sink. Neither
+9
+
+
+--- Page 17 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+parent of rs surrounds it, because ts is not a child of je or ue. Hence the only ambiguity variables
+are
+αe = N[ue, je],
+βs = N[ts, rs].
+Every nonempty Ij is a singleton. In BN, βs appears only in row ts, so each such row must
+be calibrated. The variable αe appears in row ue and in rows rs for the sets containing e, with
+nonzero coefficient −Λ[rs, ue]. Different elements occur in different columns, so these constraints
+do not cancel or aggregate into one equation. Calibrating rs kills exactly its covered element
+variables; calibrating ue is an optional singleton. Other rows add no information.
+Any selected singleton ue can be replaced at no greater cost by an original set containing e.
+Conversely a set cover, together with all ts rows, suffices. Thus
+OPTrows = m + OPTSetCover .
+(2.5)
+The reduction is polynomial and works with all weights one. A row-set certificate is checked by
+polynomial-time rational rank computations, establishing membership in NP.
+The additive m in (2.5) matters: this reduction alone does not transfer a logarithmic
+approximation lower bound to the unweighted total calibration count. If terminal rows are
+already calibrated, the residual Set Cover optimum is exact.
+Corollary 2.6 (Unbounded architectural separation). One calibrated sum readout, C = (1, . . . , 1),
+removes every ambiguity in the construction above. The minimum baseline-row count is nevertheless (2.5) and can grow without bound. Already on k disjoint edges je →ue, the minimum
+baseline-row count is k, while one sum channel suffices.
+Proof. Every ambiguity column is supported on a single distinct coordinate, on which the sum
+row is nonzero. Apply Theorem 2.2. On disjoint edges only baseline row ue constrains its variable,
+so all k rows are needed.
+This compares repeatedly available calibrated linear channels with fully calibrated node
+coefficient rows under the specified resource accounting. It does not equate their physical costs
+or the number of calibrated scalar coefficients.
+2.7
+A certifiable design algorithm across sensor budgets
+Let a finite resource catalogue assign to each item a one or more known left-constraint rows, at
+nonnegative cost ca. It can contain baseline calibrations, gain calibrations, or other justified
+linear constraints. Let M(S) stack the installed constraints and resources in S. For a desired
+extra dense-readout budget r, define
+tj = max(0, |Ij| −r),
+fr(S) =
+X
+j
+min{tj, rank M(S)[:, Ij]},
+Qr =
+X
+j
+tj.
+(2.6)
+By Theorem 2.2, the resource set S permits r additional generic channels exactly when fr(S) = Qr.
+Proposition 2.7 (Application of classical rank-cover design). The function fr is monotone,
+integer valued and submodular. Include all zero-cost resources first, and suppose the entire
+catalogue reaches Qr. Put Dr = Qr −fr(∅) after this inclusion. If Dr = 0, no paid resource is
+10
+
+
+--- Page 18 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+needed. Otherwise, greedy minimum cost per positive marginal gain produces a feasible design of
+cost at most
+H(Dr) OPTr ≤(1 + log Dr) OPTr .
+This approximation guarantee is an application of classical submodular cover [12], not a new
+approximation theorem.
+Proof. For each j, row rank after adjoining resource blocks is the dimension of a sum of their
+subspaces modulo the installed row span. Dimension is submodular; grouping rows into blocks
+preserves that property. Truncating a monotone rank at tj and summing preserves monotonicity
+and submodularity.
+At a current set with integer deficit R, the optimal resource set supplies at least R joint gain.
+Submodularity bounds this joint gain by the sum of its current individual marginals. Some item
+in it therefore has cost/gain at most OPTr /R, and the greedy ratio is no larger. Charge the
+chosen item’s cost to its gained units. Across a gain of ∆units, these charges are bounded by
+the corresponding terms in OPTr(1/R + · · · + 1/(R −∆+ 1)). Summing proves the harmonic
+guarantee.
+If the full catalogue is infeasible, this is detected by the rank objective before selecting a
+design. Generic graph planning uses Theorem 2.4 when applicable; numerical rank certificates
+use Theorem 2.2. Greedy does not solve the NP-hard exact optimization problem. Its guarantee
+also does not validate statistically estimated ranks or assign physical costs to a readout.
+11
+
+
+--- Page 19 ---
+
+Chapter 3
+From calibrated observations to a
+linear ambiguity code
+3.1
+Why the observable must be specified
+The equation CN = 0 characterizes whether a known readout removes an ambiguity. It does not
+by itself say that an experiment returns the numerical matrix CN. This distinction is critical
+for a fault-correction theorem. A decoder requires a specified observable, and an error budget
+requires a statement of which observable entries can be wrong.
+The appropriate observable in the aligned response setting is the innovation mixing matrix of
+the new calibrated channels. Let the reference causal model have
+B0 = I −Λ0,
+T0 = B−1
+0 ,
+A0 = F0T0.
+The reference is any representative satisfying the old uncalibrated response data, the graph, the
+fixed latent normalization, and the installed trusted calibrations. It need not be the unknown
+true representative. The previous chapter identifies all compatible alternatives by
+U = I + N,
+B = B0U,
+F = F0U.
+The true latent variable has innovation response B−1. A newly installed known latent-coordinate
+readout C therefore has aligned innovation mixing
+D = CB−1.
+The assumption that D is available is meaningful and strong. It says that the columns of the
+new response have been aligned with the same innovation labels and units used by the reference.
+An empirical method for estimating D is not supplied by the following algebra.
+3.2
+Inverse closure with trusted resources
+Let N be the vector space of matrices whose column j lies in Ej. Its support is the surroundednode pattern and its trusted constraints are MN = 0. The support relation is transitive in a
+topological order, so products of pattern-supported matrices retain that pattern and sufficiently
+high powers vanish.
+12
+
+
+--- Page 20 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Lemma 3.1 (Closure needed for linearization). If N1, N2 ∈N, then N1N2 ∈N. If N ∈N,
+then I + N is invertible and (I + N)−1 −I ∈N. The map
+ι : N 7−→(I + N)−1 −I
+is a polynomial involution of N.
+Proof. Transitivity gives support closure. Moreover M(N1N2) = (MN1)N2 = 0, so the product
+satisfies the same trusted equations. In a common topological order every N is strictly triangular.
+Hence Nq = 0, and
+(I + N)−1 = I −N + N2 −· · · + (−1)q−1Nq−1.
+Each nonconstant term belongs to N. This proves inverse closure and polynomiality. Taking the
+inverse a second time returns I + N, which proves the involution statement.
+The trusted baseline rows require some care. If row lhas been calibrated, the reference and
+true models have the same row B0[l, :]. Its invariance is precisely B0[l, :]N = 0. Multiplying this
+equality by powers of N preserves zero, so inverse closure also preserves the actual calibrated
+coefficient row. A known gain or readout behaves in the same way. The proof therefore applies
+to their stacked constraint matrix, not only to coordinate anchors.
+3.3
+The exact measurement bridge
+Theorem 3.2 (Inverse-gauge linearization). Assume the calibrated reference model, residual
+space N, and aligned new readout mixing matrix D described above. Define
+Q = U−1 −I,
+Y = DB0 −C.
+Then Q ∈N and
+Y = CQ.
+(3.1)
+Conversely, every permitted-support Q ∈N specifies an alternative model through
+U = (I + Q)−1,
+B = B0(I + Q)−1,
+F = F0(I + Q)−1,
+δα = δ0,α(I + Q)−1.
+(3.2)
+Every sufficiently small Q gives a strict alternative whenever the reference satisfies the finite
+strict-support conditions. Thus uniqueness or nonuniqueness in the linear observation model
+transfers to actual nearby causal representatives.
+Proof. Since B = B0U, its inverse is U−1B−1
+0 . Therefore
+DB0 = CB−1B0 = CU−1,
+which proves (3.1). Lemma 3.1 proves that Q lies in the same residual space. Conversely, inverse
+closure gives an allowed U from every allowed Q, and the inherited transformation formulas
+yield (3.2). The map is continuous at zero and maps zero to the reference. The finite list of
+coefficients required to stay nonzero therefore remains nonzero for sufficiently small Q. The map is
+injective because matrix inversion is injective, so a nonzero Q gives a distinct representative.
+13
+
+
+--- Page 21 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+This is an exact reparameterization. It neither discards higher-order terms nor assumes that
+the unknown transformation is infinitesimal. Nilpotence makes the inverse a finite polynomial.
+Local smallness is used only to keep stipulated edge and intervention coefficients strictly nonzero
+in lower-bound constructions.
+The direction of the inverse matters. In general DB0 −C equals C(U−1 −I), not C(U −I).
+If N2 = 0, the two parameters differ by a minus sign. For deeper graphs, quadratic and higher
+powers may contribute. The supplied verification examples distinguish those cases and explicitly
+check the matrix identity.
+3.4
+A three-node calculation
+Consider a complete acyclic graph on vertices 0, 1, 2, with order 0 < 1 < 2. Its allowed ambiguity
+matrices have the form
+N =
+ 
+ 
+ 
+ 
+0
+0
+0
+a
+0
+0
+b
+c
+0
+ 
+ 
+ 
+ .
+The square has only one possibly nonzero entry, (N2)20 = ca, and N3 = 0. Thus
+Q = −N + N2 =
+ 
+ 
+ 
+ 
+0
+0
+0
+−a
+0
+0
+−b + ca
+−c
+0
+ 
+ 
+ 
+ .
+For a readout C = (u, v, w), the measured discrepancy is
+CQ =
+ −va −wb + wca, −wc, 0
+ .
+It is nonlinear in the original coordinates (a, b, c) and linear in the entries of Q. The transformation
+does not reduce the number of unknown parameters.
+It selects coordinates in which the
+measurement operator has the useful linear form.
+Once Q has been determined, the original parameters are recovered by the same finite inverse:
+a = −Q10, c = −Q21, and b = −Q20 + Q21Q10. The product term is required. A reconstruction
+that reads b = −Q20 would fit a first-order approximation while generally failing the exact causal
+equations.
+3.5
+Faults in the measured mixing matrix
+Suppose the available matrix is
+eD = D + H + W,
+where H is supported on at most t sensor rows and W is a bounded error on the good rows.
+Right multiplication by B0 gives
+eDB0 −C = CQ + HB0 + WB0.
+An invertible right multiplication preserves which rows of a matrix are identically zero. Consequently HB0 has exactly the same row support as H, and erased rows remain erased. The
+transformation is compatible with the adversarial channel model used by the coding theorem.
+14
+
+
+--- Page 22 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+For the good-row Frobenius norm,
+∥WB0∥F ≤∥W∥F ∥B0∥op.
+This gain must be included when translating a noise certificate stated for Y back to uncertainty
+in D. A well-conditioned sensing restriction C|Ej cannot compensate for an arbitrarily poorly
+scaled reference conversion. Conversely, because B0 is invertible, any row-sparse discrepancy
+error corresponds to a row-sparse error in D by multiplication with B−1
+0 .
+Subtracting the known C is harmless only when those coefficients are in fact calibrated.
+Uncertainty in C is an operator perturbation, treated separately in the stability chapter. Replacing
+a known readout by an unknown mixing row would remove the equation that makes the bridge
+informative.
+3.6
+Stability of the final causal reconstruction
+The coding theorem estimates Q. To estimate causal coefficients one must propagate that
+estimate through (3.2). Let
+R = (I + Q)−1,
+bR = (I + bQ)−1,
+∆= bQ −Q.
+All unnamed matrix norms in this section are induced Euclidean operator norms. The exact
+resolvent identity is
+bR −R = −bR∆R.
+If bQ ∈N, its inverse exists by nilpotence without any small-error assumption. The norm of the
+inverse, however, still controls the error amplification.
+Proposition 3.3 (Coefficient error after linear decoding). For any two allowed parameters Q, bQ,
+∥bB −B∥≤∥B0∥∥bR∥∥R∥∥∆∥.
+If ∥R∥∥∆∥< 1, then
+∥bB −B∥≤∥B0∥∥R∥2 ∥∆∥
+1 −∥R∥∥∆∥.
+The same bounds hold with B0 replaced by F0 or an intervention row, for the corresponding
+reconstructed quantity.
+Proof. Multiply the resolvent identity by B0 and use submultiplicativity. For the second assertion,
+factor
+I + bQ = (I + Q)(I + R∆).
+The geometric-series bound gives ∥(I + R∆)−1∥≤(1 −∥R∥∥∆∥)−1, hence the bound on ∥bR∥.
+The other quantities have the same right factor R.
+For strict graph support, let μ be the smallest absolute value among the finite nonzero entries
+that the true model is required to retain. If the relevant entrywise reconstruction error is below μ,
+none can cross zero. Permitted zero entries remain zero by the algebraic pattern. This separates
+two issues: compatibility with the graph is exact for parameters in N, whereas preserving a
+quantitative nonzero margin requires an error bound.
+15
+
+
+--- Page 23 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+3.7
+What this bridge does and does not remove
+The bridge removes an artificial gap between a homogeneous calibration test and a numerical
+recovery theorem. It proves that the linear code can arise from aligned response measurements
+in the same causal model, and it supplies the exact inverse map back to causal coefficients. It
+also shows how channel corruption and bounded noise transform.
+It leaves the scientific acquisition problem explicit. An experiment still needs a way to recover
+the new innovation mixing rows, to identify the correct column labels and units, and to bound
+their estimation error. A mixing matrix derived from a separate latent-factor fit with an arbitrary
+permutation cannot be inserted into DB0 −C without alignment. The universality and unlabeled
+results later in the monograph describe some consequences of changing that information contract;
+they are not an alignment algorithm.
+This separation is useful for future work. It specifies exactly what an upstream statistical
+method must output and exactly what guarantees a downstream calibration method can then
+provide. An empirical implementation can be tested against those interfaces without silently
+replacing latent-coordinate calibration by ordinary prediction accuracy.
+16
+
+
+--- Page 24 ---
+
+Chapter 4
+Constrained channels and exact
+failure tolerance
+The unconstrained calibration law counts how many new rows are needed when every coefficient
+of every row can be chosen freely. A physical architecture usually supplies less freedom. One
+detector may see only a specified collection of coordinates; another may measure only a difference;
+several outputs may share a fixed linear mixing pattern. Furthermore, a design that identifies the
+model while every channel works can become ambiguous after one failure. This chapter solves
+the corresponding finite-dimensional design problem under an explicit observation contract.
+The central object is a family of known residual subspaces, one for each column of the
+remaining causal transformation. The main result determines the largest possible number of
+missing or corrupted channels that any allowed design can withstand. Its criterion examines
+every residual subspace, rather than merely the individual coordinates or the total dimension.
+The result also describes how many ambiguity dimensions survive each possible erasure pattern.
+One common generic design attains all these algebraic optima simultaneously.
+The underlying independent-representative theorem is classical Rado theory [7, 5]. Minimumsupport distances, generalized Hamming weights, and the relation between sparse errors and
+indistinguishability also have established precedents [14, 10, 3]. The contribution developed here
+is the exact specialization to the residual causal gauge with arbitrary linear channel architectures,
+a shared choice of channel rows across all residual columns, and an explicit translation of failure
+certificates into nearby admissible causal alternatives. These distinctions are essential to the
+mathematical statement and its interpretation.
+4.1
+Objects that are known, objects that are chosen, and objects
+that are measured
+Let J be the set of indices with a nonzero residual ambiguity space. For each j ∈J , let
+Ej ⊆Rq,
+dj = dim Ej > 0.
+In the calibrated causal model these are the explicitly computable spaces Ej = RIj ∩ker M. The
+inverse-gauge parameter is Q = U−1 −I. Inverse closure of the calibrated unipotent gauge makes
+its algebraic parameter space
+Q = {Q ∈Rq×q : Q[:, j] ∈Ej for every j,
+Q[:, j] = 0 if j /∈J }.
+17
+
+
+--- Page 25 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Its dimension is P
+j∈J dj. This dimension does not count the number of channels: the same rows
+act on all labeled columns, as they did in the unconstrained calibration theorem.
+There are m separately indexed channels, with index set A = [m]. Channel a must choose its
+row from a specified real linear space
+Ha ⊆(Rq)∗.
+The collection (Ha)a∈A is the architecture. A design is a choice ca ∈Ha for every a, assembled
+into a matrix C. Each channel contributes one scalar functional, even when Ha has large
+dimension. The dimension of Ha counts adjustable coefficients, not independently measured
+outputs. The zero space is permitted and describes a channel that provides no information in
+the coordinates under consideration.
+The admissible joint set is the product Q
+a Ha: the permitted row choice in one channel
+does not constrain the coefficients chosen in another. Restrictions within a channel are fully
+represented by Ha. A shared knob that forces c1 = c2, for example, is a restriction across channels
+and is not represented by setting H1 = H2. Such a joint architecture requires a different rank
+calculation and is outside the present theorem.
+Examples include unrestricted channels Ha = (Rq)∗; coordinate support restrictions Ha =
+span{eT
+i : i ∈Sa}; and a fixed measurement direction Ha = span{ha}. The last example allows
+an arbitrary scalar gain but no change of direction. It cannot be replaced by a free support mask
+without enlarging the design problem.
+The exact observation contract is
+Y = CQ + E,
+(4.1)
+possibly after deleting a known collection of erased rows. Here Y is the available matrix of
+aligned calibration discrepancies, Q ∈Q is the unknown residual transformation, and E is a
+matrix of channel errors. Equivalently, if the identity contribution is retained, the observations
+are C(I + Q) + E and the known matrix C is subtracted. A channel is an entire row of this
+operator observation, repeatedly available across its labeled columns.
+The aligned-readout bridge in Section 3.2 derives this contract when the experiment supplies
+the new readout mixing operator D = CTtrue in the same normalized innovation coordinates
+as a reference B0. Indeed, Y = DB0 −C = C(U−1 −I) = CQ. If errors are present in D,
+multiplication on the right by B0 preserves their row support. The availability and alignment of D
+are explicit input assumptions. Neither this identity nor the results below infer them merely from
+the presence of unlabeled or noisy raw samples. The chapter proves recovery and impossibility
+statements for the resulting linear discrepancy contract; a separate data-identification theorem is
+needed for a raw-data guarantee.
+Definition 4.1 (Restricted channel spaces and their rank function). For a ∈A and j ∈J , let
+Waj = {h|Ej : h ∈Ha} ⊆E∗
+j .
+For T ⊆A, define
+rj(T) = dim
+X
+a∈T
+Waj,
+rj(∅) = 0.
+For a nonzero linear subspace V ⊆Ej, define its architecture coverage by
+νj(V ) =
+ {a ∈A : some h ∈Ha is nonzero on V }
+ .
+Thus a channel is counted by νj(V ) precisely when its allowed row space does not annihilate V .
+18
+
+
+--- Page 26 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The distinction between Ha and Waj records the effect of installed calibrations. Two different
+ambient-coordinate detectors can become identical on the remaining ambiguity. An ambiently
+nonzero detector can become entirely blind. The restricted spaces retain this information, whereas
+a graph showing only the nonzero entries of an ambient sensor matrix can lose it.
+4.2
+A self-contained representative theorem
+For completeness, we prove the linear form of Rado’s theorem and its rank version. These are
+classical results; the proofs below make the dependence of the calibration result transparent. No
+genericity assumption is needed in either lemma, and the arguments work over an arbitrary field.
+Lemma 4.2 (Linear independent representatives). Let V1, . . . , Vn be linear subspaces of a finitedimensional vector space. There are linearly independent vectors vi ∈Vi, one from every space,
+if and only if
+dim
+X
+i∈S
+Vi ≥|S|
+for every S ⊆[n].
+(4.2)
+Proof. Necessity follows because the independent vectors indexed by S belong to the displayed
+sum. For sufficiency, induct on n. The empty family and a one-element family are immediate.
+Suppose first that there is a nonempty proper set J ⊂[n] for which equality holds in (4.2).
+Put VJ = P
+i∈J Vi. By induction, the spaces indexed by J admit independent representatives.
+Their number and dim VJ are both |J|, so they form a basis of VJ. For an index outside J, take
+the image of Vi in the quotient by VJ. For every collection S ⊆[n] \ J, the dimension of the sum
+of these quotient spaces is
+dim
+ 
+VJ +
+X
+i∈S
+Vi
+!
+−dim VJ ≥|J| + |S| −|J| = |S|.
+The quotient family therefore has independent representatives by induction. Lift them to their
+original spaces. Together with the already chosen basis of VJ, the lifts are independent: a relation
+first projects to a zero relation in the quotient, forcing all quotient coefficients to vanish, and
+then reduces to a relation in the basis of VJ.
+Suppose instead that no nonempty proper set is tight. Every such set then has dimension at
+least its cardinality plus one. Choose a nonzero vn ∈Vn, which is possible by the singleton case
+of the assumed inequalities. Project V1, . . . , Vn−1 to the quotient by span{vn}. For a nonempty
+S ⊆[n −1], passage to this quotient loses at most one dimension, and hence
+dim
+ X
+i∈S
+Vi mod span{vn}
+!
+≥dim
+X
+i∈S
+Vi −1 ≥|S|.
+Induction supplies independent quotient representatives.
+Their lifts, together with vn, are
+independent by the same projection argument. These two cases exhaust the possibilities and
+finish the proof.
+Lemma 4.3 (Rank of independent representatives). For a family (Va)a∈K, the maximum possible
+number of linearly independent representatives chosen from distinct indexed spaces is
+ρ(K) = min
+T⊆K
+ 
+|K \ T| + dim
+X
+a∈T
+Va
+!
+.
+(4.3)
+Equivalently, this is the largest possible rank of a collection containing one vector from every
+space, with zero vectors allowed.
+19
+
+
+--- Page 27 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. Every representative collection has at most |K \T| independent contributions from outside
+T and at most dim P
+a∈T Va from inside T. This proves the upper bound for every T, and hence
+for their minimum.
+Write n = |K| and let k denote the right side of (4.3). Let D be an auxiliary vector space of
+dimension n −k, and enlarge every space to Va ⊕D in the same ambient direct sum. For every
+nonempty T ⊆K,
+dim
+X
+a∈T
+(Va ⊕D) = dim
+X
+a∈T
+Va + n −k ≥|T|,
+where the last inequality is the definition of k.
+The empty set also satisfies the required
+inequality.
+Lemma 4.2 gives n independent representatives (va, za) of the enlarged spaces.
+Their n-dimensional span loses at most n −k dimensions when projected back to the original
+ambient space. Consequently the projected vectors va span at least k dimensions. Select k
+independent members of this projected collection. They come from distinct indexed spaces and
+prove attainability. Any missing representatives can be chosen arbitrarily, for example as zero,
+without lowering this rank.
+The rank formula is sometimes called the linear version of the matching min–max theorem; it
+appears explicitly in, for example, [5, Proposition 3.2]. In the calibration problem the relevant
+spaces are the Waj. Each physical channel makes one choice before any failure pattern is known.
+The next theorem explains why all the ranks predicted by the classical formula can nevertheless
+be achieved by that single common choice.
+4.3
+One design that is optimal for every surviving set
+Theorem 4.4 (Simultaneous generic rank). For every j ∈J and K ⊆A, set
+ρj(K) = min
+T⊆K
+ |K \ T| + rj(T)
+ .
+(4.4)
+Every allowed design satisfies
+rank(CK|Ej) ≤ρj(K).
+There is a nonempty Zariski-open subset of Q
+a∈A Ha on which equality holds simultaneously
+for all pairs (j, K). In particular, one generic design minimizes the dimension of the surviving
+ambiguity after every erasure pattern, simultaneously for every column.
+Proof. For a fixed pair (j, K), the rows of the restricted map are one chosen representative from
+each Waj, a ∈K. Lemma 4.3 proves both the upper bound and attainability of ρj(K) for that
+pair. A representative in Waj has a lift in Ha by definition, so the attainment is by a permitted
+physical row choice.
+Choose bases of all Ha and all Ej, and express the channel rows using independent coefficient
+parameters for the different channels. If ρj(K) > 0, the preceding attainment means that at
+least one minor of size ρj(K) is a nonzero polynomial in these parameters. Fix one such minor
+for each pair with positive rank. There are only finitely many pairs. The product of their chosen
+minors is a nonzero polynomial because a polynomial ring over R has no zero divisors. Wherever
+this product is nonzero, every chosen minor is nonzero, so all the rank upper bounds are attained
+at once. The nonvanishing locus is a nonempty Zariski-open set. Pairs with ρj(K) = 0 already
+satisfy equality for every design.
+20
+
+
+--- Page 28 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+For a fixed surviving set K, the residual ambiguity in column j has dimension dj−rank(CK|Ej).
+The rank upper bound makes dj −ρj(K) the smallest possible value, and the common design
+attains all these minima. Summing over columns proves the corresponding assertion for the full
+ambiguity space.
+This theorem is stronger than choosing a new design after learning which channels failed.
+The row matrix is chosen once. It is then simultaneously optimal for all the finitely many failure
+patterns in the stated algebraic sense. There is no conflict among these rank objectives over
+the real numbers. There can still be a conflict among conditioning, energy, coefficient size, and
+implementation cost. Rank optimality does not compare any of those quantities.
+Theorem 4.4 also distinguishes this result from a statement that every numerical design with
+a given architecture is optimal. Exceptional coefficient choices can make a minor vanish. Such
+choices may have a simple form, such as setting all adjustable gains equal to one, and must be
+checked rather than dismissed in a concrete implementation.
+Corollary 4.5 (Exact residual dimension after a specified failure). For a generic design and an
+erased set F ⊆A, the dimension of the unresolved algebraic causal gauge is exactly
+X
+j∈J
+ dj −ρj(A \ F)
+ .
+(4.5)
+Every other allowed design has at least this dimension for the same F.
+4.4
+The exact channel-distance law
+For a matrix D, let ∥D∥row,0 denote the number of its nonzero rows. This metric treats one
+failed channel as one error location even if it affects every labeled column. Define
+d(C) =
+min
+0̸=Q∈Q ∥CQ∥row,0.
+(4.6)
+The minimum is zero when a nonzero residual transformation is invisible even without failures.
+When every Ej is zero there is no residual parameter to recover; we treat that separate case as
+requiring no new channels and do not take a minimum over the empty family.
+Lemma 4.6 (Reduction of row distance to single columns). If J̸ = ∅, then
+d(C) = min
+j∈J
+min
+0̸=x∈Ej ∥Cx∥0.
+Proof. Every nonzero Q ∈Q contains a nonzero column x ∈Ej. Every nonzero entry of Cx
+lies in a nonzero row of CQ, so the row support of CQ is at least the minimum on the right.
+Conversely, put a minimizing vector from one column space into that column of Q and put
+zero in all other columns. Its row support is exactly the support of the chosen vector after
+measurement.
+Theorem 4.7 (Exact constrained-channel cut law). For j ∈J , define
+Dj = max
+ 
+ 
+ 
+ 
+ 
+0,
+min
+T⊆A
+rj(T)<dj
+ m −|T| + rj(T) −dj + 1
+ 
+ 
+ 
+ 
+ 
+ 
+(4.7)
+= max
+(
+0,
+min
+0̸=V ⊆Ej
+ νj(V ) −dim V + 1
+ 
+)
+.
+(4.8)
+21
+
+
+--- Page 29 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The second minimum ranges over nonzero linear subspaces. The largest achievable value of d(C)
+among all allowed designs is
+D∗= min
+j∈J Dj.
+(4.9)
+Every design from the generic set in Theorem 4.4 achieves this value. Thus the optimum is
+attained simultaneously in every column, rather than by a separate row choice for each column.
+Proof. Fix a column space of dimension d = dj and suppress its index. A nonzero vector has
+measurement support contained in F exactly when it is in the kernel of the surviving map
+CA\F |E. Therefore its minimum support is
+m −max{|K| : rank(CK|E) < d}.
+A generic design replaces every rank here by ρ(K) and maximizes this quantity, by Theorem 4.4.
+The formula for ρ says that ρ(K) < d exactly when there is T ⊆K satisfying
+|K \ T| + r(T) ≤d −1.
+Such a T necessarily has r(T) < d, and then |K| ≤|T| + d −1 −r(T). Conversely, for any T
+with r(T) < d, adjoin to T any min{m −|T|, d −1 −r(T)} indices from its complement. The
+resulting K satisfies the displayed rank inequality. It follows that
+max
+ρ(K)<d |K| = max
+r(T)<d min{m, |T| + d −1 −r(T)}.
+Subtracting from m gives (4.7). The outer maximum with zero is necessary: if the architecture
+already has an invisible direction, the correct distance is zero, not a negative integer.
+To identify the geometric formula, let Z(V ) = {a : Wa annihilates V }.
+Then ν(V ) =
+m −|Z(V )| and r(Z(V )) ≤d −dim V . Consequently
+ν(V ) −dim V + 1 ≥m −|Z(V )| + r(Z(V )) −d + 1.
+This bounds every geometric candidate from below by the minimum of the finite candidates.
+Conversely, given T with r(T) < d, take its annihilator inside E:
+VT = {x ∈E : h(x) = 0 for every h ∈
+X
+a∈T
+Wa}.
+It has positive dimension d −r(T), and every channel indexed by T annihilates it. Hence
+ν(VT ) −dim VT + 1 ≤m −|T| + r(T) −d + 1.
+The two minima are equal. This argument also shows that a minimizing subspace can be
+chosen among the finitely many annihilators VT . Finally apply Lemma 4.6 and the simultaneous
+attainment theorem to obtain (4.9).
+The cut law has a direct interpretation.
+A k-dimensional residual subspace requires k
+independent surviving scalar equations. If only b channels can see any part of it, then at most
+b −k arbitrary channel losses can be tolerated. The obstruction can be a higher-dimensional
+subspace even when every individual coordinate or chosen basis vector is seen by many channels.
+A favorable basis inspection is therefore not a complete robustness certificate.
+The finite and geometric formulas serve different purposes. The geometric version identifies
+the cause of failure and gives a concise mathematical witness. The finite version turns the result
+into an exact computational procedure using ranks of explicitly supplied rational matrices. It
+does not imply that enumerating all these subsets is efficient at large m.
+22
+
+
+--- Page 30 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+4.5
+Erased channels, corrupted channels, and strict causal alternatives
+Theorem 4.8 (Exact error and erasure threshold). Suppose at most f channels are erased, with
+their locations known, and at most t of the remaining channels have arbitrary errors in (4.1).
+Every Q ∈Q is uniquely recoverable for every such error pattern if and only if
+d(C) > f + 2t.
+(4.10)
+Consequently a permitted architecture admits a universally successful design exactly when
+νj(V ) ≥dim V + f + 2t
+for every j ∈J and every nonzero V ⊆Ej.
+(4.11)
+The generic designs above achieve the threshold whenever it is feasible.
+Proof. If two parameters Q0, Q1 explain the same retained observations with allowed errors,
+their measurement difference vanishes outside the erased rows and the union of their two error
+supports. This union contains at most f + 2t rows. If Q0̸ = Q1, it contradicts (4.10).
+Conversely, if a nonzero ∆Q ∈Q has measurement support of size at most f + 2t, erase up
+to f rows from that support. Partition its remaining support into two sets S0, S1, each of size
+at most t. On the retained channels, set the common observation equal to C∆Q on S0 and to
+zero elsewhere. It is explained by Q0 = 0 with errors on S0, and by Q1 = ∆Q with errors on S1.
+Thus universal uniqueness fails. The cut law and integrality turn D∗> f + 2t into (4.11).
+The coefficient two in front of t is an indistinguishability requirement. Two competing
+explanations may blame different channels. Erasures have known locations and need only be
+excluded once. This is the classical distance mechanism of error correction, here applied to rows
+of a calibration operator and to the column-product gauge.
+Corollary 4.9 (Dense-channel resource frontier). If every channel row is freely chosen and
+d∗= maxjdj > 0, the minimum number of channels that corrects t arbitrary corrupted channels
+and tolerates f erased channels is exactly
+mmin = d∗+ f + 2t.
+For a generic design with m ≥d∗, the distance is m −d∗+ 1.
+Proof. Every unrestricted channel can see every nonzero subspace, so νj(V ) = m. The geometric
+cut is minimized at V = Ej, giving Dj = m −dj + 1 when m ≥dj. The threshold in Theorem 4.8
+is therefore equivalent to the stated channel count. If m < d∗, even the no-failure map has a
+kernel.
+This resource frontier counts whole calibrated channels under the stated operator contract. It
+does not establish a physical cost equivalence between one dense channel and one local detector,
+nor a sample-complexity advantage.
+Proposition 4.10 (Failure witnesses are actual nearby causal alternatives). Assume the richaction causal gauge theorem and its finite strict-support conditions. Any nonzero ∆Q ∈Q
+that witnesses failure of (4.10) yields arbitrarily close distinct strict causal models that are
+indistinguishable under the corresponding allowed error and erasure budgets.
+23
+
+
+--- Page 31 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. For λ̸ = 0 consider Uλ = (I + λ∆Q)−1. The permitted support pattern is acyclic, so the
+inverse exists; inverse closure gives an allowed forward gauge with the same installed calibrations.
+The inherited gauge formulas give
+Xλ = I −BUλ,
+Fλ = FUλ,
+δα,λ = δαUλ.
+Every installed linear calibration is preserved because its row matrix annihilates ∆Q and therefore
+also every positive power of it. The baseline and finitely specified control nonvanishing conditions
+hold at λ = 0 and depend continuously on λ. They therefore continue to hold for all sufficiently
+small |λ|. Since B is invertible and Uλ̸ = I, the coefficient matrix Xλ differs from Λ for every
+nonzero λ.
+The row support of C(λ∆Q) is the same as that of C∆Q.
+Apply the two-explanation
+construction in the preceding theorem and scale its errors by λ. It produces the same retained
+readings for the baseline and the distinct strict alternative. The magnitude of the alternative
+and its errors can be made arbitrarily small without changing the channel support counts.
+The lower bound therefore concerns actual members of the local causal model class. It is not
+justified solely by a dimension count of a tangent space. The finite-context restriction remains
+necessary: the argument does not claim uniform nonvanishing of every edge throughout an
+unbounded continuum of intervention strengths.
+4.6
+The complete ambiguity-severity profile
+A first-failure threshold records when at least one parameter direction becomes invisible. It does
+not say how rapidly the unresolved dimension can grow after further failures. The same rank
+mechanism gives every level of that profile without a new generic design.
+Definition 4.11 (Erasure threshold for a prescribed ambiguity dimension). For a fixed column
+j and an integer 1 ≤k ≤dj, let
+∆j,k(C) = min{|F| : dim ker(CA\F |Ej) ≥k}.
+This minimum always exists because erasing every row leaves the full dj-dimensional space
+unresolved. It may be zero if the design already has a kernel of dimension at least k.
+Theorem 4.12 (Exact ambiguity-severity hierarchy). The largest possible value of ∆j,k(C) is
+Dj,k = max
+ 
+ 
+ 
+ 
+ 
+0,
+min
+T⊆A
+rj(T)≤dj−k
+ m −|T| + rj(T) −dj + k
+ 
+ 
+ 
+ 
+ 
+ 
+(4.12)
+= max
+ 
+ 
+ 
+ 
+ 
+0,
+min
+V ⊆Ej
+dim V ≥k
+ νj(V ) −dim V + k
+ 
+ 
+ 
+ 
+ 
+ 
+.
+(4.13)
+One generic design attains all these maxima simultaneously for all j and k. In particular
+Dj,1 = Dj.
+Proof. The kernel condition for a surviving set K is equivalent to rank(CK|Ej) ≤dj −k. A
+simultaneously generic design maximizes every such rank, so it maximizes every threshold. For
+24
+
+
+--- Page 32 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+that design, the Rado formula says that the kernel condition holds if and only if some T ⊆K
+satisfies
+|K \ T| + rj(T) ≤dj −k.
+For a fixed T with rj(T) ≤dj −k, the largest possible |K| is min{m, |T| + dj −k −rj(T)}.
+Maximizing this quantity over T and subtracting from m gives (4.12).
+For the geometric equality, take any V of dimension at least k and set T = Z(V ), the channels
+annihilating it. Then rj(T) ≤dj −dim V ≤dj −k, and
+νj(V ) −dim V + k ≥m −|T| + rj(T) −dj + k.
+Conversely, the annihilator VT of any finite candidate has dimension dj −rj(T) ≥k and satisfies
+the reverse inequality with that candidate, because at least the channels in T annihilate VT .
+Taking minima gives the equality, including the outer truncation at zero.
+When C|Ej is injective, its image is a real linear code of dimension dj. The thresholds ∆j,k
+then coincide with its generalized Hamming weights: they measure the smallest support of a
+k-dimensional subcode. That terminology comes from established coding theory [10]. When the
+map is not injective, the kernel-threshold definition above remains valid, but its parameter k
+must not be silently identified with the dimension of an image subcode.
+For unrestricted channels with m ≥dj, the hierarchy is
+Dj,k = m −dj + k,
+1 ≤k ≤dj.
+For constrained channels the gaps can be much less uniform. The hierarchy locates subspaces
+whose protection fails collectively and distinguishes a design with a single weak direction from
+one that loses many directions at the first failure. The total unresolved matrix dimension after a
+specified failure is still given by (4.5); thresholds for a specified total dimension require accounting
+for the same erased set across all columns and are not obtained by adding independently chosen
+columnwise erasure sets.
+4.7
+The coordinate case and its precise limits
+Suppose Ej = RIj is itself a coordinate subspace and channel a may use any coefficients on a
+support set Sa. For a nonempty J ⊆Ij, define its neighboring channels by
+Γ(J) = {a : Sa ∩J̸ = ∅}.
+In this case the geometry reduces exactly to a Hall-type surplus.
+Corollary 4.13 (Coordinate Hall-surplus formula). Under these coordinate assumptions,
+Dj = max
+(
+0,
+min
+∅̸=J⊆Ij
+ |Γ(J)| −|J| + 1
+ 
+)
+.
+More generally,
+Dj,k = max
+ 
+ 
+ 
+ 
+ 
+0, min
+J⊆Ij
+|J|≥k
+ |Γ(J)| −|J| + k
+ 
+ 
+ 
+ 
+ 
+ 
+.
+Thus tolerance of f erasures and t errors is equivalent to |Γ(J)| ≥|J|+f +2t for every nonempty
+J ⊆Ij and every column j.
+25
+
+
+--- Page 33 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. For a subspace V ⊆RIj, let J be the union of the coordinate supports of its vectors.
+A freely supported channel annihilates V exactly when Sa ∩J is empty, so νj(V ) = |Γ(J)|.
+Moreover dim V ≤|J|, and enlarging V to the coordinate subspace RJ keeps this channel count
+unchanged. It can only decrease the quantity minimized in the geometric formulas. Conversely
+every such coordinate subspace is admissible. Substitute in the cut law and hierarchy.
+The coordinate case belongs to the well-developed theory of sparse generator matrices and
+generic cospark [14, 13]. Its role here is both a check and a boundary of the specialization.
+Arbitrary installed calibration rows usually produce a noncoordinate Ej, and arbitrary row
+spaces Ha can impose coefficient equalities. Neither feature can be ignored by applying a support
+matching criterion to the ambient coordinates.
+Example: calibration makes two distinct coordinates identical.
+Take
+E = {(u, u, v) : u, v ∈R} ⊆R3,
+H1 = span{eT
+1 },
+H2 = span{eT
+2 }.
+The installed equation is x1 −x2 = 0. The two detector supports are distinct and the ambient
+matrix can have row rank two, but both restricted channels are multiples of the same functional
+u. Therefore r({1, 2}) = 1 < 2 and D = 0. An ambient support matching that treats the two
+remaining latent parameters as freely assignable to the first two coordinates gives the wrong
+answer. The invisible direction is (0, 0, 1).
+Add a third channel H3 = span{eT
+3 }. The complete map is now injective for nonzero gains,
+but its distance is only one: the line V = span{(0, 0, 1)} is visible to just one channel. Add a
+fourth channel of the same third-coordinate type. With nonzero gains the readings are scaled
+versions of (u, u, v, v), and the distance is two. One arbitrary erasure is tolerable. To correct
+one arbitrary corrupted channel using only these two types of local detector requires at least
+three copies of each type, giving six channels. Four unrestricted channels suffice by Corollary 4.9.
+These are differences in the stated architecture, not claims about comparative hardware prices.
+Example: a nonzero ambient detector becomes blind.
+On the same residual space E, a
+detector restricted to H = span{eT
+1 −eT
+2 } contributes no information at all. Its allowed ambient
+rows can have two nonzero coefficients, but W = {0}. Adding any number of independent
+copies of this detector cannot repair the missing direction. The failure is caused by the installed
+calibration relation, and the restricted-space construction detects it before any numeric sensor
+coefficients are selected.
+Example: a coefficient restriction is stronger than a support mask.
+Let E = R2 and
+H1 = H2 = span{(1, 1)}. Both supports contain both coordinates. Nevertheless every allowed
+two-row matrix has rank at most one. Replacing each Ha by all rows on its support would
+introduce adjustable directions that the architecture never permitted. The cut witness is the line
+span{(1, −1)}, which every channel annihilates.
+Example: one positive design protects two different column spaces.
+Take
+E1 = span{e1, e2},
+E2 = span{e2, e3},
+and the four positive rows ca = (1, ta, t2
+a) with ta = 1, 2, 3, 4. On E1 the restricted rows are
+(1, ta); any two are independent. On E2 they are (ta, t2
+a); any two are independent because
+26
+
+
+--- Page 34 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+the parameters are nonzero and distinct. Thus every two surviving channels identify both
+column spaces, and the common row-distance is three. The four-channel design corrects one
+arbitrary corrupted row or tolerates two erased rows. The vector (1, −1, 0) ∈E1 has readings
+(0, −1, −2, −3), showing that the distance is exactly three rather than merely at least three. This
+is a concrete simultaneous design, not an appeal to an unspecified generic matrix.
+Example: the supplied one-dimensional mixed calibration.
+In the five-node example
+of the input package, the remaining space is spanned by w = (0, 1, 1, 0, −1)T . The sum row
+has value one on w. Three separately indexed copies of this row encode its scalar coefficient as
+(λ, λ, λ) and correct one arbitrarily corrupted channel. This attains the dense frontier 1 + 2 = 3
+for that one-dimensional residual space. It protects against the stipulated number of corrupted
+channel indices. A common physical failure that corrupts all three copies is outside that error
+budget and receives no protection from this calculation.
+4.8
+Finite exact construction and constrained positive choices
+The existence of a generic design can be made finite on rational inputs. This gives a reproducible
+certificate procedure, although the exhaustive procedure stated here is not a polynomial-time
+claim.
+Proposition 4.14 (Finite rational specialization). Suppose all Ej and Ha have rational bases,
+m ≥1, and n = |J | > 0. Express each ca in a fixed rational basis of Ha. There is a simultaneously
+rank-optimal choice in which every coefficient in those bases is an integer in
+{1, 2, . . . , n2m−1 + 1}.
+Its coefficient bit length is O(m + log(n + 1)), in addition to the bit length required to represent
+the supplied bases. Exhaustive enumeration with exact rank tests is a terminating construction.
+Proof. Use the product of nonzero witnessing minors from Theorem 4.4. A determinant is linear
+in each channel row and hence has degree at most one in each coefficient parameter for that row.
+A parameter belonging to channel a can occur only in factors indexed by sets K containing a.
+There are at most n2m−1 such pairs (j, K). Thus the degree of the product in each individual
+parameter is at most L = n2m−1.
+A nonzero multivariate polynomial of individual degree at most L cannot vanish on a Cartesian
+product of sets each having L + 1 distinct elements. This follows by induction on the number of
+variables: regard the polynomial as a polynomial in the last variable, use its L + 1 roots to force
+all its coefficient polynomials to vanish on the smaller grid, and apply induction. The stated
+integer grid therefore contains a nonzero specialization of the product. Every required minor
+survives there. Its nonvanishing can be verified by rational Gaussian elimination.
+For computation, choose a basis matrix Zj of Ej. Restrict a basis of Ha by right multiplication
+with Zj, and compute rj(T) as the rank of the stack of these restricted basis rows for a ∈T.
+After these 2m subset ranks are available, all values of ρj(K) can be computed from
+ρj(K) = |K| + min
+T⊆K
+ rj(T) −|T|
+ .
+A standard subset minimum transform uses O(m2m) comparisons to compute the minima for all
+K. The exponential subset count is explicit. The formula does not hide it behind a claim that
+each individual rank test is polynomial.
+27
+
+
+--- Page 35 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+A complete exact certificate for a proposed design records the actual restricted ranks for
+every (j, K) and compares them with ρj(K). If only a specified failure budget is relevant, it
+suffices for that purpose to check the corresponding surviving subsets. A negative certificate
+can give a deficient surviving set and a rational kernel vector, or a bottleneck set T with its
+annihilator basis. The latter certifies an architectural obstruction that no choice of channel gains
+can remove.
+Proposition 4.15 (Additional full-dimensional sign or cone restrictions). For each channel,
+suppose the actually permitted rows contain a nonempty relatively open subset of Ha. Then
+the simultaneous optimum of Theorem 4.4 is attained with every row in its permitted set. In
+particular, strictly positive coefficients on a fixed coordinate support do not lower any of the exact
+rank or distance optima.
+Proof. The product of the nonempty relatively open subsets is a nonempty open set in the
+coefficient space Q
+a Ha. A nonzero real polynomial cannot vanish on such an open set. Therefore
+the witnessing product of minors has a nonzero point there. For a coordinate support, the strictly
+positive orthant is relatively open and nonempty in the corresponding coordinate row space.
+The proposition requires relative interior in the full specified linear row space. A cone
+contained in a proper subspace can remove precisely the directions needed for the theorem, so no
+extension to arbitrary thin cones is asserted. Likewise, requiring coefficients to belong to a fixed
+small finite alphabet can destroy the generic optimum. The integer-grid construction allows a
+growing alphabet, and positive coordinates in an arbitrary signed basis do not by themselves
+guarantee physically positive ambient sensor coefficients.
+4.9
+What this resolves and what it leaves to other questions
+For the explicit finite family of residual subspaces and linear channel architectures, the chapter
+resolves the optimal exact failure-tolerance problem: it supplies matching upper and lower
+bounds, simultaneous attainment, the full columnwise ambiguity-severity hierarchy, finite exact
+certificates, and concrete local causal alternatives at every violated threshold. The result contains
+the unconstrained channel count as a special case and explains exactly when sparsity, coefficient
+coupling, or installed calibrations make that count unattainable.
+These are formulated mathematical design questions. Calling them solved does not mean
+that a previously recognized unrestricted open problem in causal discovery or coding theory has
+been settled. The independent representative theorem, coordinate sparse-code case, and distance
+interpretation are credited to their established literatures. The broader scientific value of the
+causal synthesis requires assessment beyond the existence of the proofs and the finite examples.
+The exact threshold also does not supply a uniform noise margin. A sequence of successful
+numerical designs can approach a rank-deficient one while retaining the same integer distance at
+every finite stage. Inverse gains can then diverge. Quantitative robust conditioning, budgeted
+architecture selection, and statistical recovery from raw observations require their own hypotheses
+and analysis. The point of the cut law is to settle the algebraic feasibility boundary precisely
+enough that those subsequent questions can be posed without confusing an invisible direction
+with a poorly conditioned one.
+28
+
+
+--- Page 36 ---
+
+Chapter 5
+Dense readouts, noise, and uncertain
+geometry
+The noiseless calibration count is the beginning of a design problem rather than its end. A set
+of channels may lose measurements, report arbitrary erroneous values, or be implemented with
+inaccurate coefficients. Moreover, its designer may know the actual residual ambiguity spaces,
+may know only their dimensions, or may have to identify the space containing an unknown
+vector. These contracts have different exact answers. This chapter makes the distinctions explicit
+and supplies proofs that can be checked without assuming a particular statistical estimation
+procedure.
+Throughout, let E1, . . . , EJ be a finite family of subspaces of Rq, and put dj = dim Ej
+and d∗= maxj dj.
+In the causal application, Ej = RIj ∩ker M and a permitted residual
+transformation has columns Q[:, j] ∈Ej. The already installed constraints represented by M
+are trusted. Failures and corruptions in this chapter affect the new channels C. If installed
+calibrations can also fail, their rows must be included in the threatened measurement architecture;
+the formulas cannot simply be applied while continuing to treat them as certain.
+The measurement contract is the exact or perturbed linear residual Y = CQ.
+In the
+causal application, Theorem 3.2 obtains it from the aligned calibrated mixing response through
+Y = DB0 −C, with Q = U−1 −I. Right multiplication by B0 preserves channel-error row
+support and changes noise norms by the stated operator factor. Obtaining the aligned mixing
+response from raw samples remains an upstream inference problem. Here s denotes the erasure
+budget called f elsewhere; t is the unknown-corruption budget. The channel count concerns
+repeatedly available calibrated readouts, not scalar sample count.
+5.1
+A distance for a whole ambiguity family
+For a nonzero space E, define its channel distance under C ∈Rr×q by
+δ(C; E) =
+min
+x∈E\{0} |{a : (Cx)a̸ = 0}|.
+(5.1)
+The value is zero when C is not injective on E. We omit zero spaces when taking minima, or
+equivalently assign them distance +∞. Define the family distance
+δ∗(C) = min
+j:dj>0 δ(C; Ej).
+29
+
+
+--- Page 37 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+For a matrix, row support means the set of rows containing at least one nonzero entry. This is
+the appropriate support when a malfunctioning channel can corrupt all its readings across the
+aligned columns.
+Lemma 5.1 (Shared-channel distance). If at least one Ej is nonzero, then
+min
+Q̸=0
+Q[:,j]∈Ej
+| rowsupp(CQ)| = δ∗(C).
+Proof. A nonzero Q has a nonzero column x ∈Ej. Every nonzero coordinate of Cx belongs to
+the row support of CQ, so the latter has size at least δ(C; Ej) ≥δ∗(C). Conversely, choose a
+column and vector attaining the minimum distance, place that vector in the chosen column, and
+put zero in every other column. The resulting matrix attains δ∗(C). The finite set of possible
+support sizes ensures that a minimum is attained.
+Thus arbitrarily many separately labeled ambiguity columns do not automatically provide a
+larger worst-case error-correction distance. A residual transformation may be concentrated in
+one column. Stronger recovery guarantees based on joint column structure require additional
+hypotheses that exclude this example. Such hypotheses might be useful in a particular application,
+but they are absent from the independent-column gauge.
+Theorem 5.2 (Exact correction criterion). Fix nonnegative integers s, t. The matrix Q is
+uniquely recoverable for every admissible Q, after any at most s known channel erasures and any
+at most t arbitrarily corrupted remaining channels, if and only if
+δ∗(C) > s + 2t.
+(5.2)
+The assertion concerns uniqueness; it does not assert an efficient decoder.
+Proof. Suppose two admissible matrices Q, Q′ explain the same unerased data with respective
+corruption matrices H, H′, each supported on at most t rows. On all rows outside the erasures
+and the two corruption supports, C(Q −Q′) is zero. Consequently a nonzero difference would
+have row support of size at most s + 2t, contrary to Lemma 5.1 and (5.2).
+Conversely, suppose a nonzero admissible difference V has CV supported on at most s + 2t
+rows. Erase up to s of these rows. Partition the remaining support into two sets of at most t
+rows each. On one set report the readings for V and on the other report those for zero; outside
+the support both agree. The resulting data admit zero and V as two explanations, each requiring
+at most t corrupted channels. This proves failure of uniform uniqueness. The same construction
+works when fewer than s erasures suffice.
+This proof is the ordinary disjoint-error-ball argument for linear error correction, applied to
+matrix row support. Real-valued error correction and secure state estimation have a substantial
+prior literature, including Fawzi, Tabuada and Diggavi, Secure estimation and control for cyberphysical systems under adversarial attacks, IEEE Transactions on Automatic Control 59(6),
+1454–1467 (2014), DOI 10.1109/TAC.2014.2303233. The application here identifies precisely
+which causal ambiguity spaces must be encoded by a shared calibration architecture.
+30
+
+
+--- Page 38 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+5.2
+The sharp dense-channel count
+For an injective linear map on a d-dimensional space, the distance cannot exceed r −d + 1.
+Indeed, any chosen d −1 row functionals have a common nonzero kernel vector in that space; its
+image has at most r −d + 1 nonzero entries. This direct argument is the linear Singleton bound
+over R. No finite alphabet or probabilistic error distribution is needed.
+Theorem 5.3 (Dense robust calibration frontier). Assume d∗> 0. The least number of freely
+designed shared channels that correct every pattern of at most s erasures and t arbitrary channel
+corruptions is
+rmin = d∗+ s + 2t.
+(5.3)
+For any r ≥d∗, a generic r × q matrix simultaneously satisfies
+δ(C; Ej) = r −dj + 1
+(dj > 0).
+(5.4)
+The same generic statement holds when every coefficient is constrained to any prescribed nonempty
+open interval of positive numbers. If all spaces are zero, the minimum is zero.
+Proof. For necessity, choose a space of dimension d∗. If r < d∗, it is already impossible to
+distinguish every vector without corruption. Otherwise its distance is at most r −d∗+ 1, which
+must exceed s + 2t by Theorem 5.2. Since the quantities are integers, r ≥d∗+ s + 2t.
+For sufficiency, fix a full-column-rank basis Zj of each nonzero Ej. For every dj-element row
+set K, the determinant of CKZj is a polynomial in the entries of C. It is not identically zero:
+the rows indexed by K can be chosen to be a left inverse of Zj. Multiply these determinants
+over every j and K. There are finitely many factors, each nonzero, so the product is a nonzero
+polynomial. Away from its zero set, every dj selected rows are independent on Ej.
+For such a matrix, a nonzero x ∈Ej cannot be annihilated by dj rows. Therefore Cx has
+at least r −dj + 1 nonzero coordinates. The Singleton upper bound gives equality. Taking the
+minimum over j gives distance r −d∗+ 1, and (5.3) follows. A nonzero real polynomial cannot
+vanish on a nonempty open box, so the same conclusion is achievable with strictly positive
+coefficients in any prescribed open interval. When every Ej is zero, no residual parameter remains,
+and no added channel is required.
+The result explains both the factor two for unknown corruptions and the factor one for known
+erasures. A known missing location costs one equation. An unknown erroneous location can
+belong to either of two competing explanations, so uniqueness must survive their union. The
+lower bound is attained for the complete finite family by one common sensor matrix; designing a
+different encoder for every ambiguity column is unnecessary.
+The causal necessity is stronger than a tangent-space obstruction. Any nonzero difference
+witnessing failure can be scaled by an arbitrarily small nonzero factor. Under the finite strictsupport assumptions, both the identity and a sufficiently small transformed model remain
+admissible. Scaling preserves the set of nonzero channel readings. Thus the ambiguity and the
+adversarial indistinguishability occur among actual strict causal alternatives, arbitrarily close
+to the reference model. This reasoning does not extend strict support to every value in an
+unbounded control continuum.
+31
+
+
+--- Page 39 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+5.3
+A finite positive construction
+Generic existence gives an exact statement but not a reproducible selected matrix. The next
+construction strengthens the original one-row-at-a-time completion: it preserves independence
+for every relevant subset of already chosen rows, thereby protecting against subsequent erasures.
+Let
+v(u) = (1, u, u2, . . . , uq−1),
+u ∈N>0.
+At stage h, there are h −1 selected rows. For each nonzero Ej, put
+kj,h = min(dj −1, h −1),
+Hh =
+X
+j:dj>0
+ 
+h −1
+kj,h
+!
+.
+For each subset S of the previous row indices of size kj,h, test whether adjoining v(u) increases
+the rank on Ej by one. Accept the first integer u for which every test succeeds.
+Theorem 5.4 (Finite moment-curve design). This procedure succeeds at every stage with
+1 ≤u ≤1 + (q −1)Hh.
+After r stages, every subset of at most dj rows is independent on Ej, provided its size does not
+exceed r. In particular, for r ≥d∗the resulting positive-integer matrix satisfies (5.4). For rational
+input spaces, all acceptance tests use exact rational linear algebra.
+Proof. Inductively, every tested subset S is independent on Ej, and its size is strictly less than
+dj. The space Ej ∩ker CS therefore contains a nonzero vector wj,S. The polynomial v(u)wj,S is
+nonzero and has degree at most q −1. It has at most q −1 distinct integer roots. Across all Hh
+pairs (j, S), at most (q −1)Hh positive integers are excluded by the product of these polynomials.
+Thus one of the stated candidates is nonzero on every selected witness. A row nonzero on a
+vector in Ej ∩ker CS cannot belong to the span of the existing row restrictions, so it passes every
+rank test.
+It remains to check that the selected tests suffice. If h ≤dj, then kj,h = h −1 and the only
+tested subset contains all previous rows. Its successful extension makes all h rows independent
+and hence makes every smaller subset independent. If h > dj, every dj-element subset containing
+the new row consists of that row and one tested subset of size dj −1. Subsets not containing the
+new row were independent by induction. Every smaller subset can be extended to one of size dj,
+so it is also independent. This closes the induction.
+The construction is finite and transparent, but its unrestricted running time is combinatorial.
+The number Hh includes binomial coefficients and may grow exponentially when the target
+dimension varies.
+Polynomial-time rational rank calculations at each test do not imply a
+polynomial-time algorithm for the complete search. For fixed maximum residual dimension, the
+displayed number of tests is polynomial in r, with a degree depending on that dimension. Such
+parameter dependence must be reported when discussing scalability.
+A selected row can be divided by the sum of its entries. This produces a strictly positive
+rational row whose coefficients sum to one. Every determinant involving that row is multiplied by
+a nonzero factor, so all distance and independence statements survive. Consequently optimal exact
+error correction is possible with channels that are convex weighted averages. This observation
+concerns exact algebra. The normalized coefficients may be extremely unequal, and their bit
+lengths, implementation tolerances, and noise amplification are separate resources.
+32
+
+
+--- Page 40 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+A finite certificate consists of the rational basis matrices Zj, the selected C, and the nonzero
+determinants of the relevant square restrictions. A checker can recompute these determinants
+rather than trust their printed values. Smaller certificates may exploit a structured code or a
+sparse architecture, but that would require an additional theorem. The present argument does
+not claim that an exponentially large family of minors has a short universal certificate.
+5.4
+Decoding, rather than existence alone
+For one known space Ej with basis Zj, an exact finite decoder can enumerate candidate corruption
+supports among the unerased rows. For each support of size at most t, it solves the remaining
+linear equations for a coefficient vector z. Any consistent solution gives a candidate x = Zjz
+and is checked against the complete unerased data. Under the distance criterion, at most one
+candidate vector can pass. Existence is guaranteed for data generated by the stated model. The
+method is useful as a reference implementation and a small-instance certificate, although its
+enumeration cost is not suitable for unrestricted large systems.
+For a full residual matrix, use one shared hypothesized channel corruption support and
+solve all columns under that support. Since arbitrary corrupted entries on the same channel
+constitute one failed resource, enumerating a separate support for each column would implement
+a different, weaker contract. Independent per-column recovery can still be correct when every
+column satisfies the stronger uniform distance bound, but it discards opportunities to exploit the
+common support computationally.
+No claim of automatic polynomial-time recovery follows from a sharp information-theoretic
+threshold. Replacing the combinatorial search by an l1 or other convex decoder requires a
+null-space condition stronger than nonzero distance alone. A full-spark matrix can provide
+uniqueness at the optimal channel count and still fail the hypotheses needed by a chosen
+efficient decoder. This distinction parallels the separation between exact identifiability and stable
+numerical inversion.
+5.5
+Quantitative noise certificates
+Let Zj have orthonormal columns spanning Ej. For 0 ≤b < r, define
+αb(C) =
+min
+j:dj>0
+K⊆{1,...,r}
+|K|=r−b
+σmin(CKZj).
+(5.5)
+Here σmin means the smallest singular value on the domain, and it is zero if the map is not
+injective. Orthonormal bases are essential: otherwise the reported singular value partly measures
+an arbitrary choice of coordinates. The value in (5.5) is positive exactly when every deletion of b
+rows leaves every space identifiable.
+Theorem 5.5 (Noise after erasures and arbitrary errors). Assume b = s + 2t < r and αb(C) > 0.
+Suppose the surviving measurements have the form
+YR = CRN + HR + WR,
+where at most s rows are erased, HR has at most t nonzero rows, and ∥WR∥F ≤ε. Let another
+feasible explanation bQ use at most t corrupted rows and a noise matrix of Frobenius norm at
+most ε. Then
+∥bQ −Q∥F ≤
+2ε
+αb(C).
+(5.6)
+33
+
+
+--- Page 41 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. Remove the erased rows and the union of the two corruption supports. At least r−s−2t =
+r −b rows remain. Select a subset K of exactly that size. On K, the measurement difference
+is the difference of the two noise matrices, with Frobenius norm at most 2ε. Columnwise,
+bQ[:, j] −Q[:, j] ∈Ej; orthonormal coordinates and the definition of αb give
+∥CK( bQ −Q)∥2
+F ≥αb(C)2∥bQ −Q∥2
+F .
+Combining the two estimates proves the result.
+Proposition 5.6 (A matching minimax obstruction). Under the assumptions of Theorem 5.5,
+every reconstruction rule has worst-case error at least
+ε
+αb(C)
+on the stated linear residual class. Thus the feasible-decoder guarantee is within a factor two of
+this deterministic minimax lower bound. For the strict causal subclass, the lower bound holds for
+sufficiently small positive ε so that the constructed alternatives remain in the strict neighborhood.
+Proof. The finite minimization over row sets and spaces, followed by minimization on a compact
+unit sphere, attains αb(C). Choose K, j and a unit vector v ∈Ej with ∥CKv∥2 = αb(C). Put
+h = 2εv/αb(C) in column j of a matrix V and put zero in its other columns. Partition the
+complement of K, which has b = s + 2t rows, into an erased set F of size s and two sets T0, T1 of
+size t.
+Report (CV )/2 on K, CV on T0, and zero on T1. The zero matrix explains these data using
+attacks on T0 and noise (CV )/2 on K, whose norm is ε. The matrix V explains the same data
+using attacks on T1 and noise −(CV )/2 on K, again of norm ε. Both explanations use the same
+erasures. Their separation is ∥V ∥F = 2ε/αb(C). By the triangle inequality, any reported estimate
+is at distance at least half this separation from one of the explanations. In the strict causal
+model, V tends to zero with ε, so both alternatives are admissible once ε is small enough.
+The lower bound is operational: the attacker need not exceed the specified corruption budget,
+and the noise vectors obey exactly the same norm bound used in the upper theorem. It also
+shows why the smallest retained-row singular value is the right diagnostic. A bad row subset
+cannot be dismissed merely because typical random failures would rarely produce it; a uniform
+guarantee explicitly includes that subset. For an average-case failure model, a different objective
+involving the probabilities of the row subsets could be preferable, but it would answer a different
+question.
+The theorem bounds the diameter of the feasible set. It is not a claim that every reconstruction
+algorithm attains an optimal minimax radius. An exact or sufficiently accurate minimum-trimmedresidual solver produces a feasible estimate when the assumed noise radius is valid. If numerical
+optimization supplies a larger certified residual radius, that radius replaces the corresponding ε
+in the proof.
+The decoded parameter is the inverse gauge Q. Causal coefficients are reconstructed through
+B = B0(I + Q)−1 and F = F0(I + Q)−1. Their perturbation bounds are therefore the resolvent
+bounds of Proposition 3.3; a linear forward-gauge coefficient bound cannot be applied directly to
+the recovered Q. The sensing bound above and the reconstruction bound are composed only
+after including the conversion factor from noise in D to noise in Y .
+34
+
+
+--- Page 42 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+5.6
+Calibration-matrix perturbations
+Rank can remain unchanged while a numerical inverse becomes unusable. A reduced measurement
+operator makes the relevant margin explicit. Let A have full column rank, let σ = σmin(A), and
+suppose the implemented or estimated matrix is bA = A + ∆with ∥∆∥op ≤η < σ. For data
+y = Az + w, define the least-squares estimate bz = bA†y.
+Proposition 5.7 (Sharp inverse perturbation factor). Under these assumptions,
+∥bz −z∥2 ≤η∥z∥2 + ∥w∥2
+σ −η
+.
+(5.7)
+In the noiseless case, the relative factor η/(σ −η) cannot be reduced uniformly.
+Proof. For every vector u, ∥bAu∥2 ≥(σ−η)∥u∥2, so bA has full column rank and ∥bA†∥op ≤1/(σ−η).
+The left-inverse identity gives
+bz −z = bA†(w −∆z),
+which proves (5.7). For sharpness take the one-dimensional example A = [σ], ∆= [−η], w = 0.
+Then bz = σz/(σ −η) and equality holds for every nonzero z.
+For a particular surviving channel set, use A = CKZj. A global bound on ∥∆C∥op bounds
+the perturbation of every row restriction, and hence the positivity margin αb(C) −∥∆C∥op is a
+conservative uniform certificate. This does not remove the need to locate or account for arbitrary
+corrupted rows. It controls small operator perturbations on the retained reliable rows.
+When a rank test is made with floating-point input, reporting only a Boolean rank is
+inadequate. A useful certificate reports the normalization, the smallest relevant singular value,
+the uncertainty bound, and the resulting difference between the two.
+If that difference is
+nonpositive, the perturbation theorem is inapplicable even if the nominal matrix is algebraically
+full rank. Exact rational calculations and numerical singular-value calculations answer different
+questions and should both be labeled accordingly.
+5.7
+Estimated residual spaces
+Errors in the calibrated matrix M can rotate its null space. The following estimate isolates this
+geometric mismatch without claiming a statistical distribution for it. Let E be the true space, bE
+the estimated space, and bP the orthogonal projection onto bE. Put
+θ = ∥(I −bP)PE∥op,
+bα =
+inf
+u∈b
+E\{0}
+∥Cu∥2
+∥u∥2
+> 0.
+For x ∈E and data y = Cx + w, let bx be the least-squares solution constrained to bE.
+Proposition 5.8 (A posteriori subspace-mismatch bound). The reconstruction error satisfies
+∥bx −x∥2 ≤
+"
+θ2∥x∥2
+2 +
+ ∥C∥opθ∥x∥2 + ∥w∥2
+bα
+ 2#1/2
+.
+(5.8)
+Proof. Write x0 = bPx and h = x −x0. Then ∥h∥2 ≤θ∥x∥2, h ⊥bE, and y = Cx0 + (Ch + w).
+Inversion on bE gives
+∥bx −x0∥2 ≤(∥C∥op∥h∥2 + ∥w∥2)/bα.
+35
+
+
+--- Page 43 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The two terms in bx −x = (bx −x0) −h are orthogonal. Squaring and using the displayed bounds
+proves the claim.
+This is an a posteriori deterministic inequality: the quantities θ and bα must be bounded by
+a separate analysis or supplied as certified tolerances. It does not turn a noisy estimated null
+space into a known exact one. In particular, if a singular value of the installed constraints is
+close to zero, a small coefficient perturbation can change the inferred dimension. A theorem that
+assumes a fixed family of spaces does not settle this dimension-selection problem.
+5.8
+Exact positivity does not imply stable recovery
+Consider E = R2 and distinct bounded real numbers a1, . . . , ar. For sufficiently small ε > 0,
+choose convex-average rows
+ch(ε) = (1, 1 + εah)
+2 + εah
+.
+Every coefficient is positive and every row sums to one. Any two rows are independent because
+their component ratios differ. Consequently the measurement code has the largest possible
+distance r −1, and it corrects every combination with s + 2t ≤r −2. Nevertheless, for the unit
+vector u = (1, −1)/
+√
+2,
+|ch(ε)u| =
+ε|ah|
+√
+2(2 + εah) −→0.
+Hence every relevant restricted minimum singular value tends to zero as ε →0. An optimal exact
+channel count, positive bounded coefficients, and maximal Hamming distance can coexist with
+arbitrarily poor noise conditioning.
+This example prevents a misleading practical conclusion. The count theorem certifies how
+many channels are algebraically sufficient. A hardware proposal needs a specified noise scale
+and a lower bound on the actual gain αb. Large integer moment weights are one reproducible
+way to establish existence, but rescaling them to bounded averages can reduce small singular
+values. Better conditioning may require extra channels, different supports, or optimization under
+a stated coefficient and power budget.
+5.9
+Choosing sensors before the residual spaces are known
+The order of information matters. Suppose Vj = RIj is known, but a sensor matrix must be
+installed before the orientation of a future residual subspace Ej ≤Vj is disclosed. Allow every
+nonzero line in Vj as a possible future space, even if every realized space is promised to have
+dimension at most one. The decoder may learn the realized space later; the already installed
+matrix cannot change.
+Theorem 5.9 (Universal versus adaptive dense design). A fixed matrix C is injective on every
+allowed future nonzero subspace of every Vj if and only if it is injective on each entire Vj.
+Therefore its minimum row count is
+max
+j
+|Ij|.
+If s erasures and t arbitrary channel corruptions must also be tolerated and at least one Vj is
+nonzero, the exact count is
+max
+j
+|Ij| + s + 2t.
+36
+
+
+--- Page 44 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. Sufficiency follows because each future space is contained in its corresponding Vj. For
+necessity, every nonzero x ∈Vj spans an allowed future line. Thus injectivity on every future
+line forces Cx̸ = 0 for every nonzero x ∈Vj, which is injectivity on Vj. The same argument
+applied to channel support shows that robust correction on every future line is equivalent to the
+required distance on the full Vj. The dense frontier applied to the coordinate spaces gives both
+counts.
+The gap is unbounded. In a complete ordered DAG on q vertices, I0 contains the other q −1
+vertices. After a particular set of trusted readouts is known, its residual ambiguity can be a
+single line, so one adaptively chosen noiseless channel suffices. A previously installed matrix that
+must handle every possible such line needs q −1 rows. An arbitrary line in RI0 can be realized
+by choosing installed linear constraints with precisely that kernel; the resulting intersections with
+the other coordinate sets have dimension at most one. Thus the example fits the residual-space
+construction, rather than merely comparing unrelated vector-space models.
+The universal theorem allows arbitrary calibrated linear constraints. It does not say that
+every such orientation is realizable by a restricted catalogue containing only baseline mechanism
+rows or positive readouts. Restricting that catalogue can reduce the uncertainty family, and its
+exact robust universal design problem must be analyzed for that smaller family.
+5.10
+When the subspace label is not supplied
+A different contract provides one unknown vector x ∈U = S
+j Ej without revealing its subspace
+index. The task is recovery of the vector. Recovering its label is impossible at points in an
+intersection, including the zero vector, even with complete access to x.
+Theorem 5.10 (The pairwise-sum contract). The map x 7→Cx is injective on U if and only if
+ker C ∩(Ei + Ej) = {0}
+for every i, j.
+Let dpair = maxi,j dim(Ei + Ej). If U̸ = {0}, the minimum dense-channel count for vector
+recovery with s erasures and t arbitrary corruptions is
+dpair + s + 2t.
+Proof. A collision Cx = Cy with x ∈Ei and y ∈Ej gives x −y ∈ker C ∩(Ei + Ej). Conversely,
+every v ∈Ei + Ej can be written as v = x −y with x ∈Ei, y ∈Ej, because the spaces are closed
+under negation. A nonzero vector in the displayed intersection therefore gives a collision. The
+same difference argument for erasures and errors requires distance greater than s + 2t on every
+pairwise sum. Apply Theorem 5.3 to that finite family. Its Singleton lower bound also proves
+necessity.
+The pairwise-sum principle is established union-of-subspaces sampling theory, not a new
+discovery. See Blumensath and Davies, Sampling theorems for signals from the union of finitedimensional linear subspaces, IEEE Transactions on Information Theory 55(4), 1872–1882 (2009),
+DOI 10.1109/TIT.2009.2013003. Its role here is to prevent the labeled-column calibration formula
+from being applied to an unlabeled-vector experiment.
+For example, two distinct lines each need one calibrated scalar channel when their index is
+known. Without the index, their sum has dimension two, so one scalar linear channel cannot
+recover every vector on the two lines. If the lines coincide, vector recovery still needs one channel,
+37
+
+
+--- Page 45 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+while the nominal labels remain indistinguishable. These are different obstructions and should
+not be conflated with permutation recovery in a raw latent-variable model.
+If both the orientation of a future residual line and its coordinate set are undisclosed, the
+possible vectors form S
+j Vj, because every vector belongs to one of the allowed lines. The same
+theorem then yields the noiseless count maxi,j |Ii ∪Ij|, with s + 2t added for nontrivial robust
+recovery. If the actual line is disclosed to the decoder after installation, Theorem 5.9 instead
+gives maxj |Ij|. The change is caused by a change in available information, even though each
+realized signal still belongs to a one-dimensional space.
+5.11
+What this chapter resolves
+The dense design questions have exact answers under their stated contracts. Trusted residual
+geometry with observed column labels gives d∗+s + 2t channels. Unknown subspace membership
+replaces d∗by the largest pairwise-sum dimension. Universal installation before arbitrary residual
+orientations are known replaces it by the ambient coordinate dimension. Positive rational designs
+exist, and a finite constructive procedure and exact certificates are supplied. The worst-case
+noise and calibration-error margins can be computed or bounded after a particular architecture
+is selected.
+These conclusions do not solve the problem of learning the aligned latent model from raw
+data, choosing a statistically justified residual dimension, obtaining optimal polynomial-time
+decoding at the information limit, or optimizing the numerical margin under hardware constraints.
+They also do not establish a new general coding theorem or a new union-of-subspaces theorem.
+The contribution is the complete transfer of these distinctions into the exact causal calibration
+contract, with explicit constructions, strict-model witnesses, and reproducible failure tests.
+38
+
+
+--- Page 46 ---
+
+Chapter 6
+A depth-one boundary for exact
+robustness
+6.1
+A simple graph can contain a hard numerical question
+The noiseless channel count depends only on the dimensions of the residual spaces. Robustness
+depends on how those spaces meet particular coordinate subspaces and sensor kernels. That
+extra geometry can encode a difficult computational problem even when the causal graph itself
+is elementary.
+This chapter constructs that encoding explicitly. Every rational linear kernel can occur as
+the only nonzero ambiguity column of a star. Dedicated sensors on the leaves then measure
+that kernel coordinate by coordinate. A sparse kernel vector becomes a small set of channels
+on which two distinct causal representatives disagree. Exact robustness is therefore exactly a
+minimum-support question.
+The reduction is different from the supplied depth-three Set Cover construction.
+That
+construction proves hardness of choosing which trusted baseline rows to calibrate. The present
+construction fixes the trusted rows and the sensor architecture, then asks whether the design can
+tolerate every fault pattern of a given size. Choosing a design and certifying a fixed design are
+different computational tasks and have different decision directions.
+6.2
+Rational spark and the decision direction
+For a rational matrix A ∈Qp×n with nonzero kernel, define
+spark(A) = min{∥x∥0 : 0̸ = x ∈ker A}.
+Here ∥x∥0 denotes the number of nonzero coordinates. If the kernel is zero, use +∞in this
+chapter. For a nontrivial kernel the spark equals the smallest number of linearly dependent
+columns of A.
+The rational decision problem asking whether spark(A) ≤k is NP-complete; the corresponding
+optimization is NP-hard [8]. The proof of that foundational complexity result is not reproduced
+as a new result here. We give a polynomial reduction from it to causal robustness.
+The word “whether” must not obscure the polarity. A small-support null vector is a certificate
+of failure. It is not a certificate of robustness. Uniform robustness asks whether no such vector
+39
+
+
+--- Page 47 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+exists and therefore takes the complementary decision direction. The resulting positive robustness
+problem is coNP-complete, not NP-complete, unless the usual complexity classes collapse.
+For rational input, a failure certificate can be only a subset of columns. Given S ⊆[n]
+with |S| ≤k, exact Gaussian elimination checks whether A[:, S] has rank below |S|. A rational
+nonzero null vector can also be computed and has a representation of polynomial bit length using
+determinant bounds. Thus no infinite real-number witness is required by the reduction.
+6.3
+Realizing every kernel by a causal star
+Theorem 6.1 (Universal rational-kernel realization). Let A ∈Qp×n be arbitrary. There is a
+normalized rich-action latent causal model on a depth-one star with n + 1 vertices, all baseline
+edge weights equal to one, and trusted readout matrix
+M0 =
+ 
+0
+A
+ 
+whose only possibly nonzero residual column is
+E0 = {(0, x)T : x ∈ker A}.
+Every other residual column is zero. With dedicated leaf readouts
+C =
+ 
+0
+In
+ 
+,
+the minimum channel distance is spark(A) when ker A̸ = 0. The same distance is the maximum
+achievable distance for the architecture Hi = span{eT
+i }, because nonzero row scaling cannot
+change support.
+Proof. Use vertices 0, 1, . . . , n with edges 0 →i for every leaf i. Every leaf is a sink, so the root
+surrounds every leaf. No leaf has any child or any outgoing edge. Thus I0 = {1, . . . , n} and
+Ij = ∅for j > 0.
+The trusted equations for the root ambiguity column are Ax = 0. There are no other possible
+columns. This proves the residual-space assertion. The dedicated readout sends (0, x)T to x, so
+its smallest nonzero response support is exactly spark(A). Each admissible nonzero scaling of a
+dedicated row leaves that support unchanged, whereas setting a row to zero can only decrease
+distance.
+To realize the inherited aligned model concretely, take every edge weight to be one and
+take one old uncalibrated observation row F0 = (1, . . . , 1). Since Λ2
+0 = 0, its aligned innovation
+response is
+A0 = F0(I + Λ0) = (n + 1, 1, . . . , 1).
+Every innovation column is nonzero even though there is only one old observed channel. At leaf
+i, choose a nonzero incoming intervention proportional to eT
+0 . This spans its one-dimensional
+parent space and preserves strict edge support for, for example, a positive unit increment.
+Finally, each residual matrix has only column zero and no root-row entry, so its square is zero.
+For sufficiently small Q, the transformation (I + Q)−1 = I −Q gives a genuine strict alternative.
+The algebraic sparse-support witness is therefore realized by compatible causal models arbitrarily
+close to the reference.
+40
+
+
+--- Page 48 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The trusted matrix M0 is allowed to contain arbitrary rational coefficients. It is not claimed
+to be a free resource obtained from the uncalibrated data. The theorem says that even after those
+numerical calibrations have been supplied, the resulting robustness question can be hard. The
+reference edge weights are all one; uncalibrated compatible candidates may have other nonzero
+edge weights.
+6.4
+Sharp certification complexity
+Theorem 6.2 (Robustness certification on a star). Consider rational instances of the normalized
+calibration problem with a specified sensor matrix. The following decision problem is coNPcomplete, already on the stars in Theorem 6.1:
+Does the calibrated model remain identifiable after every deletion of at most k new sensor
+channels?
+Its complement, the existence of a harmful deletion of at most k channels, is NP-complete.
+Computing the exact worst-case distance is NP-hard. The same coNP-completeness holds for the
+question of correcting every pattern of at most t arbitrary corrupted channels, with t part of the
+input.
+Proof. For the star, harmlessness of every deletion of at most k channels is equivalent to
+spark(A) > k. A harmful deletion exists exactly when a nonzero x ∈ker A is supported on the
+deleted channels. The mapping from A and k to the graph, trusted matrix, and dedicated sensors
+is polynomial in the rational input size.
+The complement is in NP: provide a column index and a deleted sensor set of size at most
+k. Exact rank checking tests whether the retained sensing restriction has nonzero kernel. The
+rational spark theorem gives NP-hardness of that complement and therefore coNP-hardness of
+the stated universal problem. An exact distance algorithm would decide the same spark problem
+by comparing its output with k.
+For error-only correction, distance must exceed 2t, and an arbitrary threshold k need not be
+even. Remove this parity issue by replacing A with
+A⟨2⟩=
+ 
+ A
+0
+In
+−In
+ 
+ .
+Its nonzero kernel vectors are exactly (x, x) with 0̸ = x ∈ker A. Consequently
+spark(A⟨2⟩) = 2 spark(A).
+With t = k, failure to correct t errors is equivalent to spark(A) ≤k. Membership in NP for the
+failure question follows by providing a response difference supported on at most 2t channels, or
+simply a retained-row rank-deficiency certificate. This proves the final assertion.
+If a promised input class requires a nonzero kernel, the reduction can enforce it. Restrict to
+nontrivial thresholds 1 ≤k ≤n and form the block diagonal matrix
+eA = diag
+ 
+A,
+ 
+Ik
+1
+ 
+.
+The added block has a one-dimensional kernel with minimum support k + 1. Hence eA always
+has a nonzero kernel and
+spark( eA) ≤k
+⇐⇒
+spark(A) ≤k.
+41
+
+
+--- Page 49 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The padding size is polynomial because k ≤n. This avoids an unstated promise in the complexity
+argument.
+6.5
+Architecture feasibility has the same barrier
+The cut formula gives a short certificate when no choice of allowed channel weights can meet
+a specified fault target. For rational bases of Ej and Ha, a candidate pair (j, T) permits exact
+evaluation of
+m −|T| + rj(T) −dj + 1.
+If rj(T) < dj and this quantity is at most b, then the optimal distance is at most b. Thus the
+failure of universal correction is in NP even though the row weights vary over continuous spaces.
+The witness is a finite rank cut.
+The dedicated-sensor architecture in Theorem 6.1 is a special case of this more general design
+problem. Nonzero scaling offers no opportunity to improve its distance. Therefore deciding
+whether some choice of admissible weights attains distance greater than a variable budget b is
+also coNP-complete for rational product architectures. This statement is about selecting weights
+within a fixed catalogue of channels, not about selecting a cheapest subcatalogue.
+There is no contradiction between generic attainability and hardness. Genericity says that a
+full-measure set of weights attains an architecture’s optimum. Hardness concerns computing or
+certifying the value of that optimum from a general representation. A random choice may be
+optimal without giving the experimenter an efficient exact certificate of what its optimal distance
+is.
+6.6
+Why structural matching does not settle the question
+For a matrix whose structurally allowed entries are independent variables, generic rank and
+generic cospark can exploit a support graph. Zhong and Zhao show that generic cospark in that
+setting can be computed in polynomial time [14]. In the present model, the restricted rows Ha|Ej
+can have numerical dependencies inherited from exact trusted calibrations. Their entries need
+not vary independently.
+The star makes this distinction concrete. Dedicated leaf sensors have no complicated support
+pattern, but their restriction to E0 = ker A reflects every numerical dependency in A. Replacing
+the true quotient-space geometry by a graph with the same nonzero pattern discards precisely
+the information that determines minimum-support null vectors.
+Even two matrices with identical nonzero locations can have different robustness. For example,
+A1 =
+ 
+ 1
+1
+1
+1
+1
+2
+3
+4
+ 
+ ,
+A2 =
+ 
+ 1
+1
+1
+1
+1
+1
+3
+4
+ 
+ .
+Both have rank two and every entry is nonzero. Every pair of columns of A1 is independent, so
+its spark is three. The first two columns of A2 coincide, so its spark is two. The causal graph,
+sensor supports, trusted-calibration zero pattern, and residual dimension are all the same; the
+exact fault distance differs.
+42
+
+
+--- Page 50 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+6.7
+Fixed budgets and useful tractable subcases
+The hardness theorem takes the fault budget as part of the input. It does not say that every
+small prescribed budget is difficult. With a fixed numerical sensor matrix and a fixed integer b,
+enumerate all deleted sets of size at most b, then check the finitely many retained ranks. This
+costs polynomially many rank calculations in the number of channels for fixed b, although the
+exponent depends on b.
+Other useful subcases have direct structure. Dense freely designed sensors have the closed
+form d∗+ b. Coordinate residual spaces with independent coordinate access reduce to the
+Hall-margin condition. One-dimensional residual spaces reduce to counting which sensors can see
+each direction. These cases retain meaningful design advantages even though the fully numerical
+quotient problem is hard.
+The distinction suggests a practical workflow. First exploit exact structural simplifications.
+Next use direct certificate enumeration when the number of channels or the fault budget is small.
+For larger instances, separate a candidate design from the strength of its certificate. A heuristic
+success or a large random sample of fault patterns does not establish a worst-case guarantee.
+6.8
+Consequences for the research claim
+The theorem does not solve an NP-hard optimization problem efficiently. It identifies a sharp
+computational boundary inside a model that might otherwise appear simple. The result is useful
+precisely because it prevents overinterpreting the easy noiseless dimension formula as an easy
+robust design rule.
+No stronger complexity assertion is made. In particular, the argument does not establish
+strong NP-hardness, hardness with uniformly bounded numerical entries of the trusted matrix,
+or an approximation lower bound for every robustness objective. Those would require separate
+reductions. The graph restriction and the decision polarity are the specific contributions proved
+here.
+43
+
+
+--- Page 51 ---
+
+Chapter 7
+Selecting resources under channel
+failures
+7.1
+From feasibility to cost
+An architecture theorem tells us whether a specified collection of channels can achieve a target.
+A design problem also assigns a cost to each available channel and asks which channels to install.
+The cost may represent installation effort, use of a measurement port, or an application-specific
+budget. The mathematical results below require only nonnegative numerical costs; they do not
+identify channel count with physical cost.
+Throughout this chapter the existing matrix M is trusted and fixed, and its residual spaces
+Ej are known. The candidate channel catalogue is a finite set A. Item a contributes one
+independently configurable row in Ha. Selecting S ⊆A permits those rows to be chosen. A fault
+scenario removes some of the installed rows; trusted calibration rows are not included in the
+failure budget.
+The architecture theorem provides one generic choice of the entire catalogue that simultaneously maximizes every restriction rank for every j and every subset. It follows that subcatalogue
+optimization can use the generic rank function
+ρj(S) = min
+T⊆S(|S \ T| + rj(T))
+without choosing incompatible designs for different subsets. That simultaneous quantifier is the
+reason the resource-selection problem is well-defined at the architecture level.
+7.2
+The generic restriction ranks are matroid ranks
+Lemma 7.1. For each nonzero Ej, the function ρj : 2A →Z≥0 is the rank function of a
+represented matroid on the channel catalogue. In particular it is normalized, monotone, integer
+valued, and submodular.
+Proof. Choose one generic configuration attaining every subset rank simultaneously. Restrict its
+numerical row ca to Ej. The rank of the rows indexed by S is then exactly ρj(S). These are the
+rank values of an ordinary vector matroid. To see submodularity directly, let VS be their span.
+The dimension identity gives
+dim VS + dim VT = dim(VS + VT ) + dim(VS ∩VT ) ≥dim VS∪T + dim VS∩T .
+44
+
+
+--- Page 52 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The remaining properties follow immediately from spans of row sets.
+This proof also shows the role of independent row choices. If several channels are forced
+to share a common design parameter, there need not be a single product-generic catalogue
+representation with the stated Rado ranks. Such shared-knob constraints require a different
+parameterized rank analysis.
+7.3
+A tempting robust objective fails submodularity
+One might take the worst surviving rank,
+gj,b(S) =
+min
+F⊆S, |F|≤b ρj(S \ F),
+and apply the noiseless submodular-cover argument directly. That step is invalid in general.
+Example 7.2 (Increasing returns created by redundancy). Let E be one-dimensional, and let
+each of two channels a, b see that direction. Permit one channel failure. Then
+g(∅) = g({a}) = g({b}) = 0,
+g({a, b}) = 1.
+Thus g({a}) + g({b}) < g(∅) + g({a, b}), violating submodularity. A second channel has value
+only once the first has been installed.
+The counterexample is small but decisive. A sum of ordinary ranks is submodular; a minimum
+over failure scenarios need not be. A greedy guarantee cannot be inherited by replacing the
+objective with that minimum and retaining the same proof.
+7.4
+Scenario expansion restores a valid cover formulation
+Let F be a specified finite family of failure sets in the full catalogue. For an adversary that can
+remove at most b channels, use
+Fb = {F ⊆A : |F| ≤b}.
+It is harmless that some scenarios list channels that are not installed: deleting them changes
+nothing. For a chosen set S, define
+Φb(S) =
+X
+j:dj>0
+X
+F∈Fb
+ρj(S \ F),
+Qb = |Fb|
+X
+j
+dj.
+(7.1)
+Theorem 7.3 (Fault-aware submodular cover). The objective Φb is monotone, integer valued,
+and submodular. A selected architecture S can correct every pattern of f erasures and t arbitrary
+corrupted channels, where b = f + 2t, if and only if Φb(S) = Qb. For an arbitrary specified finite
+scenario family, submodularity and equivalence to full rank under its listed deletions remain valid.
+Such a list gives the stated uniform error-correction guarantee only if it contains every relevant
+union of an erasure set and two allowed corruption supports.
+Proof. For fixed F, the map S 7→S \ F preserves union and intersection. Applying Lemma 7.1
+proves submodularity of ρj(S \ F). Summation preserves it and the other stated properties.
+Each term is at most dj. Equality of their sum with Qb is therefore equivalent to every
+retained restriction having full rank. This is exactly injectivity after every deletion of at most b
+45
+
+
+--- Page 53 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+selected channels. By the distance theorem, that condition is equivalent to correction of f known
+erasures and t unknown arbitrary corrupted channels. Simultaneous generic attainment ensures
+that the same sensor weights satisfy all terms when the architecture is feasible.
+The formulation is exact but may contain exponentially many scenarios. It repairs the
+submodularity argument; it does not remove the computational barrier of the previous chapter.
+For fixed b the number of listed scenarios is Pb
+h=0
+ |A|
+h
+ , which is polynomial in catalogue size for
+fixed b. For unrestricted b it can approach 2|A|.
+7.5
+The classical greedy guarantee, with its true cost
+Assign a nonnegative cost ca to each channel. Include every zero-cost channel first and call the
+resulting set S0. If the full catalogue does not attain Qb, no selection can meet the target. If
+Φb(S0) = Qb, no paid resource is needed. Otherwise set
+Db = Qb −Φb(S0) > 0.
+At each step choose a channel with positive marginal gain minimizing
+ca
+Φb(S ∪{a}) −Φb(S).
+Proposition 7.4 (Application of submodular cover). If the full catalogue is feasible, the above
+greedy rule returns a feasible set of additional cost at most H(Db) OPT, where H(D) = PD
+h=1 1/h.
+In particular the factor is at most 1 + log Db.
+Proof. At a current set S, write R = Qb −Φb(S). An optimal solution contributes at least R joint
+additional rank units. Submodularity bounds its joint gain by the sum of its single-item gains
+evaluated at S. Some item in that solution therefore has cost-to-gain ratio at most OPT /R, and
+greedy has no larger ratio.
+If the selected item gains ∆integer units, charge its cost equally to those units. Each
+charge is at most OPT /R.
+Their total is bounded by the corresponding harmonic terms
+OPT(1/R + 1/(R −1) + · · · + 1/(R −∆+ 1)). The successive deficits do not overlap in this
+accounting. Summing to zero proves the bound.
+This is the classical Wolsey submodular-cover argument [12]. Its use here is a reduction of
+a particular robust calibration design problem to an established optimization framework. The
+oracle cost includes all ranks and all scenarios used to evaluate Φb. A small approximation factor
+is not a guarantee that this explicit exhaustive oracle scales well.
+7.6
+One-dimensional columns become multicover
+When every nonzero Ej is one-dimensional, a candidate channel either can see that direction or
+annihilates it identically. Let
+Aj = {a : Ha|Ej̸ = 0}.
+For a selected architecture the generic distance on column j is simply |S ∩Aj|. Robust correction
+requires
+|S ∩Aj| ≥b + 1
+for every active j.
+46
+
+
+--- Page 54 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Thus the finite problem is a weighted multicover: each ambiguity direction must be covered by
+sufficiently many distinct channels. Multiple uses of the same physical channel do not count as
+distinct protection against a channel-level failure.
+For a concrete example, suppose three ambiguity directions are seen by four candidate
+channels with visibility sets
+{1, 2},
+{2, 3},
+{1, 3},
+{1, 2, 3}.
+With equal costs and one tolerated failure, two channels are insufficient: choosing the all-direction
+channel and any pair channel leaves one direction seen only once, and choosing two pair channels
+also leaves a singly covered direction. Three pair channels suffice, since each direction is seen
+twice. Hence the exact optimum is three. The requirement arises from redundancy rather than
+the dimension of any single residual space.
+The scalar case also explains why robust selection remains difficult. Even with b = 0, selecting
+a minimum-cost family that sees every direction contains ordinary Set Cover. The supplied
+baseline-row gadget embeds that difficulty into a particular causal resource class. No exact
+polynomial optimizer is claimed for either version.
+7.7
+How much ambiguity returns after a specified failure?
+The common generic design provides more than a yes-or-no robustness answer. For a specified
+failure set F, the number of surviving scalar ambiguity parameters is
+L(F) =
+X
+j
+ dj −ρj(A \ F)
+ .
+(7.2)
+Each column contributes its own retained nullity, and the column parameters remain independent.
+Formula (7.2) is therefore exact for the local dimension of compatible strict models near a strict
+reference.
+The worst deletion count needed to release at least k total dimensions is
+Rk = min{|F| : L(F) ≥k}.
+This is a finite exact expression for global failure severity. It should not be confused with the
+individual-column thresholds Dj,k. The same failed channels act on every column, so separate
+per-column worst cases need not occur at the same failure set.
+For example, two one-dimensional columns may be observed by disjoint dedicated channels.
+One failure destroys either column, while two failures are needed to destroy both. If one channel
+sees both one-dimensional columns, its single failure destroys both at once. Each individual
+column has distance one in either construction, but their joint severity differs. The full table of
+surviving ranks resolves that distinction.
+In the complete four-node example with six dense channels, the column dimensions are
+3, 2, 1, 0. If e channels are erased, every surviving subset of size 6 −e has maximal rank, giving
+L(e) = max(0, e −3) + max(0, e −4) + max(0, e −5).
+The total dimensions released for e = 0, 1, . . . , 6 are 0, 0, 0, 0, 1, 3, 6. This example shows that
+the first identifiability failure and the later growth of ambiguity are different features of an
+architecture.
+47
+
+
+--- Page 55 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+7.8
+Probabilistic reliability from an exact failure table
+If channel failures are independent with known probabilities pa, the table L(F) gives the exact
+reliability of the specified design:
+Pr(L(F) = 0) =
+X
+F:L(F)=0
+Y
+a∈F
+pa
+Y
+a/∈F
+(1 −pa).
+Similarly, summing over L(F) ≥k gives the probability of releasing at least k ambiguity
+dimensions. This is a direct evaluation under a stipulated probability model, not an empirical
+reliability estimate. If failures are correlated, the same table can be combined with a joint
+distribution instead.
+Worst-case distance supplies a distribution-free guarantee up to its threshold. Reliability
+supplies a probability under a specific model beyond that threshold. Neither supersedes the
+other. In particular, a small probability assigned to a harmful failure set does not make the exact
+universal robustness statement true.
+7.9
+Design decisions the results support
+The theory supports choosing which resources to calibrate before selecting readouts, comparing
+dense and local architectures under the same fault budget, locating a concrete vulnerable subspace,
+and deciding which redundant channel would improve the guarantee. It also supports rejecting
+an infeasible architecture with a short rank cut before spending effort on its numerical weights.
+The guarantees do not assign physical costs, enforce an arbitrary finite coefficient alphabet,
+or optimize a worst-case noise singular value. Those are additional design constraints. The dense
+construction proves exact attainability with positive coefficients, but the examples show why a
+separate conditioning objective is necessary. A complete engineering design needs both a discrete
+information guarantee and a quantitative error budget.
+48
+
+
+--- Page 56 ---
+
+Chapter 8
+Worked calibration architectures and
+failure certificates
+This chapter follows the exact examples distributed with the release. Every reported certificate
+value is taken from the executed rational checks in results/robust_results.json or from an
+accompanying planner certificate. The derivations explain why those values occur, so that the
+examples can also be checked without executing the software. The final conditioning example is
+an analytic construction, explicitly separate from the computational test counts.
+Vertices and channel indices in the JSON files start at zero. A channel index is distinct from
+the coordinate it measures: channel zero may measure vertex one, for example. We keep this
+indexing when describing particular failure sets. The unknown Q is the inverse-gauge parameter
+obtained from the aligned discrepancy DB0 −C = CQ. All the examples concern that linear
+contract. The theorem connecting a sufficiently small Q to a strict causal alternative is separate
+from the finite decoding tests.
+8.1
+A complete four-vertex graph: six parameters and three
+noiseless channels
+The first graph has vertices 0, 1, 2, 3 and every edge i →j with i < j. There are six edges. A
+parent j surrounds a later vertex i because every child of i is also a child of j. The ambiguity
+supports are consequently
+I0 = {1, 2, 3},
+I1 = {2, 3},
+I2 = {3},
+I3 = ∅.
+There are no installed trusted rows in this example. The residual spaces are therefore the full
+coordinate spaces on these supports, and their dimensions are (3, 2, 1, 0). A general parameter
+matrix is
+Q =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+0
+0
+0
+0
+a
+0
+0
+0
+b
+d
+0
+0
+c
+e
+f
+0
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+.
+The six symbols are independent algebraic parameters. Nevertheless the noiseless dense-channel
+minimum is three, because a common three-row measurement matrix can identify each of its
+labeled columns. Six unknown scalar entries do not require six independently designed channels
+when the same channel supplies the full labeled operator row.
+49
+
+
+--- Page 57 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+For one known erasure and one arbitrary corrupted channel, the relevant fault burden is
+1 + 2 = 3. The dense frontier therefore requires 3 + 1 + 2 = 6 channels. The test constructs the
+positive moment rows
+C6 =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+1
+1
+1
+1
+1
+2
+4
+8
+1
+3
+9
+27
+1
+4
+16
+64
+1
+5
+25
+125
+1
+6
+36
+216
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+.
+(8.1)
+The first column of C6 does not affect these residual spaces, since the root coordinate is zero in
+every residual vector. It remains part of the known physical readout map and is included in the
+certificate.
+A nonzero vector in E0 has the form (0, a, b, c). Its channel value at parameter t is at +
+bt2 + ct3 = t(a + bt + ct2). At the six distinct positive parameters, it can vanish at no more
+than two positions. Hence its measured support has at least four entries. A vector in E1 gives
+t2(d + et) and has at most one zero, while a nonzero vector in E2 gives ft3 and has none. The
+three distances are exactly 4, 5, 6.
+More generally, every surviving set of h channels has restricted rank min(h, dj) on column j.
+The complete severity profiles are
+(D0,1, D0,2, D0,3) = (4, 5, 6),
+(D1,1, D1,2) = (5, 6),
+D2,1 = 6.
+The fourth column has an empty profile because it has no ambiguity. Erasing three channels
+leaves every column identifiable. Erasing four leaves one possible ambiguity dimension; erasing
+five leaves three in total; erasing all six restores all six. The exact total dimension as a function
+of the number e of erased channels is thus
+e
+0
+1
+2
+3
+4
+5
+6
+unresolved dimension
+0
+0
+0
+0
+1
+3
+6.
+Here the value depends only on the number erased, because every restricted submatrix has the
+strongest rank compatible with its size. This dependence on cardinality alone is a property of
+this design, not a general property of constrained architectures.
+8.2
+Reading a concrete certificate rather than a genericity claim
+The moment construction examines the residual spaces left by subsets of previously selected rows
+and avoids a row that annihilates any active one. Its executed trace is
+step
+1
+2
+3
+4
+5
+6
+active families
+3
+5
+8
+12
+17
+23
+search bound
+10
+16
+25
+37
+52
+70
+chosen parameter
+1
+2
+3
+4
+5
+6.
+The bound is three times the number of active families plus one, reflecting the maximum
+polynomial degree in four ambient coordinates. The fact that small parameters succeed here
+does not replace the finite search argument for arbitrary residual spaces.
+50
+
+
+--- Page 58 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The planner independently searches the same six-channel architecture. Its certificate contains
+a different positive integer matrix:
+Cplan =
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+5
+1
+5
+2
+1
+1
+5
+1
+3
+2
+3
+3
+1
+2
+1
+3
+5
+2
+5
+4
+3
+3
+4
+2
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+.
+This matrix passed after sixteen search attempts. The certificate checks 3 · 26 = 192 restricted
+ranks, one for each subset and each nonzero column space. Its profiles agree with those of (8.1).
+The two files therefore demonstrate two valid designs, rather than two different descriptions of
+the same numerical matrix.
+For example, the planner supplies v = (0, −5, 1, 0) ∈E0 as a first-failure witness. Direct
+multiplication gives
+Cplanv = (0, 0, −7, −9, −5, −11)T .
+The first two surviving rows do not see it, and deleting rows 2, 3, 4, 5 makes it invisible. This
+proves that the distance cannot exceed four. The all-subset rank certificate proves the matching
+lower bound. A witness alone establishes an upper bound; a list of successful subsets alone needs
+complete coverage to establish a universal lower bound.
+The finite decoding experiment uses three exact vectors,
+x0 = (0, 1/3, −2, 5/7),
+x1 = (0, 0, 2, −1/2),
+x2 = (0, 0, 0, −3/5).
+It checks no erasure or one erasure, no error or one error on a retained channel, and base error
+amplitudes −7/3, 1, 5/2. The amplitude is multiplied by j + 1 for column j. There are 19
+scenarios without erasure and 6·16 = 96 with one erasure, giving 115 scenarios and 345 successful
+column decodes. These are finite implementation checks using rational arithmetic. They are
+not empirical accuracy estimates and do not sample the full continuum of possible errors; the
+theorem supplies that universal claim.
+8.3
+Five channels: an explicit pair of indistinguishable observations
+Delete the final row of C6, giving five moment rows. Its root-column distance is three. That is
+sufficient for one unknown corrupted channel alone, but insufficient for one corruption together
+with one erasure. The difference is visible in an exact two-model certificate.
+Take
+v = (0, 2, −3, 1),
+C5v = (0, 0, 6, 24, 60)T .
+The formula follows from 2t −3t2 + t3 = t(t −1)(t −2). Erase channel 2, whose parameter is
+t = 3, and supply the retained observations
+y = (0, 0, erased, 24, 0)T .
+They have two explanations under exactly the requested budget:
+51
+
+
+--- Page 59 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Parameter
+Clean encoded values
+Single corrupted channel
+0
+(0, 0, 0, 0, 0)
+channel 3, error 24
+v
+(0, 0, 6, 24, 60)
+channel 4, error −60
+The erased channel is common to both explanations. A decoder that returns one of these
+parameters without reporting the ambiguity makes an unjustified choice. The supplied exact
+decoder rejects this input because it does not have exactly one identifiable candidate.
+The example also supplies a local causal impossibility witness. Put v in column zero of a
+matrix ∆Q, scale it by a sufficiently small nonzero λ, and use U = (I + λ∆Q)−1. The scaled
+pair remains a pair of strict admissible models under the finite-context hypotheses, and the same
+support pattern of erased and corrupted channels still makes them indistinguishable. Large error
+magnitudes in the displayed integer example are therefore not responsible for the impossibility.
+The separate five-channel planner certificate reaches the same architectural distance three
+with a different numerical matrix. It reports that the requested tolerance is impossible even
+though its chosen design is certified optimal for that architecture. An optimal design can still be
+insufficient for a requested fault budget.
+8.4
+A five-vertex star whose distance is three
+Take a root 0 with four leaves and no other edges. Its sole nonzero ambiguity column is the root
+column. Install the two trusted rows [0 A], where
+A =
+ 
+ 1
+0
+1
+1
+0
+1
+1
+−1
+ 
+ .
+The residual leaf vector is in ker A and has the parametrization
+x = (−u −v, −u + v, u, v).
+The basis recorded by the certificate is (−1, −1, 1, 0) and (−1, 1, 0, 1), with an initial zero added
+for the root coordinate. The residual dimension is two although the leaf support has four
+coordinates.
+Every pair of columns of A is independent: their 2 × 2 determinants are nonzero. Some three
+columns are dependent, since A has rank two. Thus the smallest support of a nonzero vector
+in its kernel is three. The vector (−1, −1, 1, 0) is an explicit witness. Dedicated leaf sensors
+therefore have distance three and profile (3, 4).
+The planner chooses gains (1, 2, 1, 2) on the four dedicated channels. Their readings are
+(−u −v, −2u + 2v, u, 2v).
+Nonzero gains cannot change which channel values are zero, so they preserve the distance. In the
+certificate, deleting channels 1, 2, 3 leaves channel zero alone and allows the vector (0, 2, −1, 1) on
+the leaves. Deleting all four channels releases both dimensions. Conversely, every two retained
+channels identify the two-dimensional kernel, which is why one arbitrary corrupted channel is
+correctable.
+This is a small instance of the star realization used in the complexity theorem. Its graph is
+simple, but the trusted calibration matrix carries nontrivial linear dependence information. The
+simplicity of the causal graph does not make that information disappear.
+52
+
+
+--- Page 60 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+8.5
+Doubling support: distance six with two residual parameters
+Replace A by
+A′ =
+ 
+ A
+0
+I4
+−I4
+ 
+ .
+The associated star now has eight leaves and nine vertices. The lower four equations force its
+leaf vector to have the form (x, x); the upper two equations require Ax = 0. Hence
+ker A′ = {(x, x) : x ∈ker A}.
+Its dimension stays two. Every nonzero support is duplicated, so the first distance doubles from
+three to six. The union of the supports of the full two-dimensional kernel is all eight coordinates,
+giving profile (6, 8).
+An explicit minimal-support witness is
+(−1, −1, 1, 0, −1, −1, 1, 0).
+The numerical certificate also uses the vector (0, 2, −1, 1, 0, 2, −1, 1), which vanishes on channels
+0 and 4 and is nonzero on the other six. These two surviving channels read the same underlying
+coordinate from the two copies. They impose only one independent condition on the twodimensional residual space.
+The architecture therefore corrects two arbitrary corrupted channels and tolerates one known
+erasure: its distance six exceeds 1+2·2 = 5. It cannot achieve distance seven merely by changing
+its dedicated sensor gains. The two-copy restriction fixes a six-channel support obstruction. With
+seven freely designed dense channels, the same residual dimension would suffice for this fault
+budget. This one-channel difference measures the specified architectural restriction; it does not
+compare acquisition costs or physical reliability of the two systems.
+The jump from six to eight in the profile is also informative. Six erased channels can hide one
+direction, but there is no seven-channel threshold for releasing the second: at least one surviving
+dedicated coordinate always imposes a nonzero functional on this kernel. All eight must be
+erased to leave both parameters completely free.
+8.6
+The same zero pattern can have different fault tolerance
+The next pair uses the same four-leaf star and the same dedicated sensors. Only the trusted
+coefficients change:
+Ag =
+ 
+ 1
+1
+1
+1
+1
+2
+3
+4
+ 
+ ,
+Ae =
+ 
+ 1
+1
+1
+1
+1
+1
+3
+4
+ 
+ .
+Both matrices have rank two, both have no zero entries, and both leave a two-dimensional
+residual space. Their support diagrams are identical. For Ag, any two columns have distinct
+lower entries and thus a nonzero determinant. Its spark and calibration distance are three, with
+profile (3, 4). Its witness (1, −2, 1, 0) is the first basis vector in the certificate.
+For Ae, the first two columns coincide. The vector (−1, 1, 0, 0) is now in the kernel, so the
+distance falls to two and the profile becomes (2, 4). The certificate’s architectural cut is the pair
+of channels T = {2, 3}. Their restricted row spaces have total dimension one; the cut calculation
+gives 4 −2 + 1 −2 + 1 = 2.
+53
+
+
+--- Page 61 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Both planner designs use the same sensor gains (1, 2, 1, 2). The exceptional witness then has
+readings (−1, 2, 0, 0). The observation (−1, 0, 0, 0) is explained either by the zero parameter with
+an error in channel zero, or by this witness with an error in channel one. Thus the exceptional case
+cannot correct every single-channel corruption. The generic-coefficient case can. The distinction
+is a numerical calibration dependency, and a graph-only support test cannot certify it away.
+8.7
+A direction that several dense-looking sensors cannot see
+The exhaustive architecture test contains the three row spaces
+H0 = H1 = span{(1, 1)},
+H2 = span{(1, −1)}.
+Its common certified design is
+C =
+ 
+ 
+ 
+ 
+2
+2
+1
+1
+2
+−2
+ 
+ 
+ 
+ .
+Every row has both coordinates nonzero. Nevertheless the first two channels measure the same
+direction. On E = R2 the readings of (a, b) are (2(a + b), a + b, 2(a −b)). The vector (1, −1) is
+seen only by channel two, with readings (0, 0, 4), so the architecture has distance one and profile
+(1, 3). Losing that single channel leaves a one-dimensional ambiguity.
+On the residual line span{(1, 1)}, the same matrix has distance two; on span{(1, −1)} it has
+distance one. A sensor can therefore be informative for one residual column and invisible for
+another. The data needed for a common certificate are the restricted row spaces Ha|Ej, not
+merely the ambient support of Ha.
+For comparison, the test with three unrestricted row spaces supplies
+Cfree =
+ 
+ 
+ 
+ 
+1
+4
+3
+1
+4
+3
+ 
+ 
+ 
+ .
+Its three pairwise determinants are −11, −13, 5, so every pair is independent on R2. Its full-space
+profile is (2, 3). It also has nonzero values on all three channels for each of the four lines spanned
+by (1, 0), (0, 1), (1, 1), (1, −1). It is consequently optimal for all five spaces simultaneously. A
+full-space certificate by itself would not have checked these four additional restrictions.
+8.8
+What the finite architecture enumeration establishes
+The six permitted row-space types in the exhaustive test are zero, the two coordinate lines,
+the sum line, the difference line, and the full plane. Three indexed channels give 63 = 216
+architectures. The prescribed finite row choices yield 729 total candidate assignments. Each is
+checked on all eight surviving subsets by an independent two-dimensional determinant oracle,
+giving 5,832 subset-rank comparisons. Of those assignments, 449 attain every predicted subset
+rank for their architecture.
+The additional common-design test uses the full plane and the four lines just listed. It finds a
+shared design for all 216 architectures and checks 216 · 5 · 8 = 8,640 restricted subset ranks. The
+largest observed search-attempt count is eleven. These counts describe the complete bounded
+54
+
+
+--- Page 62 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+test family, not all possible real row spaces or all matrix sizes. In particular, the attempt count
+is not a performance guarantee for the planner on larger inputs.
+The empty cases also have different meanings. If every residual column space is zero, no
+calibration parameter remains, and no new channel is required. Its distance minimum is over an
+empty family; the certificates use an empty profile and a null distance entry for such a column.
+This is why the zero-dimensional fourth column of the complete graph does not reduce its overall
+distance to zero.
+In contrast, if E = R2 remains unresolved but all three allowed row spaces are zero, every
+measurement is zero. The architecture test correctly returns profile (0, 0). Both ambiguity
+dimensions are already invisible without any channel failure. An empty parameter space and an
+uninformative measurement system must not be merged into the same software case.
+8.9
+A decoder must reject a feasible family of alternatives
+One regression check takes E = R2, C = I2, observation y = 0, and allowance for one corrupted
+channel. The zero parameter is a valid explanation, but it is not unique: every vector (a, 0) can
+be hidden by an error in the first channel, and every vector (0, b) by an error in the second.
+A decoder that examines only full-rank candidate clean sets can accidentally retain the zero
+explanation and skip these rank-deficient feasible families.
+The implementation instead tests consistency first. If a proposed clean set is consistent but
+rank deficient, it reports a non-identifiable feasible family. That behavior is exercised by this
+regression case. The remaining input checks reject a negative error budget, a wrong observation
+length, and an out-of-range erasure index, while ordinary zero-error decoding of (3/2, −7/4) is
+also checked. These are concrete guards against false recovery claims, rather than additional
+mathematical assumptions.
+8.10
+Returning to the mixed calibration in the supplied package
+The original package contains a complete five-vertex graph with three different trusted resources.
+Its known readout is (1, 2, 3, 4, 5), its known baseline row is the incoming mechanism at target
+two, and its calibrated nonunit gain acts at target three. Their combined left-constraint matrix is
+M =
+ 
+ 
+ 
+ 
+1
+2
+3
+4
+5
+−1
+−1
+1
+0
+0
+0
+0
+0
+1
+0
+ 
+ 
+ 
+ .
+For the root-column support I0 = {1, 2, 3, 4}, write the residual vector as (0, x1, x2, x3, x4). The
+baseline equation gives x2 = x1; the gain equation gives x3 = 0; and the readout equation then
+gives 5x1 + 5x4 = 0. Therefore
+E0 = span{(0, 1, 1, 0, −1)}.
+For the next column, coordinate one is unavailable. The same baseline equation forces coordinate
+two to zero, the gain removes coordinate three, and the readout removes coordinate four. Thus
+all later residual spaces vanish, yielding dimensions (1, 0, 0, 0, 0) as in the input certificate. Its
+recorded kernel vector is the negative of the displayed basis vector, which describes the same line.
+55
+
+
+--- Page 63 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+The sum row c = (1, 1, 1, 1, 1) evaluates to one on the displayed basis. It identifies the scalar
+residual parameter λ without faults. Three separately indexed copies return (λ, λ, λ) and correct
+one arbitrary corrupted channel; the median is an exact decoder in that noiseless one-error case.
+Four copies have distance four and also tolerate the combined budget of one erasure and one
+corruption. This is the dense frontier with d∗= 1, whereas the complete four-vertex example
+without the installed calibrations has d∗= 3 and requires six channels for the same combined
+budget.
+The comparison accounts only for the new channels. The trusted mechanism, gain, and
+readout used to reach the one-dimensional space are additional resources and have not been
+assigned zero physical cost. It illustrates how the residual spaces summarize their mathematical
+effect, allowing the robust channel calculation to begin after those resources have been specified.
+This example also makes the inverse-coordinate step especially transparent. If Q = λweT
+0
+with w = (0, 1, 1, 0, −1)T , then Q2 = 0 because eT
+0 w = 0. Therefore (I + Q)−1 = I −Q exactly.
+Recovering λ from the calibrated readings determines the forward transformation without an
+iterative matrix inversion. The finite strict-support conditions still restrict how large λ may be
+for a particular reference model; the nilpotent identity itself is valid for every real λ.
+8.11
+Positive coefficients do not supply a uniform noise margin
+Consider the analytic family
+Cε =
+ 
+ 
+ 
+ 
+1
+1
+1
+1 + ε
+1
+1 + 2ε
+ 
+ 
+ 
+ ,
+ε > 0,
+E = R2.
+All coefficients are positive. Every pair of rows is independent, so each matrix has distance two
+and tolerates one arbitrary erasure. These exact integer-valued properties do not deteriorate as
+ε approaches zero. The rows remain bounded and their norms approach
+√
+2, so no vanishing
+global gain is being used to manufacture the example.
+However, for the unit vector w = (1, −1)/
+√
+2,
+Cεw = (0, −ε/
+√
+2, −2ε/
+√
+2)T .
+The full-map minimum gain is at most ε
+p
+5/2. After erasing the last channel, the gain on this
+direction is only ε/
+√
+2. Thus the one-erasure robust singular-value margin is at most that quantity
+and tends to zero. Small observation error can produce arbitrarily large relative parameter
+uncertainty even though every matrix passes the exact distance certificate.
+This final example separates three reportable statements.
+A positive row construction
+establishes a sign constraint. An all-subset rational rank certificate establishes exact fault
+tolerance. A numerical lower bound on the relevant restricted singular values establishes a
+quantitative noise margin. Each answers a different question, and none of the first two should be
+presented as evidence for the third.
+8.12
+Figures derived from the executed examples
+56
+
+
+--- Page 64 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+1
+2
+3
+Surviving ambiguity dimension k
+3
+4
+5
+6
+Minimum channels removed
+One erasure + one arbitrary error: distance must exceed 3
+Complete four-node DAG: exact failure profiles
+Column 0: dimension 3
+Column 1: dimension 2
+Column 2: dimension 1
+Figure 8.1: Exact deletion thresholds for the three nonzero residual columns of the complete
+four-node example. The plotted data are the rationally verified integer profiles. The curves
+describe individual columns; a common deletion can affect several columns simultaneously.
+Distinct column ratios
+Second row: 1, 2, 3, 4
+Repeated column ratio
+Second row: 1, 1, 3, 4
+0
+1
+2
+3
+4
+Exact channel distance
+Distance 3
+Distance 2
+Minimum for one
+arbitrary error
+Corrects one error
+Cannot correct one error
+Identical entry supports, different robustness
+Figure 8.2: The trusted calibration matrices have identical nonzero-entry patterns and equal
+rank, but different dedicated-sensor distances. The difference comes from an exact numerical
+column dependency.
+57
+
+
+--- Page 65 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+10−6
+10−5
+10−4
+10−3
+10−2
+10−1
+100
+Separation parameter epsilon
+10−6
+10−5
+10−4
+10−3
+10−2
+Worst retained-row singular value
+5 positive convex-average channels; every pair independent
+Exact distance = 4 for every epsilon > 0
+Retain any 2 rows after the combined fault budget
+Optimal exact correction can be poorly conditioned
+Figure 8.3: Floating-point illustration of a proved conditioning obstruction: five strictly positive
+convex-average rows have exact distance four for every positive separation parameter, while the
+worst retained two-row singular-value margin tends to zero. Numerical values in this plot are
+illustrative rather than exact rank certificates.
+58
+
+
+--- Page 66 ---
+
+Chapter 9
+Exact algorithms and reproducible
+verification
+The software has two purposes: to construct checkable designs for finite instances and to expose
+failures of the stated guarantees. It is deliberately small enough that its data flow can be
+inspected. The core, planner, and exact verifier use only Python’s standard library. The optional
+plotting program uses NumPy and Matplotlib, and its floating-point singular values are separated
+from the exact rank and decoding certificates.
+The implementation is not a raw-data causal learner. Its input is a known DAG, trusted
+calibrated linear constraints, and a finite specification of the admissible sensor rows. It computes
+the residual ambiguity spaces dictated by those inputs. If the inputs were estimated incorrectly,
+an exact answer to the resulting algebraic problem need not be an accurate answer about the
+physical system. The measurement bridge and the data contract must therefore be checked
+before interpreting a planner output as an experimental guarantee.
+9.1
+Data model and basis conventions
+The file code/calibration_core.py implements rational elimination, residual spaces, numerical
+and generic failure profiles, certified row selection, positive dense completion, and exact decoding.
+The file code/plan_robust_calibration.py exposes the design calculations through a JSON
+command-line interface. The file code/verify_robust.py executes the finite regression suite
+and writes the detailed result record.
+Every exact scalar is converted to fractions.Fraction. Integers may be supplied directly.
+Nonintegral rational coefficients should be supplied as strings, such as "1/3". A JSON floatingpoint number is first parsed as a Python floating-point value; converting it to a fraction preserves
+that binary value, which may differ from the decimal rational a reader intended. The examples use
+integers or explicit rational strings, so their meaning does not depend on a numerical tolerance.
+A basis in the code is a list of ambient vectors, each stored as a row-shaped Python list. If
+E contains d vectors of length q, the mathematical matrix Z has those vectors as its columns
+and has shape q × d. The function restrict_rows(C,E) returns CZ, a matrix with one row
+per sensor and one column per basis vector. This convention avoids constructing a separate
+transposed array but must be kept in mind when comparing the code with displayed formulas.
+Each sensor entry in sensor_spaces is likewise a list of ambient row vectors. It describes a
+linear subspace Ha of allowed rows, rather than several already installed channels. Selecting one
+59
+
+
+--- Page 67 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+vector from Ha supplies one channel. An empty list represents the zero subspace and therefore a
+channel whose only allowed row is zero. Repeated basis vectors or linearly dependent spanning
+lists are harmless: the search first replaces each list by an exact reduced row basis.
+Trusted constraints are stored separately in trusted_rows. They are not part of the failedchannel budget. Their rows may represent calibrated readouts, known incoming gain constraints,
+or known baseline rows after those resources have been translated into the left-constraint
+matrix. The planner does not infer which physical resource a numerical row came from. That
+interpretation belongs in the input provenance.
+9.2
+A complete small input
+The following is the actual four-leaf star example, written compactly. The root is vertex zero,
+and its four children are vertices one through four. The two trusted rows leave a two-dimensional
+root-column kernel. The four sensor spaces permit the four individual leaf coordinates to be read
+separately.
+{
+"n": 5,
+"edges": [[0,1], [0,2], [0,3], [0,4]],
+"trusted_rows": [[0,1,0,1,1], [0,0,1,1,-1]],
+"sensor_spaces": [
+[[0,1,0,0,0]], [[0,0,1,0,0]],
+[[0,0,0,1,0]], [[0,0,0,0,1]]
+],
+"erasures": 0,
+"errors": 1,
+"seed": 13371337
+}
+This input is available as examples/star_spark_three.json. Its architecture distance is
+three, so one arbitrary corrupted channel can be corrected. The planner returns a selected matrix,
+residual bases, generic cut profiles, numerical profiles for the selected matrix, and a Boolean
+comparison of the optimal distance with the requested fault budget. A successful tolerance
+comparison is a statement about the specified architecture and exact residual spaces; it does not
+imply that a finite random search has already found the realizing matrix. Those are separate
+output fields.
+The planner rejects cyclic graphs, invalid or duplicate edges, inconsistent row widths, and
+negative fault budgets. Its public interface limits architectures to sixteen channels because it
+explicitly enumerates all channel subsets. This is an implementation limit, not a mathematical
+impossibility at seventeen channels. Users requiring larger instances need an algorithm adapted
+to their architecture rather than an unqualified increase of the enumeration cap.
+9.3
+Residual-space construction
+For each graph vertex j, the code computes the surrounded support
+Ij = {i : j →i and ch(i) ⊆ch(j)}.
+A topological traversal checks acyclicity but does not silently relabel the vertices. The support
+lists use the original input labels. The matrix M[:, Ij] is then assembled from the trusted rows,
+60
+
+
+--- Page 68 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+and exact elimination returns a basis of its kernel. Each local kernel vector is extended by zeros
+outside Ij, giving a basis of Ej in the original ambient coordinates.
+The dimension reported for a column is therefore exactly
+|Ij| −rank M[:, Ij].
+The sum of these dimensions counts residual matrix parameters, while their maximum is the
+freely designed noiseless channel count. The program reports both so that the two different
+resources cannot be accidentally equated. Empty supports and zero-dimensional kernels produce
+empty basis lists. When all lists are empty, the output identifies the model as already calibrated
+and requires no new channels.
+The elimination implementation performs row operations with exact fractions and records
+pivot columns.
+A null vector assigns one free coordinate the value one and all other free
+coordinates zero, then solves the pivot coordinates. Its correctness can be checked directly by
+multiplying the original constraint matrix by each returned vector. No numerical singular-value
+threshold is involved in deciding whether a pivot is zero.
+9.4
+Computing every generic subset rank
+For one residual space E of dimension d, let Wa be the restriction of Ha to E∗. The first stage
+computes
+r(T) = dim
+X
+a∈T
+Wa
+for every channel subset T. The code represents a subset by an integer bit mask, with bit
+a indicating channel a. It stacks the corresponding restricted basis rows and computes their
+rational rank. This stage makes 2m rank-oracle calls for an architecture with m channels; its
+running time includes the bit complexity of rational elimination.
+Classical independent-representative theory gives the maximal selectable-row rank on a
+retained set K as
+ρ(K) = min
+T⊆K
+ |K \ T| + r(T)
+ .
+A direct evaluation would enumerate sub-subsets separately for every K. The implementation
+instead initializes g(T) = r(T) −|T| and applies a subset-minimum transform. For each channel
+index a, it replaces the current value at every mask containing a by the smaller of that value
+and the value with bit a removed. After all indices have been processed, the value at K is
+min
+T⊆K(r(T) −|T|).
+Adding |K| gives ρ(K). The transform requires O(m2m) comparisons and O(2m) stored values
+after the rank table has been computed. This does not make the whole algorithm polynomial in
+m; it removes an unnecessary second subset enumeration.
+A useful audit invariant is 0 ≤ρ(K) ≤min(d, |K|). The rank table is monotone under
+inclusion, and ρ(∅) = 0.
+The finite tests check the actual values against an independent
+determinant calculation in two dimensions, rather than only checking these necessary invariants.
+61
+
+
+--- Page 69 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+9.5
+From subset ranks to complete failure profiles
+For a selected numerical matrix C, the program computes the rank of CK|E for every retained
+set K. The kth deletion threshold is
+wk(C; E) = min{m −|K| : rank(CK|E) ≤d −k}.
+The numerical routine finds a retained set of largest cardinality satisfying this condition. It
+returns the removed channels and a complete basis of the surviving kernel. That basis may have
+more than k vectors; the guarantee is that at least k ambiguity dimensions survive.
+The generic routine evaluates the architecture cut formula
+wgen
+k
+(E) = max
+ 
+ 
+ 0,
+min
+T⊆[m]
+r(T)≤d−k
+ m −|T| + r(T) −d + k
+ 
+ 
+ 
+ .
+A returned cut records T, its available rank, and the untruncated expression. The truncation
+at zero matters when some ambiguity dimensions are already invisible before any deletion. An
+empty profile means d = 0; the associated distance field is null, rather than a fabricated finite
+failure threshold.
+A numerical kernel witness is easy to verify: check that every displayed vector belongs to E,
+that it is annihilated by all retained sensor rows, and that the displayed vectors are independent.
+These checks certify failure after the reported deletion. Certifying minimality also needs an
+argument excluding smaller deletions. In this implementation that argument is the exhaustive
+subset-rank table, or the proved generic bound together with a selected matrix attaining all
+generic ranks. A single failure vector alone is not an optimality certificate.
+9.6
+Certified finite search
+The routine common_generic_design draws integer coefficients in exact reduced bases of the
+allowed sensor spaces. The pseudorandom seed makes the sequence reproducible. For every
+proposed matrix, it computes every subset rank for every active residual space and compares the
+complete table with the generic table. A matrix is returned as certified only if every comparison
+agrees.
+Positive coefficients in an arbitrary basis of Ha do not imply that the resulting physical
+row has positive coordinates. The generic architecture search promises membership in the
+specified linear row space and exact rank attainment. The separate dense_completion routine
+implements the positive moment-curve construction and supplies the stronger coordinatewise
+positivity property when dense rows are allowed.
+The search has a finite attempt budget.
+If it stops without a certificate, its status is
+search_exhausted_not_infeasible. This wording is intentional. Generic existence proves that
+good parameters occur outside a proper algebraic exceptional set, but a particular bounded
+search need not encounter them. Architectural infeasibility is instead determined by the exact
+generic distance: no choice of rows can meet a requested fault tolerance when that optimum does
+not exceed the combined budget.
+Proposition 9.1 (Meaning of a successful design certificate). Suppose a proposed matrix has each
+row in its allowed space, and for every residual space and retained channel subset its numerical
+rank equals the corresponding generic rank table. Then it simultaneously attains every generic
+deletion threshold and the largest achievable minimum distance of the architecture.
+62
+
+
+--- Page 70 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+Proof. Every deletion threshold is a minimum over retained subsets satisfying a rank inequality.
+Equality of every subset rank makes those feasible subset collections identical for the proposed
+matrix and the generic table. Their minima are therefore equal for every threshold index. The
+first threshold is the minimum nonzero measurement support on a nontrivial residual space, and
+taking the minimum over the column spaces gives the architecture distance. Membership of each
+row in its allowed space establishes that this is an admissible realization of the upper bound.
+The certificate remains exact even though the candidate generator is pseudorandom. Randomness chooses what to test; it does not determine whether a tested matrix is accepted. Rechecking
+the rank equalities is sufficient to validate the returned algebraic guarantee independently of the
+seed or the search history.
+9.7
+Exact decoding and a corrected failure mode
+The reference decoder is exhaustive. For a known residual space, it enumerates candidate
+corrupted-channel sets of size at most t among the unerased rows. For each set it solves the
+remaining equations. Inconsistent systems are discarded. A consistent full-rank system gives one
+candidate, which is checked against all unerased observations and accepted only when at most t
+readings disagree. Distinct accepted candidates imply nonuniqueness.
+There is a second source of nonuniqueness: a retained system can be consistent but rank
+deficient. Every vector in its nontrivial affine solution family agrees on all rows outside the
+hypothesized corruption set. Its other readings may be changed arbitrarily within the permitted
+error budget.
+Thus that entire family is feasible, and the decoder must reject uniqueness
+immediately.
+This case exposed and corrected a real implementation error during verification.
+The
+preliminary routine skipped rank-deficient systems. With E = R2, C = I2, zero observations,
+and one allowed error, its no-error branch found zero while its one-error branches were skipped.
+It could consequently return zero as if it were unique, although every vector on either coordinate
+axis has a feasible one-error explanation. The released routine checks consistency before rank
+and rejects a consistent rank-deficient family. The verifier includes this counterexample as a
+permanent regression test.
+When the distance exceeds the stated erasure and error budget, all these rejection conditions
+are excluded for data obeying the model, and the true vector is returned. Below the threshold,
+failure of uniqueness is a legitimate output. The decoder also validates nonnegative error budgets,
+observation lengths, and erased indices. It does not claim to detect a mistaken causal model,
+distinguish model mismatch from adversarial corruption, or perform polynomial-time decoding
+at the information limit.
+9.8
+The executed finite suite
+The main architecture test uses E = R2 and three sensor positions. Each position independently
+receives one of six allowed spaces:
+{0},
+span(e1),
+span(e2),
+span(e1 + e2),
+span(e1 −e2),
+R2.
+This gives 63 = 216 architectures. A full two-dimensional sensor is assigned each of four candidate
+directions; a line sensor has its prescribed direction and a zero sensor has the zero row. Across
+63
+
+
+--- Page 71 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+the architectures, there are 729 candidate matrices. Every one of their eight subset ranks is
+compared with a separate two-dimensional determinant oracle, giving 5,832 comparisons. All
+subset ranks and deletion profiles obeyed the theoretical upper bounds, and every architecture
+attained them. In total, 449 candidate matrices attained all subset ranks simultaneously.
+The suite then asks the generic search for one common design for five spaces: the plane and
+the four displayed lines. Every one of the 216 architectures returned a certificate. Rechecking all
+eight subset ranks on all five spaces produced another 8,640 comparisons. The largest search
+count was eleven attempts. This is a bounded reproducibility result, not a complexity bound on
+other instances.
+For the complete four-node DAG, the exact residual dimensions are [3, 2, 1, 0]. The constructed
+six-row matrix is (1, u, u2, u3) for u = 1, . . . , 6, and its profiles are [4, 5, 6], [5, 6], [6], and the
+empty profile. The decoder was exercised on 115 fault scenarios, covering every zero-or-one
+erasure location and every zero-or-one corruption location with the three tested rational error
+amplitudes. Decoding three active columns in each scenario gave 345 successful exact recoveries.
+Arbitrary real error magnitudes are handled by the theorem, not exhausted by these three finite
+values.
+At five rows the suite constructs two distinct exact explanations for the same data with
+one erasure and one error. The star examples verify distance three and profile [3, 4], while the
+duplicated parity construction verifies distance six and profile [6, 8]. Two positive parity matrices
+with identical entry supports give different distances, three and two, confirming numerical
+dependence beyond a sparsity diagram. Six complete planner inputs and their certificates check
+both feasible and infeasible requested tolerances. The regression section additionally contains
+five decoder and input-validation checks.
+9.9
+Reproduction and interpretation
+From the package root, run:
+python code/verify_robust.py
+python code/plan_robust_calibration.py examples/star_spark_three.json --output results/
+star_planning.json
+The first command writes results/robust_results.json, regenerates the six example inputs
+and certificates, and prints a compact count summary. The second demonstrates a standalone
+planner call. The output paths are ordinary local files; the scripts do not publish results, transmit
+measurements, or require an account token.
+The optional figure command is:
+python code/plot_results.py
+It reads the exact result record for the failure-profile and equal-support figures. Its third figure
+evaluates singular values numerically for five positive convex-average channels approaching
+parallel rows. The accompanying results/figure_data.json explicitly labels that series as a
+floating-point illustration. All three PDF figures are saved under figures/. The exact claims
+remain testable without installing plotting dependencies.
+The full runtime includes subset enumeration, rational arithmetic, and exhaustive errorsupport search. Rational numerator and denominator sizes can grow during elimination. The
+64
+
+
+--- Page 72 ---
+
+EVE–AITHRÆL
+Reliable Calibration of Latent Causal Models
+row-selection routine may require many candidates, and dense moment construction checks a
+combinatorial family of restrictions. These limitations are consistent with the hardness results
+rather than evidence of an efficient general solution.
+The executed suite supports the correctness of the implementations, the displayed examples,
+and the particular certificates delivered with this release. It is not a proof assistant, an external
+audit, or a substitute for the general arguments. Conversely, the proofs do not excuse a software
+error: the corrected decoder example illustrates why constructive mathematics benefits from
+adversarial tests that deliberately leave the regime of guaranteed success.
+65

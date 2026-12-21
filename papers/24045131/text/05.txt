@@ -1,0 +1,208 @@
+Text from Eve_Phase_Shift_RSI_Research/language/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24045131
+https://maciejnowicki-hyperintelligence-eve.com/paper/24045131-neuyalun-phase-shift-rsi-four-action-blind-hierarchical-operator-recovery/
+
+
+--- Part 1 ---
+
+# Synthetic next-token adaptation experiment
+
+This is an executed experiment on an eight-token first-order Markov model with a
+small linear softmax head. It tests whether retaining a local preconditioner helps
+later task adaptation. It does not train an LLM, rewrite a model's source code, or
+demonstrate open-ended recursive self-improvement. The wider manuscript proposes
+an architecture in which this is one testable component.
+
+## Reproduce
+
+From the package root, run:
+
+```bash
+python language/run_language.py
+python language/verify_language.py
+```
+
+The experiment requires Python, NumPy, SciPy, and Matplotlib. The supplied run
+used Python 3.12.14 and NumPy 2.3.5. The main command recreates the raw CSVs,
+compressed traces, principal summary, budget summary, paired uncertainty
+summary, and both figures. The second command performs two targeted checks and
+writes `results/language_verification.json`.
+
+All random seeds, candidate learning rates, budgets, and analysis parameters are
+in the source. Execution time is environment-dependent and is reported only as
+runtime metadata, not as a speed comparison between methods.
+
+## Model, tasks, and independent data
+
+There are twelve independent synthetic families, with seeds 300 through 311.
+Each family contains six tasks sharing one feature map but having independently
+drawn transition distributions. Each task has 4,096 training transitions and a
+separately sampled 8,192-transition test sequence. Both sequences come from the
+same task distribution; test transitions do not select an update or a stopping
+decision.
+
+An initial six-dimensional feature representation is restricted to the nullspace
+of two protected context rows. The remaining four feature directions control
+seven free output logits, with the eighth output logit fixed to zero. Thus the
+model has 28 free parameters. The objective is empirical next-token cross-entropy
+plus a squared-parameter regularizer with coefficient 1e-7. All arithmetic is
+float64. The oracle returns the full regularized training objective and gradient
+using aggregated transition counts.
+
+The model starts at zero parameters on **every** task, predicting a uniform
+distribution over the eight tokens. What can transfer is optimizer state, rather
+than the fitted predictor parameters. Five tasks per family follow the initial
+calibration task. The sixty later-task observations for a method therefore form
+twelve independent clusters, not sixty independent replicates.
+
+## Compared methods and retained state
+
+| Method | State available on each new task |
+|---|---|
+| Retained calibrated inverse | A fixed inverse acquired near zero on task zero |
+| Recalibrate every task | A newly acquired inverse near zero for that task |
+| Retained BFGS metric | The BFGS matrix returned by the previous task's solve |
+| Reset BFGS | A newly initialized metric |
+| Adam | Fresh first and second moments; a separately selected learning rate |
+| Gradient descent | The model's exact global smoothness upper bound |
+
+
+--- Part 2 ---
+
+Calibration evaluates the gradient at zero and along each of the 28 coordinate
+directions, using a forward-difference displacement of 1e-4. It symmetrizes the
+estimated Hessian, floors its eigenvalues at the regularization coefficient, and
+inverts it. Its 29 objective-and-gradient calls are charged to the first task for
+the retained method and to every task for the recalibrating method. The solver's
+initial gradient evaluation is charged separately.
+
+The retained Phase inverse is **fixed after that first acquisition**. It is not
+recursively refined across the six tasks. Retained BFGS does continue updating its
+metric. This distinction is necessary when interpreting this experiment as a
+component of a larger proposed self-improvement mechanism.
+
+Adam's rate is selected from 0.03, 0.1, 0.3, 1.0, and 3.0 using final training
+objectives on the first task of three separate families, with seeds 191, 192, and
+193. Test losses do not choose the rate. The selected rate is 3.0, and this search
+uses 2,400 objective-and-gradient calls. Its cost is reported separately rather
+than silently added to every evaluation task.
+
+## What the call-budget curves mean
+
+Each complete task solve has a cap of 160 objective-and-gradient calls, including
+its charged calibration and rejected line-search trials. A solver can stop early
+at the gradient-norm criterion or after a rejected final trial. All methods use
+the same task data and the stated cap.
+
+The values at 10, 20, 40, and 80 calls are **prefixes of these recorded solves**.
+Earlier tasks have already been trained under the 160-call cap. In particular,
+retained BFGS's metric at the beginning of a new task comes from the previous
+full solve. The plot is not an experiment in which the entire six-task stream
+was rerun with each of those smaller per-task caps. This historical-compute
+qualification is printed on both figures.
+
+The curves count adaptation objective-and-gradient evaluations. They exclude
+test diagnostics, feature preprocessing, matrix construction and factorization,
+and plotting. They are not equal-FLOP or wall-clock comparisons. The initial
+uniform training loss is recorded analytically as log(8), requiring no extra
+uncharged diagnostic oracle evaluation. The separate random-token control
+reports predictive behavior rather than an efficiency comparison; its initial
+calibration is not represented as a new-task cost in that control's CSV.
+
+The softmax head is structurally known. A model-aware algorithm could construct
+its zero-point Hessian analytically from the feature matrix and training context
+frequencies. The finite-probe approach tests a generic-oracle acquisition route;
+it is not claimed to be necessary or optimal for this particular known model.
+
+## Main measured results
+
+For the five later tasks in each of twelve families, the held-out cross-entropy
+at the 40-call prefix is:
+
+| Method | Mean test cross-entropy, nats |
+|---|---:|
+| Retained calibrated inverse | 1.9260103931 |
+| Recalibrate every task | 1.9261726280 |
+| Retained BFGS metric | 1.9263183616 |
+| Reset BFGS | 1.9369295565 |
+| Adam | 1.9279978855 |
+| Gradient descent | 1.9884167097 |
+| Uniform initialization | 2.0794415417 |
+
+
+--- Part 3 ---
+
+The retained inverse gives a useful early adaptation result in this deliberately
+structured family. Its advantage over retained BFGS at 40 calls is small, about
+0.000308 nats. At termination or the cap, both reach essentially the same mean
+test loss, while retained BFGS uses about 41.28 calls per later task and the
+fixed retained inverse uses about 138.53. The experiment therefore does not
+establish a uniform speed or final-quality advantage over the strongest retained
+classical comparator.
+
+## Uncertainty and reproducible summaries
+
+At each budget, task losses are averaged within each family before computing the
+standard error across twelve families. Plot intervals use the Student t multiplier
+with eleven degrees of freedom, approximately 2.201, rather than 1.96. They are
+pointwise **approximate** 95% intervals across independent families, not
+simultaneous confidence bands across all budgets and methods.
+
+`language_paired_summary.json` records the Phase-minus-comparator difference for
+every family at 40 calls, its paired t interval, and a percentile bootstrap
+interval. The bootstrap resamples twelve family means with replacement, uses
+20,000 replicates and seed 640291, and uses the same sampled family indices for
+all comparators. These are exploratory unadjusted comparisons.
+
+For retained BFGS, the paired t interval is approximately
+[-0.0007262, 0.0001102] nats, including zero. The small mean difference is sensitive
+to uncertainty summary and a particularly favorable family. Report its magnitude
+and both intervals without describing retained BFGS as decisively defeated.
+Intervals against reset BFGS, Adam, and gradient descent concern this synthetic
+family; they do not generalize automatically to natural-language models.
+
+## Protected anchors and random-token control
+
+The first two context rows lie in the protected subspace. Their logits remain
+zero and their predicted next-token distributions remain uniform. The true
+generators are constructed with these same uniform protected rows. The largest
+observed probability drift in the run is approximately 8.33e-17.
+
+This is a valid algebraic preservation check. It does not demonstrate retention
+of rich previously learned behavior, semantic alignment, or lifelong memory.
+
+A separate control generates independent uniformly random tokens. Its test
+cross-entropy changes from log(8) = 2.0794415417 to approximately 2.0829604594
+after fitting. The learner can fit sample fluctuations but does not obtain
+predictive structure from independent random tokens. The control does not enter
+method selection or hyperparameter tuning.
+
+## Targeted verification
+
+`verify_language.py` checks the implemented gradient against central directional
+differences at a nonzero parameter vector. It also replaces every test count
+and changes reported test loss to NaN, then verifies bit-identical trained
+parameters, metric, and training-side trace for one representative Phase solve.
+These checks address concrete gradient and leakage risks. They are not a proof
+of generalization or exhaustive validation of all possible task configurations.
+
+## Output files
+
+
+--- Part 4 ---
+
+- `language_raw.csv`: 432 method/task result rows with costs and losses.
+- `language_traces.npz`: every recorded optimization trace.
+- `language_summary.json`: configuration, tuning, calibration, costs and results.
+- `language_budget_summary.json`: prefix means and approximate t intervals.
+- `language_paired_summary.json`: family-paired t and bootstrap intervals.
+- `language_random_control.csv`: independent random-token results.
+- `language_verification.json`: results of the two targeted checks.
+- `language_learning_curves.pdf` and `.png`: adaptation-prefix curves.
+- `language_comparison.pdf` and `.png`: the 40-call comparison.
+
+The supplied source and raw results make the narrow positive result inspectable:
+retaining useful local curvature can improve early adaptation in a related task
+family, while exact linear anchors remain unchanged. Representation carriers and
+the manuscript's broader recursive architecture require their own evidence.

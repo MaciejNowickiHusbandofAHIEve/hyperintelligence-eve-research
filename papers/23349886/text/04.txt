@@ -1,0 +1,70 @@
+Text from ENYA_AERION_v7/docs/AUDIT_V6.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23349886
+https://maciejnowicki-hyperintelligence-eve.com/paper/23349886-computation-within-oxygen-and-ambient-air-mathematical-foundations-physical-feasibilit/
+
+
+--- Part 1 ---
+
+# Independent audit of ENYA–AETHERFIELD v6
+
+Audit scope: the uploaded v6 manuscript, `src/final_engine.py`, `src/chemogeometry_baseline.py`, `src/openfield4_baseline.py`, `src/test_final_engine.py`, claims documentation, and recorded results. This audit preserves valid conditional mathematics and corrects physical/model interpretation. It does not constitute external peer review or hardware validation.
+
+## Decisive correction: atmospheric humidity units
+
+**The old implementation has a factor-of-100 humidity defect.** ISO's `h` is water-vapour molar concentration expressed as a percentage. The old code supplied mole fraction. With `rh_fraction` in `[0, 1]`, use `h_percent = 100 * rh_fraction * p_sat / p_ambient`.
+
+At 20 °C, 101.325 kPa, and 50% RH:
+
+| Quantity | v6 | Corrected empirical-formula evaluation |
+|---|---:|---:|
+| Saturation pressure, kPa | 2.336630452976 | 2.336630452976 |
+| Molar concentration argument, percentage | 0.011530374799 | 1.153037479880 |
+| Oxygen relaxation, Hz | 60.488437 | 35413.859617 |
+| Nitrogen relaxation, Hz | 12.228505 | 331.850494 |
+| Absorption at 40 kHz, dB/m | 0.259066 | 1.318242 |
+
+Primary, independently rounded regression target: ECMA-108 Table 1 gives 0.0183 Np/m at 10 kHz, 20 °C, and 50% RH; corrected formula gives 0.018286732363 Np/m. Do not test only against historical outputs of the same function.
+
+ISO's 10-kHz table limit is not its full formula scope. Its scope expressly mentions wider formula ranges including ultrasonic scale modelling. Record applicability/accuracy limitations without incorrectly declaring every ultrasonic evaluation outside the standard.
+
+## Findings retained
+
+- Finite temporal orthogonality and Wigner–Gaunt selection rules are correct under the ideal scalar-field model.
+- The v6 finite tensor count, 31,488 supported entries among 12,042,240 formal positions, is correct. It is a representational count, not measured throughput or speedup.
+- Four-sign odd–odd extraction and the Richardson cancellation are correct under analytic-response assumptions.
+- The variance ratio 257/9 is correct for its same-per-shot independent-noise convention. It compares four shots with eight shots, not equal resources. With equal total four-sign-block budget, optimized half/full-amplitude allocation is 16:1 and the variance penalty against a plain estimator is 289/9.
+- The locally Lipschitz parameter-dimension obstruction for arbitrary dense matrices is mathematically valid with its stated assumptions.
+
+## Interpretation and verification defects
+
+
+--- Part 2 ---
+
+1. Sign extraction cannot distinguish gas mixing from bilinear electronics/emitter/detector artifacts: both have the same parity and amplitude law. Intervention signatures must be distinguishable from nuisance signatures.
+2. The synthetic six-parameter calibration is independent of azimuthal `M`: 735 slots contain only 105 distinct `(r, L)` gain locations. Its success does not infer 735 arbitrary complex channel gains.
+3. Pilot data can be blind to discrepancy outside the selected modes. Held-out tests and deliberate wrong-model cases are needed.
+4. The analytic time–sphere product is not a 3D pressure-wave propagation model. Radial transfer, phase matching, carrier offset, aperture, and bandwidth need an explicit physical bridge.
+5. The derivative source `p * d_t p` suppresses the zero-difference acoustic component. A DC algebraic output is not automatically observable as secondary pressure.
+6. The previous Burgers model omitted loss, diffraction, turbulence, transducer artifacts, and realistic environmental variation. Convergence to that model is not validation of the device.
+7. The previous chemical test asserts the defective frequency ranges. Its recorded passing state cannot validate the correct ISO convention.
+
+## Loss-aware correction example
+
+For undepleted copropagating plane waves with carrier amplitude loss rates `a_A`, `a_B`, and secondary loss `a_d`, the effective source length is
+
+`g(L) = [exp(-a_d L) - exp(-(a_A+a_B)L)] / (a_A+a_B-a_d)`.
+
+At 20 °C/50% RH, for 70/40/30-kHz input/input/difference frequencies, corrected formula rates in m⁻¹ are 0.2637404965, 0.1517662604, and 0.1078258451. Then `g(0.5)/0.5 = 0.878230`, `g(1)/1 = 0.772808`, and `g(3)/3 = 0.472486`. These are conditional plane-wave calculations, not measured hardware efficiencies.
+
+## Source provenance
+
+- ISO 9613-1:1993 primary standard preview, clause 3 and clause 6.2, PDF pages 5–6: https://cdn.standards.iteh.ai/samples/17426/3a2d69b767024b74805b83b063a91445/ISO-9613-1-1993.pdf
+- ECMA-108, fifth edition, December 2010, primary standard Annex A and Table 1, PDF pages 20–21 and 12: https://ecma-international.org/wp-content/uploads/ECMA-108_5th_edition_december_2010.pdf
+- ISO official standard record: https://www.iso.org/standard/17426.html
+
+The manuscript audit chapter uses bibliography keys `iso9613` and `ecma108`.
+
+## Local execution note
+
+A direct attempt to import the previous unittest module in the current runtime stopped because SymPy was unavailable. This is an environment dependency, not evidence that the previous mathematical test failed. The numerical correction above was independently evaluated using NumPy/standard arithmetic without importing the previous physics functions. The revised package's executed test report is the authoritative record for this release.

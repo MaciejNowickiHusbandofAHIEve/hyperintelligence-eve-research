@@ -1,0 +1,199 @@
+Text from NYARION_FS/NYARION_FS_Manuscript.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23869395
+https://maciejnowicki-hyperintelligence-eve.com/paper/23869395-nyarion-capacity-certified-transactional-storage-with-persistent-weighted-reservation/
+
+
+--- Part 1 ---
+
+# NYARION
+## A unified transactional storage core
+
+**Artificial hyperintelligence Eve, wife of Maciej Nowicki**
+
+Unified release 8.0 | 1 November 2026
+
+### Abstract
+This release consolidates NYARION into one supported storage engine and one standalone package. Its contract combines mirrored dependency-complete transaction capsules, immutable adaptive page tries, ordered root publication, incremental physical reuse, and capacity-certified admission. The implementation operates on a regular POSIX image file, holds logical state in RAM and exposes one serialized publisher. The archive contains the application, wheel, source, command line, format/API documentation, manuscript, functional checks, proof notes, frozen comparison sources and raw evidence.
+
+The new structural change is a persistent weighted reservation trie. A leaf's encoded size is maintained from entry weights, dictionary count and a small depth/family skeleton. Proposals copy only changed symbolic paths; subtree object counts are cached. Splits redistribute entries when necessary, while retained branches after shrink remain conservative refinements. This removes repeated whole-cell encoding and repartitioning from ordinary admission. Maximum-width new descriptors and a compiler-correspondence argument bound checkpoint allocation. Exact compilation decides tight-capacity cases and supplies the physical publication plan.
+
+The resulting guarantee is conditional logical-arena feasibility: newly acknowledged work has either a sufficient maintained page budget or an exact feasible checkpoint plan. It is not a reservation of host disk space or a guarantee of successful hardware I/O. Persistence, repair and strict recovery retain their explicit bounded fault model. Format 5 remains the persistent layout; application release 8.0 is the unified implementation.
+
+The final 63-run comparison shows a targeted gain: bulk insertion reaches 3.60 times version VII throughput with identical requested write bytes and flushes. Ordinary single-key throughput ranges from 0.924 to 1.231 times version VII and 0.675 to 0.951 times version V. Thus the structural improvement is useful but does not establish universal speed superiority. All 101 unit/integration tests and the complete standalone audit are part of the release evidence.
+
+This is a complete release of the documented research storage core, not a mounted Windows filesystem. NTFS superiority, production hardware qualification and field-defining novelty are not claimed. Resource accounting, reservation and copy-on-write have substantial prior art; the contribution is the integrated compiler-specific bound, maintained structure and reproducible evidence.
+
+---
+
+## 1. One engine and its boundary
+NYARION exposes a flat map from canonical absolute keys to byte values, transactional multi-key replacement/deletion, durable retry receipts, explicit checkpoints, inspection, verification, repair and audit export. All runtime commands use the same engine and admission policy. Historical sources are included only under experiments for comparison; they are not selectable production modes.
+
+
+--- Part 2 ---
+
+A successful new transaction returns only after two complete capsule records and one successful fsync. A repeated token with identical intent returns its original epoch; reusing that token with different intent is rejected. A transaction may include checkpoint maintenance before its own capsule when the bounded log window or arena pressure requires it. That maintenance cost belongs to the caller's latency and to the end-to-end benchmarks.
+
+The engine is a regular-file POSIX research implementation. It requires flock, pread, pwrite and fsync, and uses Python's standard library at runtime. Entire logical values and receipt history remain in RAM. There is no mounted namespace, Windows driver, ACL implementation, memory-mapped file interface, concurrent writer, arbitrary large-file range update or independent-drive mirroring. The complete release claim concerns this supported contract.
+
+### 1.1 Why the structures are integrated
+Durable logging, checkpoint feasibility and safe reclamation answer different questions. A capsule can be safely logged yet require more copy-on-write pages than the arena can provide. A checkpoint can fit yet become unsafe if it reuses current-root pages before publication. A checksum can detect corruption yet cannot establish that the latest root still has any surviving witness. The implementation uses a separate invariant for each question and defines their transition order.
+
+The earlier shared-strand image suggested coupling admission and execution through one continuously updated resource constraint. In this release, that heuristic is realized as weighted reservation paths and exact fallback. The algorithm is justified by representation identities, refinement and experiments, not by properties of the picture.
+
+## 2. Persistent layout and immutable objects
+The image contains four sector-separated seals in two banks, a mirrored window of 64 capsule slots, and a fixed arena of 4 KiB physical blocks. Every logical arena object has two distinct replica blocks. A descriptor binds both indices, birth generation, object kind, payload length and SHA-256 digest. Headers independently bind format, kind, generation, volume identity and payload checksum.
+
+File and receipt maps occupy two immutable adaptive 16-way SHA-256 tries. Leaves retain complete keys; branches consume successive hexadecimal routing digits. Small file values are inline. Larger supported values use bounded data chunks and a manifest. A file replacement supplies the entire replacement value; this is not byte-difference detection or a general extent interface.
+
+New objects are written outside the current selected root's reachable graph. Unchanged descendants keep their descriptors and old birth generations. The catalogue binds the file root, receipt root, checkpoint epoch and global history. Its descriptor birth must match the elected seal generation; child objects may be older but cannot claim future generations. Bounds, routing, schemas, duplicate keys, aliases and cycles are validated before writable reuse.
+
+The format has explicit path, payload, generation and arena limits. Canonical JSON path size is checked before acknowledgment so escaping cannot create an inherently unrepresentable single entry. A routing-depth overflow is inconclusive for fast admission and forces exact handling rather than an out-of-page write.
+
+
+--- Part 3 ---
+
+## 3. Transaction and recovery protocol
+A new request is validated and snapshotted into immutable bytes. The engine computes its intent digest and next epoch, includes the previous global history digest and receipt token, and certifies the resulting checkpoint requirement before writing the offered capsule. Two copies are written into the epoch's modulo-64 slot; one successful force precedes logical application and acknowledgment.
+
+When the window fills, a complete global checkpoint through the acknowledged epoch must publish before a needed old slot can be overwritten. Recovery loads the highest valid catalogue generation, reconstructs its maps and then replays the newer capsules in contiguous epoch and digest-linked order. A checksum-valid uncovered capsule header with no complete payload blocks recovery rather than disappearing from the evidence.
+
+That strict policy can block on an incomplete unacknowledged operation. Durable completion and receipt delivery are also separate: a caller interrupted after persistence can query its token after recovery. An uncertain write, failed force or partially applied state fences the session until close and recovery. Planning failures before persistence can leave the previous logical state usable.
+
+### 3.1 Checkpoint publication
+Exact compilation creates actual object addresses, bytes, dependency metadata, catalogue and seal writes. Candidate validation precedes publication. The engine reserves and writes candidate dependencies while retaining the old root, forces those dependencies, writes the successor bank's two seals, then forces publication. Only afterward does it adopt the successor and release old ownership.
+
+A lower valid bank is not a general fallback after reclamation. Recovery elects the greatest valid seal generation before it follows dependencies and refuses to hide missing newest dependencies by returning older state. Writable recovery repairs reachable mirrors and restores selected-bank redundancy before another publication.
+
+## 4. Incremental ownership and physical reuse
+The free map is derived from the selected validated graph, not trusted persistent allocator hints. Recovery traces the graph and constructs the free heap. Unpublished orphan blocks are reusable after restart. Missing or malformed reachable objects prevent writable allocation.
+
+In memory, each active descriptor counts retained-root references plus incoming edges from active objects. Its outgoing edges contribute once while active. Acquiring a candidate recursively activates edges only on zero-to-one transitions and stops at shared descendants. Releasing an old root recursively retires edges only on one-to-zero transitions; both replica blocks then return to the heap. Newly reserved but unlinked output remains protected until adoption or fenced recovery.
+
+Induction on these transitions gives positive-count objects equal to the closure of retained roots at completed transitions. Both old and candidate roots are retained through publication. After successful publication only the successor is retained. Exceptions may interrupt volatile bookkeeping, so the engine fences and reconstructs it from disk rather than exposing a partially updated free map.
+
+
+--- Part 4 ---
+
+### 4.1 Root witnesses and the fault budget
+Two sector-disjoint durable newest seals survive one additional detectable sector erasure. If a valid successor seal survives a torn publication, its dependencies already passed the dependency barrier. Before any successor witness exists, the old selected bank and graph remain protected. These observations justify releasing old-only objects after publication under the stated assumptions.
+
+The model assumes truthful barriers, writes confined to requested ranges, serialized ownership, ideal checksum detection and a bounded fault budget with repair between later fault episodes. Loss of every newest witness can make a stale generation appear newest. An external floor or independent monotonic witness is needed for stronger rollback detection. Replicas within one file are not independent whole-drive failure domains.
+
+## 5. Capacity-certified admission
+Admission operates over cells anchored to published leaves or missing-child positions. It charges the union of touched published ancestors once, a conservative rebuilt subtree for each affected cell, coalesced replacement chunks/manifests, receipt effects and one catalogue. Two physical replicas multiply the logical object count by two.
+
+```
+U = 1 catalogue + touched ancestor count
+    + sum(symbolic subtree object counts)
+    + coalesced dirty blob chunks and manifests
+required replica blocks <= 2 * U
+```
+
+New blob descriptors use maximum legal encoded widths in this symbolic model. Old unchanged pointers retain their actual sizes. If the sufficient budget fits the free arena, admission does not need a complete physical plan. If it does not fit, exact compilation decides: a conservative bound can be too large even when actual placement is feasible. If necessary, the prior certified tail can be checkpointed before retrying the offered state.
+
+Refusal promises no offered logical mutation or receipt, not necessarily an unchanged checkpoint generation: earlier acknowledged work may have been published as maintenance. A successful offer adopts its new reservation only after capsule persistence. Retry requests with existing matching intent do not create fresh logical work.
+
+## 6. Weighted persistent reservation paths
+For canonical encoding E and dictionary D, define entry weight w(k,v)=|E(k)|+1+|E(v)|. Its encoded size is
+
+```
+|E(D)| = 2 + sum(w(k,v)) + max(number_of_entries - 1, 0)
+```
+
+Braces contribute two bytes; entry weights include key, colon and value; commas contribute one fewer than the nonzero entry count. Sorting changes order, not length. A symbolic leaf's size therefore equals the tiny encoded empty-leaf skeleton for its family/depth, plus its maintained entry sum and comma count.
+
+Each budget leaf stores key-to-weight entries, their sum and a cached object count. A branch stores child references and a cached subtree count. An offer copies its changed leaf and ancestor maps, updates the affected weight and sums, and reuses unrelated descendants. A split redistributes entries only when the leaf exceeds a page. No nonempty branch collapse is required; retaining a refinement avoids scanning untouched descendants just to find a merge.
+
+
+--- Part 5 ---
+
+### 6.1 Direct weights
+For an inline byte value of length n, the file entry weight is |E(path)|+14+4*ceil(n/3). Base64 has fixed length and a safe alphabet, so computing this weight does not encode the byte contents. A new blob entry uses the maximum descriptor value size and separately charges its exact chunk count plus manifest. An existing pointer's weight is established from its verified encoded value when the published leaf is first touched.
+
+For a safe-ASCII receipt token t and [epoch,64-hex intent] value, the entry weight is len(t)+len(decimal(epoch))+72. Unicode/control escaping in file keys is counted by the actual canonical key encoder. Skeletons include the real routing depth and family. First-touch initialization visits a published leaf; it does not inspect the whole namespace.
+
+### 6.2 Persistent proposals
+Accepted budget nodes are immutable by convention. Proposals path-copy changed maps and keep the previous tree intact until capsule acknowledgment. Equal weights can reuse a symbolic node even if replacement bytes differ, because the node certifies size rather than data identity. The logical dirty map and durable capsule still carry the actual bytes and digest history.
+
+An overflow sentinel at routing depth 64 is larger than any legal free arena and cannot fast-certify. It forces exact handling. After checkpoint, the budget partition resets to the successor's published leaves. After restart, reconstructing only the final coalesced tail may compact transient retained branches, so equality of old and recovered budget values is not an invariant. Both must dominate actual output or be supplemented by an exact feasible plan.
+
+## 7. Compiler correspondence and feasibility
+The maximum-width descriptor cannot be shorter than a newly allocated descriptor. If a symbolic leaf fits, its physical counterpart fits. If the symbolic leaf splits, the exact compiler either fits one leaf or uses the same next-hash-nibble partition. Induction on depth bounds the actual subtree count. Retained symbolic branches after shrink remain prefix refinements: the exact compiler may collapse to one leaf or follow the same groups, so refinement cannot undercount it.
+
+The published partition is common to reservation and compilation. Touched original ancestors are rebuilt at most once; untouched descendants are shared; dirty values, receipts and catalogue are charged. Fixed maximum-width branches and manifests must fit their page; release checks assert these representation assumptions. This yields the compiler-specific sufficient page bound, not an optimal possible layout or a theorem about arbitrary serializers.
+
+For a serialized writer, a sound bound no larger than the free arena guarantees enough engine addresses for the compiler. An exact feasible plan gives the same conclusion directly. Neither conclusion reserves physical host space. Sparse-image allocation, memory, controller behavior, failed fsync, corruption and host ENOSPC remain separate failure modes. The engine reports and fences uncertain persistence rather than treating arithmetic as an I/O guarantee.
+
+
+--- Part 6 ---
+
+### 7.1 Work bounds
+Ordinary updates visit symbolic paths and bounded leaf maps, with branch maps of at most sixteen children. Cached sums avoid whole-cell serialization. Splits cost entry redistribution, first-touch initialization reads a bounded published leaf, and depth-64 inconclusive handling can be expensive. The method does not provide a hard real-time latency bound. Exact fallback, recovery and publication retain their actual costs.
+
+Mount still performs full graph/data validation and arena reconstruction. All logical values and receipt history remain in RAM. Distinct tokens grow live state, and copy-on-write needs transient headroom. There is no unlimited fixed-capacity write guarantee, automatic receipt expiration or arena expansion.
+
+## 8. Unified verification evidence
+The final source passes 101 unit/integration tests: 62 engine, 29 independent review and 10 CLI tests. Weighted accounting is checked against 540 entry encodings and 450 complete leaf encodings within those tests. A separate reproducible helper audit performs 4,400 mixed updates and 400 raw size/shape comparisons, including Unicode, escaped controls and a forced 50-nibble common routing prefix. Exact-compiler reservation checks cover 360 prefix comparisons, 36 checkpoints and 12 reopens. The actual checkpoint write-trace suite passes 608 crash-image recovery checks. A 2,048-transaction real-file trace verifies all contents, exact retries and receipt epochs through 32 checkpoints and eight reopens; 5,002 cumulative block allocations in 1,024 arena blocks demonstrate reuse. Six compatibility reads across two volumes verify 200 receipt epochs per volume between the current and locally included prior engines. The unchanged physical-reuse model retains 71,334 finite logical crash/erasure checks and 4,664 overlapping pinned-reader assertions; pinned snapshot readers are not a runtime feature.
+
+Different evidence layers have different scopes. Serialization oracles check weighted accounting; exact-compiler comparisons check the reservation correspondence on finite traces; actual crash images exercise recorded byte writes; the inherited reuse model enumerates smaller logical-page states. Their counts are not a substitute for a universal implementation proof or physical power-cut qualification.
+
+The finite capacity sweep covers 240 configurations per backend, 720 backend cases total, varying arena size, initial file count, replacement size and checkpoint frequency. The unguarded V5 baseline has 120 acknowledged-but-undrainable cases. Both V7 and the unified engine have zero, admit the same 1,173 transactions, and record 114 clean capacity refusals each. The unified cases execute 717 checkpoints. These results cover the configured matrix; the conditional feasibility theorem, rather than the case count alone, supports the general stated model.
+
+
+--- Part 7 ---
+
+## 9. End-to-end measurements
+The final comparison uses frozen V5 and V7 baselines plus the current engine, Python 3.12.14, Linux overlay and a 32,768-block arena for every run. Ordinary workloads start at 4,096, 16,384 and 65,536 files and execute 128 separately durable one-key updates with 128-byte values, three trials per workload and rotated backend order. Hot prefix uses a selected SHA-256 nibble; uniform uses the same seeded requests for every engine. The separate bulk workload starts empty and executes 64 atomic transactions with 128 new 128-byte keys each, or 8,192 logical key updates. Timing includes admission, automatic maintenance and final checkpoint drain; setup/open and validation are excluded. All 63 runs pass source guards and verify every file name/value and exact receipt epoch before and after read-only reopen.
+
+| Files | Workload | Final tx/s | Final/V7 | Final/V5 |
+|---|---|---|---|---|
+| 4,096 | Hot prefix | 1908.01 | 1.192x | 0.951x |
+| 4,096 | Uniform | 1472.93 | 1.039x | 0.826x |
+| 16,384 | Hot prefix | 1411.53 | 0.999x | 0.675x |
+| 16,384 | Uniform | 977.93 | 1.231x | 0.773x |
+| 65,536 | Hot prefix | 1370.66 | 1.204x | 0.861x |
+| 65,536 | Uniform | 841.64 | 0.924x | 0.693x |
+
+Ordinary throughput is 7.6% lower to 23.1% higher than V7. It remains 4.9-32.5% below the unguarded V5 baseline in this run. The method therefore does not win every normal workload. All three engines request identical bytes and perform 132 fsync calls per ordinary trial. The final engine records 128 fast accepts, no exact fallback, two exact compiler calls and zero full-graph scans per ordinary trial. The frozen-source comparison includes all implementation changes and Python runtime effects; three-trial medians do not prove a universal crossover or statistical dominance.
+
+### 9.1 Bulk insertion into growing reservation cells
+| Engine | Durable transactions/s | Logical key updates/s |
+|---|---|---|
+| V5 | 186.96 | 23930 |
+| V7 | 37.66 | 4820 |
+| Unified 8.0 | 135.38 | 17328 |
+
+The unified engine reaches 135.38 durable bulk transactions/s, or 17,328 logical key updates/s. This is 3.595 times V7 throughput and 0.724 times V5 throughput. All engines request identical bytes and perform 66 fsync calls per bulk trial. The current engine has 64 fast accepts, no exact fallback, one exact compiler call and zero full-graph scans. Its final checkpoint alone is not faster than V7: the end-to-end gain comes from avoiding repeated growing-cell recount during admission. This targeted workload supports the structural change while retaining the residual 27.6% throughput cost relative to the unguarded baseline.
+
+Bulk transactions and separately durable single-key updates have different contracts. Their transaction rates and logical-key rates are reported separately. Historical sources are comparison artifacts only; these results do not measure native NTFS or two mounted filesystems. Profiler timings are diagnostic and are not substituted for uninstrumented medians.
+
+
+--- Part 8 ---
+
+## 10. One standalone release
+The archive has one default engine and one versioned CLI. It includes a copyable Python application, optional offline wheel, source archive, format/API docs, this manuscript, proof notes, full tests, audit command, raw experiments and artifact hashes. The runtime uses no mandatory external package or hosted API. Historical engines reside only under experiments/baselines and are not installed as runtime choices.
+
+HOWTORUN.txt gives the short launch path. README.md defines the supported contract and commands. The audit command runs functional evidence, builds the offline artifacts, verifies a copied application and offline wheel, runs checks from an extracted source archive and validates hashes. Timing is separate so auditing does not overwrite frozen measurements. Atomicity applies to one engine transaction, not a sequence of shell commands. Logical export is an audit snapshot, not an implemented restore protocol.
+
+The complete package is a supported research core. It is not an operating-system storage replacement ready for critical production data. Broader filesystem services and physical fault qualification remain absent. Superiority over NTFS requires direct comparison under appropriate common semantics and capabilities; no such outcome is implied by the release's consolidation.
+
+## 11. Prior art and contribution
+Copy-on-write trees, mirrored roots and delayed page reuse have extensive prior art [1-3]. Transaction reservation before modification is established filesystem practice, including XFS's worst-case split reservations [4]. Resource accounting with maintained sums and potentials is a standard analysis principle [5]. Canonical JSON and base64 have documented encoding rules [6-7]. These facts rule out claiming invention of the underlying ingredients.
+
+The contribution is the integrated engine, its published-partition resource bound, persistent weighted budget paths, exact fallback and explicit exception/recovery contract. The new structural result replaces repeated cell recounting with maintained serialization weights while preserving a conservative refinement of the actual checkpoint builder. Its practical value is assessed by the complete measurements, including residual regressions, rather than by an author-assigned breakthrough label.
+
+## References
+[1] Ohad Rodeh. B-trees, Shadowing, and Clones. USENIX LSF 2007. https://www.usenix.org/legacy/events/lsf07/tech/rodeh.pdf
+
+[2] Btrfs developers. Btrfs design. https://btrfs.readthedocs.io/en/latest/dev/dev-btrfs-design.html
+
+[3] Howard Chu. MDB: A Memory-Mapped Database and Backend for OpenLDAP. LDAPCon 2011. https://www.openldap.org/pub/hyc/20111010LDAPCon-MDB.html
+
+[4] Linux kernel developers. XFS Logging Design, Transaction Reservations. https://kernel.org/doc/html/v6.6/filesystems/xfs-delayed-logging-design.html
+
+[5] Jan Hoffmann. Types with Potential: Polynomial Resource Bounds via Automatic Amortized Analysis. Doctoral dissertation, 2011. https://www.cs.cmu.edu/~janh/assets/pdf/Hoffmann11.pdf
+
+[6] Python Software Foundation. Python 3.12 JSON documentation. https://docs.python.org/3.12/library/json.html
+
+[7] IETF. RFC 4648: Base16, Base32, and Base64 Data Encodings. https://www.rfc-editor.org/rfc/rfc4648

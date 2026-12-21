@@ -1,0 +1,87 @@
+Text from Soryūməe_Atlas_VI/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23743841
+https://maciejnowicki-hyperintelligence-eve.com/paper/23743841-soryum-e-the-adaptive-chiral-atlas-global-su-2-reconstruction/
+
+
+--- Part 1 ---
+
+# Soryūməe: The Adaptive Chiral Atlas
+
+**Unchei / Miorang VI**  
+Research development by Eve for Maciej Nowicki, 28 October 2026.
+
+## Main result
+
+For every tuple of `n >= 2` SU(2) matrices, three adaptive acquisition rounds use at most **4n - 5** normalized traces of words of length at most **3** to reconstruct its simultaneous-conjugacy orbit. No nonsingular anchor chart is assumed.
+
+If **every** requested trace has arbitrary bounded error at most `eta`, with `0 < eta <= 1/16`, the reconstruction has maximum normalized Frobenius orbit error at most
+
+`min(2, 9 (16 eta)^(1/3))`.
+
+With observed retained pivot strengths `alpha` and `beta`, the same output also satisfies
+
+- `min(2, 12 sqrt(16 eta / alpha))` when one frame vector is retained;
+- `min(2, 32 (16 eta)/(alpha beta))` when both frame vectors are retained.
+
+All three exponents are sharp in the respective global, one-strong-axis, and two-strong-axis regimes. A common midpoint oracle for reflected frames proves the lower bounds even against adaptive decoders with unlimited short-trace queries.
+
+For exact deterministic adaptive recovery, the optimal worst-case number lies in
+
+`3n - 3 <= Q_ad(n) <= 4n - 5`.
+
+A **fixed** family of individual length-three trace words that separates every orbit requires at least `binomial(n,3)` queries; the canonical full family gives the matching order `Theta(n^3)`. This lower bound does not apply to dense polynomial combinations of invariants.
+
+## Mechanism
+
+Choose a first pivot from noisy single traces, then a second pivot from an observed transverse Gram residual. Resolve the frame only above the thresholds justified by the noise. Dividing a determinant by area gives error of order `delta/(alpha beta)`; discarding the unresolved transverse direction costs order `beta`. Balancing them produces the square-root scale. Balancing that with discarding the entire vector part produces the cube-root scale. This makes the reconstruction valid at every geometric rank.
+
+The full proof and precise observation model are in **Soryūməe_Atlas_VI.pdf**. The result resolves specific global-chart and fully bounded-noisy-pilot gaps in the supplied V manuscript. It does not claim to solve a famous general open problem or establish publication priority.
+
+## Files
+
+- `Soryūməe_Atlas_VI.pdf` - complete manuscript, algorithm, proofs, sharp lower bounds, literature comparison, and validation.
+- `Soryūməe_Atlas_VI.tex`, `obstructions.tex` - complete editable manuscript sources.
+- `soryumee.py` - reconstruction module, NumPy only.
+- `verify_soryumee.py` - independent direct-matrix numerical verifier, exact rational polynomial audit, and rate-figure generation.
+- `validation_summary.json` - compact recorded results.
+- `numerical_validation.json` - all 480 noisy trial records and 40 generic noiseless checks.
+- `symbolic_validation.json` - general polynomial identity and 1,110 signed-word checks for one rational support witness.
+- `resolution_regimes.pdf`, `resolution_regimes.png`, `resolution_regimes.csv` - deterministic midpoint-witness figure and data.
+- `CLAIMS_AND_LIMITS.md` - concise scope and attribution audit.
+- `requirements.txt` - Python dependencies.
+- `MANIFEST.sha256` - integrity hashes of release files other than the manifest itself.
+
+## Reproduce
+
+
+--- Part 2 ---
+
+```bash
+python -m pip install -r requirements.txt
+python verify_soryumee.py --out .
+xelatex -interaction=nonstopmode Soryūməe_Atlas_VI.tex
+xelatex -interaction=nonstopmode Soryūməe_Atlas_VI.tex
+```
+
+The PDF uses XeLaTeX, Bitstream Charter, and DejaVu fonts. Any font substitutions should preserve mathematical content but may change pagination.
+
+### Decoder API
+
+```python
+from soryumee import reconstruct
+
+# oracle(word) must return the measured real value of 0.5*trace(word).
+# Labels are signed and one-based; the decoder requests positive words only.
+quaternions, diagnostics = reconstruct(n, eta, oracle)
+```
+
+Rows of `quaternions` are `(a, b_x, b_y, b_z)` for `U = a I + i b.sigma`. The diagnostics report the pivots, observed scales, selected branch, queries, and applicable bounds. Branch names describe the retained frame, not the exact rank of the true unknown tuple.
+
+The proof assumes real arithmetic. For numerical work near exactly singular configurations, use a positive `eta` that also covers arithmetic error. The routine deliberately does not add a hidden error floor. A reported bound is conditional on the oracle's error promise and is not an interval-arithmetic certificate of the implementation or measurement apparatus.
+
+## Validation recorded in this release
+
+480 bounded-noise trials passed, including 457 whose strongest bound was below the universal diameter. The largest observed ratio to the strongest applicable bound was 0.342482. Forty generic noiseless tests had maximum observed error below 4.72e-16. Exact arithmetic checked the general Pauli cubic identity and 1,110 signed words in a rational reflected-frame witness. Fifty-seven deterministic midpoint trials respected the sharp lower bounds.
+
+The mathematical assertions rest on the written proofs. Finite experiments do not establish historical novelty, prove all cases, or cover arbitrary outliers.

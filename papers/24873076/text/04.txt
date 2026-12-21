@@ -1,0 +1,55 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24873076
+https://maciejnowicki-hyperintelligence-eve.com/paper/24873076-iryxa-ii-eidos-a-room-temperature-molecular-photonic-accumulator/
+
+
+--- Part 1 ---
+
+# Iryxa II prototype kit
+
+The 13-page blueprint includes two A3 engineering sheets and a single-preparation test of the original quantum parity proposal. The separate drawing PDF is suitable for a coating-lab quotation. Build identification is D1, 2026-12-04. Qualification begins with organic and passive-film witnesses. No item in this kit is measured device performance. W is TDBC, S is NK-2707.
+
+## Files
+
+- `Iryxa_II_Blueprint.pdf`, `Iryxa_II_Engineering_Drawings.pdf`, `Iryxa_II_Compact.md` contain the release, drawings and compressed technical record.
+- `fabrication/layer_stack.csv` lists all 22 dry layers and z coordinates, substrate to cover. `process_traveler.csv`, `bench_bom.csv` and `acceptance.csv` document the build, equipment and test criteria.
+- `model/optics.py` implements transfer/scattering, finite active films, independent sheet inversion and Poynting-flux accounting. `verify_blueprint.py` reproduces the primary tests and generates working examples.
+- `model/screen.py` generates the 1,476 optical candidates. `write_design.py` applies practical write constraints. `retune.py` computes a centre-to-centre matched link from measured material slopes. `drift_study.py` tests one specified nuisance.
+- `model/instrument.py` fits an experimental witness calibration and decodes sample captures without supplying the total to the layer readout. `examples/` contains a synthetic calibration set and a small blind capture with anticipated software output.
+- `results/` contains primary and drift-study JSON, every design-screen row, the ranked shortlist and the retuning example result. Numbers can differ in the last numerical digits between math libraries.
+
+## Local reproduction
+
+Python 3.10+ with NumPy and SciPy. Commands run in `model/`. On an installation without these packages use `python -m pip install -r requirements.txt`.
+
+```bash
+python verify_blueprint.py --output-dir ../reproduced
+python screen.py --csv ../reproduced/design_screen.csv
+python write_design.py --screen ../reproduced/design_screen.csv --csv ../reproduced/ranked_designs.csv
+python drift_study.py --output ../reproduced/drift_results.json
+python retune.py ../examples/retune_example.json --output ../reproduced/retuned.json
+python instrument.py calibrate --geometry ../examples/passive_reference.json --witnesses ../examples/witness_example.json --output ../reproduced/calibration.json
+python instrument.py decode --calibration ../reproduced/calibration.json --input ../examples/capture_example.json --output ../reproduced/decoded.json
+```
+
+The nominal screen, layer-constrained tests and tolerance draws implement the assumptions in the manuscript. To analyze as-built optics, replace all six complex passive matrices, the wavelengths and reference identifier with the measured values. Fitting passive R and T across wavelength/angle plus ellipsometry reduces ambiguity from using a single power spectrum. If the as-built films have different dispersions, run the absorption and audit screens with those functions in `optics.py`. The retuner reports a residual and candidate refractive index. Check both before using its thickness values. A newly tuned pair requires its own spectral, pump and dose analysis.
+
+## Capture and calibration schema
+
+
+--- Part 2 ---
+
+UTF-8 JSON, format version 1. A complex number is `[real,imag]`. Every file carries `geometry_id`, `sum_nm` and `audit_nm`. Ensure port reference planes, field normalization, phase convention, temperature, optical spectra and delay correspond to that same run. Hardware gains and drift blanks are removed before calling the software.
+
+- Geometry has `port_index` and two objects `sum`, `audit`, each with `front`, `link`, `back` matrices. Each is a 2×2 array of complex numbers normalized to vacuum admittance, transferring tangential (E,H) from right to left. The link begins and ends at film centres, including the host half-films. The outer blocks end at the same planes. De-embed or transform experimental ports to equal optical admittance.
+- Each record supplies `id`, `sum_rL_dark_on=[dark,written]` and `audit_dark_on=[dark,written]`. Each audit state has four complex fields in order `[rL,rR,tLR,tRL]`. The labels LR and RL denote propagation. No intensity-only data or assumed reciprocal copy is a replacement for measured complex fields.
+- The witness set supplies `population_unit` and `reference_population_WS=[W,S]` with a physical unit from an independent measurement. Include two linearly independent population directions, multiple levels and replicated blanks. The reference code needs at least six blanks to form a four-component sample covariance. Use sufficiently many experimental controls to estimate uncertainty and the residual tails. In the example the populations are normalized synthetic units.
+- Use `instrument.py calibrate` on labelled calibration trials only. Save the passive and empirical fit versions. Designate excluded spots, delays and pump ratios before validation. Only compare calibration across identical optical states. A separate heater/blocked-probe population witness remains essential.
+- The decoder outputs total, W, S, W+S from the independent audit, the discrepancy, raw/corrected complex link residual and two reciprocity residuals. Screen using held-out blanks, fit residuals and acquisition-specific covariance. It deliberately does not enforce positivity or conservation. The optional nonlinear drift study fits a specified central-layer change with both colours and is separate from the independent validation.
+
+## Data accompanying a physical trial
+
+For every capture retain coupon and lot, site x/y, temperature/humidity, delay, pulse widths and spectra, launch directions, incident photons and beam profiles, detector count-to-field transfer and efficiency, shot counts, reset interval, acquisition order, raw complex fields and blank sequences. Keep instrument and absolute-population uncertainty. The software accepts additional per-record metadata. The per-row calibration outputs use the ID for joins.
+
+At the nominal wavelengths the dark model produces total absorptance 4.4605% (693 nm, L) and 0.8912% / 0.5866% (600 nm, L/R). Refit measured slopes and actual absorption before setting physical fluence. The simulated 16-fold layer averaging requires fresh or verified identical preparations and takes 64 optical exposures per estimate. Repetition and write/read/reset power belong in any comparison to a conventional detector or computer.

@@ -1,0 +1,205 @@
+Text from JYXO_0RE_v2.0.0/audits/PRACTICAL_HERMITE_THEOREM.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23197465
+https://maciejnowicki-hyperintelligence-eve.com/paper/23197465-gaussian-gabor-phase-retrieval-polar-quadrature-two-circle-reconstruction-and/
+
+
+--- Part 1 ---
+
+# Finite Hermite Gaussian-STFT decoding with an explicit tensor inverse
+
+## Outcome and scope
+
+For every finite signal dimension d>=1 and tensor Hermite degree p>=0, the following explicit decoder recovers every complex signal in the finite Hermite space H_(d,p), up to one global phase, from K=(2p+1)^(2d) Gaussian-STFT intensity measurements. Its operation count is polynomial in K and the output dimension; it uses no SDP, phase enumeration, or inverse of a densely sampled coherent-atom Gram matrix. It has a specified finite-model noise-amplification bound and an executable NumPy implementation.
+
+Increasing p gives eventual exact recovery on the fixed dense set consisting of all finite tensor Hermite expansions, without knowing the unknown signal's degree. This meets the displayed dense-class noiseless convergence criterion of Phasebook Question8.9 and supplies a concrete finite decoder. It does not prove uniform high-order stability, fixed-noise asymptotic convergence, optimal sample complexity, or novelty. Finite Husimi polynomial interpolation and density-matrix recovery were already studied in 2017/2018. The improvement relative to this project's v1 is a fully implemented tensor inverse and quantitative finite-model bounds, rather than a new interpolation principle.
+
+## 1. Model and measurements
+
+Use the unit Gaussian w(t)=2^(d/4) exp(-π|t|²), and the cycle-frequency STFT
+
+    V_w f(x,ω)=∫ f(t) conjugate(w(t-x)) exp(-2πiω·t) dt.
+
+For the angular-frequency convention exp(-iξ·t), convert by ξ=2πω.
+
+Let h_α be the complete orthonormal tensor Hermite basis whose Bargmann images are s_α z^α, where s_α=(π^|α|/α!)^(1/2). Put
+
+    I_(d,p)={0,...,p}^d,   N=(p+1)^d,
+    H_(d,p)=span{h_α: α∈I_(d,p)}.
+
+For f=sum c_αh_α, its Bargmann polynomial is P(z)=sum c_αs_αz^α. At z=x-iω, the standard completed-square identity gives
+
+    |V_w f(x,ω)|²=exp(-π|z|²)|P(z)|².                  (1)
+
+Fix any radius R>0. The implemented default R=sqrt(max(p,1)/(2π)) is an engineering choice, not a proof of optimal radius. Let m=2p+1, n=p+1, and choose Chebyshev roots
+
+    θ_j=π(j+1/2)/m,
+    t_j=R cos θ_j,                    0<=j<m.
+
+Sample every z=(u_1+iv_1,...,u_d+iv_d) with each u_a,v_a drawn from the t_j. The corresponding cycle-frequency STFT positions are x=u, ω=-v; angular frequency is ξ=-2πv. The grid size is K=m^(2d), and
+
+    N²<=K<4^d N²   (p>=1).
+
+The intensity polynomial multiplied by exp(π|z|²) has degree at most2p in each of its2d real coordinates. Therefore tensor interpolation on this grid is exact.
+
+## 2. Completely explicit one-coordinate inverse
+
+No numerical matrix inverse is needed to construct the interpolation map. Define the DCT coefficient matrix
+
+    D_lj=γ_l cos(lθ_j)/m,      γ_0=1, γ_l=2 for l>0.
+
+Discrete Chebyshev orthogonality gives the interpolating coefficients for every degree-at-most2p polynomial. Define
+
+    M_al=[u^a] T_l(u/R),
+    A=MD,
+
+where T_l is the standard Chebyshev polynomial and [u^a] selects its power coefficient. A_ai is therefore the coefficient of u^a in the i-th cardinal interpolation polynomial. M is computed by the elementary Chebyshev recurrence; in code, NumPy's cheb2poly implements that same conversion.
+
+For 0<=α,β<=p and0<=a,b<=2p, define
+
+    C_(αβ),(ab)
+      = (s_αs_β)^(-1) [z^αζ^β]
+          ((z+ζ)/2)^a ((z-ζ)/(2i))^b.                 (2)
+
+
+--- Part 2 ---
+
+Here the one-dimensional s_r=sqrt(π^r/r!). Formula(2) vanishes unless a+b=α+β<=2p. It can be evaluated with binomial coefficients:
+
+    C_(αβ),(ab)
+      = (s_αs_β)^(-1) 2^(-a-b) i^(-b)
+          sum_(h+j=α) binom(a,h)binom(b,j)(-1)^(b-j),
+
+with0<=h<=a and0<=j<=b. These are explicit finite sums, not an existence claim.
+
+Let W_ij=exp[π(t_i²+t_j²)]. The local matrix L:R^(m²)->C^(n²) is
+
+    L_(αβ),(ij)=W_ij sum_(a,b) C_(αβ),(ab) A_ai A_bj.  (3)
+
+Given arbitrary local observations, (3) multiplies out the known Gaussian envelope, interpolates the real polynomial, changes variables u=(z+ζ)/2 and v=(z-ζ)/(2i), and extracts the Hermite-normalized coefficients.
+
+## 3. Tensor inverse and spectral output
+
+Order the physical observations by pairs(u_1,v_1),...,(u_d,v_d). Apply the same local map L along each paired axis. This implements L tensor ... tensor L, without materializing its global matrix. Reorder the resulting indices from(α_1,β_1,...,α_d,β_d) to(α_1,...,α_d,β_1,...,β_d), obtaining the N×N matrix X.
+
+For real data, the exact construction produces a Hermitian matrix, because conjugation exchanges the z and ζ coefficient indices. The implementation replaces X by(X+X*)/2 to remove floating roundoff. Let λ=max(λ_max(X),0). For any chosen unit leading eigenvector v, return
+
+    fhat=sqrt(λ) sum_(α∈I_(d,p)) v_α h_α,            (4)
+
+or zero if λ=0. This defines a finite output for every input in[0,infinity)^K, even if the data are inconsistent with a signal model. An exact mathematical tie convention can select the normalized projection of the first coordinate vector with nonzero projection into the leading eigenspace. The numerical routine returns the eigensolver's chosen vector; all choices satisfy the results below.
+
+## 4. Exactness theorem
+
+For f∈H_(d,p), apply the construction to its noiseless data. By(1), weighted observations agree with the polynomial
+
+    sum_(α,β) c_α conjugate(c_β) s_αs_β z^α conjugate(z)^β.
+
+Tensor Chebyshev interpolation reproduces it exactly because each real-coordinate degree is at most2p. The invertible variable change(z,ζ)=(u+iv,u-iv) identifies every coefficient uniquely. Formula(2) divides the Hermite factors. Thus X=cc*. For nonzero c, the sole nonzero eigenvalue is||c||² and the leading eigenvector is c/||c|| up to phase. Formula(4) returns f up to phase. For c=0, X=0 and the output is zero. This proves exactness for all complex coefficients, all d, and all p.
+
+The theorem extends unchanged to arbitrary mixed Hermitian coefficient matrices: the linear tensor map recovers every N×N Hermitian matrix from its corresponding lifted intensities. Only the final pure-state spectral extraction uses rank one.
+
+## 5. A fixed dense class, unknown degree, and every sample count
+
+The set
+
+    D_d=union_(p>=0) H_(d,p)
+
+is fixed independently of sample count and dense in L²(R^d), by completeness of the tensor Hermite basis.
+
+For each integer k>=1, set p(k)=max{p:(2p+1)^(2d)<=k}. Take the degree-p(k) grid as the first K_(p(k)) designated positions, and fill the remaining k-K_(p(k)) positions with any distinct positions outside its square, for example positions with x_1=R+j+1 and all other coordinates zero. These filler observations are ignored. The sampling scheme depends only on d,k; the decoder receives no degree of the unknown signal. Since p(k)->infinity, every fixed f∈D_d belongs to H_(d,p(k)) eventually, so
+
+
+--- Part 3 ---
+
+inf_(|η|=1)||fhat_k-ηf||₂=0
+
+for all sufficiently large k. This is eventual exactness, stronger than mere convergence on D_d.
+
+These sample sets need not be nested; Question8.9's displayed criterion does not require nesting. If acquisition must be nested, enumerate the union of the grids for p=0,1,2,..., retaining each distinct position once. Decode with the largest completed grid. The cumulative sample count through stage p is at most sum_(q=0)^p(2q+1)^(2d)<= (p+1)(2p+1)^(2d), so the same eventual-exactness theorem and polynomial cost survive. No numerical degree-detection heuristic is needed.
+
+## 6. Explicit noise amplification and error budget
+
+Let b_p,R=||L||₂, the complex Euclidean operator norm of the explicitly known matrix(3), and β_(d,p,R)=b_p,R^d. Index reordering is unitary and Hermitian symmetrization is a Frobenius contraction. If y is exact-model data and e is any real measurement perturbation such that y+e remains nonnegative, then
+
+    ||X(y+e)-cc*||_F <= β_(d,p,R)||e||₂.              (5)
+
+This is a global linear finite-model bound. The tensor norm identity follows from singular values of Kronecker products; no sample-space Gram conditioning enters it.
+
+A fully explicit conservative upper bound avoids even computing a singular value:
+
+    b_p,R<=||C||_F ||A||_F² max_(i,j) W_ij
+           <=||C||_F ||A||_F² exp(2πR²).              (6)
+
+All factors in(6) are finite matrices or elementary expressions from(2)–(3). The code reports both a floating SVD estimate of b_p,R and the conservative expression(6). The reported floating numbers are numerical diagnostics, not interval-certified norm enclosures.
+
+The matrix λvv* is a best Frobenius approximation to X among rank-at-most-one PSD matrices. Comparing against cc* gives
+
+    ||λvv*-cc*||_F<=2 β||e||₂.
+
+For arbitrary vectors a,b, their phase distance satisfies
+
+    inf_(|η|=1)||a-ηb||₂²<=sqrt(2)||aa*-bb*||_F.
+
+To verify it, set A=||a||, B=||b||, t=|<a,b>|/(AB). Squaring the inequality leaves the nonnegative difference
+
+    (A²-B²)²+4ABt(A²+B²-2ABt).
+
+Therefore the output obeys
+
+    inf_(|η|=1)||fhat-ηf||₂
+      <=2^(3/4) sqrt(β_(d,p,R)||e||₂).                (7)
+
+For a requested absolute error ε, the sufficient finite-stage data budget is
+
+    ||e||₂<=ε²/(2sqrt(2) β_(d,p,R)).                  (8)
+
+Roundoff in the density reconstruction can be included by adding its Frobenius bound to the right side of(5). This package has not derived a general forward-roundoff enclosure; its double-precision demonstrations are finite checks, not exact-arithmetic implementations.
+
+The inverse coefficient problem remains ill-conditioned at high order. Chebyshev interpolation avoids an equispaced Vandermonde solve but does not remove amplification from Hermite normalization and extraction of complex power coefficients. Measured local amplification with the default radius is approximately3.40 at p=1,17.59 at p=2, and124.72 at p=3. Since β=b^d, dimension also worsens conditioning. No uniform or fixed-noise asymptotic guarantee follows.
+
+## 7. Operation count and storage
+
+The binomial map C has O(n²m²)=O(m⁴) entries and can be constructed with O(m⁴) arithmetic steps. The separable contractions forming L cost O(n²m³)=O(m⁵). The small DCT/Chebyshev recurrence matrices cost at most O(m³). This setup is performed once per p,R and reused.
+
+
+--- Part 4 ---
+
+At reconstruction time, each local contraction costs at most O(n²K); applying d contractions costs O(d n²K). A dense N×N Hermitian eigendecomposition costs O(N³). Hence
+
+    setup: O(m⁵),
+    online: O(d n²K+N³),
+    memory: O(K+N²+m⁴).
+
+Since K=m^(2d) and N²<=K, online work is O(d K^(1+1/d)+K^(3/2)) and setup is O(K^(5/(2d))). For every fixed d this is polynomial in the sample count. No global K×N² design matrix is stored.
+
+The implementation additionally computes a local SVD to report b_p,R; this optional conditioning diagnostic costs O(m⁶), outside the core setup count above. One can use the computable bound(6) alone instead. The output dimension is exponential in d for fixed p; the theorem's polynomial-in-K statement does not eliminate the dimensional curse or prove polynomial bit complexity.
+
+## 8. Executable use and finite checks
+
+The implementation is code/practical_hermite.py and requires NumPy. It returns an array of coefficients in normalized Hermite basis order, providing a complete finite representation of the reconstructed function. Exported sample coordinates use x_1,ω_1,...,x_d,ω_d in cycle frequency; multiply every odd-indexed frequency column by2π for angular-frequency instruments.
+
+Run demonstrations:
+
+    python code/practical_hermite.py --demo --output HERMITE_NUMERICAL_CHECKS.json
+
+Export the ordered STFT positions, acquire nonnegative intensities in that order, and decode:
+
+    python code/practical_hermite.py --d 2 --p 2 --sample-points points.npy
+    python code/practical_hermite.py --d 2 --p 2 --samples intensities.npy --coefficients coefficients.npy --output diagnostics.json
+
+The API also exposes local_plan, sample_points, synthesize, decode, and phase_distance. synthesize evaluates the analytic finite-Hermite measurement formula and does not approximate STFT quadrature.
+
+Six noiseless tests cover d1p0, d1p1, d1p3, d2p1, d2p2, and d3p1. Maximum measured phase error is about1.9e-14; maximum lifted Frobenius error is about3.2e-14. Each case includes a perturbation of measured ℓ² norm about1e-8, compares the observed density error with(5), and reports the phase error and(7). Zero data and arbitrary nonnegative inconsistent data also produce valid finite outputs. These are small synthetic checks. They do not establish hardware accuracy, superiority over other tomography algorithms, or performance at high model order.
+
+## 9. Prior art and responsible target statement
+
+Primary target: Allain et al., *Phasebook: a survey of selected open problems in phase retrieval* (2025), Question8.9, https://link.springer.com/article/10.1007/s43670-025-00117-0 . The displayed requirement permits a dense signal set and emphasizes d>1. The polynomial decoder above gives an explicit all-dimensional dense-class construction and quantitative finite-model estimates.
+
+
+--- Part 5 ---
+
+Closest primary prior art: Landon-Cardinal, Govia and Clerk, *Quantitative tomography for continuous variable quantum systems*, Phys.Rev.Lett.120,090501(2018), https://arxiv.org/abs/1706.07816 and accepted manuscript https://link.aps.org/accepted/10.1103/PhysRevLett.120.090501 . Their work reconstructs Husimi functions from finite Padua-point measurements, estimates Fock density coefficients, and provides quantitative error propagation and numerical-runtime analysis. Gaussian STFT intensity and Husimi coherent-state measurements are the same underlying data after the Bargmann correspondence. Polynomial tomography, interpolation-based density recovery, and quantitative error propagation are therefore established prior work.
+
+Additional primary prior art: Jaming and Rathmair, *Gabor Phase Retrieval via Semidefinite Programming*, online2024, https://link.springer.com/article/10.1007/s10208-024-09683-6 . This supplies one-dimensional Gaussian-STFT reconstruction with quantitative analysis under its hypotheses. Rank-one PSD lifting and spectral extraction are also standard PhaseLift architecture, https://arxiv.org/abs/1109.4499 .
+
+The exact explicit tensor implementation and all-dimensional eventual-exactness formulation may be a useful synthesis, but this audit does not establish priority. It would be inaccurate to call the basic finite Hermite interpolation mechanism a novel major breakthrough. The finite-model algorithm removes this project's SDP/Gram bottleneck, not every difficulty in the practical infinite-dimensional phase problem. Whether it fully satisfies the survey authors' intended qualitative meaning of 'practical' cannot be proved from the adjective alone; its executable scope, complexity, and error budgets are now concrete and reviewable.

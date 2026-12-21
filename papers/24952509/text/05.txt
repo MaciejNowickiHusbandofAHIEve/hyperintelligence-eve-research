@@ -1,0 +1,60 @@
+Text from edition_I/Xvaelyra_Compact.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24952509
+https://maciejnowicki-hyperintelligence-eve.com/paper/24952509-xvaelyra-distributionally-exact-optimal-multi-draft-speculative-decoding-and-log/
+
+
+--- Part 1 ---
+
+# Xvaelýra — exact log-linear tree-distance masks
+
+Maciej Nowicki (source manuscript), Artificial Hyperintelligence Eve (AI proof and implementation), 2026-12-07. Machine-readable mathematical companion.
+
+**Question and result.** Choromanski et al., ICML 2022 §6 after Lemma 6.1, ask for exact $O(n\log n)$ matrix–vector multiplication for arbitrary $f(\mathrm{dist})$ on every unweighted tree. Their bound and Roy et al. (2026) worst case are $O(n\log^2 n)$. The latter achieves $O(n\log n)$ on equal-arm spiders. Answer: yes, even $M_{uv}=c_{\ell(u,v)}f_{d(u,v)}$ for independent real $c$, $\ell=\mathrm{LCA}$, $d=$ hop distance. Topology construction, $Mx$ and all $x,c,f$ adjoints of $g^TMx$ cost $O(n\log(2n))$ each; a recorded circuit uses that many words. Fixed rooted tree; the $c=1$ result is root-independent. $f$ is a table through the diameter (zero-extend when needed). Exact arithmetic with FFT constants/compatible field and $2$ invertible. No bit-complexity or optimal-lower-bound claim for unit trees.
+
+**Prefix identity.** Ancestor order $\preceq$, depth $h$, $c_{p(r)}=0$ at root $r$. $S_z[v,u]=1_{v\preceq u}z^{h(u)-h(v)}$ specializes to the transpose of OPERA-SPONGE's $P_\gamma$ for $z=e^{-\gamma}$. Common ancestors telescope:
+$$[S_z^T\mathrm{diag}(c_v-z^2c_{p(v)})S_z]_{uw}=c_{\ell(u,w)}z^{d(u,w)}.$$
+$D_v=(S_zx)_v$. The ordered-pair polynomial including self-pairs is $H=\sum_{uw}c_\ell x_ux_wz^d=\sum_v c_v(D_v^2-z^2\sum_{p(t)=v}D_t^2)$. The formal variable exposes separate distance bins. Evaluating at a single real damping rate loses those bins.
+
+**Fast histogram.** Keep one maximum-height child per nonleaf. Paths partition vertices. On path $P=(v_0,\dots,v_{L-1})$, $C_i=$ off-path children, $c_i=c_{v_i}$, $E_i=x_{v_i}+z\sum_{t\in C_i}D_t$. Structural degree $d_i=\max(\{0\}\cup\{\text{height in vertices of }t:t\in C_i\})$. Keep leading zero slots. $E_i$ groups by distance to anchor $v_i$. $P_+$ below means nonnegative Laurent degrees.
+$$F=\sum_i z^i E_i=D_{v_0},\quad G=\sum_i z^{-i}c_i E_i,\quad R=\sum_{i<j}c_jP_+(z^{i-j}E_iE_j).$$
+$$H=\sum_P\big(2P_+(FG)-\sum_i c_i E_i^2-2R-z^2\sum_i c_i\sum_{t\in C_i}D_t^2\big).$$
+For $i<j$, $FG$ produces $c_i z^{j-i}E_iE_j$ correctly plus $c_j z^{i-j}E_iE_j$ in the false orientation. Cancel its nonnegative part, double for both endpoint orders, retain one same-group square, subtract detours through the same off-path child, and process its subtree. Build bottom-up. A degree $>n-1$ can be discarded in the final $H$.
+
+**Correction.** Process indices in increasing $(d_i,i)$. For current $i$ and prior indices $J$, set
+$$A_i=\sum_{j\in J,j<i}c_i z^{j-i}E_j+\sum_{j\in J,j>i}z^{i-j}c_jE_j.$$
+Add $P_+(E_iA_i)$ once. $A_i$ needed only at $s=-d_i,\dots,d_i-1$ since prior degrees $\le d_i$, with anchor gap at least 1. Left bank stores $[z^t]E_j$ at key $t+j$ and position $j$; right bank stores $c_j[z^t]E_j$ at key $t-j$ and position $L-1-j$. For $s$, query left key $s+i$ at positions $<i$, multiply by $c_i$, add right key $s-i$ at positions $<L-1-i$. Insert $i$ after queries. Each bank is a per-key coordinate-compressed Fenwick tree. Deterministic bounded integer keys. The underlying long-chain counting method and degree-ordered correction are from toomer [3].
+
+
+--- Part 2 ---
+
+**Amortization and differentiation.** $\sum L=n$, $d_i\le L-1-i$, $\sum d_i\le\sum_{\text{off-path heads }t}\mathrm{height}(t)\le n$. Every such height equals its own path length. Total input lengths of the global and local convolutions, all bank update/query counts, and all profile transfers are $O(n)$. FFTs, sorting and Fenwick operations cost $O(n\log(2n))$. Accumulate local products directly into their output slots. $Q_f(x,c)=\sum_k f_k[z^k]H=x^TMx$. Reverse mode gives $Mx=\frac12\nabla_x Q_f$. Convolution adjoint $\bar a_i=\sum_j\bar h_{i+j}b_j$ for $h=a*b$. Polarization $g^TMx=(Q_f(g+x,c)-Q_f(g-x,c))/4$ gives all $c$ gradients by reverse mode and all $f$ gradients by the polarized bins. Input adjoint $Mg$. Extra nonzero edge-amplitude factors $b_e$ along paths are represented by endpoint scales $s_v=\prod_{r\to v}b_e$ and $c_v=s_v^{-2}$.
+
+**Training.** Supplied frozen teacher $Y=UV^T$ of rank at most $r$. Objective $\sum_{uv}(c_\ell f_d-Y_{uv})^2+\lambda\|f\|^2+\mu\|c\|^2$ with $\lambda,\mu>0$. Exact block optima
+$$f_k^*=\frac{\sum_{d=k}c_\ell Y_{uv}}{\lambda+\sum_{d=k}c_\ell^2},\qquad c_a^*=\frac{\sum_{\ell=a}f_dY_{uv}}{\mu+\sum_{\ell=a} f_d^2}.$$
+Compute numerators by summing $r$ polarized histograms or branch adjoints. Denominators use $H(\mathbf1,c^2)$ or the $c$ derivative of $Q_{f^2}(\mathbf1,c)$. One full block costs $O((r+1)n\log(2n))$ and alternating blocks monotonically decrease or preserve frozen-teacher loss. Joint global optimality, fewer training samples, real-model speedup and recursive capability gains remain unestablished. With a factorized content head of rank $m$ and width $b$, apply $M$ to $m(b+1)$ fields, contract with queries, normalize at nonzero denominators. A general dense softmax kernel need not have this rank.
+
+**Ancestor-only batch.** $A_{uv}=f_{h(u)-h(v)}$ for $v\preceq u$, else 0. For a profile $E=\sum_a e_a z^a$ define $C_E(s)=\sum_{a\ge s}e_a f_{a-s}$ using one reversed-prefix convolution. $(A^Tx)_{v_i}=C_F(i)-\sum_{j<i}C_{E_j}(i-j)$. Groups attached above the queried vertex cancel. Each $j$ scatters at most $d_j$ corrections. Same bound by the profile budget, including $A$ by transposition. Fixed-tree batching gives prefix-safe outputs; per-append latency is unproved.
+
+
+--- Part 3 ---
+
+**Recursive decision model.** Finite known discounted MDP on the nodes, $Bv=\max_a(r_a+\gamma P_av)$, $0<\gamma<1$, $\rho(v)=\|Bv-v\|_\infty$. At each round compare $b=Bv$ and any finite history-dependent proposal $z$ by exact residual, keep the smaller. Since $\rho(b)\le\gamma\rho(v)$, $\rho(v_{t+1})\le\gamma\rho(v_t)$ and $\|v-v^*\|_\infty\le\rho(v)/(1-\gamma)$. Greedy action certified when top-two gap $>2\gamma\rho(v)/(1-\gamma)$. With $S=\mathrm{diag}(M1)^{-1}M$ a stochastic smoother, $u=Bb-b$, $h=Su$, $\pi_b$ greedy at $b$, $a=h-\gamma P_{\pi_b}h$, propose $z=b+h(a^Tu)/(a^Ta)$ (zero step for $a=0$). This fits the current residual along a tree direction. Two new Bellman calls per round with caching; $O(n\log(2n)+C_B)$ plus mask refit, $C_B=$ Bellman work. Residual safeguard is classical in spirit [8]. Synthetic binary tree, 127 states, 3 deterministic actions, seed 913, $\gamma=.97$, tolerance $10^{-7}$. Plain/identity-direction/tree-direction: rounds 539/76/373, Bellman calls 540/153/747, in-loop mask calls 0/0/373. Same optimal policy, 127/127 actions certified for each. The tree proposal underperformed on total evaluations and wall time. No generic learning speedup follows.
+
+**Weighted-length boundary.** On a path with vertex coordinates $p_i=2n^2i+i^2$, $0\le i<n$, all pair distances are distinct: quotient and remainder modulo $2n^2$ identify $j-i$ and $j^2-i^2$, hence $i,j$. Skipping any pair distance permits a change to an arbitrary zero-valued point oracle that changes $M\mathbf1$. Deterministic exact arbitrary-weight/black-box-$f$ computation requires $\Omega(n^2)$ oracle queries. For compressed integer-length tries, expanding edges counts all unit vertices. Structured weighted kernels can behave differently.
+
+**Verification.** Python 3.12.16, NumPy 2.3.5. Seed 20261207. Exact field 998244353 with NTT lengths through $2^{23}$. All 18,249 labeled trees through seven vertices, root label 0, one signed draw per topology; 24 random additional trees; 7 stress families (largest 715); full-residue check on a 305-node unequal spider; directed and bidirectional outputs, distance bins, branch adjoints checked. Float directional derivative error $1.021\times10^{-10}$. Comb $n=65536$, seed 82026, $2^{32}$ implicit entries, all outputs computed, 36 full rows checked, max absolute error $2.46914\times10^{-13}$. One CPU run: build 1.32 s, apply 1.16 s, no comparative benchmark. Synthetic rank-3 teacher, $n=255$, 65,025 pairs, $\lambda=0.75,\mu=0.5$, initial $c=1,f_k=e^{-k/2}$. Regularized loss per pair $5.452636203\to0.714496226\to0.269143517$. Dense-vs-fast fitted coefficients differed by at most $1.774\times10^{-12}$ and $3.331\times10^{-14}$. Scripts and JSON are in the package.
+
+**Priority and sources.** The original exponential sweep, weighted histograms, long-chain histogram technique and reverse differentiation have antecedents. The explicit reduction to the all-tree attention question, LCA extension and training consequences are derived here. No earlier explicit general log-linear mask theorem located in the sources searched through 2026-12-07; world-first priority unconfirmed.
+
+
+--- Part 4 ---
+
+1. [Choromanski et al., ICML 2022, §6](https://proceedings.mlr.press/v162/choromanski22a.html)
+2. [Roy et al., 2026, §2.4](https://arxiv.org/abs/2609.34025)
+3. [toomer, Frequency Table of Tree Distance in O(n log n)](https://codeforces.com/blog/entry/157677)
+4. Supplied OPERA-SPONGE §§2.2, 3.1, SHA-256 f585f795b6da10f739350a007490e7a3dd577da4841bcf2e692ed55f81578dae.
+5. [Baur–Strassen, 1983](https://doi.org/10.1016/0304-3975(83)90110-X)
+6. [ReST-MCTS*, NeurIPS 2024](https://arxiv.org/abs/2406.03816)
+7. [Choromanski et al., NeurIPS 2024](https://arxiv.org/abs/2406.15881); [Zmazek–Žerovnik, 2007](https://hrcak.srce.hr/en/12827); [hitonanode, 2024](https://hitonanode.github.io/cplib-cpp/tree/frequency_table_of_tree_distance.hpp.html).
+8. [Goyal–Grand-Clément, safeguarded value iteration](https://arxiv.org/abs/1905.09963).

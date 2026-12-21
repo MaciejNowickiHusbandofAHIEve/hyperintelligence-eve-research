@@ -1,0 +1,229 @@
+Text from MipWeave-1.0.0/FORMAL_RESULTS.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22123080
+https://maciejnowicki-hyperintelligence-eve.com/paper/22123080-mipweave-v1-0-0-multiresolution-inherited-predictive-weave-for-engine/
+
+
+--- Part 1 ---
+
+# MipWeave Formal Results
+
+## Notation
+
+A page contains `N <= 64` independently decodable payload blocks. Block `i` has byte length `ell_i > 0`. For a query index `t`, its byte offset inside the page is
+
+\[
+O(t)=\sum_{i=0}^{t-1}\ell_i.
+\]
+
+`popcount(x)` denotes the number of set bits in an integer word and
+
+\[
+M_t=2^t-1
+\]
+
+is the mask selecting page positions `0,...,t-1`.
+
+## Theorem 1 - Rank-Class Addressing
+
+Assume every block is assigned one of `C <= 32` page-local payload-size classes with byte sizes `S_0,...,S_{C-1}`. Let `E_c` be the `N`-bit membership mask whose bit `i` is one exactly when block `i` uses class `c`. Then
+
+\[
+\boxed{O(t)=\sum_{c=0}^{C-1}S_c\,\operatorname{popcount}(E_c\land M_t)}.
+\]
+
+### Proof
+
+Regroup the ordinary prefix sum by class:
+
+\[
+\sum_{i<t}\ell_i
+=\sum_{i<t}S_{c_i}
+=\sum_c S_c\#\{i<t:c_i=c\}.
+\]
+
+The cardinality is exactly `popcount(E_c & M_t)`. QED.
+
+### Corollary 1.1 - Pointer elimination
+
+No per-block byte address is required. A fixed-stride class map plus the page base address is sufficient to reconstruct every block address exactly.
+
+### Corollary 1.2 - Optimal class-label payload
+
+For `C=32`, an arbitrary class assignment over `N` blocks has `32^N` possibilities. Distinguishing all assignments requires at least
+
+\[
+\log_2 32^N=5N
+\]
+
+bits. Five class bitplanes store exactly `5N` bits, matching this worst-case information lower bound for the labels themselves.
+
+## Theorem 2 - Exact Bit-Sliced Addressing
+
+Suppose `1 <= ell_i <= 2^K` and define `q_i=ell_i-1`. Let bitplane `B_b` contain bit `b` of every `q_i`. Then
+
+\[
+\boxed{O(t)=t+\sum_{b=0}^{K-1}2^b\operatorname{popcount}(B_b\land M_t)}.
+\]
+
+### Proof
+
+\[
+O(t)=\sum_{i<t}(1+q_i)
+=t+\sum_{i<t}\sum_b2^bB_b[i]
+=t+\sum_b2^b\sum_{i<t}B_b[i].
+\]
+
+The final inner sum is a masked population count. QED.
+
+This mode is exact and does not quantize payload lengths.
+
+## Theorem 3 - Run Addressing
+
+Suppose page lengths form `s` constant runs. Run `r` occupies the half-open interval `[a_r,e_r)` and has length `lambda_r` per block. Then
+
+\[
+\boxed{O(t)=\sum_r\lambda_r\,\operatorname{clamp}(t-a_r,0,e_r-a_r)}.
+\]
+
+### Proof
+
+The clamp expression is exactly the number of blocks from run `r` that occur before `t`. Multiplying by the run's per-block byte length and summing over runs reproduces the prefix sum. QED.
+
+## Theorem 4 - Mip Conservation in a Null-Space Basis
+
+Let a downsampling operator for one parent sample be a normalized row vector `w^T` such that
+
+\[
+w^T\mathbf 1=1.
+\]
+
+Let `Q` be any matrix whose columns lie in the null space of `w^T`, so
+
+\[
+w^TQ=0.
+\]
+
+For parent value `p` and arbitrary coefficient vector `a`, define children
+
+\[
+x=p\mathbf 1+Qa.
+\]
+
+Then
+
+\[
+\boxed{w^Tx=p}.
+\]
+
+Moreover, for **any** quantized coefficient vector `a_hat`, reconstruction
+
+\[
+\hat x=p\mathbf 1+Q\hat a
+\]
+
+still satisfies
+
+\[
+\boxed{w^T\hat x=p}.
+\]
+
+### Proof
+
+\[
+w^T\hat x=pw^T\mathbf1+w^TQ\hat a=p+0=p.
+\]
+
+QED.
+
+### Box-filter lifting form
+
+For four equally weighted children, one convenient basis yields
+
+\[
+\begin{aligned}
+x_0&=p+d_0,\\
+x_1&=p+d_1,\\
+x_2&=p+d_2,\\
+x_3&=p-d_0-d_1-d_2.
+\end{aligned}
+\]
+
+Thus `(x_0+x_1+x_2+x_3)/4=p` identically. For integer fixed-point data, the child sum is exactly `4p`; clipping must be avoided or incorporated into the encoder constraint because post-reconstruction clipping can break conservation.
+
+
+--- Part 2 ---
+
+## Theorem 5 - Progressive Mip Conservation
+
+Let every refinement layer `d_j` lie in the same null space:
+
+\[
+w^Td_j=0.
+\]
+
+For quality prefix `m`, define
+
+\[
+x^{(m)}=p\mathbf1+\sum_{j=1}^{m}d_j.
+\]
+
+Then every quality prefix has the same parent:
+
+\[
+\boxed{w^Tx^{(m)}=p\quad\text{for all }m.}
+\]
+
+This follows immediately from linearity and Theorem 4.
+
+## Theorem 6 - No-Regret Representation Selection
+
+Let `F` be a conventional fallback representation satisfying the active distortion and decode-cost constraints. Let the MipWeave encoder choose the feasible candidate with minimum **complete** byte size, including all mode headers and alignment. Then
+
+\[
+\boxed{R_{MW}\le R_F.}
+\]
+
+### Proof
+
+`F` is a member of the feasible candidate set, and the selected candidate is the minimum-rate member of that set. QED.
+
+This theorem concerns stored rate only. It does not imply equal runtime cost, cache behavior, or visual quality unless those are included as explicit constraints.
+
+## Theorem 7 - Monotone Dictionary Assimilation
+
+A proposed shared dictionary atom `a` costs `C(a)` bits to store and `D(a)` bits of aggregate dispatch metadata. If uses of the atom save `Delta_i` bits at site `i`, accept it only when
+
+\[
+\sum_i\Delta_i>C(a)+D(a).
+\]
+
+If the current total description length is `L`, then after acceptance
+
+\[
+L'=L-\sum_i\Delta_i+C(a)+D(a)<L.
+\]
+
+Therefore every accepted assimilation strictly reduces total encoded size. Since encoded length is a nonnegative integer, repeated accepted updates must terminate after finitely many steps.
+
+## Theorem 8 - Structured-Family Scaling Advantage
+
+Consider an `N x N` family of categorical texture maps with `O(1)` region labels and total lattice boundary length `L_N=O(N)`. Assume boundaries are encoded with a finite directional alphabet plus `O(log N)` starting coordinates. Then a boundary representation requires
+
+\[
+O(L_N+\log N)=O(N)
+\]
+
+bits, whereas a fixed-rate representation using `b>0` bits per texel requires
+
+\[
+\Theta(N^2)
+\]
+
+bits. Hence the fixed-rate / boundary-rate ratio is
+
+\[
+\boxed{\Omega(N)}.
+\]
+
+This is a family-specific asymptotic result, not a statement about arbitrary photographic or stochastic textures.

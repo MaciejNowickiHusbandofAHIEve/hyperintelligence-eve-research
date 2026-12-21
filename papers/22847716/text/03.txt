@@ -1,0 +1,161 @@
+Text from TOTALITY_LEARNING_v2.0.0/prototype/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22847716
+https://maciejnowicki-hyperintelligence-eve.com/paper/22847716-totality-learning-all-data-as-potential-evidence-for-artificial-intelligence/
+
+
+--- Part 1 ---
+
+# TOTALITYWORLD v2 — learning reusable hidden interactions
+
+**Author:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+
+**Status:** Executed, reproducible synthetic learning experiment. The model learns unknown latent generators from noisy observations, without generator IDs or supplied decoder keys. It uses established spectral estimation and Bayesian inference; this artifact does not claim a new Fourier algorithm or general intelligence breakthrough.
+
+## What changes from the first prototype
+
+The first prototype retained supplied one-time-pad clues and decoded them after keys arrived. Here, the learner must discover which interactions generate an old corpus before any future task is presented. No generator identities are supplied to the compiler. The resulting learned codebook improves few-shot transfer to tasks that reuse those generators. An additional experiment exposes the substantial failure of a closed codebook on genuinely new generators and tests a nonzero fallback prior.
+
+The strongest cached spectral baseline ties the compiler exactly. Complete archive replay also produces identical predictions. These controls locate the result in learned reusable structure and amortization, rather than claiming superiority to an equally informed and competent existing algorithm.
+
+## Data-generating process
+
+Each of 24 independent worlds contains eight hidden parity masks in a 12-bit input space. The learner is given the general family of all `P=2^12=4096` parity functions, but neither the eight true masks nor their source identities.
+
+For each of 32,768 old observations:
+
+1. Draw `X` uniformly from the 12-bit input space.
+2. Independently select one of the eight hidden generators, without revealing its identity.
+3. Observe `Y = parity_A(X) XOR noise`, with 10% independent label flips.
+
+The observed record is just `(X,Y)`. Old observations contain output values, so they are not wholly unlabeled data; their latent source assignments are unlabeled. All masks have Hamming weight at least two, making population correlations between `Y` and each individual input bit exactly zero. This restriction constructs a diagnostic of higher-order structure; it is not communicated as a restriction to the cold learner's hypothesis class.
+
+The old stream has limited immediate output predictability even for an oracle: mean Bayes accuracy 60.9375%, conditional entropy 0.939795 bits. Nevertheless, its repeated weak correlations identify reusable generators. These oracle diagnostics use ground truth only inside the evaluator.
+
+## Actual learning and certification
+
+The compiler receives only old input/output records and the public dimension. For each candidate mask `a`, the empirical Walsh coefficient estimates
+
+`E[(-1)^Y (-1)^parity_a(X)] = (1-2*eta) * Pr(A=a)`.
+
+A signed histogram and fast Walsh-Hadamard transform compute all coefficients. The compiler does **not** select an oracle top-eight list. It divides the old observations into 16,384 discovery and 16,384 independent validation records:
+
+
+--- Part 2 ---
+
+- Discovery selects coefficients exceeding `sqrt(2*log(2*P/alpha)/n_discovery)`, with `alpha=.01`.
+- Validation retains only selected coefficients with positive lower bound `coefficient - sqrt(2*log(max(1,m)/alpha)/n_validation)`, where `m` is the number of discovery candidates.
+- Certified coefficients are normalized into a task prior. If none are certified, the system falls back to the uniform hypothesis prior.
+
+The validation bound is simultaneous over the selected candidates conditional on the independent discovery data. It is a per-world probabilistic certificate under the stated bounded-IID/uniform-input assumptions, not a proof that these assumptions hold for arbitrary real corpora. Weights use the two data partitions after support certification; future task data are never used in old-codebook discovery.
+
+Results: **all eight true generators recovered in all 24 worlds; zero false generators.** A persisted independent CSPRNG-label negative control certified zero generators across the 24 worlds. The first-order-only compiler certified zero generators. A packed raw archive under the same resident cap occasionally recovered an individual mode: six total certified modes across 24 worlds.
+
+## Future tasks and exact inference
+
+Each world supplies 16 in-distribution tasks and 16 out-of-distribution tasks. A future task holds one generator fixed and reveals 2, 4, 8, 16 or 32 noisy input/output examples. The prefixes are nested; uncertainty intervals cluster all tasks within their independent world.
+
+For in-distribution tasks, the mask is drawn from the hidden old codebook. For out-of-distribution tasks it is absent from that codebook but remains within the declared finite parity family. Thus “escape” means escape from a learned closed codebook, not open-ended discovery of arbitrary new representational languages.
+
+All predictors know the 10% noise model. None receives the current task's true mask except the explicitly marked oracle evaluator. Predictors use exact finite Bayes inference, not trained neural networks. Evaluation averages over the complete uniform input space, eliminating test-input Monte Carlo error.
+
+The main learner has the prior
+
+`pi(a) = .9 * learned_codebook_prior(a) + .1 / P`.
+
+The posterior updates both parts with the observed task evidence. This is **not** a fixed 90:10 average of independently normalized posterior predictions. The fallback preserves every possible generator with nonzero prior probability.
+
+For every sequential label string, its marginal probability under this prior is at least `.1` times the cold uniform model's probability. Consequently cumulative prequential log loss exceeds that cold model by at most `log2(10)=3.321928` bits. This guarantee concerns one sequentially updated stream. It does not assert per-example accuracy dominance, nor a summed bound for many held-out queries evaluated repeatedly from the same unchanged posterior.
+
+A separate hard escape diagnostic switches to the cold prior when the learned-codebook likelihood divided by a fair-label likelihood falls below `.1`. It is evaluated empirically and is not used to claim universal protection from negative transfer.
+
+## Main results
+
+The following percentages are accuracy on the **latent noiseless rule**. Observed noisy-label accuracy is `.1 + .8 * clean_accuracy`, with a Bayes ceiling of 90%.
+
+
+--- Part 3 ---
+
+| Future examples | Cold exact, ID | Learned backoff, ID | Cold exact, OOD | Learned backoff, OOD | Closed codebook, OOD |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 50.04% | 73.31% | 50.04% | 50.00% | 50.00% |
+| 4 | 50.13% | 80.85% | 50.12% | 50.02% | 50.00% |
+| 8 | 51.18% | 92.27% | 51.24% | 50.30% | 49.99% |
+| 16 | 69.95% | 98.78% | 69.94% | 65.20% | 50.00% |
+| 32 | 97.05% | 100.00% | 95.50% | 95.02% | 50.00% |
+
+At eight in-distribution examples, learned-backoff accuracy is 92.275%, 95% interval [90.610,93.939], versus cold accuracy 51.183%, interval [51.027,51.339]. The **paired** difference is +41.092 percentage points, interval [39.481,42.702]. Observed-label accuracy is 83.820%, interval [82.488,85.152], versus 50.947% for the cold learner. Expected noisy-output log loss is 0.601917 versus 0.994887 bits.
+
+The OOD failure matters: at 16 labels, backoff still trails cold by 4.735 percentage points, paired interval [-6.208,-3.261]. At 32 labels the remaining deficit is 0.476 points, interval [-0.837,-0.116]. The closed model remains near chance; hard escape reaches 93.87% at 32 labels versus 95.02% for probabilistic backoff. The experiment therefore rejects unconditional transfer dominance.
+
+The 95% intervals are two-sided Student-t intervals over 24 independent world-level means. They are descriptive Monte Carlo uncertainty intervals under this generator, not evidence of performance on unrelated domains. Perfect recovery or accuracy in this constructed run is not a deployment confidence guarantee.
+
+## Strong exact cold baseline
+
+Uniform noisy-parity inference need not enumerate all `2^d` masks blindly. `adaptive_cold.py` uses finite-field row structure:
+
+- Let the observed input matrix have rank `r` and `q-r` independent row dependencies.
+- A query outside its row span has exactly zero posterior parity mean, hence an unbiased predictive bit even with noisy observations.
+- Positive primal inference enumerates `2^r` feasible basis-label assignments.
+- Dual inference enumerates the `2^(q-r)` dependency kernel, with query-dependent cosets.
+- The implementation chooses by estimated work for the requested queries. If signed dual sums suffer cancellation, it falls back to stable positive primal log-sum-exp inference.
+
+All 3,840 future-task prefixes are evaluated by this adaptive exact backend and checked against exhaustive prediction to tolerance `1e-8`. The two cold methods have identical predictions. Tests also cover noisy random systems, dependent rows with contradictory labels, and the all-zero query.
+
+These are established finite-field and coding identities, not a new polynomial-time solution to noisy parity learning. Worst-case costs remain exponential. The compiler's full transform itself costs `O(N + d*2^d)` arithmetic for integer-encoded input records, or additionally `O(Nd)` to parse unpacked bits; it requires an `O(2^d)` staging histogram. This small-dimensional method is not a near-linear frontier-scale architecture.
+
+## Archive sizes, staging memory, and computation
+
+All archives include an actual 64-byte binary header. Complete raw records are bit-packed at exactly 13 bits/observation; comparisons do not penalize the raw archive with naive byte-per-feature storage.
+
+
+--- Part 4 ---
+
+| Representation | Persisted bytes | Interpretation |
+|---|---:|---|
+| Learned compiler | 208 | Eight masks, weights and validation lower bounds, plus header |
+| Strong cached spectral baseline | 208 | Identical competent learned representation; exact tie |
+| Packed raw archive under resident cap | 4,096 | 2,481 raw observations plus header; same cap, different used bytes |
+| Complete packed raw archive | 53,312 | All 32,768 records; reference exceeds the 4,096-byte resident cap |
+
+The resident cap applies after the old stream is processed. All learners may use the same staging computation allowance. The compiler cannot execute within only 208 bytes of total RAM: its histogram alone occupies 32,768 bytes. Measured incremental traced peak allocation is 361,528 bytes for compilation and 2,016,829 bytes for raw decode plus recompilation. Those peaks exclude existing caller input arrays, imports and interpreter memory; they are not process RSS measurements.
+
+On this run, uninstrumented means were approximately 0.350 ms for compilation, 1.364 ms for full raw decode plus recompilation, and 3.052 microseconds for loading the cached codebook into a prior. The complete replay path was actually executed five times per world (120 timed calls) and its serialized learned code checked for exact identity. Its future predictions are consequently copied from that proven identical predictor; they are not fabricated separately timed replay runs. Reusing a competent cached spectral model has the same benefit as the proposed compiler.
+
+Timing and memory profiling are separate executions, preventing `tracemalloc` from disproportionately penalizing replay. Total primary-run wall time before plotting was approximately 16.1 seconds. Times are machine-specific implementation observations, not FLOP lower bounds or general intelligence gains.
+
+**Do not compare the raw policy inference-time columns as complete backend timings.** The exhaustive policies share a previously constructed likelihood table, whereas the adaptive cold policy reconstructs its own likelihood representation. `benchmark_cold.py` instead measures both cold backends end to end, including their own likelihood construction, for 64 queries per history. Its 160 histories and timings are separately reported in `cold_backend_benchmark.json`. Neither backend is promised to win in every regime.
+
+The 32,768 old observations and their compilation cost must be amortized across future tasks. A few-shot transfer improvement is not a reduction in total data exposure compared with a learner that has never received this old corpus.
+
+## Reproduction and files
+
+Tested with Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8.
+
+```bash
+python -m pip install -r requirements.txt
+python tests.py
+python run.py
+python benchmark_cold.py
+```
+
+Default runs reuse `data/csprng_null_labels.npz`; its SHA-256 is in `results.json`. The OS-CSPRNG fixture was generated independently of NumPy-seeded world inputs. Preserve it for exact reproducibility. Different seed counts or old-corpus sizes require a separate fixture/run directory; the script rejects a shape mismatch. Timing fields and PDF metadata can vary across reruns. The seeded experiment, discovered masks, confidence intervals, predictions and null-control fixture are reproducible.
+
+
+--- Part 5 ---
+
+- `run.py`: world construction, learned compiler, archive codecs, future-task evaluation, results and figure.
+- `adaptive_cold.py`: stable exact primal/dual cold inference.
+- `tests.py`: seven focused mathematical and implementation checks, including invalid-input rejection.
+- `benchmark_cold.py`: fair end-to-end exact-backend microbenchmark.
+- `results.json`: configuration, every world, cluster-based summaries, paired differences and CSPRNG manifest.
+- `episodes.csv`: all 42,240 policy/task-prefix records, including strong baseline identity markers.
+- `worlds.csv`: generator recovery, archive sizes, staging peaks and executed timings.
+- `cold_backend_benchmark.json`: independently timed, prediction-checked backend runs.
+- `learned_transfer.png` and `.pdf`: standalone ID/OOD transfer figure.
+
+## Boundaries of the evidence
+
+The example learns real unknown interactions but assumes a supplied parity hypothesis language, uniform IID binary inputs, finite dimension, sparse reusable generators, known symmetric output noise, and future tasks that sometimes reuse old mechanisms. It does not establish a method for discovering an arbitrary hypothesis language, full causal identification, neural-model scaling, real-world corpus benefit, or recursive self-improvement. The first-order ablation is intentionally limited; it is not a substitute for training a strong neural baseline. No neural baseline was trained here.
+
+The positive contribution is a concrete, falsifiable route from a weak mixed stream to a compact learned future-task prior, coupled to explicit certification, an honest equal-capacity archive comparison, strong cached-model ties, and a demonstrated failure and partial repair under new generators. The architecture remains a synthesis of known tools; claims of new general algorithms require further prior-art and empirical work.

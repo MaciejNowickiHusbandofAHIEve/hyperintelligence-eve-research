@@ -1,0 +1,156 @@
+Text from aelyrion_neryth_p8/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Part 1 ---
+
+# AELYRION–NERYTH P8 — version 1.2.0
+
+## Multi-wavelength photonic polynomial evaluator
+
+**A corrected, executable mathematical reference and engineering design for a silicon-photonic prototype.** P8 compiles real polynomials of degree at most seven into a passive first-exit power network. The compiler searches all 128 gate orientations with exact rational objective comparisons, compensates calibrated unequal path gains, and evaluates a program-specific error and receiver-headroom budget. Eight wavelengths supply eight independently controlled spatial lanes.
+
+This release supplies the source, reproducible numerical prototype, profile-bound program files, segmented-function routing, calibrated-current reconstruction, functional connectivity, component candidates, commissioning templates and construction guidance. **Fabricated chips: 0. Measured physical prototypes: 0.** Foundry masks, a routed PCB, hardware drivers and physical performance signoff require the selected process and actual components.
+
+Start with the [Engineering Manual](docs/Aelyrion_Neryth_P8_Engineering_Manual.pdf), [version 1.2 changes](docs/REVISION_1_2.md) and [reproduction guide](docs/REPRODUCTION.md). The [version 1.1 changes](docs/REVISION_1_1.md) remain as release history. Then use the [bench construction guide](hardware/BENCH_BUILD_GUIDE.md) and [hardware handoff checklist](hardware/HANDOFF_CHECKLIST.md).
+
+## Additional corrections in version 1.2
+
+The second audit closed concrete gaps in nested numeric-input handling, complete calibration profiles, DAC interval boundaries, signed current limits, separate signal-channel gains, and release-evidence validation. Profile-template creation now preserves an existing file unless `--overwrite` is explicitly supplied. Diagnostic APIs require an actual boolean; a string such as `"false"` cannot enable rejected-program evaluation. A segmented bank's global device/extinction declarations must agree with every applicable segment profile. Unrepresentable sampled residuals are rejected before result files are replaced.
+
+The installation guide now explicitly prepares the build backend for the documented editable install. Release checks require the canonical stage evidence and original manuscript provenance, and timed-out subprocess trees are terminated. See the revision report for reproductions, regression scope and physical integration boundaries.
+
+## What was corrected
+
+
+--- Part 2 ---
+
+| Problem | Implemented correction |
+|---|---|
+| Overflow and close comparisons in coefficient optimization | Exact rational basis solves and objective comparisons; deterministic ties; outward scale for a representable offset; exact serialized residual bound |
+| Invalid changes to an in-memory program bypassed load checks | Program validation at evaluation, certification, serialization and normalization |
+| Two overloaded signal rails could cancel in a difference-only ADC check | Individual signal ADC and reference ADC guards, including zero/polarity/dark current; finite reconstructed-output check |
+| Sampling could miss an interior receiver overload | Conservative full-domain mean-current/ADC bounds, including endpoint/reference uncertainty; explicit operating-envelope rejection |
+| Noise bound used only the nominal calibration point | Conservative linearized bound over the declared endpoint/reference uncertainty box |
+| Custom device compilation could not be evaluated with the same CLI | Portable bundles embed the complete profile and calibration identifier; load/evaluation recalculate qualification |
+| Segmented example was only a set of separate files | Executable bank with exact interval coverage, boundary rules and physical lane/bank requirements |
+| Measured-current reconstruction required ad hoc code | CSV workflow shares the readout guards, preserves source markers and invalid reasons, and hashes the exact input snapshot |
+| Stale or empty validation could appear successful | Shared runner invalidates old reports before preflight, checks nonempty executed tests and semantic statuses, and binds all evidence to one run/source snapshot |
+| Continuous calibration ignored some discrete/physical constraints | Quantized monotone-LUT proposals, stricter identifiable thermal fits, complete actuator-state checks with resistance/voltage uncertainty |
+
+The revision audit notes identify the reproductions and tests behind these cumulative changes. A numerical pass remains conditional on the declared physical assumptions.
+
+## Run the complete numerical workflow
+
+Extract the full project. Keep all subdirectories together. The release was exercised with **Python 3.12.14**, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. Package syntax supports Python 3.10+, but the exact tested scientific pins require Python 3.11+. Use the documented tested environment when comparing release results.
+
+On Windows, open a terminal in the project folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
+.\run_demo.bat
+```
+
+On Linux or macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-tested.txt
+sh run_demo.sh
+```
+
+Package installation requires a compatible package source. The launchers do not install packages, use the network or communicate with instruments. The Windows window remains open after success or failure. Native Windows execution remains a separate platform qualification; its wrapper was statically reviewed and the shared Python implementation was tested on Linux.
+
+
+--- Part 3 ---
+
+The shared **11-stage workflow** runs the regression suite, two independent audits, numerical experiments, hardware validation, profile creation, cubic compilation/evaluation/current reconstruction, and segmented-bank compilation/evaluation. It stops on failure and records logs, run ID, source digest, artifact hashes and stage status in [reproduction_run.json](results/reproduction_run.json). Prior manual/release receipts become stale when a new numerical run begins.
+
+## Compile your own polynomial
+
+Use the prepared interpreter to install the local package, then run the following commands on one line each. The editable install requires the build prerequisites below; it does not install scientific dependencies.
+
+```bash
+python -m pip install -r requirements-build.txt
+python -m pip install --no-deps --no-build-isolation -e .
+python -m neryth.cli profile-template --output examples/my_profile.json
+python -m neryth.cli compile --spec examples/benign_cubic.json --profile examples/my_profile.json --output examples/compiled/my_cubic.bundle.json
+python -m neryth.cli evaluate --program examples/compiled/my_cubic.bundle.json --points 257 --output results/my_cubic.csv
+```
+
+Here `python` means the interpreter in `.venv` (use its full path if the environment is not activated). The default profile contains explicit **design allocations**, including `1e-4` gate/rail error bounds. Every device parameter is required; omitted calibration values are rejected. Replace allocations with justified calibration inputs, identify their provenance, and preserve the supporting measurements. `USER_SUPPLIED_CALIBRATION` is a declaration, not automatic hardware certification. `profile-template` refuses an existing file; select a new path or explicitly use `--overwrite` when replacement is intended.
+
+Coefficients are ascending powers of the external variable. The cubic specification is
+
+\[
+p(x)=0.1+0.7x-0.2x^2+0.1x^3,\quad 0\le x\le1.
+\]
+
+Its noiseless values at `0, 0.25, 0.5, 0.75, 1` are approximately `0.1, 0.2640625, 0.4125, 0.5546875, 0.7`. CSV outputs explicitly identify synthetic observations. Direct polynomial values are validation oracles; the device estimate comes from component power flow and reference-normalized currents.
+
+Compilation exits **3** when a precision target or conservative operating envelope is rejected, while retaining a diagnostic bundle. Evaluation ordinarily rejects that bundle. `--allow-rejected` enables explicit diagnostic simulation while retaining its rejection status. Invalid input exits 2, I/O failure exits 1, and successful operations exit 0. Malformed commands also return a JSON error; `--help` prints usage. Old raw programs remain supported through the Python API; recompile original specifications to migrate bundles from an earlier software release to the v1.2 CLI.
+
+## Evaluate a segmented function
+
+```bash
+python -m neryth.cli compile-bank --spec examples/adversarial_chebyshev7.json --profile examples/my_profile.json --segments 8 --output examples/compiled/my_T7.bank.json
+python -m neryth.cli evaluate-bank --bank examples/compiled/my_T7.bank.json --points 1025 --output results/my_T7.csv
+```
+
+
+--- Part 4 ---
+
+Interior boundaries use the segment to their right; the final domain endpoint uses the last segment. Only the selected local program receives each input. Eight simultaneously resident segments occupy all eight cores and represent **one selected function**, with one active segment per input. More than eight programs require bank changes or more hardware. No routing, loading or settling throughput is silently assumed.
+
+## Reconstruct calibrated detector currents
+
+```bash
+python -m neryth.cli reconstruct --program examples/compiled/my_cubic.bundle.json --currents results/my_cubic.csv --output results/reconstructed.csv --report results/reconstructed_report.json
+```
+
+The required CSV columns are `x,plus_current_a,minus_current_a,reference_current_a`. Currents must already be converted to **dark-subtracted, gain-calibrated amperes** for the embedded profile. The demonstration feeds synthetic current observations into the same reconstruction workflow used for a properly calibrated acquisition export. Synthetic source markers survive this round trip.
+
+The result contains per-record validity and reasons, sampled error against the separate oracle, the hash of the immutable input bytes actually parsed, and calibration/program identifiers. Invalid records receive empty estimates and cause nonzero exit status. Electrically valid currents whose sampled residual exceeds the requested tolerance also return a precision-rejection status. A CSV supplied by a user is not automatically assumed to originate from measured hardware. Finite sampled agreement does not prove a continuum error bound.
+
+## Interpreting the numerical results
+
+The low-level API retains its earlier `2e-5` gate/rail default for compatibility. The operational v1.2 profile retains the commissioning `1e-4` allocation introduced in v1.1. Both scenarios are regenerated and labeled separately. Endpoint/reference bounds are `2e-4`; neither allocation has been measured on a P8 device.
+
+The current commissioning results appear in [comparison_commissioning.csv](results/comparison_commissioning.csv); the actual eight-segment qualification is embedded in [chebyshev7.bank.json](examples/compiled/chebyshev7.bank.json). The [legacy comparisons](results/comparison_nominal.csv), [control-precision sweep](results/precision_sensitivity.csv) and [benchmark summary](results/benchmark_summary.json) retain the full assumptions and rejected cases.
+
+Orientation optimization improves coefficient conditioning relative to the all-through-`u` version of the same modeled device. It does not establish a performance advantage over other laboratories. Full-domain high-order smoothsteps and shifted T7 remain precision-rejected at the stated tolerances; segmenting T7 into eight domains meets the conditional model budget. The sine, tanh and exponential examples evaluate specified finite Taylor polynomials; approximation error against a transcendental function is a separate term.
+
+Each core contains seven data MZIs, eight coefficient MZIs, 16 signal photodiodes and one reference photodiode. Dark-subtracted reconstruction uses
+
+\[
+\widehat p=d+C\frac{\rho}{1-\rho}\frac{I_+-I_-}{I_{\rm ref}}.
+\]
+
+
+--- Part 5 ---
+
+Separate detection avoids coherent optical recombination of exit fields. Internal MZI phase and temperature calibration remain necessary. WDM supplies the carriers before spatial demultiplexing; independent electrical controls apply each lane's input afterward.
+
+Rev A targets 1,000 settled evaluations/s/lane, contingent on measured control/acquisition timing. Rev B's 100 MS/s/lane scenario requires a different qualified modulation, drive and receiver implementation. Neither is measured performance.
+
+## Evidence and project map
+
+| Path | Purpose |
+|---|---|
+| `src/neryth/` | Compiler, physical model, certificates, calibration, dynamics, array, profiles, program/bank/current workflows and CLI |
+| `tests/test_*.py` | Original and new regression cases; final count in `results/test_results.json` |
+| `tests/independent_*.py` | Separate mathematical and production-model audits |
+| `scripts/reproduce.py` | Shared staged runner and provenance-bound evidence |
+| `scripts/build_manual.py` | PDF build tied to fresh numerical evidence; requires pypdf and a LaTeX installation |
+| `scripts/review_manual.py` | Records an explicit completed rendered-page review against the current PDF and evidence |
+| `scripts/check_release.py` | Source/evidence/document review gates, archive creation and byte verification |
+| `hardware/` | Functional graph, all connection/control/contact tables, diagrams, component candidates, commissioning inputs and validation |
+| `examples/compiled/` | Raw API programs, profile-bound cubic bundle, eight-segment bank and demonstration profile |
+| `results/` | Test, audit, benchmark, CLI, current-reconstruction and release receipts; all generated numerical data are synthetic |
+| `docs/tex/` | Complete editable manual source, including the v1.2 operational guide |
+| `source/` | Supplied 68-page manuscript and SHA-256 provenance record |
+
+Run `python scripts/check_release.py --verify-manifest` to verify the delivered source/evidence/PDF/manifest snapshot without overwriting its release receipt. A deliberate numerical rerun changes generated evidence, so rebuild and review the manual before packaging a new release. The [final release record](results/release_verification.json) reports concrete passed checks; it does not assign a misleading overall physical-completion percentage.

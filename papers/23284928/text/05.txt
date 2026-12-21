@@ -1,0 +1,239 @@
+Text from aelyrion_neryth_p8/docs/PROOF_SUMMARY.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23284928
+https://maciejnowicki-hyperintelligence-eve.com/paper/23284928-programmable-multi-wavelength-silicon-photonic-polynomial-evaluator-eight-lane-design/
+
+
+--- Part 1 ---
+
+# NERYTH P8: six mathematical guarantees
+
+This note records guarantees of the proposed evaluator within its stated circuit model. A fabricated device must establish its transfer functions, losses, timing, detector response, and uncertainty bounds experimentally before inheriting those guarantees. No theorem establishes historical novelty or superiority over another laboratory.
+
+Let the requested real polynomial be $p(x)$, of degree at most $n$, on $x\in[\ell,h]$, with $\ell<h$. Normalize the electrical input as
+
+$$
+u=\frac{x-\ell}{h-\ell}\in[0,1].
+$$
+
+Each data splitter has continuation power fraction $t_j(u)$ and exit fraction $1-t_j(u)$. Exit branches reach separate photodiodes, and their currents are summed. Consequently the model does not contain interference between different exit branches. Individual Mach–Zehnder splitters still require phase and transfer calibration.
+
+## 1. Exact affine first-exit polynomial basis
+
+**Theorem.** Suppose
+
+$$
+t_j(u)=\alpha_j+\beta_j u,\qquad \beta_j\ne0,
+$$
+
+and $0\le t_j(u)\le1$ throughout the interval. Define
+
+$$
+h_0=1,\qquad h_k=\prod_{j=1}^{k}t_j,\qquad
+b_k=h_k-h_{k+1}\quad(k<n),\qquad b_n=h_n.
+$$
+
+Then $b_k\ge0$, $\sum_{k=0}^n b_k=1$, and the $b_k$ form a basis for the real polynomials of degree at most $n$.
+
+**Proof.** Nonnegativity follows from $h_{k+1}=h_kt_{k+1}\le h_k$. The sum telescopes to $h_0=1$. The polynomial $h_k$ has degree $k$ and nonzero leading coefficient $\prod_{j=1}^k\beta_j$, so its coefficient matrix is triangular and invertible. Every target therefore has a unique expansion $p(\ell+(h-\ell)u)=\sum d_kh_k$. Set
+
+$$
+c_k=\sum_{j=0}^kd_j.
+$$
+
+Then
+
+$$
+\sum_{k=0}^n c_kb_k
+=c_0+\sum_{k=1}^n(c_k-c_{k-1})h_k
+=\sum_{k=0}^n d_kh_k.
+$$
+
+The change between $d$ and $c$ is invertible, proving the claim.
+
+For $t_j=u$, this reduces to $b_k=(1-u)u^k$, $b_n=u^n$, and $c_k$ is the cumulative sum of the monomial coefficients. Finite extinction is accommodated by $t_j=\epsilon_j+(1-2\epsilon_j)u$, or its complement, with $0\le\epsilon_j<1/2$. Unequal affine stages are allowed.
+
+This specializes the source manuscript's nilpotent path algebra to physical power routing. Survival and exit vertices form a directed acyclic graph. Its dependency matrix $N$ is nilpotent, giving $(I-N)^{-1}=\sum N^k$. The state coordinates here are normalized powers. This does not implement the manuscript's entire density-gradient dynamics or compensated Schur shell.
+
+## 2. Exact asymmetric-gain encoding optimum
+
+**Theorem.** Suppose tap $k$ can realize any normalized signed response in $[-g_k^-,g_k^+]$, with $g_k^\pm>0$. For constant rail gains,
+
+$$
+z_k(r)=g_k^+r-g_k^-(1-r),\qquad 0\le r\le1.
+$$
+
+The smallest $C\ge0$ allowing $p=d+C\sum b_kz_k$ is
+
+$$
+\boxed{C^*=\max\left(0,\max_{i,j}
+\frac{c_i-c_j}{g_i^++g_j^-}\right).}
+$$
+
+An optimal offset lies in
+
+$$
+\left[\max_i(c_i-C^*g_i^+),\quad
+\min_j(c_j+C^*g_j^-)\right].
+$$
+
+For $C^*>0$, program
+
+$$
+r_k=\frac{(c_k-d)/C^*+g_k^-}{g_k^++g_k^-}.
+$$
+
+**Proof.** Basis independence makes the target identity equivalent to $c_k=d+Cz_k$ at every tap. Feasibility requires
+
+$$
+d\in[c_k-Cg_k^+,c_k+Cg_k^-].
+$$
+
+These intervals intersect exactly when $c_i-Cg_i^+\le c_j+Cg_j^-$ for every pair. Rearranging yields the formula. Substitution of a feasible offset gives commands in $[0,1]$. A zero scale represents a constant polynomial and is handled without division.
+
+
+--- Part 2 ---
+
+For physical coefficient extinction $e$, the command maps to fraction $f=e+(1-2e)r$. If unrestricted physical gains are $G^+,G^-$, the effective endpoints are
+
+$$
+g^+=(1-e)G^+-eG^-,
+\qquad g^-=(1-e)G^--eG^+.
+$$
+
+Expansion verifies $G^+f-G^-(1-f)=g^+r-g^-(1-r)$ exactly. Both effective endpoints must bracket zero.
+
+Normalization in the unequal-gain architecture is to a calibrated upstream input reference. Dividing by total detected output power generally introduces an input-dependent denominator and hence a rational response. It cannot generally be corrected by adjusting only degree-$n$ coefficients.
+
+## 3. Global orientation optimum within the chosen architecture
+
+**Theorem.** Give every stage two calibrated choices: continuation $U$ and its complement $C$. For each word in $\{U,C\}^n$, apply Theorem 1 and solve its encoding problem using Theorem 2. The smallest resulting scale is the global minimum over that finite architecture family.
+
+**Proof.** Every admissible word appears in the enumeration. Theorem 2 solves its continuous offset-and-command problem globally. The minimum of the individual optima is therefore the optimum over their union.
+
+There are $2^7=128$ choices at degree seven. This theorem assumes exact arithmetic and the supplied calibration model; it does not optimize over all photonic architectures. Version 1.1 treats the supplied binary64 parameters as exact rationals and compares every candidate objective exactly, with lexicographic tie selection. The optimizer minimizes the unrounded real-valued objective. A representable serialized offset can require an outward scale adjustment, and the actual encoded polynomial receives the separate residual certificate below; the serialized scale is not claimed to be globally optimal among all floating-point encodings.
+
+An illustrative matched-model comparison is septic smoothstep:
+
+$$
+p(u)=35u^4-84u^5+70u^6-20u^7.
+$$
+
+Under the release's nominal constant-loss, finite-extinction, and responsivity assumptions, all-$U$ requires scale approximately $71.2502$. The optimized word $UUUCCCU$ requires approximately $19.1406$, reducing the conservative squared-scale factor by approximately $13.8567$. Hardware inventory and nominal calibration assumptions are identical. These are behavioral-model results, not measured photon savings or electrical-energy savings. A change in the noise model can alter predicted variance without changing this scale comparison.
+
+## 4. Uniform deterministic perturbation bounds
+
+For coefficients $c$, define
+
+$$
+F(t,c)=
+\sum_{k<n}c_k(1-t_{k+1})\prod_{i\le k}t_i
++c_n\prod_{i\le n}t_i.
+$$
+
+**Theorem.** Let nominal $t^0$ and perturbed $t$ lie in $[0,1]^n$, with $|t_j-t_j^0|\le\varepsilon_j$. Set $R_j=\max_{k\ge j}|c_k-c_{j-1}|$. Then
+
+$$
+|F(t,c)-F(t^0,c)|
+\le\sum_{j=1}^n\varepsilon_jR_j
+\prod_{i<j}\min(1,t_i^0+\varepsilon_i)
+\le\sum_j\varepsilon_jR_j.
+$$
+
+**Proof.** Conditional on reaching stage $j$, its downstream value $V_j$ is a convex combination of $c_j,\ldots,c_n$. Thus
+
+$$
+\frac{\partial F}{\partial t_j}
+=\left(\prod_{i<j}t_i\right)(V_j-c_{j-1}).
+$$
+
+Replace stages in forward order. Dependence on the current stage is affine. The previously replaced prefix is bounded by the displayed product, and $|V_j-c_{j-1}|\le R_j$. Summing the one-stage differences proves the result without a small-error approximation.
+
+
+--- Part 3 ---
+
+Command perturbations $|\delta r_k|\le\varepsilon_r$ contribute at most $C\max_k(g_k^++g_k^-)\varepsilon_r$. Relative endpoint errors bounded by $\varepsilon_g$ contribute at most $C\max_k(g_k^++g_k^-)\varepsilon_g$. These bounds remain jointly conservative: evaluate gain perturbations at the actual command, which remains in $[0,1]$.
+
+If a reference has relative error at most $\varepsilon_0<1$, a pre-reference output error $E$ is bounded after normalization by
+
+$$
+\frac{E+\varepsilon_0\max_k|c_k-d|}{1-\varepsilon_0}.
+$$
+
+A literally serialized implementation must use its effective encoded coefficients for the spans and radius, or explicitly include their difference from stored basis coefficients. The release's global certificate computes encoded coefficients and these spans in exact rational arithmetic, then rounds the resulting bounds upward.
+
+Temporal skew also matters. For an affine stage, input slope bounded by $L$ and residual skew $\delta\tau_j$ contribute a splitter error at most $|\beta_j|L\delta\tau_j$. This can be added to $\varepsilon_j$. Without a held sample or suitable delay alignment, a cascade evaluates products of different input times instead of one memoryless polynomial.
+
+## 5. Exact serialized arithmetic residual
+
+**Theorem.** Interpret every stored binary64 value as its exact rational value. Construct the encoded coefficients
+
+$$
+\widehat c_k=d+C[-g_k^-+(g_k^++g_k^-)r_k],
+$$
+
+the products of the stored affine stages, and the exact target after $x=\ell+(h-\ell)u$. If their difference is $q(u)=\sum_{j=0}^n q_ju^j$, then
+
+$$
+\sup_{0\le u\le1}|q(u)|
+\le\sum_{j=0}^n|q_j|.
+$$
+
+**Proof.** Since $|u^j|\le1$, the triangle inequality gives the result. Exact rational reconstruction includes errors arising from basis solving, cumulative summation, gain scaling, command clipping or rounding, and the stored domain conversion, without estimating each source separately. Converting the final nonnegative rational bound to binary64 and stepping toward $+\infty$ preserves an upper bound, including positive subnormal cases.
+
+This certifies the polynomial represented by the serialized real parameters. It excludes input-encoder rounding, numerical execution of a simulator, unmeasured physical drift, and violations of the assumed device law. Physical perturbation bounds remain separate. Combining the nominal arithmetic residual with Theorem 4 produces a conditional continuum error budget; sampled agreement alone cannot replace it.
+
+An independently justified Lipschitz bound can extend a sampled residual bound. If the sampling grid covers both endpoints exactly, maximum residual at the samples is $M$, maximum spacing is $\Delta$, and residual Lipschitz constant is at most $L_r$, then the uniform residual is at most $M+L_r\Delta/2$. Every point lies within half a grid spacing of a sample. An unmeasured endpoint tail must be included separately or rejected.
+
+## 6. Noise bounds and the meaning of scale improvement
+
+**Theorem, equal-gain case.** With equal detected path gains, normalized signed readout, and $N>0$ independently detected photons,
+
+$$
+\mathbb E[\widehat p\mid N]=p,\qquad
+\operatorname{Var}(\widehat p\mid N)
+=\frac{C^2-(p-d)^2}{N}.
+$$
+
+
+--- Part 4 ---
+
+**Proof.** Each photon reaches the positive rail with probability $[1+(p-d)/C]/2$. The signed count is a binomial statistic transformed by $d+C(N_+-N_-)/N$, giving the formulas. Poisson illumination yields this distribution conditional on the total count; replacing random $N$ by its mean is a high-count approximation.
+
+Midpoint centering,
+
+$$
+d=\frac{c_{\max}+c_{\min}}2,\qquad
+C=\frac{c_{\max}-c_{\min}}2,
+$$
+
+minimizes this variance for every represented $p$. Below the midpoint, the minimum feasible scale is $c_{\max}-d$, and variance decreases with $d$. Above it, the minimum scale is $d-c_{\min}$, and variance increases. Consequently
+
+$$
+\operatorname{Var}(\widehat p\mid N)
+=\frac{(c_{\max}-p)(p-c_{\min})}{N}
+\le\frac{C^2}{N}.
+$$
+
+For unequal losses and an upstream reference, the software uses a linearized ratio-noise model. Let $\Delta=I_+-I_-$, reference current be $I_0$, reference power-tap fraction be $f_0$, and $A=Cf_0/[(1-f_0)I_0]$. Independent current fluctuations give
+
+$$
+\sigma_y^2\approx A^2
+\left[\operatorname{Var}(\Delta)+
+\left(\frac{\Delta}{I_0}\right)^2\operatorname{Var}(I_0)\right].
+$$
+
+The model includes shot, declared TIA, ADC quantization, ADC input-noise, and residual intensity-noise terms. Responsivities, bandwidths, calibrated losses, and input-noise allocations are assumptions until verified on selected components under the stated operating conditions.
+
+Passivity gives $I_++I_-\le P_{\rm in}\max R_k$ and $|\Delta|\le P_{\rm in}\max R_k$, yielding a conservative global upper bound on this model's standard deviation. Gaussian multiples describe per-observation coverage under the declared approximation; they are neither absolute guarantees nor simultaneous guarantees for unlimited observations.
+
+## Scientific scope and adjacent literature
+
+The useful proposal is calibrated signed power computation with a finite optimizable compiler and explicit precision eligibility. Optical polynomial evaluation, stochastic polynomial synthesis, and balanced signed photonic readout have substantial prior art:
+
+- [Verber et al., optical polynomial pipelines, Applied Optics (1984)](https://opg.optica.org/ao/abstract.cfm?uri=ao-23-6-817).
+- [El-Derhalli, Le Beux, and Tahar, OSCAR, DATE (2020)](https://hvg.ece.concordia.ca/Publications/Conferences/DATE20.pdf).
+- [Wu et al., Field-programmable photonic nonlinearity, Nature Photonics (2025)](https://www.nature.com/articles/s41566-025-01660-x).
+- [Brückerhoff-Plückelmann et al., signed photonic processing with charge accumulation](https://pmc.ncbi.nlm.nih.gov/articles/PMC11501939/).
+
+These theorems establish neither a new fundamental physical law nor a fabricated working prototype. A measured advantage must state the polynomial, useful output range, throughput, conversion and control power, calibration effort, and failure criteria. Poorly conditioned polynomials can require an unacceptable encoding scale even after optimal orientation selection.

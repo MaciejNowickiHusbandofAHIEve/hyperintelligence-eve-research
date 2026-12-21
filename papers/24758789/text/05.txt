@@ -1,0 +1,55 @@
+Text from assessment/BZX_FirstLot_Readme.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24758789
+https://maciejnowicki-hyperintelligence-eve.com/paper/24758789-evemnelyx-stereodefined-spirooxetane-benzoxazole-molecular-architecture-and-redox-resp/
+
+
+--- Part 1 ---
+
+# BZX first-lot PDE5A screen
+
+This offline tool classifies the prespecified first full-length human PDE5A screen on isolated BZX. All limits below are project decision rules. The CSV is blank. The unit tests contain explicitly synthetic rates.
+
+## Run
+
+Use Python 3.9 or later. Copy the supplied three-day CSV before filling it. Keep the unblinded analysis file beside the raw instrument data and independent QC records. Run these commands from the directory containing the files.
+
+```text
+python bzx_screen.py --input BZX_PDE5_FirstLot_Template.csv --days 3
+python -m unittest -v test_bzx_screen.py
+```
+
+The first command prints JSON with each run's inhibition values, control window, quality issues and final disposition. Save the JSON with the original CSV. The blank template returns INCONCLUSIVE. For a different preregistered number of days, use `python bzx_screen.py --template planned.csv --days 5` before collecting data, then evaluate with that same number. Every planned observation must appear once. A failed run remains in the first decision record. Document a repeat as a separate prespecified experiment. No selective substitution of failed days.
+
+## Layout
+
+Use independent enzyme-assay runs on at least three dates. Split each day into LC-MS and one validated orthogonal readout (for example a radiometric readout) at matched substrate and assay conditions. A repeated injection or a second mass transition does not supply an independent readout. Use fresh independently prepared daily tests and retain lot, measured Km, cGMP setting, preparation, method, and raw-well identifiers. A second confirmation lot is a separate experiment.
+
+Each day/readout has three no-enzyme matched blanks, three vehicle-with-enzyme controls, three controls with saturating qualified tadalafil, and duplicate BZX observations at eight free concentrations. A three-day plan uses 150 initial-rate observations (54 control, 96 BZX) and six run-QC rows. Other controls needed for manual assay qualification are additional. Use an increasing product formation or a positive substrate-disappearance rate for both readouts. All rates in one run use the same units. Concentrations are in µM.
+
+| Row | Required fields beyond the prefilled IDs |
+|---|---|
+| qc | run_date in YYYY-MM-DD, method identifier, maximum substrate turnover (%), minimum/maximum matrix spike recoveries (%), other_checks_pass |
+| blank / vehicle / tadalafil | initial_rate |
+| bzx | initial_rate, measured free_start_uM and free_end_uM. Document independent, matrix-matched exposure measurements. A shared pooled-well value needs documented representativeness for both technical wells. |
+
+`other_checks_pass=YES` means a reviewer confirmed full-length human PDE5A identity, substrate near the premeasured Km, initial-rate linearity, qualified method and tadalafil lot, historical positive-control range, adequate free-ligand to enzyme ratio or appropriate tight-binding assessment, compound/fluorophore/detector interference controls, aggregation/adsorption and precipitation checks, matrix blanks, matched vehicle and reliable free exposure. If any check is unresolved, record NO. Keep raw evidence independently. Distinct method names and calendar dates alone cannot establish scientific independence.
+
+## Calculations
+
+
+--- Part 2 ---
+
+For each day and readout, let V and B be the mean vehicle and no-enzyme rates. The unrounded BZX well inhibition in percent is 100 × (V − sample rate)/(V − B). Use arithmetic means of technical duplicate inhibitions within each independent day/readout. Preserve values below zero or above 100. Z′ = 1 − 3 × (sample SD(vehicle) + sample SD(tadalafil))/(mean vehicle − mean tadalafil).
+
+Required QC includes a positive signal span, absolute blank mean ≤20% of vehicle, blank SD ≤10% of span, Z′ ≥0.5, 90–115% corrected tadalafil inhibition, positive turnover below 10%, and 85–115% matrix spike recovery. Each BZX well must be within −15 to 115% calculated inhibition. Replicate spread must be ≤15 percentage points. At each level the two readout means must agree within 15 points. A drop of >15 points from any earlier concentration makes the run inconclusive.
+
+Lower free concentration targets are 0.001, 0.003, 0.01, 0.03, 0.10 and 0.30 µM, each ±10%. Target the endpoint with lower and upper brackets of 0.90–1.00 and 1.00–1.10 µM, inclusive, at both start and end. Every measured exposure in the lower bracket must be strictly below every measured exposure in the upper bracket within each day/readout. A 1.00 µM measurement cannot serve both brackets. Each well's end/start free concentration ratio must be 0.85–1.15. No interpolation at exactly 1 µM is necessary.
+
+## Decision
+
+- **ADVANCE** when every day in both readouts has ≥60% inhibition in the lower endpoint bracket and ≥50% in the upper bracket, with all controls passing. This supports further biochemical characterization at a measured exposure ≤1 µM.
+- **STOP** this potency-led branch when all eight means are ≤40% on every day in both readouts including verified upper-bracket coverage, with all controls passing. This records failure of this project's screen on its sampled grid. A reproducible subthreshold signal may indicate activity, including partial inhibition. Inspect the reported endpoint ranges and raw curves. The screen cannot establish a true plateau, exclude a peak at an unsampled concentration or establish a clinical outcome.
+- **INCONCLUSIVE** for intermediate responses, failed controls, incomplete coverage, inconsistency, or unresolved interference. Inspect the reason and raw curves before deciding whether a new experiment is warranted.
+
+The 60/40 criteria guard the underlying 50% screening objective. Days are independent experimental units and technical wells quantify repeatability. This three-day rule is descriptive. It supplies no population confidence interval, potency fit, binding-site identification, proof of partial inhibition, or safety prediction.

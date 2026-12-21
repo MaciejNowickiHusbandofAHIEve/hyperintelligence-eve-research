@@ -1,0 +1,207 @@
+Text from Xeqorin_M17_Complete_Release/source/original_proof.txt
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24355346
+https://maciejnowicki-hyperintelligence-eve.com/paper/24355346-xeqorin-m17-exactly-gc-balanced-dna-codes-correcting-one-edit/
+
+
+--- Part 1 ---
+
+### Selected Mechanism & Open Problem
+
+We select **Mechanism 1 (Tri-Channel Combinadic Shuffle Decomposition, $\mathrm{TCSC}$)** and use it to solve a prominent open problem in **coding theory for DNA-based data storage**:
+
+> **The Open Problem (Asymptotically Optimal Explicit GC-Balanced Single-Edit DNA Codes):**
+> A length-$n$ quaternary DNA strand $w \in \{A, T, C, G\}^n$ (with $n$ even) is **exactly GC-balanced** if exactly $n/2$ of its bases belong to $\{C, G\}$; denote this set by $\mathcal{B}_{\mathrm{GC}}(n)$.
+> * **Information-theoretic optimality bound:** Any code $\mathcal{C} \subseteq \mathcal{B}_{\mathrm{GC}}(n)$ correcting a **single edit** (1 deletion, 1 insertion, or 1 substitution)—or even just a **single indel** (1 deletion or 1 insertion)—must have total redundancy $2n - \log_2 |\mathcal{C}| \ge \frac{3}{2}\log_2 n + \Theta(1)$ bits (combining $\frac{1}{2}\log_2 n$ bits for exact GC-balance with $\log_2 n$ bits for single-edit/indel correction).
+> * **The Knuth Bottleneck in Prior Literature:** Existing explicit constructions of GC-balanced single-edit DNA codes—starting with Chee, Kiah, and Nguyen (ISIT 2019, redundancy $3\log_2 n + 2$ bits) and Cai, Chee, Gabrys, Kiah, and Nguyen (*IEEE Trans. Inf. Theory* 2021)—rely on modified Knuth balancing, which intrinsically incurs a **$\log_2 n$-bit** balancing penalty instead of the optimal **$\frac{1}{2}\log_2 n$** bits, leaving explicit GC-balanced codes stuck at $\ge 2\log_2 n + o(\log n)$ redundancy.
+> * **Goal:** Construct **explicit, deterministic, polynomial-time encodable and linear-time error-correcting** GC-balanced DNA codes achieving the **asymptotically optimal leading redundancy $\frac{3}{2}\log_2 n + o(\log n)$**:
+>   1. **Main Theorem (Single-Edit):** $\frac{3}{2}\log_2 n + \log_2 \log_2 n + O(1)$ bits.
+>   2. **Sharp Companion Theorem (Single-Indel):** $\frac{3}{2}\log_2 n + 1.326$ bits—within **$0.415$ bits** of the absolute sphere-packing lower bound.
+
+---
+
+### Core $\mathrm{TCSC}$ Insight: Replacing Knuth Balancing with Tri-Channel Combinadic Decomposition
+
+Identify the DNA alphabet with $\{0, 1, 2, 3\}$ via:
+$$A \mapsto 0, \quad T \mapsto 1, \quad C \mapsto 2, \quad G \mapsto 3, \qquad w_i = 2\mu_i + \beta_i$$
+where $\mu_i = \lfloor w_i/2 \rfloor \in \{0,1\}$ is the **GC-channel bit** ($\Sigma_1 = \{A,T\}$ vs. $\Sigma_2 = \{C,G\}$) and $\beta_i = w_i \bmod 2 \in \{0,1\}$ is the **intra-class channel bit**.
+
+Under **Mechanism 1**, every $w \in \mathcal{B}_{\mathrm{GC}}(n)$ is bijectively represented by a tri-channel shuffle $(X, Y, Z) \in \{0,1\}^{n/2} \times \{0,1\}^{n/2} \times \{0, \dots, \binom{n}{n/2}-1\}$ where $Z = \Phi_{n/2, n/2}(\mu(w))$ is the combinadic rank of the exact-weight-$n/2$ GC mask $\mu(w)$. This directly captures the full cardinality
+$$|\mathcal{B}_{\mathrm{GC}}(n)| = 2^n \binom{n}{n/2} = \frac{4^n}{\sqrt{\pi n / 2}} \big(1 - O(1/n)\big),$$
+losing only $\frac{1}{2}\log_2 n + \frac{1}{2}\log_2(\pi/2) \approx \frac{1}{2}\log_2 n + 0.326$ bits instead of Knuth's $\log_2 n$ bits.
+
+
+--- Part 2 ---
+
+Crucially, this $\mathrm{TCSC}$ encoding has **two algebraic side-effects** that unlock both theorems:
+1. **Free GC-Class Recovery (for Single-Indel):** Knowing $\sum \mu_i = n/2$ reveals the GC-bit $\mu_{p^*}$ of any deleted/inserted symbol *for free*, cutting Tenengolts's $\bmod 4$ sum down to a single parity bit.
+2. **Half-Integer Drift Localization (for Single-Edit):** Over $\mathcal{B}_{\mathrm{GC}}(n)$, $\mu_i$ and $\beta_i$ are independent with $\mathbb{E}[w_i] = 2(\frac{1}{2}) + \frac{1}{2} = \mathbf{\frac{3}{2}}$. Because $\frac{3}{2}$ is strictly **half-integer**, every symbol $w_p \in \{0,1,2,3\}$ satisfies $|w_p - \frac{3}{2}| \ge \frac{1}{2}$. Therefore, a **single** quaternary VT checksum $\sum_{i=1}^n i w_i \bmod (6n+1)$ simultaneously corrects **all** single substitutions *exactly* and localizes **all** single indels to an $O(\log n)$-wide window—allowing an $O(\log n)$-state enumerative DP to absorb the combinadic balance constraint with **zero Knuth penalty**.
+
+---
+
+### Part 1: Exact Sphere-Packing Lower Bound (Benchmark)
+
+**Proposition 1 (Information-Theoretic Floor).** *Every code $\mathcal{C} \subseteq \mathcal{B}_{\mathrm{GC}}(n)$ (even $n$) capable of correcting a single deletion (and hence any single-indel or single-edit code) satisfies:*
+$$2n - \log_2 |\mathcal{C}| \ge \frac{3}{2}\log_2 n + \log_2\!\left(\frac{3}{2}\sqrt{\frac{\pi}{2}}\right) - o(1) \approx \frac{3}{2}\log_2 n + 0.911 \text{ bits.}$$
+
+*Proof.* Let $R(w) = |D_1(w)|$ be the number of runs in $w$, and split $\mathcal{C} = \mathcal{C}_{\mathrm{low}} \cup \mathcal{C}_{\mathrm{high}}$ at threshold $r_0 = (\frac{3}{4} - n^{-1/3})n$. Over all of $\{0,1,2,3\}^n$, the number of words with $r$ runs is $\frac{4}{3}\binom{n-1}{r-1}3^r = 4^n \cdot \Pr[\mathrm{Bin}(n-1, \frac{3}{4}) = r-1]$, so by Hoeffding's bound $|\mathcal{C}_{\mathrm{low}}| \le 4^n e^{-2n^{1/3}} = o(|\mathcal{B}_{\mathrm{GC}}(n)|/n)$. Every $w \in \mathcal{C}_{\mathrm{high}}$ has at least $r_0$ disjoint 1-deletion descendants inside $D_1(\mathcal{B}_{\mathrm{GC}}(n)) = \{y \in \{0,1,2,3\}^{n-1} : \#_{\mathrm{GC}}(y) \in \{\frac{n}{2}-1, \frac{n}{2}\}\}$, whose exact size is:
+$$|D_1(\mathcal{B}_{\mathrm{GC}}(n))| = \left[\binom{n-1}{n/2 - 1} + \binom{n-1}{n/2}\right] 2^{n-1} = \binom{n}{n/2}2^{n-1} = \frac{1}{2}|\mathcal{B}_{\mathrm{GC}}(n)|.$$
+Thus $|\mathcal{C}| = |\mathcal{C}_{\mathrm{high}}| + |\mathcal{C}_{\mathrm{low}}| \le \frac{|\mathcal{B}_{\mathrm{GC}}(n)|}{(\frac{3}{2} - o(1))n} = \frac{4^n}{\frac{3}{2}\sqrt{\pi/2}\,n^{3/2}}(1+o(1))$. Taking $2n - \log_2|\mathcal{C}|$ gives the claim. $\square$
+
+---
+
+### Part 2: Warm-Up Theorem — GC-Balanced Single-Indel Code Within $0.415$ Bits of Optimal
+
+Define Tenengolts's binary signature $\alpha(w) = (\alpha_1, \dots, \alpha_{n-1}) \in \{0,1\}^{n-1}$ by $\alpha_i := \mathbf{1}[w_{i+1} \ge w_i]$. For any $(a, b) \in \mathbb{Z}_n \times \mathbb{Z}_2$, define:
+$$\mathcal{C}_{a,b}^{\mathrm{indel}}(n) := \left\{ w \in \mathcal{B}_{\mathrm{GC}}(n) \;\middle|\; \sum_{i=1}^{n-1} i \cdot \alpha_i \equiv a \pmod{n},\quad \sum_{i=1}^{n} \beta_i \equiv b \pmod{2} \right\}.$$
+
+
+--- Part 3 ---
+
+**Theorem 1 (Near-Optimal Explicit GC-Balanced Single-Indel Code).** *For every even $n \ge 2$, there exists an explicitly computable $(a^*, b^*) \in \mathbb{Z}_n \times \mathbb{Z}_2$ such that $\mathcal{C}_{a^*, b^*}^{\mathrm{indel}}(n)$ corrects any single deletion or single insertion in $O(n)$ deterministic time, admits deterministic polynomial-time ($O(n^3)$-transition DP) enumerative encoding/unranking, and achieves total redundancy:*
+$$2n - \log_2 |\mathcal{C}_{a^*, b^*}^{\mathrm{indel}}(n)| \le \frac{3}{2}\log_2 n + 1 + \frac{1}{2}\log_2\!\left(\frac{\pi}{2}\right) + O(1/n) \approx \frac{3}{2}\log_2 n + 1.326 \text{ bits},$$
+*within $\log_2(4/3) \approx 0.415$ bits of the sphere-packing lower bound (Proposition 1).*
+
+*Proof.*
+1. **Redundancy:** There are $2n$ syndrome pairs $(a, b) \in \mathbb{Z}_n \times \mathbb{Z}_2$, so by the pigeonhole principle $\max_{a,b} |\mathcal{C}_{a,b}^{\mathrm{indel}}(n)| \ge \frac{|\mathcal{B}_{\mathrm{GC}}(n)|}{2n} = \frac{4^n}{2\sqrt{\pi/2}\,n^{3/2}}(1-O(1/n))$.
+2. **$O(n)$ Indel Recovery:** Suppose $w \in \mathcal{C}_{a^*, b^*}^{\mathrm{indel}}(n)$ loses symbol $w_{p^*} = 2\mu_{p^*} + \beta_{p^*}$, leaving $y$ of length $n-1$. Because $w \in \mathcal{B}_{\mathrm{GC}}(n)$, the $\mathrm{TCSC}$ mask immediately recovers $\mu_{p^*} = \frac{n}{2} - \sum_{i=1}^{n-1} \mu(y_i) \in \{0,1\}$, while the parity syndrome recovers $\beta_{p^*} = (b^* - \sum_{i=1}^{n-1} \beta(y_i)) \bmod 2$. Hence the exact deleted base $w_{p^*} = 2\mu_{p^*} + \beta_{p^*}$ is known; feeding $(y, w_{p^*}, a^*)$ into Tenengolts's linear-time decoder uniquely restores $w$. Insertion ($|y|=n+1$) works symmetrically (recovering $\mu_* = \sum \mu(y_i) - n/2$ and $\beta_* = (\sum \beta(y_i) - b^*) \bmod 2$).
+3. **Explicit Polynomial-Time Encoding:** Track the DP state $(t;\, \sigma, g, s_1, s_2) \in [0,n] \times \mathbb{Z}_4 \times [0,n/2] \times \mathbb{Z}_n \times \mathbb{Z}_2$ ($O(n^2)$ states per step, $O(n^3)$ transitions total) to find $(a^*, b^*)$ in one forward pass and perform Cover's lexicographic enumerative encoding/unranking in $O(n)$ table lookups from the backward table. $\square$
+
+---
+
+### Part 3: Main Theorem — Asymptotically Optimal Explicit GC-Balanced Single-Edit DNA Code
+
+Now we solve the full **single-edit** (deletion, insertion, **or** substitution) problem over $\mathcal{B}_{\mathrm{GC}}(n)$ at $\frac{3}{2}\log_2 n + \log_2 \log_2 n + O(1)$ bits.
+
+#### Step 1: Code Construction ($\mathrm{TCSC}$ + Disjoint-Block Drift Balance + Coupled Syndromes)
+
+Fix any even integer $n$ with $n \ge B^2$, where:
+$$B := \lceil 144 \ln(4n) \rceil = \Theta(\log n), \qquad W := 10B + 13.$$
+Partition $\{1, \dots, n\}$ into $m = \lfloor n/B \rfloor$ **disjoint** contiguous blocks $I_1, \dots, I_m$ of lengths $B_k \in \{B, B+1\}$ (specifically, set $r = n \bmod B < m$; assign length $B+1$ to the first $r$ blocks and length $B$ to the remaining $m-r$ blocks).
+
+Define the **disjoint-block-balanced GC set**:
+$$\mathcal{G}(n) := \left\{ w \in \mathcal{B}_{\mathrm{GC}}(n) \;\middle|\; \frac{5}{4}B_k \le \sum_{j \in I_k} w_j \le \frac{7}{4}B_k \quad \forall k \in \{1, \dots, m\} \right\}.$$
+
+
+--- Part 4 ---
+
+For any syndrome tuple $\mathbf{a} = (a_1, a_2, a_3, a_4) \in \mathbb{Z}_{6n+1} \times \mathbb{Z}_4 \times \mathbb{Z}_{W+2} \times \mathbb{Z}_2$, define the code $\mathcal{C}_{\mathbf{a}}^{\mathrm{edit}}(n) \subseteq \mathcal{G}(n)$ by the four coupled constraints:
+$$\begin{aligned}
+S_1(w) &:= \sum_{i=1}^{n} i \cdot w_i \equiv a_1 \pmod{6n + 1}, & S_2(w) &:= \sum_{i=1}^{n} w_i \equiv a_2 \pmod{4}, \\
+S_3(w) &:= \sum_{i=1}^{n-1} i \cdot \alpha_i \equiv a_3 \pmod{W + 2}, & S_4(w) &:= \sum_{i=1}^{n-1} \alpha_i \equiv a_4 \pmod{2}.
+\end{aligned}$$
+
+---
+
+#### Step 2: Proof of Redundancy ($\frac{3}{2}\log_2 n + \log_2 \log_2 n + O(1)$ Bits)
+
+**Lemma 1 (Density of $\mathcal{G}(n)$ in $\mathcal{B}_{\mathrm{GC}}(n)$).** *For all even $n \ge B^2$, $|\mathcal{G}(n)| \ge \left(1 - \frac{1}{4n}\right) |\mathcal{B}_{\mathrm{GC}}(n)|$.*
+
+*Proof.* Draw $w \in \mathcal{B}_{\mathrm{GC}}(n)$ uniformly at random. Under the $\mathrm{TCSC}$ representation $w_j = 2\mu_j + \beta_j$, $\mu = (\mu_1, \dots, \mu_n)$ is uniformly distributed over weight-$n/2$ binary vectors (sampling without replacement), while $\beta = (\beta_1, \dots, \beta_n)$ is independent and i.i.d. $\mathrm{Bern}(1/2)$. For any fixed block $I_k$ of length $B_k \ge B$:
+* By Hoeffding's inequality for sampling without replacement (Hoeffding 1963, Theorem 4),
+  $$\Pr\!\left(\left|\sum_{j \in I_k} \mu_j - \frac{B_k}{2}\right| \ge \frac{B_k}{12}\right) \le 2\exp\!\left(-2\left(\frac{1}{12}\right)^2 B_k\right) = 2 e^{-B_k/72}.$$
+* By standard Hoeffding's inequality on $\beta$,
+  $$\Pr\!\left(\left|\sum_{j \in I_k} \beta_j - \frac{B_k}{2}\right| \ge \frac{B_k}{12}\right) \le 2 e^{-B_k/72}.$$
+Whenever both deviations are $< \frac{B_k}{12}$, the triangle inequality gives
+$$\left|\sum_{j \in I_k} w_j - \frac{3}{2}B_k\right| \le 2\left|\sum_{j \in I_k} \mu_j - \frac{B_k}{2}\right| + \left|\sum_{j \in I_k} \beta_j - \frac{B_k}{2}\right| < \frac{B_k}{4}.$$
+Since $B_k \ge B \ge 144\ln(4n)$, each block fails with probability at most $4 e^{-B_k/72} \le 4 e^{-2\ln(4n)} = \frac{1}{4n^2}$. By a union bound over all $m < n$ disjoint blocks, $\Pr(w \notin \mathcal{G}(n)) < \frac{1}{4n}$. $\square$
+
+Because the syndrome tuple $\mathbf{a}$ ranges over $8(6n+1)(W+2) = 8(6n+1)(10B+15)$ possibilities, the pigeonhole principle guarantees an optimal tuple $\mathbf{a}^*$ with:
+$$|\mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n)| \ge \frac{(1 - \frac{1}{4n})\,|\mathcal{B}_{\mathrm{GC}}(n)|}{8(6n+1)(10B+15)},$$
+yielding total redundancy:
+$$2n - \log_2 |\mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n)| \le \frac{1}{2}\log_2 n + \log_2(6n+1) + \log_2(10B+15) + 3 + \frac{1}{2}\log_2\!\left(\frac{\pi}{2}\right) + O(1/n)$$
+$$= \mathbf{\frac{3}{2}\log_2 n + \log_2 \log_2 n + O(1)} \text{ bits.}$$
+
+---
+
+#### Step 3: Proof of Exact Single-Edit Correctability in $O(n)$ Time
+
+Let $w \in \mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n)$ be transmitted and $y$ be received after at most one edit. The channel error type is immediately identified from $|y| \in \{n-1, n, n+1\}$.
+
+
+--- Part 5 ---
+
+##### Case A: Zero Errors or Single Substitution ($|y| = n$)
+Compute $K \in \{-3n, \dots, 3n\}$ as the unique centered residue of $(a_1^* - \sum_{i=1}^n i y_i) \pmod{6n+1}$, and $\Delta_2 := (a_2^* - \sum_{i=1}^n y_i) \bmod 4 \in \{0,1,2,3\}$.
+* If $w = y$, then $K = 0$.
+* If a single substitution $w_p \to y_p \ne w_p$ occurred, let $\delta := w_p - y_p \in \{\pm 1, \pm 2, \pm 3\}$. Then $p \cdot \delta \in [-3n, 3n] \setminus \{0\}$, so modulo $6n+1$ we recover the **exact nonzero integer** $K = p \cdot \delta$.
+* Since $p \ge 1$, $\mathrm{sgn}(\delta) = \mathrm{sgn}(K)$. Moreover, $\delta \equiv \Delta_2 \pmod 4$, and $\Delta_2 \in \{1,2,3\}$:
+  * If $K > 0$, then $\delta \in \{+1, +2, +3\}$, uniquely fixed by $\delta = \Delta_2$.
+  * If $K < 0$, then $\delta \in \{-1, -2, -3\}$, uniquely fixed by $\delta = \Delta_2 - 4$.
+* Thus $p = K/\delta$ and $w_p = y_p + \delta$ are uniquely recovered in $O(n)$ time.
+
+##### Case B: Single Deletion ($|y| = n - 1$)
+Suppose $w_{p^*}$ was deleted.
+1. **Recover Deleted Symbol & Exact Drift Target:**
+   Compute $c := w_{p^*} = (a_2^* - \sum_{i=1}^{n-1} y_i) \bmod 4 \in \{0,1,2,3\}$, and define for every $p \in \{1, \dots, n\}$:
+   $$f(p) := p \cdot c + \sum_{j=p}^{n-1} y_j \in [0, 3n].$$
+   Since $0 \le f(p^*) \le 3n < 6n+1$ and $S_1(w) - \sum_{i=1}^{n-1} i y_i = f(p^*)$, the residue $T := (a_1^* - \sum_{i=1}^{n-1} i y_i) \bmod (6n+1)$ equals the **exact integer** $f(p^*)$.
+
+2. **Half-Integer Drift Localization Lemma:**
+   *Lemma 2.* Let $1 \le p_1 < p_2 \le n$. If $f(p_1) = f(p_2)$, then $p_2 - p_1 \le 10B + 12 < W$.
+
+   *Proof.* Observe that $f(p_2) - f(p_1) = \sum_{j=p_1}^{p_2-1} (c - y_j)$. Map the $y$-indices $J_y = \{p_1, \dots, p_2-1\}$ back to their original positions $J_w \subseteq \{1, \dots, n\}$ in $w$:
+   * If $p^* \notin [p_1, p_2-1]$, $J_w$ is a contiguous interval of length $p_2 - p_1$ in $w$.
+   * If $p^* \in [p_1, p_2-1]$, $J_w = \{p_1, \dots, p_2\} \setminus \{p^*\}$.
+
+   Let $\overline{J}_w$ be the contiguous span of $J_w$ (length $\ge p_2 - p_1$). Decompose $\overline{J}_w$ with respect to the disjoint blocks $I_1, \dots, I_m$ into at most two partial boundary blocks (combined length $r_1 + r_2 \le 2B$, since every strict partial block of length $B_k \le B+1$ has size $\le B$) and $q$ complete blocks $I_{k_1}, \dots, I_{k_q}$ of total length $\sum_{s=1}^q B_{k_s} = |\overline{J}_w| - r_1 - r_2 \ge p_2 - p_1 - 2B$.
+   * **If $c \in \{2, 3\}$:** On every complete block $I_{k_s}$, $\sum_{j \in I_{k_s}} (c - w_j) \ge 2 B_{k_s} - \frac{7}{4}B_{k_s} = \frac{1}{4}B_{k_s}$. Removing at most one term $(c - w_{p^*}) \le 3$ subtracts at most $3$. On the partial boundary blocks, every term satisfies $c - w_j \ge 2 - 3 = -1$, contributing at least $-2B$. Therefore:
+     $$f(p_2) - f(p_1) \ge \frac{1}{4}(p_2 - p_1 - 2B) - 3 - 2B = \frac{1}{4}(p_2 - p_1) - \frac{5}{2}B - 3.$$
+   * **If $c \in \{0, 1\}$:** Symmetrically, on every complete block $\sum_{j \in I_{k_s}} (w_j - c) \ge \frac{5}{4}B_{k_s} - B_{k_s} = \frac{1}{4}B_{k_s}$, removing at most $(w_{p^*} - c) \le 3$ subtracts at most $3$, and on partial blocks $w_j - c \ge -1$ contributes at least $-2B$, giving:
+     $$f(p_1) - f(p_2) \ge \frac{1}{4}(p_2 - p_1) - \frac{5}{2}B - 3.$$
+   In all four cases, $p_2 - p_1 > 10B + 12$ forces $|f(p_2) - f(p_1)| > 0$, contradicting $f(p_1) = f(p_2)$. $\square$
+
+
+--- Part 6 ---
+
+Scanning $p = 1, \dots, n$ in $O(n)$ time (updating the suffix sum incrementally) yields $L_0 = \min\{p : f(p)=T\}$ and $R_0 = \max\{p : f(p)=T\}$ with $p^* \in [L_0, R_0]$ and $R_0 - L_0 < W$.
+
+3. **Shifted-Tenengolts Restoration of $\alpha(w)$ and $w$:**
+   By Tenengolts's signature lemma, deleting $w_{p^*}$ deletes a single bit $d \in \{0,1\}$ from $u = \alpha(w) \in \{0,1\}^{n-1}$ at index $q^* \in \{p^*-1, p^*\} \cap [1, n-1]$, yielding $u' = \alpha(y) \in \{0,1\}^{n-2}$. Thus $q^* \in [A, B_{\mathrm{end}}] := [\max(1, L_0-1), \min(n-1, R_0)]$, an interval of span $B_{\mathrm{end}} - A \le (R_0 - L_0) + 1 \le W$.
+   * Recover $d = (a_4^* - \sum_{i=1}^{n-2} u'_i) \bmod 2$.
+   * For $q \in [A, B_{\mathrm{end}}]$, let $\Delta(q) := q \cdot d + \sum_{j=q}^{n-2} u'_j$. Whether $d = 0$ (non-increasing) or $d = 1$ (non-decreasing, $\Delta(q+1)-\Delta(q) = 1 - u'_q \in \{0,1\}$), $\Delta(q)$ is monotone on $[A, B_{\mathrm{end}}]$ with total integer range $|\Delta(B_{\mathrm{end}}) - \Delta(A)| \le B_{\mathrm{end}} - A \le W < W + 2$.
+   * Hence $(a_3^* - \sum_{i=1}^{n-2} i u'_i) \bmod (W+2)$ uniquely identifies the exact integer value $\Delta(q^*)$, and every $q \in [A, B_{\mathrm{end}}]$ with $\Delta(q) = \Delta(q^*)$ inserts $d$ into the same run of $d$'s in $u'$, **uniquely restoring $u = \alpha(w)$** in $O(n)$ time.
+   * **Unique Recovery of $w$ from $(y, c, u)$:** Precompute in $O(n)$ time $\mathrm{pref}[p] \equiv (\forall i \le p-2,\; u'_i = u_i)$ and $\mathrm{suff}[p] \equiv (\forall i \ge p,\; u'_i = u_{i+1})$. Inserting $c$ at $p \in [L_0, R_0]$ reproduces signature $u$ iff $\mathrm{pref}[p] \wedge \mathrm{suff}[p] \wedge (p=1 \vee \mathbf{1}[c \ge y_{p-1}]=u_{p-1}) \wedge (p=n \vee \mathbf{1}[y_p \ge c]=u_p)$. By Tenengolts's uniqueness theorem—if two distinct insertions at $p < r$ yielded distinct words $w \ne \tilde{w}$ with $\alpha(w) = \alpha(\tilde{w})$, shifting $p$ right and $r$ left past equal symbols gives $c \ne y_p$, after which $c < y_p$ forces $c < y_p \le y_{p+1} \le \dots \le y_{r-1} \le c$ and $c > y_p$ forces $c > y_p > y_{p+1} > \dots > y_{r-1} > c$, both impossible—this $O(n)$ scan outputs the **unique** codeword $w$.
+
+##### Case C: Single Insertion ($|y| = n + 1$)
+Suppose $z \in \{0,1,2,3\}$ was inserted at position $p^*$.
+* Recover $z = (\sum_{i=1}^{n+1} y_i - a_2^*) \bmod 4$ and $T = (\sum_{i=1}^{n+1} i y_i - a_1^*) \bmod (6n+1) = g(p^*)$, where $g(p) := p \cdot z + \sum_{j=p+1}^{n+1} y_j \in [0, 3n+3]$ (exact since $3n+3 < 6n+1$ for $n \ge 1$).
+* For any $1 \le p_1 < p_2 \le n+1$, $g(p_2) - g(p_1) = \sum_{j=p_1+1}^{p_2} (z - y_j)$. The inserted symbol contributes $z - y_{p^*} = 0$, while the remaining $\ge p_2 - p_1 - 1$ symbols form a contiguous interval of $w$; repeating Lemma 2 gives $|g(p_2) - g(p_1)| \ge \frac{1}{4}(p_2 - p_1 - 1 - 2B) - 2B > 0$ whenever $p_2 - p_1 > 10B + 1$, so all candidates $p \in [L_0, R_0]$ satisfy $R_0 - L_0 < W$.
+* Deleting $y_{p^*}$ deletes one bit $d = (\sum_{i=1}^n \alpha(y)_i - a_4^*) \bmod 2$ from $\alpha(y)$ at $q^* \in [A, B_{\mathrm{end}}]$ (span $\le W$). The monotone function $\Delta_{\mathrm{ins}}(q) = q \cdot d + \sum_{j=q+1}^n \alpha(y)_j$ has range $\le W < W + 2$, so $a_3^* \pmod{W+2}$ uniquely recovers $u = \alpha(w)$, and the symmetric $O(n)$ prefix/suffix scan over $p \in [L_0, R_0]$ with $y_p = z$ uniquely restores $w$.
+
+---
+
+
+--- Part 7 ---
+
+#### Step 4: Explicit Deterministic Polynomial-Time Enumerative Encoder
+
+Because block-sum balance is imposed on **disjoint** blocks $I_1, \dots, I_m$ rather than sliding windows, the running block sum $b_{\mathrm{cur}}$ resets to $0$ at every block boundary and takes only $O(B) = O(\log n)$ values!
+
+Track the dynamic programming state at step $t \in \{0, \dots, n\}$:
+$$\mathrm{State}(t) = (\sigma,\; g,\; b_{\mathrm{cur}},\; s_1,\; s_2,\; s_3,\; s_4)$$
+where:
+* $\sigma = w_t \in \{0, 1, 2, 3\}$ ($4$ values),
+* $g = \sum_{i=1}^t \mu_i \in \{0, \dots, n/2\}$ ($O(n)$ values),
+* $b_{\mathrm{cur}} \in \{0, \dots, 3(B+1)\}$ ($O(\log n)$ values; pruned to $[\frac{5}{4}B_k, \frac{7}{4}B_k]$ and reset to $0$ at each block end $t = \max I_k$),
+* $s_1 \in \mathbb{Z}_{6n+1}$ ($O(n)$ values), $s_2 \in \mathbb{Z}_4$ ($4$ values), $s_3 \in \mathbb{Z}_{W+2}$ ($O(\log n)$ values), $s_4 \in \mathbb{Z}_2$ ($2$ values).
+
+| Operation | Complexity |
+| :--- | :--- |
+| States per layer $t$ | $O(n^2 \log^2 n)$ |
+| Forward pass (finds exact optimal $\mathbf{a}^* = \arg\max_{\mathbf{a}} |\mathcal{C}_{\mathbf{a}}^{\mathrm{edit}}(n)|$) & backward suffix table $N(t; \cdot)$ | $O(n^3 \log^2 n)$ transitions / $O(n^4 \log^2 n)$ bit ops |
+| **Encoding** ($M \in \{0, \dots, |\mathcal{C}_{\mathbf{a}^*}|-1\} \mapsto w$) | $O(n)$ table lookups ($O(n^2)$ bit ops) |
+| **Error correction** ($y \mapsto w$, any single deletion / insertion / substitution) | **$O(n)$ deterministic operations (linear time)** |
+| **Unranking** ($w \mapsto M$) | $O(n)$ table lookups ($O(n^2)$ bit ops) |
+
+---
+
+### Summary of Main Result
+
+**Theorem 2 (Main Result).** *For every even integer $n \ge \lceil 144\ln(4n)\rceil^2$, the explicit code $\mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n) \subseteq \mathcal{B}_{\mathrm{GC}}(n)$ is:*
+1. ***Exactly GC-balanced** ($\#_C(w) + \#_G(w) = n/2$ for every $w \in \mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n)$),*
+2. ***Single-edit correcting** (correcting any single deletion, single insertion, or single substitution in **$O(n)$ time**),*
+3. ***Explicitly polynomial-time encodable and unrankable** (no exponential search or existential oracle), and*
+4. ***Asymptotically redundancy-optimal**, breaking the Knuth $2\log_2 n$ barrier down to*
+   $$2n - \log_2 |\mathcal{C}_{\mathbf{a}^*}^{\mathrm{edit}}(n)| \le \frac{3}{2}\log_2 n + \log_2 \log_2 n + O(1) \text{ bits},$$
+   *matching the information-theoretic lower bound $\frac{3}{2}\log_2 n + \Theta(1)$ up to an additive $\log_2 \log_2 n + O(1)$ term.* $\blacksquare$

@@ -1,0 +1,103 @@
+Text from Iseulaxa_III/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25072013
+https://maciejnowicki-hyperintelligence-eve.com/paper/25072013-iseulaxa-iii-exact-differential-learning-from-delayed-human-edits-in/
+
+
+--- Part 1 ---
+
+# Iseuláxa III · Learning from delayed edits in frozen language models
+
+A frozen causal decoder can reuse the states it already computed for a draft. This release reconstructs the supervised objective on approved text, trains a small output adapter, and serves the result. It also includes a one-pass classifier for finite choices and an optional-retry wrapper for output-only models.
+
+## Run a released adapter
+
+Use Python 3.12. The reference inference environment uses CPU BF16 and eager attention. The primary numerical verification works offline on the supplied caches after installing the dependencies. From the extracted directory:
+
+```bash
+python -m pip install -r requirements.txt
+OPENBLAS_NUM_THREADS=1 python verify.py
+python serve.py headline "The defending champion advanced to the final in straight sets" --model qwen
+python serve.py correct "Yesterday she go to the store ."
+```
+
+The two serving commands fetch their respective public checkpoints on first use. Supply `--local /path/to/checkpoint` to use an existing matching snapshot. The included grammar adapter improves teacher-forced log likelihood. Whole-sentence greedy edit quality was slightly worse on the measured pilot.
+
+## Train on your own approved records
+
+Create two UTF-8 JSONL files with this schema. The prompt is the user message, and the checkpoint's chat template supplies the assistant generation prefix.
+
+```json
+{"prompt":"Rewrite in the past tense: I walk home.","draft":"I walk home.","final":"I walked home."}
+{"prompt":"Rewrite in the past tense: We finish early.","draft":"We finished early.","final":"We finished early."}
+```
+
+Include confirmed unchanged rows. An unreviewed row is missing feedback. These examples illustrate the format. A fitting file and a separate, representative validation file are required for validation-based mixture selection.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python adapt_edits.py train.jsonl validation.jsonl my_adapter.npz --model smol
+python serve.py complete "Rewrite in the past tense: You play well." --adapter my_adapter.npz --model smol
+```
+
+The trainer supports the pinned SmolLM2 and Qwen checkpoints. It uses up to 64 singleton vocabulary groups plus a shared remainder, a fixed projected representation, 32 completion tokens and one learned output head. Change the cap and regenerate all affected caches for a longer application. For an existing service, record the draft sufficient statistics at generation time and use an idempotent approval-event ID. On a second revision use the previous approved path as the old path. Persist the aggregate and the event pointer atomically. `native_head.amend` handles finite labels. `text_head.amended_data` implements branch subtraction and addition for text. `latency.until` and the timed paths in `latency.py` show how to reuse live KV. `adapt_edits.py` is an offline reference, in memory, and reads completed pairs. It does not configure a serving database.
+
+## Output-only integration
+
+Supply fresh stochastic generations from the same frozen policy, and a score in [0,1] fixed before validation. Only rows with observed edits need a stored score difference. The denominator includes all assessed rows, including confirmed keeps. Recalibrate with a fresh audit after a change of checkpoint, sampling settings, score function or target population.
+
+```python
+from iseulaxa import calibrate_edits, respond
+
+
+--- Part 2 ---
+
+def calibrated_service(assessed_count, edited_score_differences, draw, score):
+    decision = calibrate_edits(assessed_count, edited_score_differences, cap=0.25)
+
+    def answer(prompt):
+        return respond(
+            prompt, draw, score, decision.eta
+        )  # (returned text, actual calls)
+
+    return decision, answer
+```
+
+For known finite actions `folded(q,scores,eta)` returns the exact returned distribution directly. `compile_fallback(q,target,cap)` finds a minimum-cost retry implementation or reports infeasibility. `respond_async` and `respond_batch` provide nonblocking and batched interfaces.
+
+## Reproduce the studies
+
+Published outputs are under `results/` and `cache/`. These examples write to a separate directory. `fetch_data.py` checks SHA-256 for each downloaded source. Checkpoint revisions are pinned in `collect_news.py`. The paper's tables use the results shipped with this archive. Wall times vary by machine.
+
+```bash
+python fetch_data.py replication/data
+python collect_text.py replication/data/jfleg replication/cache/text
+OPENBLAS_NUM_THREADS=1 python text_study.py replication/cache/text replication/results/text
+python decode_text.py replication/data/jfleg replication/results/text/adapter.npz replication/results/text/greedy.json
+python latency.py replication/data/jfleg replication/cache/text/mapping.npz replication/results/text/latency.json
+python edit_menu.py replication/data/jfleg replication/results/text/adapter.npz replication/results/menu
+python collect_news.py --model qwen --data replication/data --output replication/cache/news-qwen
+OPENBLAS_NUM_THREADS=1 python warm_study.py replication/cache/news-qwen replication/results/news-qwen
+python collect_news.py --model smol --data replication/data --output replication/cache/news-smol
+OPENBLAS_NUM_THREADS=1 python warm_study.py replication/cache/news-smol replication/results/news-smol
+python preferences.py replication/data replication/results/preferences
+python freeform.py --data replication/data/squad.json --output replication/cache/freeform
+```
+
+To refit only the main text head without a model download, use `python text_study.py cache/text replication/results/text`. The secondary near-chance-prompt experiment uses `native_study.py cache/news-qwen replication/results/news-qwen` or the analogous SmolLM2 command. `news.py` repeats the supplementary finite-action scorer study. Use `python serve.py edit-menu "Your sentence here ."` to preview the copy-aware mode. The menu study compares an inferred one-edit proposal list against copy, using disjoint endpoints for its 619-sentence test and the 128-sentence greedy test. Menu rule counts, thresholds, per-candidate scalar diagnostics and comparative results are included. Whole-sentence correction gains from this study were inconclusive.
+
+## Files and integrity
+
+
+--- Part 3 ---
+
+- `results/text/adapter.npz` holds the trained coefficients, fixed feature projection, singleton IDs and selected mixing weight. `results/news-{qwen,smol}/warm_exact.npz` are the two working headline routers. `results/preferences/adapter.npz` contains the text preference ranker.
+- `cache/text/` contains derived features, group probabilities and branch indices. `cache/news-*/` contains held-out benchmark representations, targets and split IDs. `cache/freeform/` contains scored paired generations and article IDs. Fetch public raw data only when rerunning their collection.
+- `SHA256SUMS` covers the archive payload except itself. On systems with GNU coreutils, run `sha256sum -c SHA256SUMS` from the directory containing it. The PDF, compact Markdown and their typesetting sources are included.
+
+## Sources and research artifact terms
+
+JFLEG is the work of Courtney Napoles, Keisuke Sakaguchi and Joel Tetreault. Its repository distributes the corpus under CC BY-NC-SA 4.0. The supplied JFLEG-derived features, rule table and research adapter are distributed with attribution under that same license. They are research examples. The generic algorithm accepts independently licensed user data. [Paper](https://aclanthology.org/E17-2037/) · [Dataset and license](https://github.com/keisks/jfleg) · [License terms](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+AG News, the Anthropic helpful-base preferences and SQuAD 1.1 retain their respective source terms. Full benchmark corpora and pretrained model weights are fetched from the upstream projects. The derived replacement table includes short source and target fragments from JFLEG. [AG News](https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv) · [HH-RLHF](https://huggingface.co/datasets/Anthropic/hh-rlhf) · [SQuAD](https://rajpurkar.github.io/SQuAD-explorer/) · [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [Qwen2.5](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
+
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki. Research direction and source manuscript supplied by Maciej Nowicki. 7 December 2026.

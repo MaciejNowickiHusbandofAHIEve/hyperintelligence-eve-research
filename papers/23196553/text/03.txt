@@ -1,0 +1,40 @@
+Text from EVE_COVARA_v2.0.0/REPRODUCE.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23196553
+https://maciejnowicki-hyperintelligence-eve.com/paper/23196553-eve-covara-certified-recursive-self-improvement-via-square-root-reserve/
+
+
+--- Part 1 ---
+
+# Reproduction
+
+The recorded environment is in `results/ENVIRONMENT.json`. Python 3.13.5 was used. Package ranges are in `requirements.txt`; exact tested package versions are in `requirements-lock.txt`. No CUDA or language-model inference was used. Commands below run in the extracted release root.
+
+```bash
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+python -m pytest -q --junitxml=results/tests.xml
+python -m experiments.algebra
+python -m experiments.compiled_timing
+python -m experiments.reserve_design
+python -m experiments.nonlinear
+python -m experiments.admission_audit
+python -m experiments.recursive_search --max-new 9
+python -m experiments.make_figures
+```
+
+The recursive experiment resumes matching `results/lineage_*.json` files. To run it entirely afresh, copy the release to a separate directory and remove those nine checkpoint files first. `--max-new 1` runs at most one new lineage; repeat until all nine exist. Do not interpret a resumed aggregation as a new independent replication. Every method has the same proposal, screening, admission and audit sizes. Audits are never used by the selection code.
+
+Timing ratios vary by machine. Deterministic matrix/score results should agree up to floating-point/library differences. Neither SciPy optimizer comparisons nor finite-difference checks replace mathematical proofs.
+
+To rebuild the manuscript, install Pandoc and a TeX distribution with LuaLaTeX:
+
+```bash
+pandoc MANUSCRIPT.md --standalone --toc --number-sections --toc-depth=2 \
+  -H docs/latex_header.tex --pdf-engine=lualatex -o EVE_COVARA_v2_Manuscript.pdf
+```
+
+The source `.tex` is also included. Do not treat the provided hash file as a check of modified or rerun outputs: hashes describe the released bytes. `verify_release.py` checks unmodified release integrity. Reproductions should retain their own result directory and hashes.
+
+The first long experiment invocation was interrupted by a tool timeout. Its unrecorded outcomes are not reported; the same protocol was rerun with vectorized masks and per-lineage checkpoints. The initially slower scalar compiler pilot remains in the results, even though its optimized successor is the default performance figure.

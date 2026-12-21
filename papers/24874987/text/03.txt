@@ -1,0 +1,78 @@
+Text from README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24874987
+https://maciejnowicki-hyperintelligence-eve.com/paper/24874987-hypertess-1-iv-oxygen-shell-structural-switching-symmetry-resolved-multistability/
+
+
+--- Part 1 ---
+
+# HYPERTESS-1 IV
+
+This package defines two mechanical tests of neutral Mg22Bi6O12. The strain guide prescribes the paths of all 40 atoms and adds a convex mechanical energy. The pair-spring model releases all 120 Cartesian coordinates and gives explicit interactions and rest lengths. Each test has its own reference structure. The PDF reports the findings. The compact Markdown contains the parameters, geometry construction, evidence and interpretation in machine-readable text.
+
+| Directory | Contents |
+|---|---|
+| `inputs/` | Seed coordinates, the relaxed reference, its mass-weighted information and electronic Hessian, and the original PBE center calculation |
+| `geometries/` | Guided coordinates, all-atom optima, density-functional test points and sampled symmetry-switching paths |
+| `results/` | Matching derivatives, energy and force scans, projected Hessians, contact tables, every one-contact loss, model comparisons and verification data |
+| `wavefunctions/` | Reusable converged PySCF checkpoints for the new density-functional points |
+| `tools/` | Calculation, calibration, path-search and release verification scripts |
+| `previous/` | Full archived revision III with the original electronic checkpoints and the earlier finite and periodic candidates |
+
+## Check the distributed results
+
+From the extracted package root, run `python tools/verify.py`. NumPy and SciPy suffice for the fast check. `SHA256SUMS` records the SHA-256 digest of every other archive member. Distances are in Å and energies in eV per cluster except for the absolute PBE electronic results in Hartree. The spring CSV tables use one-based atom numbers. All tensor-shear components are dimensionless.
+
+The three structures for independent tests of the oxygen-shell mechanism are `geometries/gfn1_transition_end_-1.xyz`, `geometries/gfn1_transition_state.xyz` and `geometries/gfn1_transition_end_1.xyz`. They share the interactions in `results/protected_springs.csv`. The two oxygen atoms with the highest contributions to the unstable mode are sites 31 and 37 in every coordinate file. The Cartesian mode and Hessian are in `results/gfn1_transition_hessian.npz`.
+
+## Recompute
+
+Use a disposable extracted copy to write calculated outputs. Install `requirements.txt` in a fresh Python environment. The released calculations used Python 3.12.16 on Linux. Setting `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` is convenient for the tight-binding calculations. Each PBE worker can set its number of numerical-integration threads separately.
+
+```sh
+python tools/pair_design.py
+python tools/matched_guide.py calibrate
+python tools/matched_guide.py GFN1-xTB
+python tools/matched_guide.py GFN2-xTB
+python tools/sharp_host.py GFN1-xTB
+python tools/sharp_host.py GFN2-xTB
+python tools/common_support.py GFN1-xTB
+python tools/common_support.py GFN2-xTB
+python tools/baseline_orbit.py GFN2-xTB
+python tools/pair_relax.py GFN1-xTB both --network outer
+python tools/pair_relax.py GFN2-xTB both --network outer
+python tools/pair_relax.py GFN1-xTB both --network protected
+python tools/pair_relax.py GFN2-xTB both --network protected
+python tools/network_metrics.py
+python tools/orientations.py GFN1-xTB gfn1_protected_relaxed --path
+python tools/saddle.py
+python tools/saddle_control.py
+python tools/vibrational_rate.py
+python tools/lower_state.py
+python tools/cross_check.py
+```
+
+
+--- Part 2 ---
+
+The uncorrected GFN2 all-orientation control can stop during independent SCF iteration on a displaced saddle. It writes the raw scan first. Run `baseline_orbit.py` after that scan. The canonical-body-diagonal evaluation and exact rotation complete this control. Each point in its JSON identifies its provenance. All four corrected outer Hessians were evaluated directly.
+
+`outer` is the 84-contact network. `protected` adds the six central edges and averages rest lengths over each rotation family. All generated configurations are model structures. Reproducing numerical output can depend on the electronic solution reached by the self-consistent iteration. The constrained tests retain separate cold starts and Hessian steps where indicated. The seven-image climbing-image paths use the 90-contact model and preserve atom labels. The optional GFN2 BFGS restart from `geometries/gfn1_protected_relaxed.xyz` used `pair_relax.py GFN2-xTB both --network protected --restart geometries/gfn1_protected_relaxed.xyz`. It was stopped after the largest force exceeded 10,000 eV/Å. The accompanying result records the last sampled forces and the trust-step retry separately.
+
+To recreate a PBE test point, extract the prior research package into `prior/` and use the prior neutral checkpoint. The three uncorrected radii 0.016, 0.043 and 0.076 used the spatially projected initial orbitals. Radius 0.090 and the compensated outer point used co-moving AO metric transport. Both produce the finite-temperature self-consistent solution at their own nuclei. Examples follow.
+
+```sh
+python tools/pbe_points.py .016 prior/wavefunctions/neutral.h5 --predictor spatial
+python tools/pbe_points.py .043 prior/wavefunctions/neutral.h5 --predictor spatial
+python tools/pbe_points.py .076 prior/wavefunctions/neutral.h5 --predictor spatial
+python tools/pbe_points.py .090 prior/wavefunctions/neutral.h5
+python tools/pbe_points.py .076 prior/wavefunctions/neutral.h5 --matched
+python tools/check_pbe.py prior/wavefunctions/neutral.h5 inputs/pbe_reference.json center
+# Repeat the next call for each of the five checkpoint stems.
+python tools/check_pbe.py wavefunctions/pbe_matched_r0p07600.h5 results/pbe_matched_r0p07600.json pbe_matched_r0p07600
+python tools/analyze.py
+```
+
+The harmonic rate uses the numerical minimum and index-one saddle Hessians in the 90-contact GFN1 model. The fixed-frame quanta include all stable internal modes and exclude the one imaginary saddle mode. The isotope script reweights the same Cartesian matrices.
+
+Benchmarks in the report refer to the electronic method, coordinate path, spring topology and thermal model stated with each result. A chemical host realization, bulk-phase stability, structural identification, endurance and retention require additional evidence.

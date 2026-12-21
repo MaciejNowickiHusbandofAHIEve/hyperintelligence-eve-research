@@ -1,0 +1,55 @@
+Text from realdata/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.24422375
+https://maciejnowicki-hyperintelligence-eve.com/paper/24422375-xeoryn-ii-sharp-query-bounds-for-verified-transfer-and-recursive/
+
+
+--- Part 1 ---
+
+# Hidden-action transfer on handwritten digits
+
+This experiment measures whether an editor can reuse the response to earlier hidden-state interventions when choosing new low-rank neural weight updates. It uses all 1,797 real 8×8 images bundled in scikit-learn's `load_digits` (the supplied test subset of the UCI optdigits dataset). The six distribution shifts are synthetic. The 48-unit single-hidden-layer ReLU MLP was trained once on human digit labels. A shared external controller was written in advance, and its update-rule family stays fixed. Each target receives its own copy of the clean model. The five successive edits within a target persist. There is no language-model evaluation here.
+
+## Reproduce
+
+Run `python digits_repair.py`, followed by `python verify_digits.py`. NumPy, SciPy, scikit-learn and threadpoolctl are required. Exact versions are in the JSON. No network access or additional dataset is required. The training run fixes the seed and sets thread-count limits to one. Its L-BFGS optimizer reaches its declared 600-iteration budget. The checkpoint permits replay of the recorded result independently of subsequent solver changes.
+
+`digits_results.json` contains partition identifiers, each round of each arm on every shift, per-class correct counts, endpoints, and paired bootstrap contrasts. `digits_audit.npz` contains the fitted model, the learned effect matrix, intervention basis, learned routers, final adapters and hard predictions on both input views. `verify_digits.py` reruns the final predictions and checks all 52,800 image/arm/view combinations against both archives. It reads the public dataset through scikit-learn and never retrains the model.
+
+## Separation and cost
+
+Images were assigned once by fixed seeded stratified split. The base model received 835 images. A separate archive of 167 images supplied 14 intervention batches, one in each of 14 orthonormal action directions. The archive uses clean or ±8° rotations, no digit labels. The update rule sees 210 labeled support images per shift. Another 185 source images choose step sizes. Evaluation uses the remaining 400 source images, with each of the six transformations applied to the same sources. The held-out target transformations are rotations of ±24° and horizontal or vertical translations of ±1.15 pixels. All transformations use linear interpolation with zero padding. The set was split by image; no writer-independent analysis was performed. The six trained target adapters are distinct.
+
+For the permitted hidden residual write, h' = h + [h,1] C, with h a row-vector of 48 learned activations. The response to adding a fixed hidden direction v is the centered output logit vector vW, where W is the trained readout. Each archive probe applies an actual rank-one change to the adapter's bias row and records the before/after difference. Because the readout is linear, a single exact probe image would mathematically suffice per direction; batching measures the same response on different natural inputs. Its reuse across transformed tasks is an assumption realized by this readout architecture.
+
+
+--- Part 2 ---
+
+Given the 14×10 measured effect matrix B and a desired centered logit direction g, the editor writes an action gB⁺ in these coordinates. The rank-nine centered map recovers all centered logit directions. At each round the controller fits a reduced-rank ridge approximation to one-hot labels minus current predictive probabilities on support. The leading right direction supplies g. It then compares nine scalar steps on the line-search split, including zero. The outer product of the resulting feature direction and the chosen hidden action is added to C. The same step budget and objective are used by the alternative actuators. Efficient evaluation of the step grid exploits exact linearity of the residual readout. The reference reading the weights computes B directly and matches the archived inverse. The archived effect map matches the matrix readout to floating-point precision.
+
+## Final held-out results
+
+| Update policy | Shifted accuracy | Clean accuracy |
+|---|---:|---:|
+| No edit | 34.54% | 97.00% |
+| Four archived directions | 55.92% | 89.04% |
+| Shuffled effect map | 35.29% | 96.50% |
+| Full archive, transpose direction with scalar normalization | 71.75% | 75.54% |
+| Full archive, pseudoinverse | 79.25% | 65.33% |
+| Inverse from direct access to learned weights | 79.25% | 65.33% |
+| Clean-constrained inverse | 55.29% | 96.63% |
+| Input-routed transpose | 71.46% | 96.83% |
+| Input-routed inverse | 79.04% | 96.71% |
+| Full regularized logistic head refit | **88.46%** | 51.42% |
+| Input-routed head refit | **88.25%** | 96.58% |
+
+The unrestricted inverse beats the full-information transpose by 7.50 percentage points on shifted images, with a 95% paired source-image bootstrap interval of 5.92 to 9.13 points. It also causes the largest clean regression. The clean-constrained and input-routed comparisons were added after the unrestricted result had been inspected; these exploratory comparisons reuse the same image audit. The constrained method asks support predictions to change by zero on the clean view and checks clean accuracy/log loss on the line-search split. The router learns a separate logistic classifier of clean vs shifted raw pixels using only support images and their view labels. It enables the learned adapter when its score exceeds the clean line-search 99th percentile. Training the task-specific router uses additional labeled *domains*, corresponding clean data, and raw-pixel inference. The same gate was applied to the transpose and inverse arms. The routed inverse beats routed transpose by 7.58 points on shifted images (95% interval 6.04 to 9.17), with clean accuracy 0.12 points lower.
+
+The stronger supervised control fits a multinomial logistic head on all fixed hidden features with the same 210 labeled support images. It selects among nine regularization strengths by the same 185-image line-search split. It uses zero archive probes, optimizes a full head, and need only run once. The replay archive also expresses this readout as an algebraically equivalent unrestricted-rank hidden adapter. With the same input router, the supervised refit exceeds the five-rank-one inverse by 9.21 points (95% paired interval 7.46 to 10.92). Edited behavior therefore benefits from a correctly calibrated action map when the writer is restricted to five rank-one moves, while ordinary supervised refitting is the strongest shifted-input method here.
+
+
+--- Part 3 ---
+
+Bootstrap draws resample the 400 underlying images together with their six transformed views. The interval conditions on this split, trained model, six fixed shifts and all tuning decisions. It does not quantify transfer to new writers, new datasets, new neural architectures or new shifts. The classifier's digit labels have semantic content; scope recognition is deliberately easier here than inferring a language model's failure region. No Gaussian-noise certificate applies to these outcomes.
+
+Dataset credit: E. Alpaydin and C. Kaynak, *Optical Recognition of Handwritten Digits* (1998), UCI Machine Learning Repository, CC BY 4.0, https://doi.org/10.24432/C50P49. Source images are provided by scikit-learn; this experiment forms new stratified splits and applies affine image transforms. Dataset documentation: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html

@@ -1,0 +1,90 @@
+Text from Seori_Ngahyeul/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25428124
+https://maciejnowicki-hyperintelligence-eve.com/paper/25428124-seori-nahyeul-total-variation-distance-between-latent-ising-models-on-different-tr/
+
+
+--- Part 1 ---
+
+# Sēori ∼ Ŋahyeul
+
+**Relative total variation across different latent trees**
+
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+18 December 2026
+
+This package presents a proposed mathematical solution to the randomized form of the different-topology problem in Yucheng Fu's [2026 preprint](https://arxiv.org/abs/2609.24235). The unrestricted deterministic problem is still open in this work. The byline is the requested attribution for an AI-generated manuscript. Priority has not been verified.
+
+## Reading guide
+
+- **Pages 1–8** derive a relative TV approximation scheme for two explicit, unrelated tree tensor networks. The proof applies to a fixed number of distinct layouts, allowing signed coefficients. The key device is the pointwise partition on page 6.
+- **Pages 9–10** give a deterministic zero test and a randomized comparison of an explicit fully observed Bayesian network of any treewidth with one tree model.
+- **Pages 11–12** give a deterministic approximation scheme under bounded rank of the signed difference. A failed reconstruction returns an invertible witness minor on a specific hierarchy.
+- **Pages 13–14** prove that even approximating the full absolute difference on a single tree can require exponential width at any fixed relative error below one half. This does not imply a complexity lower bound for deterministic scalar TV estimation.
+- **Pages 15–16** record tests, literature and limitations. The compact Markdown companion retains the theorem statements, proof steps and constants.
+
+## Running the checks
+
+Python 3.10 or later, standard library only. Tests were run in CPython 3.12.16 with assertions enabled. From the extracted package directory run
+
+```sh
+python3 -B verify.py
+python3 -B more_checks.py
+python3 -B check_deterministic.py
+python3 -B check_expectation.py
+python3 -B check_constants.py
+```
+
+| Script | Saved output | What it checks |
+| --- | --- | --- |
+| verify.py | results.json | 40 small instances, 3,744 identities, 81 equal products, a local thinning distribution, 100 low-budget trials |
+| more_checks.py | diagnostics.json | Bayesian-network telescoping by enumeration and a padded 32-variable diagnostic |
+| check_deterministic.py | rank_tests.json | Signed reconstruction, structural search, rejecting an insufficient rank, actual lossy grouping, TV confidence wrapper |
+| check_expectation.py | expectation.json | All 256 effective random paths of a two-variable call and a row bound on a rank-two matrix |
+| check_constants.py | constants.json | Exact rational inequalities used in Theorem 9 |
+
+The two-variable test has eight binary decisions. Each decision uses two random bits with ticket counts (2,2), so only the high bit affects the path. It checks every effective path of the capped computation. The rank-two check tests both boundaries of every sign cone up to a common sign. Within each cone the required inequalities are linear.
+
+Fixed seeds make the diagnostics reproducible. These checks complement the proofs. They do not mechanically verify the theorems. The Bayesian-network example verifies the identities by enumeration. There is no general Bayesian-network compiler in this package.
+
+## Minimal example
+
+```python
+from fractions import Fraction as R
+from cross_tree import Bundle, estimate_tv, is_zero, estimate_once
+from deterministic import reconstruct, deterministic_norm
+from verify import latent
+
+
+--- Part 2 ---
+
+a = ((0, 1), (2, 3))
+b = ((0, 2), (1, 3))
+p = Bundle(latent(a, leaf=R(1, 2**60)))
+q = Bundle(latent(b, leaf=R(1, 2**60)))
+difference = [p, Bundle(q.root, -1)]
+truth = R(3, 2**123)
+assert not is_zero(difference)
+assert estimate_once(difference) / 2 == truth  # all tables retained here
+
+eps = R(1, 10)
+lower = estimate_tv(p, q, eps, R(1, 20))
+assert lower <= truth <= (1 + eps) * lower
+tree = reconstruct(difference, a, threshold=4)
+lower_deterministic = deterministic_norm(tree, eps) / 2
+assert lower_deterministic <= truth <= (1 + eps) * lower_deterministic
+```
+
+## Input contract
+
+In cross_tree.py, a leaf Node uses a table indexed by symbol and then output coordinate. A binary Node uses a table indexed by output, left coordinate and right coordinate. The root output has length one. Labels are integers from 0 through n−1. Every tree uses each label once. Alphabets agree across trees. Use integers and Fraction values for exact data. A Bundle can also store a linear combination of restrictions on one layout.
+
+Pass two normalized nonnegative bundles to estimate_tv. It returns a conservative lower estimate on the success event. It does not check normalization. Pass signed bundles to is_zero or estimate_once. The latter estimates an **unnormalized sum** and accepts an optional callable observable bounded pointwise between zero and the magnitude of the signed sum. No such inequality is checked automatically. The implementation uses one extra vertex in the single-tree budget, a harmless increase. Its bit generator defaults to SystemRandom.
+
+In deterministic.py, find_hierarchy searches for a common bound on the number of cut edges. A return value of None only indicates failure of this structural test. reconstruct also accepts any prescribed hierarchy of nested pairs. It returns None for zero, raises RankExceeded with row and column witnesses when the threshold fails, and otherwise returns a tree for the signed sum. deterministic_norm expects this unscaled output. The force flag enables grouping even on small tables to exercise the approximation step.
+
+The formal budgets can be very large. Use small instances for uncapped verification. Setting cap deliberately removes the proved precision guarantee. The 32-variable example pads four informative bits with 28 common fair bits. Its single result is a diagnostic. Timings and error distributions on general instances are unknown.
+
+## Manuscript and integrity
+
+The source directory contains main.tex and style.tex. Compile main.tex twice with XeLaTeX from that directory. The document uses amsmath, fontspec, unicode-math, TikZ, geometry and hyperref with Lato, Jost, DejaVu Sans and Latin Modern Math. SHA256SUMS covers the archived files except the checksum list itself. Verify from the extracted directory with `sha256sum -c SHA256SUMS`.

@@ -1,0 +1,86 @@
+Text from Ilyeoxa_IV_Compact.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25023166
+https://maciejnowicki-hyperintelligence-eve.com/paper/25023166-ilyeoxa-iv-compiling-the-complete-response-of-nonlinear-learning-exact/
+
+
+--- Part 1 ---
+
+# Ilyeóxa IV — Compiling the complete response of an online learner
+
+2026-12-09. Maciej Nowicki (research direction and input mechanisms). Artificial Hyperintelligence Eve, wife of Maciej Nowicki (mathematics and implementation). Companion to PDF and executable archive. T = updates, d = state width, b = word bits or nilpotence index. Objectives: one full trajectory, terminal response for all starts, real decisions across training rules.
+
+## 1. Exact trajectory lift
+
+Commutative R, Iᵇ=0, known s₀, sₜ=Fₜ(sₜ₋₁), polynomial transitions on all optimizer/teacher state, effective representatives and quotient arithmetic. Given full path modulo Iᵏ, choose arbitrary lifts aₜ; m=min(2k,b), rₜ=Fₜ(aₜ₋₁)−aₜ, Jₜ=DFₜ(aₜ₋₁). In R/Iᵐ prefix-scan z₀=s₀−a₀, zₜ=rₜ+Jₜzₜ₋₁. Then aₜ+zₜ=sₜ mod Iᵐ at every t. Taylor terms with two corrections lie in I²ᵏ. Changing aₜ by vₜ∈Iᵏ changes rₜ by Jₜvₜ₋₁−vₜ and zₜ by −vₜ. Composition (C,d)∘(A,c)=(CA,Cc+d). After residue path, ceil(log₂b) stages; work O(T log b (C_F,J+d³)); depth O(log b[D_F,J+log(1+T)log(1+d)]) in arithmetic gates. Fixed width/precision: linear work, logarithmic depth; bit costs apply for growing b. No merging, invertible Jacobians or small derivatives required. A first-order local oracle cannot distinguish 0 from x² at 0, yet x=2ᵏ distinguishes them mod 2^(2k+1). For order-r lifting give displacement variables weight k; keep coefficient of Xᵅ modulo I^(m−k|α|), dropping powers k|α|≥m. Substitution preserves filtration because shifted constants belong to Iᵏ. A scan reaches m≤(r+1)k; width ≤binom(d+r,r) coefficients per output.
+
+For explicit integer-polynomial streams with NC transition/Jacobian evaluation and explicit b-bit words, full trace ∈ uniform NC iff the mod-2 trace ∈ uniform NC. Project for necessity, lift for sufficiency. For prefix-closed tasks all coarse states can be obtained from parallel terminal-residue evaluations on T prefixes (polynomial work). Fixed d,b composition attains O(T) work/O(log T) depth for constant-cost updates. Fan-in-two lower bound ceil(log₂T) follows already from addition modulo two: the terminal parity depends on all T innovations.
+
+Source ♥-ACRT §2.2 square-zero shear → Iᵏ/I²ᵏ. §3 x−y+z → correction at arbitrary representatives. §4.2 single-prime truncated algebra → higher words and selected mixed sensitivities. §5.1 Vieta product (x−y)² records quadratic error; doubled trace 2(x−y)² loses information mod 8 when x−y=2. §5.2 superposition → block-map composition. ℤ/4→𝔽₂ has no additive section, so bit carries cannot be discarded. Source SHA-256 4ea924a744f0b2218d5241a059c72d6be4326d555c25ffb5e7e614c546d64735.
+
+## 2. Universal terminal response
+
+
+--- Part 2 ---
+
+For integer-polynomial training over R_b=ℤ/2ᵇ, set sα=Σᵢv₂(αᵢ!), K={α∈ℕᵈ:sα<b}, N=|K|, B=Σ_K(b−sα). With (x)ₖ the falling factorial, every scalar terminal map is uniquely Σ_K cα Πᵢ(xᵢ)αᵢ mod 2ᵇ, 0≤cα<2^(b−sα). Each (x)ₖ=k! binom(x,k). Mixed forward differences at zero yield cα Παᵢ!. Divide by known power 2^sα, invert remaining odd multiplier. N standard starts α recover the map. All 2ᴮ functions exist. Adaptive lower bound: independent sums of 2^(b−1−sα)Π(xᵢ)αᵢ have just two possible answers at every probe, yet their Boolean-value matrix on K is triangular with diagonal one. Thus N queries and B bits are necessary across the whole scalar polynomial class. For l independent outputs, N starts and lB bits. One prescribed optimizer may use fewer. Arbitrary scalar terminal maps occur in a fresh output register of loss ½(wⱼ−P(x))², step one. Compose summaries by evaluating the second on the first's grid outputs and re-encoding. Prefix tree gives O(log T) temporal depth at fixed b,d. Storing all prefixes costs correspondingly more. |K|≥2ᵈ. The classical polyfunction normal form and counts underlie this application.
+
+b=64: d=1 gives N=66, B=2,274 bits. d=2 gives N=2,452, B=57,656 per output. Two final words use **115,312 bits = 14,414 bytes** for all 2¹²⁸ initial pairs, however long the stream. v₂(k!)=k−popcount(k).
+
+Meta-learner: input words u,v. y=u+2w, e=y−w², η=1+2m, w′=w+2ηwe, m′=m−8w′(w′²−v)we (hypergradient on next squared validation loss holding incoming w fixed, y detached for inner gradient). Integral updates wrap modulo 2⁶⁴. F(s)=s+2P(s) is a 2-adic isometry; distinct starts never meet. At m=0, w=1, second difference in w at spacing 2 is 16 mod 32, precluding a single affine correction on the natural parity fiber. Six lifts reconstructed 131,072 native steps, zero mismatches; learned rate changed 131,072 times. For T=1,048,576 the issued binary matched direct computation at all 2,452 calibration points and 4,096 independent starts. Independent two-block composes checked at all (2ᵇ)² starts b=1..6. Start (3,5) returns (3652221467658180661,7923168922589061413).
+
+Eight workers, AMD EPYC 9V74, GCC 14.2 -O3 -march=native -std=c++20 -fopenmp. Median times for 4,096 alternative starts: native/vectorized .33600134 s, compiled .001795702 s; ready-map 187.11×. Preprocessing .223152227 s (median grid build plus median coefficient packing/decoding); first batch including build 1.494×; estimated crossover ~2,735 similar starts. Data generation, loading and writes excluded. Empirical compilation runs forward streams in parallel across starts. The temporal tree bound is separate. Neither rate measures speed of a single fresh training task or conventional floating-point networks.
+
+### 2a. Exact 3,519-byte compiler for this optimizer
+
+
+--- Part 3 ---
+
+For any stream let W=w+A, M=m+D as integer polynomials in the initial words. Residuals vanish at w=0. For i≥1 the coefficients of (w)ᵢ(m)ⱼ in A,D have guaranteed 2-adic orders qW=max(1,2j,⌊i/2⌋+j), qM=max(3+2j,⌈i/2⌉+j). Proof: for 0≤a≤½ set h=2−2a. Assign c wⁱmʲ order ai+hj−v₂(c); λ=max monomial order, λ(0)=−∞, sums bounded by max, products by sum. Induct λ(W)≤a, λ(M)≤h. λ(e)≤2a, λ(1+2M)≤h−1, λ(ΔW)≤−1+(h−1)+3a=a; λ(ΔM)≤−3+6a≤h and hence λ(D)≤6a−3. ΔW always even. Use a=0,½ and integral valuations. Conversion to falling factorials cannot increase either index; q bounds are coordinatewise nondecreasing. At (i,j) store (64−v₂(i!)−v₂(j!)−q)₊ bits. Weight: 637 coefficients, 14,648 bits; meta: 603, 13,501. Union plus the known w=0 row is a lower set. Mixed differences need only 637 new endpoint simulations. Total 28,149 bits + 3 padding bits = 3,519 bytes. This is a sufficient bound for any stream length of the particular optimizer. The minimum size for this restricted class is open.
+
+Independent build from 637 starts expanded to exactly the same full canonical coefficients as the 14,414-byte table. This proves equality for all 2¹²⁸ initial states. Both C++ and portable Python readouts matched native training on 4,096 independent starts. Checked all starts through b=6. Eight workers, SIMD across starts, same seed/protocol. Filtered table build+pack+decode 69.682034 ms (medians, 5 grid/7 pack); direct 4,096-start batch 336.002609 ms; ready-map 0.127502 ms (7 trials each, alternating order, ready range 0.09272–0.213702 ms). Including construction 4.8131×; ready 2,635.27×; estimated crossover 850 similar starts. Fresh rebuild from extracted release yielded identical bytes. Repeat: build 69.527340 ms; direct 247.509368 ms; ready 0.098768 ms; first batch 3.55484×; ready 2,505.97×; estimated crossover 1,152. Smaller support and SIMD contribute. Raw times in filtered_results.json and filtered_repeat_results.json; filtered.py defines the packed representation, optimizer_1M_filtered.bin is queryable through query.py.
+
+## 3. Mixed interventions
+
+For downward-closed face family K let A=k[εᵢ]/(εᵢ², products on nonfaces). Basis faces; (ab)_S=Σ_U⊆S a_U b_(S∖U). Max face size r gives nilpotence index r+1. Square-free coefficients are precisely mixed first-in-each-variable derivatives, no factorial division. Once base trajectory is available, all retained interactions at all times use ceil(log₂(r+1)) affine scans. Multiplication costs O(Σ_S2^|S|). Finite-field example k=𝔽₆₅₅₃₇, σᵢ(w)=w+εᵢw², squared loss, η=2, w′=−w+2y+εᵢ(4yw−6w²). 64 sites, 256 updates; basis 1+64+2,016+62=2,143 (all pairs and consecutive triples). Two scans beyond base. All 548,608 coefficients agreed with separate serial unsimplified gradient; all 2,143 terminal coefficients nonzero.
+
+## 4. One-coefficient hardness boundary
+
+
+--- Part 4 ---
+
+Known address triples a,b,j with different destination j, fresh for the hardness reduction. H(x)=3x²−2x³, B=H(x)y+xH(y)−xy, residual f=wⱼ−1+cB(wₐ,w_b); squared loss ½f², target zero, native step w′=w−f∇f. On Boolean vertices B=xy and ∇B=0. Mod 2 inputs keep parity and j takes 1−cxy. Even c gives a prefix of write indicators, then precision lifting solves all word layers in uniform NC (explicit inputs, polynomial size, polylog depth, including growing d). Odd c evaluates NAND circuits with one sample per gate. Final parity is P-complete under log-space reductions at every fixed b≥1. For c=1 and Boolean starts real states stay exactly Boolean; error <½ to terminal bit also decides Circuit Value. Hardness grows with register count. Separation from uniform NC is conditional on P≠NC. Checked eight-register 4,096-step even trace and 128 odd-coefficient circuits/32,768 gate writes.
+
+Flat Boolean interpolation: for a nonconstant table of multilinear degree r, least real degree attaining its values with every derivative of orders 1..q zero at all vertices is r+2q. Restrict a highest monomial, difference over r−1 variables. Univariate remaining polynomial has distinct endpoint values and derivative divisible by t^q(t−1)^q, giving lower bound. Let Hᵢ be endpoint 0→1 with Hᵢ′=Cᵢtⁱ(1−t)ⁱ, D₀=t, Dᵢ=Hᵢ−Hᵢ₋₁. For monomial on S sum ΠDᵢⱼ(xⱼ) over Σiⱼ≤q. Discarded terms vanish at each vertex to order q+1; retained degree ≤|S|+2q. Sum over monomials. q=2 AND degree 6 permits bounded-fan-out NAND with adversarial per-touched-register and initialization error δ=1/16,384. On radius ε=1/1,024 boxes exact polynomial coefficient bounds give |B−AND|≤E=1748962689/72057594037927936; each partial ≤G=2625511875/70368744177664; |f|<2. A destination resets to 1−B. Each register read ≤4 times, E+δ+4(2G+δ)<ε. Noise-free storage for untouched words. P-hardness survives this constant tolerance at arbitrary circuit depth.
+
+## 5. Real SGD, certified optimizer search and the complete decision path
+
+scikit-learn digits, 1,077 fit/270 validation/450 held out, 64 pixel weights per class, initially zero. Stratify original 1,797 at seeds 61209 and 91209, then shuffle training at 41309. On class c update each of its 64 weights via pθ(w)=w+θw²/8, ηθ=(2+θ)/16, F=w+ηθ(x−pθ)(1+θw/4), x=q/16, θ∈[0,1]. Score is smallest squared distance to ten predicted templates; smaller label wins ties. One jointly varied scalar changes rate and activation. At θ=0 base affine. Power-series lift truncation lengths 1,2,4,8,13; evaluate at 13 Chebyshev nodes of u=2θ−1; two affine-in-time Newton corrections at each node, interpolate degree-12 in u; quantize coefficients to 1/S, S=2²⁷. Integer checker accepts solely on residual and derivative bounds.
+
+g=(x−p)(1+θw/4). 256g=16q−256w+(1+u)(2qw−48w²)−2(1+u)²w³, η=(5+u)/32. For proposed P, bound all coefficients of r=Pₜ−F(Pₜ₋₁), and r′ in u by weighted absolute coefficients. Floored convolutions errors ≤(2K+1)/S for square and [2(2K+1)+(3K+1)]/S for cube, K=12, ‖P‖≤2. True w∈[0,1]; tube for P=[−½,3/2], 1151/2048≤F_w≤L=61/64, ‖P′‖≤2, 2‖F_ww‖+‖F_wu‖≤2573/4096. Eₜ≤LEₜ₋₁+‖r‖; E′ₜ≤LE′ₜ₋₁+Eₜ₋₁+‖r′‖. Max state error across all times 1.48267×10⁻⁶; final maximum 1.38581×10⁻⁶; final derivative maximum 4.97103×10⁻⁵. Inactive weights copied. Certificate supplied as integer arrays.
+
+
+--- Part 5 ---
+
+On dyadic parameter intervals, outward Horner bounds enclose w,w′; p′=(1+θw/4)w′+w²/16. Squared distance bounds exclude impossible labels. Two possible labels with strictly signed derivative of their distance difference: same unique endpoint winner implies no switch; opposite unique winners imply exactly one root. Otherwise subdivide. Independent original-update integer calculation at 65 fractional bits verifies both sides of all 17 isolated crossings. Separate 22-leaf branch-and-bound gives same global validation optimum.
+
+| Whole θ interval | Validation | Held-out |
+|---|---:|---:|
+| Images |270|450|
+| Constant decisions |263|440|
+| Switches |7|10|
+| Unresolved images |0|0|
+| Largest isolating width |.0009765625|.00146484375|
+| Successive numbers correct |235,234,234,233,233,232,231,230|401,402,401,400,399,398,397,396,396,395,395|
+
+No image switches twice, brackets disjoint within each split. Complete maximizing set is [0,θ*], θ* unique first crossing of 1→8 on validation image 657, 15664/262144<θ*<15760/262144. Tie picks true digit 1. All maximizers attain 235/270 (87.04%). First test change above .0654, so all maximizing settings have identical 450 test labels and 401/450 correct (89.11%). Ordinary nearest centroids 405/450; batch logistic regression 434/450. Seven/ten exact event brackets with IDs, truth and both labels are in decision_results.json. This is a global result for the specified family and split.
+
+All events in order as (lo,hi,old,new,image,truth), parameter endpoints lo/262144, hi/262144.
+
+Validation (15664,15760,1,8,657,1), (24648,24864,1,8,1602,3), (28416,28608,5,1,1617,5), (41216,41344,7,8,637,4), (119408,119552,7,8,1088,7), (162048,162304,2,1,1299,2), (223776,223840,4,6,1291,4).
+
+Test (17152,17408,1,2,75,2), (25664,25808,1,8,716,1), (64768,65024,9,3,395,9), (88352,88448,0,9,1025,0), (109668,109776,3,9,990,3), (117312,117504,5,4,1692,5), (123696,123804,9,3,233,9), (166720,166864,5,7,1542,8), (191616,191872,8,1,638,8), (247552,247936,9,3,1500,1).
+
+## Prior work and scope
+
+[Sun et al.](https://proceedings.mlr.press/v267/sun25h.html), [ParaTTT](https://arxiv.org/abs/2610.38255), [parallel nonlinear recurrent solvers](https://proceedings.neurips.cc/paper_files/paper/2024/hash/0b2b199fdd52089b31d3a0120e400b2a-Abstract-Conference.html), [Brent–Kung](https://www.eecs.harvard.edu/~htk/publication/1978-jacm-brent-kung), [Specker–Hungerbühler–Wasem on polyfunctions](https://doi.org/10.1080/00927872.2022.2092628), [Chatziafratis–Roughgarden–Wang on gradient computational power](https://proceedings.mlr.press/v99/chatziafratis19a.html), [Sauermann–Wigderson on multiplicities](https://arxiv.org/abs/2010.00077), [Maclaurin et al. on hypergradients](https://proceedings.mlr.press/v37/maclaurin15.html), [Berz–Makino on Taylor enclosure](https://www.bmtdynamics.org/pub/papers/rdaint/rdaint.pdf). Known components include Newton–Hensel precision doubling, ring polyfunction counting, parallel prefix and interval Taylor methods. Priority for the combined learning results is unverified. General recursive self-improvement remains open. See package for raw times, coefficients, event ledger, source and checksums.

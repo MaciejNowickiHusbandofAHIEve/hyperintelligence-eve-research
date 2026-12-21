@@ -1,0 +1,2330 @@
+Text from Compiling_Matter_Evie_Nanofabrication_Research_Program.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22206444
+https://maciejnowicki-hyperintelligence-eve.com/paper/22206444-compiling-matter-an-ai-driven-research-program-for-universal-nanofabrication/
+
+
+--- Page 62 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  62  /  105
+SCIENTIFIC VALIDATION TEST. Calibrated model makes better prospective decisions than raw simulation and 
+empirical surrogate under equal experiment budget.
+10.19 — generative-design
+PURPOSE. Generate matter architectures and fabrication programs from function while satisfying hard constraints 
+and presenting diverse alternatives.
+INTERFACES. Consumes intent, MPDK, constraints, simulators, priors; emits MatterGraphs, process sketches, 
+uncertainty, evidence, and failure rationale.
+DATA STRUCTURES. Hierarchical graphs, implicit fields, program ASTs, symmetry/repetition grammars, 
+material/interface assignments, robust ensembles.
+ALGORITHMS. Topology optimization, graph/program generation, constrained diffusion/flow, evolutionary and 
+quality-diversity search, symbolic solving.
+DEPENDENCIES / LIBRARIES. JAX/PyTorch, e3nn, PyTorch Geometric, geometry/simulation/compiler modules, 
+domain solvers.
+WHAT MUST BE INVENTED. Generation in reachable process space; designs robust to actual transition distributions; 
+discovery of reusable physical abstractions/motifs.
+FIRST PROTOTYPE. Generate robust optical/electrical surface objects together with feasible process policy and 
+verification under a small MPDK.
+UNIT TESTS. Equivariance, constraint satisfaction, replay, diversity, invalid-design rejection, train/test process 
+isolation, gradient checks.
+SCIENTIFIC VALIDATION TEST. Prospectively fabricate held-out function targets and beat geometry-only inverse 
+design and human baseline on function/yield per iteration.
+10.20 Canonical architecture and repository structure
+The first implementation should be a monorepo because schemas, scientific assumptions, calibration rules, and 
+process planners will evolve together. Stable drivers may later split into independently versioned packages. The 
+architecture should be deliberately asymmetric: lightweight authoring and orchestration, rigorous event logging, 
+isolated instrument processes, and replaceable simulation/learning modules.
+physical-compiler/
+├── README.md
+├── pyproject.toml
+├── Cargo.toml                         # interlocks and runtime-critical code
+├── schemas/
+│   ├── matter_ir/
+│   ├── vlt/
+│   ├── observations/
+│   ├── evidence/
+│   └── mpdk/
+├── packages/
+│   ├── matter_ir/
+│   ├── geometry/
+│   ├── materials/
+│   ├── reaction_graph/
+│   ├── constraints/
+│   ├── process_compiler/
+│   ├── trajectory_planner/
+│   ├── differentiable_sim/
+│   ├── digital_twin/
+│   ├── metrology_fusion/
+│   ├── defect_model/
+│   ├── repair_planner/
+│   ├── bayes_experiment_planner/
+│   ├── sim2real/
+│   ├── generative_design/
+│   ├── ai_scientist/
+│   ├── provenance/
+│   └── safety_policy/
+├── runtime/
+│   ├── orchestrator/
+│   ├── driver_sdk/
+│   ├── interlocks/
+│   └── replay_engine/
+├── drivers/
+│   ├── microscope/
+│   ├── camera/
+│   ├── nanopositioner/
+│   ├── afm/
+│   ├── smu/
+│   ├── spectrometer/
+│   ├── electrochemistry/
+│   ├── ald_adapter/
+│   └── simulated/
+├── mpdks/
+│   ├── surface_selective_demo/
+│   ├── reaction_pixel_demo/
+│   ├── coded_mesh_repair/
+│   └── scaffold_conversion/
+├── benchmarks/
+│   ├── vlt_conformance/
+
+
+--- Page 63 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  63  /  105
+│   ├── belief_tracking/
+│   ├── active_metrology/
+│   ├── fault_injection/
+│   ├── repair_economics/
+│   └── intent_to_function/
+├── experiments/
+│   ├── bet1_surface_compiler/
+│   ├── bet3_reaction_pixel/
+│   ├── bet4_physical_ecc/
+│   └── bet5_scaffold_conversion/
+├── data_contracts/
+│   ├── raw/
+│   ├── derived/
+│   ├── splits/
+│   └── retention_policy/
+├── docs/
+│   ├── architecture_decisions/
+│   ├── physics_assumptions/
+│   ├── safety_cases/
+│   └── operator_manuals/
+└── tests/
+    ├── unit/
+    ├── property/
+    ├── solver_verification/
+    ├── simulation_regression/
+    ├── hardware_in_loop/
+    └── scientific_validation/
+Runtime and storage choices
+• Python for scientific models, experiment definitions, planning prototypes, data analysis, and model training.
+• Rust for driver isolation, interlocks, event logging, resource locks, and actions whose failure can damage a sample 
+or instrument.
+• Protocol Buffers or FlatBuffers for stable execution messages. YAML is acceptable for authoring, never as the only 
+canonical record.
+• Apache Arrow/Parquet for tabular process data; Zarr/OME-NGFF for images and field arrays; content-addressed 
+object storage for raw artifacts.
+• PostgreSQL for metadata and queryable lineage. Do not invent a database.
+• Containers and pinned environments for simulation/analysis; instrument drivers should remain isolated from 
+large ML dependency trees.
+• Deterministic replay of every run using recorded random seeds, model versions, calibrations, commands, human 
+overrides, and raw evidence.
+10.21 Pseudocode for the novel core
+Hierarchical intent-to-policy compilation
+function COMPILE(intent, mpdk, tool_capabilities, priors):
+    assert VALIDATE_INTENT(intent)
+    architectures = GENERATE_ARCHITECTURES(intent, mpdk)
+    frontier = PriorityQueue()
+ 
+    for design in architectures:
+        static_result = STATIC_CHECK(design, intent, mpdk)
+        if static_result.hard_failure:
+            continue
+ 
+        sensitivity = FUNCTION_SENSITIVITY(design, intent)
+        precision_map = ALLOCATE_PRECISION(
+            sensitivity=sensitivity,
+            capability_models=mpdk.capabilities,
+            repair_models=mpdk.repairs,
+        )
+        skeletons = ENUMERATE_PROCESS_GRAPHS(
+            design, precision_map, mpdk.transforms, tool_capabilities
+        )
+        for skeleton in skeletons:
+            bound = OPTIMISTIC_RISK_COST_BOUND(skeleton, priors)
+            frontier.push(bound, (design, skeleton))
+ 
+    candidates = []
+    while frontier and not STOPPING_RULE(candidates):
+        design, skeleton = frontier.pop()
+        policy = SYNTHESIZE_CONTINGENT_POLICY(
+            design=design,
+            skeleton=skeleton,
+            transition_models=mpdk.transition_models,
+            observation_models=mpdk.observation_models,
+            repair_models=mpdk.repair_models,
+            constraints=intent.constraints,
+        )
+        assurance = VERIFY_POLICY(policy, intent, mpdk)
+        if assurance.accepted:
+            candidates.append((policy, assurance))
+        else:
+            for counterexample in assurance.counterexamples:
+                frontier.extend(REFINE_FROM_COUNTEREXAMPLE(counterexample))
+ 
+    return PARETO_RANK(
+        candidates,
+        objectives=[functional_risk, cost, time, energy, information_gain],
+    )
+
+
+--- Page 64 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  64  /  105
+A neural proposal is never equivalent to a manufacturable design. It enters the output set only after process lowering, 
+uncertainty propagation, and verification obligations.
+Precision allocation
+function ALLOCATE_PRECISION(function_model, regions, process_library, budget):
+    for region in regions:
+        sensitivity[region] = ROBUST_SENSITIVITY(
+            function_model,
+            region,
+            perturbation_family=region.expected_defect_modes,
+        )
+ 
+    for region in regions:
+        for representation_level in REPRESENTATION_LEVELS(region):
+            capability = process_library.best_capability(region, representation_level)
+            benefit = EXPECTED_FUNCTION_GAIN(
+                sensitivity=sensitivity[region],
+                error_distribution=capability.error,
+                repairability=capability.repair,
+            )
+            utility[region, representation_level] = benefit - RESOURCE_COST(capability)
+ 
+    return SOLVE_MULTIPLE_CHOICE_RESOURCE_ALLOCATION(
+        utility,
+        constraints=[budget, material_compatibility, verification_access],
+    )
+This pass is foundational because it converts “atomic precision everywhere” into “sufficient precision where function 
+and uncertainty demand it.”
+Belief-state execution and dual control
+function EXECUTE_POLICY(policy, initial_belief, runtime):
+    belief = initial_belief
+    node = policy.start
+ 
+    while not node.terminal:
+        actions = node.allowed_actions(belief)
+        for action in actions:
+            predictive = PREDICT(belief, action)
+            control_value = EXPECTED_TERMINAL_UTILITY(predictive)
+            learning_value = EXPECTED_INFORMATION_GAIN(predictive)
+            risk = CHANCE_CONSTRAINT_RISK(predictive)
+            score[action] = control_value + BETA * learning_value - risk
+ 
+        action = ARGMAX_SAFE(score)
+        evidence = runtime.execute(action)
+        belief = BAYES_UPDATE(belief, evidence, action)
+        belief = MODEL_DISCREPANCY_CHECK(belief, evidence)
+ 
+        if belief.out_of_domain or evidence.interlock_triggered:
+            node = policy.safe_recovery_node(belief)
+        else:
+            node = policy.transition(node, belief, evidence)
+ 
+        APPEND_EVIDENCE_GRAPH(action, evidence, belief, node)
+ 
+    return FINALIZE_CERTIFICATE(policy, belief)
+Active metrology as value of information
+function SELECT_MEASUREMENT(belief, candidate_measurements, possible_actions):
+    base = OPTIMAL_DECISION_VALUE(belief, possible_actions)
+ 
+    for measurement in candidate_measurements:
+        if measurement.damage > ALLOWED_DAMAGE:
+            continue
+        if not measurement.calibration_valid:
+            continue
+ 
+        expected_posterior_value = 0
+        for observation, probability in SAMPLE_PREDICTIVE_OBSERVATIONS(
+            belief, measurement
+        ):
+            updated = BAYES_UPDATE(belief, observation, measurement)
+            expected_posterior_value += probability * OPTIMAL_DECISION_VALUE(
+                updated, possible_actions
+            )
+ 
+        value[measurement] = (
+            expected_posterior_value
+            - base
+            - measurement.time_cost
+            - measurement.damage_cost
+        )
+ 
+    return max([NO_MEASUREMENT] + candidate_measurements, key=value)
+The planner is allowed to conclude that a beautiful high-resolution image is scientifically and operationally worthless 
+because it cannot change the next action.
+Physical syndrome decoding and repair
+function DECODE_AND_REPAIR(belief, coded_design, repair_library, limits):
+    syndrome = INFER_SYNDROME(belief.observations, coded_design)
+    defect_posterior = POSTERIOR_DEFECT_CONFIGURATIONS(
+        syndrome, belief.defect_model
+    )
+
+
+--- Page 65 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  65  /  105
+ 
+    actions = [ACCEPT, SCRAP, REROUTE] + repair_library.accessible_actions(belief)
+    repair_policy = STOCHASTIC_SEARCH(
+        state=belief,
+        actions=actions,
+        transition=PREDICT_REPAIR_OUTCOME,
+        objective=lambda terminal: (
+            FUNCTIONAL_VALUE(terminal)
+            - REPAIR_COST(terminal)
+            - COLLATERAL_RISK(terminal)
+        ),
+        constraints=[limits, coded_design.invariants],
+    )
+    return repair_policy, EXPLAIN(repair_policy, defect_posterior)
+Causal active-learning experiment selection
+function PLAN_DISCOVERY_ROUND(hypotheses, action_space, budget):
+    experiments = GENERATE_SAFE_EXPERIMENTS(hypotheses, action_space)
+    for experiment in experiments:
+        predictions = {
+            h: SIMULATE_OBSERVABLES(h, experiment)
+            for h in hypotheses
+        }
+        discrimination = MUTUAL_INFORMATION(hypotheses, predictions)
+        causal_value = EXPECTED_REDUCTION_IN_INTERVENTION_REGRET(predictions)
+        option_value = EXPECTED_NEW_VLT_CAPABILITIES(predictions)
+        score[experiment] = (
+            discrimination + causal_value + option_value
+        ) / (
+            experiment.cost + experiment.time + experiment.sample_damage
+        )
+ 
+    return BATCH_SELECT_WITH_DIVERSITY(score, budget)
+Proof-carrying fabrication certificate
+function BUILD_CERTIFICATE(intent, final_belief, evidence_graph):
+    certificate = []
+    for claim in DERIVE_REQUIRED_CLAIMS(intent):
+        evidence = TRACE_SUPPORTING_EVIDENCE(claim, evidence_graph)
+        assumptions = COLLECT_MODEL_ASSUMPTIONS(evidence)
+        confidence = CALIBRATED_CLAIM_PROBABILITY(claim, evidence)
+        gaps = FIND_UNMEASURED_OR_OOD_REGIONS(claim, evidence)
+        certificate.append({
+            "claim": claim,
+            "confidence": confidence,
+            "evidence_roots": CONTENT_HASH(evidence),
+            "assumptions": assumptions,
+            "known_gaps": gaps,
+            "verifier": MACHINE_CHECKABLE_TEST(claim),
+        })
+    return SIGN_AND_FREEZE(certificate)
+10.22 Build order
+The first four software increments should be:
+1. MatterIR/VLT plus provenance. Without stable state-action-evidence semantics, every experiment becomes an 
+untransferable notebook.
+2. Instrument adapters plus event-sourced orchestration. Only the minimum required to produce synchronized, 
+replayable data and safe aborts.
+3. Digital twin plus metrology fusion. A closed-loop compiler needs a calibrated belief state, not disconnected 
+images and scalar process summaries.
+4. Process compiler plus Bayesian experiment planner. Begin with one narrow MPDK and a small action graph; 
+generalize only after prospective physical validation.
+Generative design and the AI-scientist layer should attach after this spine works. Building them first would maximize 
+fluent proposals while minimizing physical grounding.
+10.23 Commodity infrastructure to avoid reimplementing
+Do not build proprietary replacements for workflow dashboards, object stores, databases, notebook systems, common 
+PDE solvers, CAD kernels, identity/access management, message queues, or generic language-model orchestration. Use 
+existing tools until a measured scientific bottleneck appears.
+The compounding intellectual property lies in:
+• typed stochastic process semantics;
+• cross-scale precision allocation;
+• belief-state process compilation;
+• causal process and defect models;
+• active metrology and experiment selection;
+• repair policy and repairability-aware design;
+• process-conditioned material/interface knowledge;
+
+
+--- Page 66 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  66  /  105
+• evidence and assurance across physical transformations;
+• datasets of failures, perturbations, repairs, and final function.
+
+
+--- Page 67 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  67  /  105
+Part XI — Founder’s first 90 days
+11.1 The ninety-day objective
+By day 90, the company should not claim universal nanofabrication. It should possess one defensible scientific result:
+A functional physical target was compiled into a contingent process; the system estimated hidden process 
+state, selected measurements and corrective actions, and achieved a prospective yield or resource advantage 
+over strong fixed-recipe and simpler adaptive baselines under blinded disturbances.
+The preferred primary lane is selective deposition/etch or a lower-capital electrochemical analogue on fiducialized 
+test structures. The output must have independently measured electrical, optical, or chemical function. Moving 
+colored liquid or reproducing a preprogrammed logo does not test the matter-compiler thesis.
+11.2 Initial team
+A credible starting nucleus is seven to nine people:
+• founder/technical director integrating physics, AI, and program decisions;
+• surface chemist or ALD/ALE process scientist;
+• nanofabrication and metrology scientist;
+• probabilistic control/active-learning researcher;
+• computational physics and inverse-design researcher;
+• two scientific-software/instrumentation engineers;
+• automation/electrical/optical experimentalist;
+• part-time chemical safety and shared-facility expertise.
+Do not build a large product, front-end, sales, or generic ML organization before the physical learning loop works.
+Week 1-2 — Establish truth, interfaces, and baselines
+Select the first physical lane
+Choose one material/process family and one terminal function using five criteria:
+1. safe and manageable chemistry;
+2. fast enough cycle time for repeated learning;
+3. non-destructive intermediate observations;
+4. at least one plausible recovery action;
+5. access through university/shared facilities without fatal queue time.
+Write a compact physics dossier: candidate surface states, reaction steps, transport limits, observable signatures, 
+dominant failure modes, and dimensional estimates. Define at least three competing causal models before collecting 
+proprietary optimization data.
+Reproduce, do not merely observe
+• reproduce the facility or literature baseline on at least three days and multiple sample locations;
+• measure the distribution, not the best image;
+• cross-calibrate at least two modalities;
+• reproduce one known failure mode deliberately;
+• establish sample registration, environmental history, and chain of custody;
+• preregister success, failure, and kill metrics.
+Build the thin software slice
+• MatterIR/VLT schema v0.1;
+• content-addressed event/provenance log;
+• one live and one simulated instrument adapter;
+• declarative experiment runner with safe abort;
+• raw data ingestion and coordinate registration;
+
+
+--- Page 68 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  68  /  105
+• first latent-state model and posterior-calibration report;
+• replay tool that reconstructs every decision.
+Week-2 decision gate
+Proceed only if baseline variability and at least one important failure mode are measurable; the function can be read 
+without destroying every sample; process and sample state are synchronized; a corrective action exists; and a full 
+iteration occurs often enough to learn within 90 days. Change lanes if shared-facility variation is unobservable or 
+iteration cadence is too slow.
+Week 3-4 — First proprietary experiments
+A. Designed perturbations
+Use an information-efficient design over pulse/dose, purge/rest, surface age/preparation, local activation, temperature, 
+and one environmental variable. Replicate strategically to separate stochastic noise, spatial variation, and model 
+mismatch.
+B. Measurement-value experiment
+Acquire different subsets of optical, topographic, electrical, and chemical observations at intermediate states. 
+Calculate which measurements would alter the optimal next action. Eliminate modalities that provide detail without 
+decision value.
+C. Corrective-transition calibration
+Calibrate at least two recovery actions: continue/overgrow, selective etch/dissolution, re-passivation/reconditioning, 
+local activation, rerouting, or abort. Estimate both success and collateral-damage distributions.
+D. Blind disturbance detection
+A team member who does not operate the controller randomizes safe disturbances and withholds labels. The state 
+estimator must infer an actionable posterior before terminal failure.
+Week-4 software and model gate
+Fit a hierarchical transition model with sample, location, lot, and day effects; implement a simple belief-state MPC; 
+add OOD alarms; implement first value-of-information measurement selection; and freeze benchmark splits by 
+physical run, never random image patches.
+Continue only if an intermediate observation predicts terminal function and at least one correction has positive 
+expected value. A process that is effectively memoryless and perfectly served by endpoint control is a weak first 
+compiler benchmark.
+Month 2 — Kill competing explanations
+The program must explicitly test and reject these easier explanations:
+1. The advantage is only extra measurement. Compare at equal measurement budgets.
+2. Any threshold controller works. Compare belief-state policy with scalar endpoint and rule-based controls.
+3. The result overfits one batch. Hold out days, lots, or tools.
+4. The model exploits a proxy unrelated to function. Add independent functional and chemical validation.
+5. Repair merely selects the best regions. Track every attempted region and charge scrapping to yield.
+6. The fixed recipe is weak. Invite a domain expert to optimize the open-loop baseline before the blind trial.
+7. Confidence is theatrical. Audit posterior coverage, abstention, and OOD detection.
+Run enough instrumented cycles to distinguish mechanisms; demonstrate autonomous stop/continue/repair; conduct 
+a drift challenge; execute at least one spatially local correction if feasible; and translate calibrated actions into VLT 
+cards with acceptance and failure evidence.
+The software target is a process compiler over 10-20 VLTs, a digital twin with discrepancy state, a causal experiment 
+planner, and a proof-carrying run certificate.
+
+
+--- Page 69 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  69  /  105
+Day-60 gate
+A go decision requires prospective closed-loop benefit, an experimentally supported causal explanation, and a 
+plausible transfer test. A no-go kills the chosen process-control hypothesis, not the entire company: the VLT/data spine 
+should transfer to the next lane.
+Month 3 — The first serious demonstration
+Prepare a blinded set of nominally identical but secretly perturbed coupons. Give the compiler a target such as:
+Create protected and active regions whose final electrical or optical response lies in this tolerance 
+distribution, minimize off-target material, and produce auditable evidence.
+The compiler chooses among process variants and measurements, observes intermediate state, changes course, 
+performs correction where valuable, and stops when the posterior satisfies the functional contract or aborts honestly.
+Compare four preregistered arms:
+1. best expert fixed recipe;
+2. fixed recipe plus full endpoint inspection;
+3. simple adaptive threshold controller;
+4. matter compiler with belief state, active measurement, and repair.
+A result serious scientists should respect has these properties:
+• the input is a functional target, not a hidden tool trajectory;
+• disturbances are blinded and physically meaningful;
+• different samples produce different valid process branches;
+• intermediate measurements are shown to change decisions;
+• correction recovers samples that would otherwise fail;
+• the system sometimes abstains or aborts;
+• final function is independently verified;
+• all attempts, not selected images, are reported;
+• calibrated uncertainty and applicability limits are disclosed;
+• reusable VLT semantics and evidence accompany the object.
+A twofold yield improvement on a variable process is more foundational than drawing a smaller logo.
+11.3 Ninety-day deliverables
+1. MatterIR/VLT v0.1 and reference interpreter.
+2. One narrow MPDK with 10-20 calibrated transforms.
+3. Event-sourced orchestrator and at least three instrument adapters.
+4. Registered multimodal dataset including deliberate failures.
+5. Prospective transition, observation, and discrepancy models.
+6. Active measurement and experiment-selection algorithms.
+7. Blind comparative experiment with preregistered metrics.
+8. A fabrication certificate for every run.
+9. A kill memo listing hypotheses rejected and next decisive tests.
+10. A reproducible package that an external collaborator can audit.
+11.4 Capital discipline
+The first purchases should increase iteration speed and observability: motorized microscopy, stable sample stages and 
+fiducials, source-measure equipment, environmental sensors, compact fluidic/electrochemical hardware, and reliable 
+data acquisition. Expensive electron or scanning-probe systems should be accessed through shared facilities until 
+queue time demonstrably destroys the learning loop. Capital is released against experimental gates, not narrative 
+milestones.
+
+
+--- Page 70 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  70  /  105
+Part XII — The first “spawn object” demonstration
+The demonstration ladder should measure increasing semantic and physical generality, not merely shrinking feature 
+size. Resolution is one axis; the foundational claim is verified compilation from intent to contingent physical state 
+transitions.
+Level 0 — Reproducible physical semantics
+Input: fully specified process program.
+Capability: execute, replay, and audit through MatterIR/VLT.
+Benchmark: two independent operators or sites execute the same benchmark; at least 90% of safety- and outcomerelevant information is machine-readable; evidence bundles reproduce the same acceptance decision; outcome 
+distributions agree after declared recalibration.
+Level 1 — Autonomous physical-state estimation
+Input: sample state drawn from a blinded set.
+Capability: select measurements, fuse modalities, estimate state/uncertainty, and detect OOD states.
+Benchmark: identify at least three process/failure states with calibrated 90% intervals and at least fivefold less dose 
+or time than exhaustive characterization, using independent ground truth.
+Level 2 — Autonomous optimization of one transformation
+Input: target distribution for thickness, roughness, conductance, conversion, or another scalar/field property.
+Capability: choose process conditions and endpoint across repeated trials.
+Benchmark: reach the target with at least twofold fewer experiments or 30% less material/time than random, 
+factorial, and competitive Bayesian-optimization baselines on held-out starting states.
+Level 3 — Contingent closed-loop fabrication
+Input: target pattern/property and a set of allowed VLTs.
+Capability: compile and execute a branching policy: measure, continue, switch, repair, or abort.
+Benchmark: under blinded disturbances, improve functional yield at least twofold or reduce residual failure 
+probability at least fivefold at equal total resource budget relative to the strongest fixed recipe; the controller must 
+take different branches for different samples.
+Level 4 — Physical error correction
+Input: coded or repairable structure specification.
+Capability: detect physical syndromes, localize defects, value repairs, execute sparse correction, and reverify.
+Benchmark: coded + inspected + repaired builds achieve at least fivefold lower functional failure than uncoded 
+builds at equal area, time, and material budget, including false alarms and collateral damage.
+Level 5 — Function-first object generation
+Input: functional requirement, operating environment, footprint, and tolerances; no explicit geometry.
+Capability: generate robust structure, process policy, and verification strategy.
+Benchmark: for at least ten held-out targets such as resonance, resistance, wetting, or compliance, at least 70% of first 
+attempts meet the declared target and outperform nominal-geometry/human baselines on function per iteration.
+Level 6 — Automatic material and modality selection
+Input: function and constraints without prescribed material/process family.
+Capability: select among at least two materially and operationally different MPDKs, with honest infeasibility 
+detection.
+
+
+--- Page 71 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  71  /  105
+Benchmark: on a blinded suite, select a feasible family at least 90% of the time; achieve lower expected cost/risk than 
+a fixed-family baseline; correctly reject incompatible requests.
+Level 7 — Heterogeneous interface-critical fabrication
+Input: target requiring at least two materials and a function-critical interface.
+Capability: plan alignment, surface preparation, deposition/assembly, interface metrology, and correction.
+Benchmark: produce a statistically meaningful population whose interface property—contact resistance, optical loss, 
+adhesion, or catalytic selectivity—lies within declared tolerance; overlay and contamination are measured, not 
+assumed.
+Level 8 — Hierarchical or scaffold-mediated fabrication
+Input: repeated or multiscale functional architecture.
+Capability: design temporary scaffolds/seeds, exploit parallel assembly/growth, convert material, and correct residual 
+defects.
+Benchmark: increase repeated element count by at least tenfold while external command count and metrology grow 
+by less than threefold, preserving functional yield.
+Level 9 — Cross-tool and cross-site portability
+Input: same MatterIR intent at a second facility.
+Capability: recalibrate and lower to different instruments while retaining semantic guarantees.
+Benchmark: port the process with less than half the expert-hours and calibration samples of conventional transfer, 
+matching the original functional distribution within declared uncertainty.
+Level 10 — General-purpose physical compilation inside a declared domain
+Input: multimodal functional intent plus constraints.
+Capability: choose architecture, materials, process, tools, measurements, correction, and verification across a 
+bounded library.
+Benchmark: a public suite spanning electrical, optical, mechanical, and surface-chemical functions; no per-task code 
+changes; preregistered first-attempt success, resource, uncertainty, safety, and independent-verification metrics. 
+“General-purpose” always names its MPDK domain.
+12.1 The smallest convincing proof
+The first compelling “spawn object” result is Level 3 plus one element of Level 4. A user specifies a functional spatial 
+target and exclusions; the compiler generates a robust process policy; blinded samples contain different disturbances; 
+the system selects measurements, takes different branches, repairs at least one common defect class, and an 
+independent instrument verifies function. The object may have micrometre or submicrometre features. The novelty is 
+the verified mapping from intent to adaptive physical execution, not an arbitrary-resolution marketing image.
+
+
+--- Page 72 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  72  /  105
+Part XIII — Fundamental bottlenecks and 
+quantitative constraints
+13.1 Atom count and naïve serial control
+Dense solids contain approximately (5\times10^{28}) to (2\times10^{29}) atoms per cubic metre. A cubic millimetre 
+therefore contains roughly (5\times10^{19}) to (2\times10^{20}) atoms.
+Successful externally controlled operations 
+per second
+Time for (5\times10^{19}) operations
+Time for (2\times10^{20}) operations
+(10^6)
+1.6 million years
+6.3 million years
+(10^9)
+1,600 years
+6,300 years
+(10^{12})
+1.6 years
+6.3 years
+(10^{15})
+14 hours
+2.3 days
+These ideal lower bounds omit movement, sensing, feedstock, failed operations, thermal management, and 
+verification. Atomic precision must therefore be sparse, parallel, or encoded in crystallization, templating, and selfassembly.
+13.2 Representation and information volume
+A cubic millimetre contains (10^{18}) one-nanometre cubic voxels. At two bytes per voxel, a dense explicit state 
+requires about 2 exabytes. A one-square-millimetre surface sampled at 0.1-nm pitch contains (10^{14}) samples, or 
+200 TB per two-byte channel.
+Most objects have far lower algorithmic information because crystals, smooth fields, repeated motifs, and sparse 
+defects compress strongly. MatterIR must represent generators, symmetry, interfaces, and deviations that affect 
+function—not enumerate a nominal lattice.
+Algorithmic leverage: hierarchical representations, sparse posterior state, sensitivity analysis, compressed 
+metrology.
+Physical requirement: process primitives whose outputs are themselves low-description-length structures.
+13.3 Yield and error-rate scaling
+For (N) independent essential operations with failure probability (p),
+[
+Y=(1-p)^N\approx e^{-pN}.
+]
+For 90% yield:
+Essential operations (N)
+Approximate maximum (p)
+(10^6)
+(1.1\times10^{-7})
+(10^9)
+(1.1\times10^{-10})
+(10^{12})
+(1.1\times10^{-13})
+(10^{15})
+(1.1\times10^{-16})
+Real defects are also correlated through contamination, drift, stress, and mask/tool excursions, making this optimistic. 
+Scalable manufacturing must reduce essential externally controlled steps, localize correlated failures, add 
+checkpoints and syndromes, and correct or route around residual defects.
+13.4 Chemical addressability
+If one target site is selected among (M) protected sites and each protected site has off-target conversion probability (q), 
+the expected number of leaks is (Mq). On a square millimetre at one-nanometre site pitch, (M\sim10^{12}); fewer than 
+one off-target event per cycle requires (q\lesssim10^{-12}). Even when only a tiny fraction of sites are function-critical, 
+cumulative leakage across cycles is severe.
+
+
+--- Page 73 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  73  /  105
+“Orthogonal chemistry” must therefore be measured as a selectivity matrix conditioned on environment, dose, 
+surface age, neighbours, and process sequence. New chemistry is required for reversible passivation, proofreading, 
+low-leakage activation, and clean by-products; software can optimize sequences and target verification.
+13.5 Brownian motion and delivery
+For a spherical particle of radius (r) in a fluid,
+[
+D=\frac{k_B T}{6\pi\eta r}.
+]
+At 300 K in water-like viscosity, a 10-nm-radius particle has (D\approx2.2\times10^{-11}\ \mathrm{m^2/s}) and onedimensional RMS displacement near 210 nm in 1 ms. A 100-nm-radius particle still moves about 66 nm RMS in 1 ms.
+Free solution cannot preserve nanometre registration over normal control latencies. Fields should transport and 
+capture; stiff surface docking, confinement, reversible multivalent binding, gel phases, or kinetic trapping should 
+perform final alignment. AI can estimate distributions but cannot repeal diffusion.
+13.6 Thermal fluctuations and confinement
+Equipartition gives (\langle x^2\rangle=k_BT/k) for harmonic stiffness (k). At room temperature:
+• 1-nm RMS confinement requires (k\approx4\times10^{-3}\ \mathrm{N/m});
+• 0.1-nm RMS requires approximately (0.4\ \mathrm{N/m}).
+Stiff surface bonds and mechanical structures can reach such regimes; weak fluidic/optical traps usually cannot 
+maintain bond-scale instantaneous precision. Statistical localization can exceed mechanical stability, but the 
+chemistry must tolerate instantaneous fluctuations.
+13.7 Photon statistics and chemical resolution
+An ideal localization bound scales roughly as (\sigma\sim s/\sqrt{N_\gamma}). With an effective optical width (s=100) 
+nm, 10-nm shot-noise precision needs roughly (10^2) detected photons and 1-nm precision roughly (10^4). 
+Background, bleaching, drift, aberrations, label size, and model error usually dominate earlier.
+A written chemical feature is broader than the optical field when mobile intermediates diffuse. A useful bound is
+[
+\ell_{\mathrm{chem}}^2\gtrsim\ell_{\mathrm{field}}^2+2D\tau+
+\ell_{\mathrm{thermal}}^2+\ell_{\mathrm{drift}}^2.
+]
+For (D=10^{-10}) to (10^{-9}\ \mathrm{m^2/s}) and (\tau=1\ \mu\mathrm{s}), diffusion alone contributes roughly 14-45 
+nm RMS. The actual chemical point-spread function—not simulated field confinement—is the decisive measurement.
+13.8 Near-field decay
+A lateral spatial Fourier component with period (d) decays evanescently over a scale near (d/(2\pi)). A 10-nm field 
+feature therefore decays within about 1.6 nm. Near-field control is naturally surface-proximal and extraordinarily 
+sensitive to gap, roughness, spacer thickness, and contamination. This supports a seed/passivation architecture but 
+resists deep volumetric writing.
+13.9 Thermal diffusion and crosstalk
+Thermal diffusion length is approximately (\sqrt{\alpha t}). For (\alpha=10^{-7}) to (10^{-5}\ \mathrm{m^2/s}):
+• at 1 ns: about 10-100 nm;
+• at 1 microsecond: about 0.3-3 micrometres;
+• at 1 ms: about 10-100 micrometres.
+Ultrafast pulses localize energy before diffusion but introduce nonlinear absorption, electron-phonon coupling, shock, 
+ablation, and cumulative heating. Attosecond tools are currently far more mature as spectroscopy than as parallel 
+chemically selective fabrication; they are a mechanistic probe and long-horizon hypothesis, not a first-machine 
+dependency [R42,R43].
+
+
+--- Page 74 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  74  /  105
+13.10 Surface contamination
+One Langmuir of exposure, approximately (10^{-6}\ \mathrm{Torr,s}), is a useful order-of-magnitude for monolayer 
+formation when sticking is near unity. This implies characteristic times of about one second at (10^{-6}) Torr, 2.8 
+hours at (10^{-10}) Torr, and 28 hours at (10^{-11}) Torr. Actual sticking varies, but the scaling explains why surface 
+age, transfer, chamber history, and in-situ regeneration must be represented explicitly.
+13.11 Metrology bandwidth and damage
+A one-square-millimetre surface sampled at 1-nm pitch contains (10^{12}) points. At (10^9) points/s the scan still takes 
+1,000 seconds; at (10^6)/s it takes 11.6 days. Atomic-resolution techniques are slower and may damage, charge, heat, 
+contaminate, or require incompatible environments.
+The only plausible architecture is hierarchical assurance: global/low-resolution checks, embedded functional 
+witnesses, sparse high-resolution measurements selected by value of information, and destructive atomic metrology 
+on calibration/audit subsets. Adaptive sparse scanning is encouraging but must be challenged with rare unstructured 
+defects [R37].
+13.12 Registration and coordinate truth
+Total overlay error is the root-sum-square of stage uncertainty, image localization, frame calibration, sample 
+deformation, environmental drift, and transfer. A nominal 1-nm writer is not a 1-nm system if cross-process 
+registration is 20 nm. Persistent multimodal fiducials and SLAM-like factor-graph registration are required, but 
+physical deformation means fiducials must be distributed near the work, not only on the stage.
+13.13 Feedstock and by-product logistics
+The mass of a cubic-millimetre object is only milligrams; the hard problem is delivering the right species, orientation, 
+charge state, and chemical potential to the correct interface while removing ligands, solvents, heat, etch products, and 
+contaminants. Boundary layers, depletion, bubble nucleation, precursor condensation, and chamber memory can 
+dominate. A scalable system needs modular half-reactions, docking feedstocks, seed-and-grow interfaces, or confined 
+delivery—not only smaller dispensers.
+13.14 Material and interface incompatibility
+Temperature, solvent, plasma, oxidation, lattice mismatch, thermal expansion, surface energy, adhesion, and stress 
+make many material combinations incompatible. Useful objects are heterogeneous, and interfaces often dominate 
+function. No generative model can make an impossible sequence valid. The compiler must reason about process 
+order, barriers, sacrificial layers, thermal budget, transfer/bonding, and alternative architectures. New lowtemperature, selective, and clean conversion processes are indispensable.
+13.15 Cross-scale simulation validity
+Electronic structure resolves mechanisms but is system/time limited; molecular dynamics reaches short times; kinetic 
+Monte Carlo assumes a known event catalogue; continuum models discard chemistry. Universal machine-learned 
+potentials expand reach but show systematic OOD failures and missing long-range/charge physics [R32–R35]. The 
+near-term requirement is not one end-to-end differentiable universe; it is decision-specific multi-fidelity models with 
+calibrated discrepancy and experiments chosen where model uncertainty matters.
+13.16 Three-dimensional access
+Most highest-precision methods are surface processes. Dense 3D structures require buried access, supports, transport, 
+heat/by-product removal, and internal metrology. The likely bridge is hierarchical: porous or temporary scaffolds, 
+layers/modules, conformal growth, selective conversion/removal, bonding, and embedded witnesses. A hypothetical 
+omnidirectional atomic manipulator is not the shortest path.
+13.17 Energy per operation
+One electron-volt per site across (10^{20}) sites is about 16 J, so bond energy alone is not the catastrophe. Practical 
+tools deliver vastly more energy through photons/electrons, pumping, heating, purge gases, and rejected material. At 
+(10^{12}) ideal 1-eV events/s, direct site energy is only (0.16) microwatts. Local damage and infrastructure, not the
+
+
+--- Page 75 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  75  /  105
+thermodynamic minimum, dominate. Optimize pathway selectivity and lifecycle overhead rather than invoking 
+abstract information limits.
+13.18 Which bottlenecks are algorithmic and which require new matter 
+science?
+Bottleneck
+AI/software leverage
+New hardware/process
+New chemistry/material
+Fundamental 
+breakthrough likely?
+Hierarchical state 
+representation
+Very high
+Low
+Low
+No
+Planning under uncertainty
+Very high
+Low
+Low
+No
+Metrology selection/fusion
+High
+Medium
+Low
+No
+Registration and drift 
+estimation
+High
+Medium
+Low
+No
+Correlated-defect control
+High
+Medium
+Medium
+Possibly
+Throughput
+Medium
+Very high
+High
+For arbitrary dense atomic 
+3D, likely
+Site selectivity
+Medium
+Medium
+Very high
+Possibly for broad 
+universality
+Brownian delivery
+Medium
+High
+High
+No for modular assembly; 
+unknown at broad scope
+Thermal crosstalk
+Medium
+High
+High
+No for bounded processes
+Surface contamination
+Medium
+High
+High
+No
+Heterogeneous interfaces
+Medium
+High
+Very high
+Some combinations remain 
+impossible
+Buried 3D access
+Medium
+Very high
+High
+Unknown
+Predictive cross-scale 
+simulation
+Very high
+Low
+Low
+Rigorous long-horizon 
+guarantees may need 
+conceptual advances
+Physical error correction
+Very high
+Medium
+Medium
+No, but useful thresholds are 
+open
+Safe modular feedstock 
+grammar
+Medium
+High
+Very high
+Unknown
+The near-term program should attack rows where decisive experiments separate engineering from missing physics. It 
+should not demand universal buried-site addressability before testing whether hierarchical scaffolds make that 
+requirement unnecessary.
+
+
+--- Page 76 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  76  /  105
+Part XIV — Cross-disciplinary idea collisions
+The following collisions are not analogies for presentation. Each suggests a concrete transfer of mathematics, 
+architecture, or experimental practice into nanofabrication.
+14.1 SLAM and loop closure × cross-tool nanofabrication
+Robotic simultaneous localization and mapping assumes that both the agent pose and the world map are uncertain 
+and improve through repeated landmark observations. Multimodal fabrication has the same structure: the sample 
+deforms, tools have different coordinate frames, and fiducials are only partially visible. A factor-graph “fab SLAM” 
+system could fuse optical, AFM, SEM, electrical, and process landmarks, use loop closure after tool transfers, and 
+maintain a posterior coordinate field rather than a single affine transform.
+Unexplored territory: fiducials designed as multiscale codes whose observation likelihood is known across 
+modalities and process damage.
+Decisive experiment: five tool/environment transfers over a 1-mm field with blinded targets; demonstrate less than 
+2-nm posterior registration where the final repair tool acts.
+14.2 Programming-language type systems × surface and interface chemistry
+A type system prevents invalid operations before execution. Physical process plans need types such as 
+hydroxylated_oxide, hydrogen_terminated_silicon, clean_gold_thiol_compatible, or 
+temperature_budget<250C, with subtyping and refinement based on evidence. A reaction should fail compilation 
+when the surface state, solvent, by-products, contamination history, or metrology obligation is incompatible.
+Unexplored territory: proof obligations that become satisfiable only after a measurement, and probabilistic 
+refinement types such as P(coverage>0.99)>0.995.
+Decisive experiment: retrospectively type-check a corpus of successful and failed process sequences, then 
+prospectively prevent at least one failure without rejecting most feasible recipes.
+14.3 Error-correcting codes × molecular and colloidal assembly
+Digital codes add structured redundancy so noisy observations reveal a syndrome. Molecular assemblies can use 
+redundant binding domains, geometry checks, parity-like spare components, and cooperative attachment whose 
+failure signatures are detectable optically or electrically. Colloidal proofreading provides adjacent precedent [R60].
+Unexplored territory: codes optimized for correlated physical errors, finite reagent pools, and a repair mechanism 
+rather than independent bit flips.
+Decisive experiment: inject 5% wrong components; reduce logical assembly error below 0.1% with less than fourfold 
+time/material overhead.
+14.4 Database transactions × irreversible physical processes
+Databases use transactions, write-ahead logs, and checkpoints because partial failure corrupts state. Many physical 
+operations cannot literally roll back, but a compiler can select stable checkpoints, reserve sacrificial layers, delay 
+irreversible lock-in, and record enough state to choose compensating actions.
+Unexplored territory: “physical transaction semantics” distinguishing reversible, compensatable, quarantinable, and 
+irreversible VLTs.
+Decisive experiment: interrupt a multi-step process at randomized points and show that checkpoint-aware planning 
+recovers more samples than conventional restart/rework.
+14.5 Garbage collection × sacrificial matter and by-product management
+Computing systems reclaim temporary memory; fabrication routinely creates masks, ligands, supports, solvents, and 
+reaction by-products but does not represent their lifecycle as first-class objects. A matter compiler should allocate, 
+track, and reclaim sacrificial material, including accessibility and contamination after removal.
+Unexplored territory: compiler optimization that chooses temporary tooling based on reclaimability and residue 
+risk, not only geometry.
+
+
+--- Page 77 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  77  /  105
+Decisive experiment: compare direct fabrication with compiler-designed sacrificial tooling and account for total 
+steps, residue, waste, defect opportunity, and functional yield.
+14.6 Network coding × feedstock routing
+Network coding combines information flows so a network need not dedicate one path to each message. A nanofluidic 
+or vapor process could globally deliver shared precursor families while local surface states decode which species 
+incorporates. This shifts complexity from many dedicated delivery channels to a smaller set of feedstock “basis 
+vectors” plus local chemical decoding.
+Unexplored territory: designing precursor/passivation alphabets with minimal cross-reaction and maximal material 
+span.
+Decisive experiment: create four chemically distinct outputs on an addressable array from fewer than four global 
+feedstock streams, with measured cumulative crosstalk.
+14.7 Active inference × fabrication control
+Active inference treats action as changing both the world and the agent’s uncertainty. Fabrication actions likewise 
+alter material state and reveal hidden kinetics through their observations. This is richer than conventional process 
+control because some “fabrication” pulses should be chosen primarily to identify a latent surface state.
+Unexplored territory: dual-purpose VLTs whose terminal material contribution is small but whose by-product, 
+current, or spectral signal strongly identifies the process state.
+Decisive experiment: compare a dual-control policy with performance-only MPC under hidden drift at equal 
+material and measurement budgets.
+14.8 Proof-carrying code × fabrication assurance
+Proof-carrying code accompanies executable software with evidence that safety properties hold. A physical object can 
+carry a machine-checkable evidence graph linking intent, material provenance, calibrated process models, 
+measurements, unobserved regions, and final functional tests.
+Unexplored territory: probabilistic proof obligations in which confidence is calibrated experimentally and expires 
+with model/calibration versions.
+Decisive experiment: an independent verifier reproduces acceptance decisions and detects injected calibration, 
+lineage, or model-applicability faults.
+14.9 Compiler superoptimization × hybrid process discovery
+Superoptimizers search semantically equivalent instruction sequences for one that minimizes cost. Hybrid fabrication 
+contains many nominally equivalent routes—activate then grow, grow then etch, scaffold then convert, pattern 
+inhibitor versus catalyst—but sequence space is combinatorial and history-dependent.
+Unexplored territory: process superoptimization over stochastic transformations, observability, repairability, 
+chamber contamination, and shared resource scheduling.
+Decisive experiment: discover a non-obvious sequence that achieves the same function with at least twofold lower 
+defect opportunity, cycle count, or environmental burden than expert baselines.
+14.10 Differentiable rendering × computational metrology
+Rendering predicts an image from a scene; computational metrology inverts microscopy, spectra, and electrical 
+signals to a physical-state posterior. Differentiable rendering techniques can be generalized to multimodal 
+observation models that include point-spread functions, scattering, tip convolution, charging, dose, and 
+reconstruction artifacts.
+Unexplored territory: jointly optimize the fabricated witness structure and the measurement illumination/trajectory 
+for maximal defect identifiability.
+Decisive experiment: co-designed witnesses identify a defect library with tenfold less scan time than generic 
+imaging.
+
+
+--- Page 78 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  78  /  105
+14.11 Self-healing distributed systems × modular fabrication
+Distributed services isolate faults, replicate critical components, route around failures, and repair in the background. 
+A large physical object can be partitioned into modules whose failures are locally contained and whose function can 
+reroute through spare paths or tunable elements.
+Unexplored territory: fabrication architectures in which the logical function remains configurable after geometric 
+defects are discovered.
+Decisive experiment: fabricate a redundant photonic/electrical network, inject correlated defects, and restore target 
+transfer behavior through local physical repair plus functional rerouting.
+14.12 Cryptographic challenge-response × embedded process witnesses
+A challenge-response protocol tests hidden internal state through designed inputs and outputs. Embedded resonators, 
+electrical paths, molecular reporters, or scattering codes could serve as physical challenges whose responses constrain 
+otherwise unobservable defects.
+Unexplored territory: witness structures that are hard for multiple defect classes to spoof and whose information 
+matrix is optimized for causal diagnosis.
+Decisive experiment: infer blinded hidden defects from a compact set of challenge responses before destructive 
+ground truth.
+14.13 Immune systems × anomaly detection and local repair
+Immune systems combine distributed sentinels, pattern recognition, escalation, local containment, memory, and 
+tolerance of benign variation. Fabrication needs the same hierarchy: cheap local witnesses, anomaly triage, targeted 
+high-resolution inspection, repair, and learning without attacking acceptable variability.
+Unexplored territory: anomaly policies trained on “self” distributions of each tool/material batch while maintaining 
+explicit danger signals and human-governed escalation.
+Decisive experiment: demonstrate lower false-repair and missed-critical-defect rates than one global anomaly 
+threshold across several process lots.
+14.14 Morphogenesis × reaction and growth wavefronts
+Embryonic development uses local interactions, gradients, mechanical feedback, and sequential symmetry breaking 
+rather than external placement of every cell. Fabrication can similarly compile boundary conditions, inhibitors, 
+nucleation seeds, and growth-front termination so matter performs much of the spatial computation.
+Unexplored territory: reaction programs with checkpoints and self-terminating fronts rather than uncontrolled 
+pattern formation.
+Decisive experiment: generate several nontrivial target boundaries from a shared chemistry by altering only 
+seeds/boundaries, then repair one induced gap through local reactivation.
+14.15 Protein allostery × switchable surface catalysts
+Allosteric proteins translate a remote binding event into a conformational and catalytic change. Surface-bound 
+synthetic molecules or designed proteins could act as field- or ligand-gated catalysts whose reactive state is changed 
+without replacing the material.
+Unexplored territory: reusable catalytic pixels with high on/off ratio, reset, and orthogonal feedstock compatibility.
+Decisive experiment: at least three orthogonal reaction states on one surface with less than 1% cross-activation and 
+repeated reset.
+14.16 Reversible computing × reversible chemistry before lock-in
+Reversible computing avoids information loss until a final decision. Self-assembly should similarly remain reversible 
+while error correction is valuable, then cross a controlled barrier into a durable state only after verification.
+Unexplored territory: compiler-planned schedules for weak/reversible docking, active proofreading, checkpoint 
+measurement, and irreversible conversion.
+
+
+--- Page 79 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  79  /  105
+Decisive experiment: recover an intentionally misassembled structure before lock-in and show that early 
+reversibility improves final yield without prohibitive time.
+14.17 Formal methods × laboratory interlocks
+Formal verification can prove that unsafe states are unreachable within a model. In an AI-controlled laboratory, 
+learned models should never be the only safety layer. Material incompatibilities, pressure/temperature bounds, 
+incompatible precursor sequences, motion envelopes, and authorization must be expressed as independent 
+constraints and hardware interlocks.
+Unexplored territory: an assurance case linking high-level process intent to low-level interlocks and calibrated 
+sensor evidence.
+Decisive experiment: adversarially generate invalid process programs and demonstrate that every hazardous or 
+physically inconsistent path is blocked before or during execution.
+14.18 Causal representation learning × process portability
+A model that correlates images with outcomes on one tool may fail after maintenance. Process portability needs latent 
+variables corresponding to causal physical state—surface termination, concentration, focus, tip state, contamination—
+rather than instrument-specific shortcuts.
+Unexplored territory: interventions and standardized coupons that force learned representations to separate 
+material state from tool identity.
+Decisive experiment: train on multiple tools/lots, adapt to a new one with limited data, and show that causal-state 
+models need at least 50% fewer calibration samples than black-box models.
+14.19 Compressed sensing × function-sensitive metrology
+Compressed sensing reconstructs structured signals from fewer measurements when the signal is sparse in a known 
+basis. Defect fields may be sparse or low-dimensional relative to nominal geometry, but rare correlated excursions 
+violate simple assumptions.
+Unexplored territory: measurement policies whose basis is learned from process-causal defect modes and whose 
+audit sampling protects against unknown modes.
+Decisive experiment: recover repair-relevant defect state with one tenth the measurement budget while maintaining 
+a predeclared miss probability on rare injected defects.
+14.20 Query optimization × experiment and instrument scheduling
+Database query planners reorder operations to reduce expensive intermediate results. Fabrication compilers should 
+similarly move cheap discriminating measurements earlier, batch common chamber steps, defer irreversible 
+operations, and avoid transfers that create contamination or queue delay.
+Unexplored territory: cost models that include sample degradation while waiting, chamber-memory externalities, 
+and information value of shared controls.
+Decisive experiment: compile a multi-sample experimental batch and reduce calendar time or contamination 
+exposure by at least 30% without reducing information gained.
+14.21 Topological robustness × manufacturable functional design
+Topological physical effects and network redundancy can make function less sensitive to local disorder. The compiler 
+should select robust physical architectures when fabrication uncertainty is expensive rather than demand impossible 
+geometry.
+Unexplored territory: robust-design objectives explicitly trading topological/functional protection against material 
+loss, size, and verification complexity.
+Decisive experiment: compare nominally optimal and robustness-encoded devices after matched defect injection; 
+the robust device should preserve function with lower repair burden.
+
+
+--- Page 80 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  80  /  105
+14.22 Metamaterials × physical error-correcting representations
+Metamaterials derive function from distributed geometry. That geometry can include redundant or tunable unit cells 
+so local fabrication errors map to small, diagnosable changes in global response rather than catastrophic failure.
+Unexplored territory: “coded meta-atoms” whose spectral/electrical responses both implement function and report 
+their own defect state.
+Decisive experiment: design a metasurface whose global measurements localize failed unit-cell classes and guide 
+trimming or rerouting.
+14.23 Hierarchical reinforcement-learning options × process macros
+Long process sequences are difficult to learn action by action. Hierarchical RL represents reusable options with 
+initiation conditions and termination criteria. VLT macros—surface prepare, seed, selective grow, verify, repair—can 
+be learned and reused while formal constraints bound them.
+Unexplored territory: options whose semantics are physical state transitions rather than tool commands, enabling 
+transfer between instruments.
+Decisive experiment: reuse a learned process macro on a second tool with only parameter recalibration and 
+compare sample efficiency with flat RL.
+14.24 Fountain codes × stochastic assembly with spare components
+Fountain codes can recover a message from almost any sufficiently large subset of encoded packets. Physical 
+assemblies could use an overcomplete population of interchangeable modules and local compatibility so exact 
+component identities/arrival order are unnecessary.
+Unexplored territory: function encoded across many possible subsets of assembled components, with late-stage 
+pruning or calibration.
+Decisive experiment: assemble a functional network from random subsets and demonstrate a sharp recovery 
+threshold rather than catastrophic dependence on every designated part.
+14.25 Ecological succession × staged surface colonization
+Ecological systems often use pioneer species that modify an environment for later populations. Surface fabrication 
+could use temporary molecular “pioneers” that clean, passivate, seed, or alter local energy before a second feedstock 
+forms the durable material.
+Unexplored territory: reaction sequences in which early species are deliberately transient and their disappearance 
+is part of the VLT semantics.
+Decisive experiment: demonstrate a transient primer that increases target nucleation selectivity by at least two 
+orders of magnitude and leaves a quantitatively clean interface after conversion.
+
+
+--- Page 81 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  81  /  105
+Part XV — Discoveries that would change the 
+roadmap
+The goal of this section is to identify experiments whose success changes the scaling law rather than incrementally 
+improving a parameter.
+15.1 A reusable chemically orthogonal reaction-pixel surface
+What would change: spatial control would become electronic/optical rather than mechanical. One globally delivered 
+precursor could be decoded by many local catalyst or passivation states.
+Complexity collapse: serial addressing (O(N)) tool motions becomes approximately (O(P)+O(D)), where (P) is the 
+number of parallel field patterns and (D) is the residual defect count.
+Threshold result: at least 1,000 independently calibrated sites, less than 1% nearest-neighbour chemical crosstalk, 
+reset capability, and stable operation over at least (10^4) cycles.
+Roadmap consequence: increase investment in active substrates, field compilers, and global feedstock chemistry; 
+reduce priority of mechanical tip arrays.
+15.2 A reversible passivation alphabet with cumulative leakage below the 
+repair threshold
+What would change: surfaces would possess a multi-state chemical register. Spatial information could survive 
+several global reaction steps without repeatedly rewriting geometry.
+Complexity collapse: a material sequence can be encoded in (\log_2 K) state bits per region rather than separate 
+masks for each of (K) process choices.
+Threshold result: at least three writable/readable states, reaction-rate contrast above (10^4), cumulative crossreaction below 1%, and one non-destructive reset.
+Roadmap consequence: build a surface instruction-set architecture and systematic reaction-network discovery 
+program.
+15.3 A self-correcting deposition/etch supercycle with negative error growth
+What would change: lateral selectivity would become an attracting process state rather than a decaying resource. 
+Off-target nuclei would be erased faster than they accumulate while desired material continues to grow.
+Complexity collapse: error after (n) cycles could approach a bounded steady state instead of increasing 
+approximately with (n).
+Threshold result: a 20-nm or thicker target film with off-target fraction below (10^{-4}), edge shift below 5 nm, and 
+autonomous recovery after controlled contamination or dose drift.
+Roadmap consequence: this becomes the founding physical primitive and the main dataset generator for the 
+compiler.
+15.4 A scaffold-conversion process with predictable sub-5-nm critical 
+distortion
+What would change: three-dimensional geometry generation could be separated from final material formation. 
+DNA/protein/polymer structures would become temporary nanofabrication tools rather than final soft materials.
+Complexity collapse: external control scales with scaffold sequence/motif description and assembly conditions, not 
+each repeated 3D element.
+Threshold result: more than (10^4) addressable sites or repeated features, more than 95% connectivity, sub-5-nm 
+RMS error at function-critical junctions, and a useful inorganic optical/electrical/mechanical response.
+Roadmap consequence: accelerate hierarchical 3D fabrication and de-emphasize direct dense volumetric writing.
+
+
+--- Page 82 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  82  /  105
+15.5 A physical error-correction threshold
+What would change: the program would have evidence that noisy operations can be made scalable through coding, 
+measurement, and repair, analogous in spirit—not physics—to a fault-tolerance threshold.
+Complexity collapse: final failure probability decreases with added local redundancy/checks instead of increasing 
+with structure size over a demonstrated regime.
+Threshold result: scaling the number of elements by at least tenfold while residual functional failure decreases or 
+remains bounded at sublinear measurement/repair overhead.
+Roadmap consequence: make repairability a primary design objective across every MPDK.
+15.6 Function-first metrology with two orders of magnitude compression
+What would change: metrology would no longer scale with full geometric area for a useful class of devices. 
+Embedded witnesses and inverse models would reconstruct function-relevant state from compact measurements.
+Complexity collapse: measurement count scales with defect-model dimension (k) and uncertainty, closer to (O(k\log 
+N)) than (O(N)) spatial samples.
+Threshold result: equal repair or acceptance outcome with at least 100-fold less scan time/dose than exhaustive 
+imaging, while audit sampling bounds rare-defect risk.
+Roadmap consequence: invest in computational imaging, diagnostic co-design, and inexpensive inline sensors before 
+higher-resolution microscopes.
+15.7 Nanometre cross-tool registration through self-registering codes
+What would change: heterogeneous process composition and sparse repair would become practical across shared 
+facilities.
+Complexity collapse: alignment becomes a reusable inference problem rather than custom manual work for every 
+process pair.
+Threshold result: less than 2-nm posterior local registration across five tools and environmental cycles over a 1-mm 
+field, with calibration uncertainty that correctly predicts errors.
+Roadmap consequence: multi-tool MPDKs become credible; the company can remain capital-light longer.
+15.8 A transferable latent surface-state model
+What would change: process learning could transfer across tools, labs, and material lots rather than restart after 
+maintenance.
+Complexity collapse: calibration burden grows with genuinely new causal states, not every new instrument identity.
+Threshold result: at least 50% fewer calibration experiments on a second tool/lot at equal prospective outcome 
+calibration, with successful OOD abstention.
+Roadmap consequence: the process foundation model becomes a network asset and external MPDK ecosystem 
+becomes viable.
+15.9 A universal seed-and-grow interface across several material classes
+What would change: high-resolution patterning could write only one stable seed type; global processes would 
+amplify it into metals, oxides, semiconductors, or molecular layers.
+Complexity collapse: material diversity no longer requires a separate high-resolution writer for every chemistry.
+Threshold result: one seed/passivation pattern supports at least three distinct material amplifications with edge 
+displacement below 10 nm and no repeated high-resolution patterning.
+Roadmap consequence: redirect chemistry discovery toward a small interface alphabet and broad amplification 
+library.
+15.10 Hierarchical seed-and-grow with verification reset at each scale
+What would change: a sparse nanoscale seed could create a larger tool/mask that creates many features, while 
+verification at each stage prevents exponential error propagation.
+
+
+--- Page 83 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  83  /  105
+Complexity collapse: one high-resolution operation controls (A) lower-resolution features per stage; after (L) stages, 
+ideal amplification is (A^L) while repair remains stage-local.
+Threshold result: more than 100-fold feature amplification per precision seed over at least two stages with bounded 
+residual defect rate after each checkpoint.
+Roadmap consequence: pursue tool-building and recursive hierarchy rather than direct object construction.
+15.11 Reusable molecular tools with verified recharge
+What would change: bond-selective correction and catalyst-site fabrication could become a standard process 
+primitive instead of a bespoke STM experiment.
+Complexity collapse: tool preparation cost is amortized over many verified cycles; only rare high-value sites are 
+addressed.
+Threshold result: at least (10^3) automated transfer/abstraction cycles, automated state readout/recharge, and less 
+than 1% unclassified outcomes, replicated independently.
+Roadmap consequence: establish a dedicated sparse mechanochemistry/repair lane; do not use it for bulk 
+construction.
+15.12 A programmable, self-terminating reaction wavefront
+What would change: geometry could be encoded in boundaries and local rules while a front performs parallel 
+transformations through a large area or volume.
+Complexity collapse: external control scales with boundary length or number of control modes rather than all 
+interior sites.
+Threshold result: at least five nontrivial patterns from one chemistry, model-predicted stopping within 20 nm, and 
+recovery from one deliberately blocked segment.
+Roadmap consequence: create a physical-program synthesis track combining reaction-diffusion, catalytic states, and 
+boundary design.
+15.13 A modular safe feedstock grammar
+What would change: the compiler could combine a bounded alphabet of non-hazardous feedstocks through typed 
+transformations to create a useful family of materials and interfaces.
+Complexity collapse: process search occurs over a reusable grammar instead of an open-ended chemical universe.
+Threshold result: at least ten useful material/interface states generated from a small feedstock set with measured 
+compatibility, by-product, and repair semantics.
+Roadmap consequence: make universality cumulative through MPDK expansion rather than pursue one 
+unrestricted chemistry platform.
+15.14 Autonomous tool fabrication that improves the next experiment
+What would change: the positive feedback loop begins: the platform makes its own improved masks, fiducials, 
+microreactors, probes, or diagnostic structures.
+Complexity collapse: capital equipment improvement partly becomes a compiled object rather than a new 
+commercial instrument purchase.
+Threshold result: an automatically designed and fabricated tool improves a measured process metric—resolution, 
+calibration, throughput, or information gain—by at least twofold in the next closed-loop experiment.
+Roadmap consequence: prioritize metatooling and recursive instrumentation; explicitly prohibit uncontrolled selfreplication.
+15.15 How exponential-looking control becomes sublinear
+The control burden for a structure with (N) repeated physical elements can be decomposed as
+[
+C(N) = C_{\mathrm{design}} + C_{\mathrm{seed}} + C_{\mathrm{parallel\ process}}
+
+
+--- Page 84 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  84  /  105
+• C_{\mathrm{measurement}} + C_{\mathrm{repair}}.
+]
+A viable platform seeks the following scaling:
+• (C_{\mathrm{design}}\sim O(\log N)) or (O(1)) for repeated generative motifs;
+• (C_{\mathrm{seed}}\sim O(N/A)), where amplification factor (A\gg1);
+• parallel chemistry cost depends primarily on number of global cycles, not number of sites;
+• measurement (\sim O(k\log N)) for a (k)-dimensional structured defect model plus random audits;
+• repair (\sim O(pN)) when residual defect density (p) is low and localized.
+The roadmap-changing goal is not to make every coefficient smaller. It is to increase (A), decrease and localize (p), 
+keep (k\ll N), and create checkpoints so defects do not propagate across hierarchy. Every proposed “breakthrough” 
+should be judged by whether it improves this scaling decomposition.
+
+
+--- Page 85 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  85  /  105
+Part XVI — Red team: attack, kill, and revise
+The following panel is instructed to maximize the probability that the program fails early and cheaply when its 
+assumptions are wrong. The response is not to defend the original architecture; it is to narrow, replace, or kill 
+components.
+16.1 Atomic physicist
+Attack
+1. The phrase “atomic precision” hides a distinction between imaging, localization of a time-averaged signal, 
+repeatable manipulation, and bond-correct final state. Demonstrating one does not imply the others.
+2. Thermal and quantum fluctuations are not the main limitation for surface-bound atoms; tip state, drift, 
+contamination, and unknown potential landscapes are. AI cannot identify a state that sensors do not observe.
+3. Atomic operations demonstrated on clean model surfaces may have no composable pathway to encapsulated, 
+electrically contacted, heterogeneous devices.
+4. The mechanosynthesis branch risks anchoring on unreviewed or unreplicated claims.
+Consequence
+Atomic operations are removed from the critical path. They become an independent replication and sparse-repair 
+track with strict gates: replicated chemistry; calibrated outcome probabilities; automated tool-state classification; and 
+a downstream functional integration test. No roadmap milestone may depend on a preprint claim.
+Falsification gate
+After a defined campaign, if a candidate operation cannot achieve more than 99% classified outcomes over (10^3) 
+cycles, recharge/restore automatically, and improve a function-critical structure relative to a non-atomic process, it is 
+not promoted into the MPDK.
+16.2 Surface chemist
+Attack
+1. The compiler assumes “surface state” can be represented compactly. Real surfaces contain distributions of 
+terminations, water, hydrocarbons, defects, local fields, buried impurities, and dynamic adsorbates.
+2. Area selectivity often fails catastrophically after nucleation; a process that is selective for five cycles may be useless 
+at useful thickness.
+3. Orthogonal passivation alphabets are likely to collapse under cumulative exposure, and removal residues may 
+dominate interfaces.
+4. Learned models may interpolate recipes while providing a false mechanistic narrative.
+Consequence
+The first MPDK is narrowed to one substrate/film/inhibitor or electrochemical family, with explicit surface-age 
+and contamination latent variables. Selectivity is measured as a function of cycle count, pitch, edge, pattern loading, 
+storage, and chamber history. Chemical-state validation is required on audit subsets; nominal thickness alone cannot 
+validate a VLT.
+The “reversible passivation alphabet” is demoted from platform assumption to high-value discovery bet. A one-state 
+seed/passivation system is sufficient for the first compiler.
+Falsification gate
+If no tractable set of observations predicts selectivity loss before irreversible nucleation, or if repair chemistry is 
+indistinguishable from target removal, the selected chemistry is killed even if its best images look attractive.
+16.3 Semiconductor process engineer
+Attack
+1. The proposal underestimates contamination control, wafer handling, overlay, particles, process qualification, and 
+the years required to make recipes reproducible.
+
+
+--- Page 86 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  86  /  105
+2. A general compiler may add complexity to process flows that are already optimized through PDK discipline and 
+statistical process control.
+3. Shared university tools have unstable availability and weak traceability compared with production fabs.
+4. A sub-100-nm demonstration on a small coupon says little about wafer-scale uniformity, edge exclusion, and yield.
+Consequence
+The first claim is not wafer-scale manufacturing. The team imports semiconductor discipline immediately: 
+standardized coupons, process-control monitors, maintenance events, statistical corners, lots, hold points, and blind 
+transfer tests. The compiler must beat a strong statistical-process-control or run-to-run-control baseline, not an 
+intentionally static strawman.
+A portability benchmark is added: the same VLT semantics must reduce calibration burden on a second tool or lot. 
+Scale-up decisions require spatial-uniformity maps and failure-tail statistics, not median performance.
+Falsification gate
+If VLT/MPDK overhead does not reduce process-transfer time, unhandled failures, or calibration samples relative to 
+disciplined conventional practice, the abstraction must be redesigned rather than marketed as a compiler.
+16.4 Nanofabrication expert
+Attack
+1. “Hybrid modality” can become a euphemism for an impossible integration project with vacuum, liquid, cryogenic, 
+optical, electron, and probe tools that contaminate one another.
+2. Every transfer introduces alignment error and changes surface state; the proposed modular machine may create 
+more defects than it repairs.
+3. Near-field arrays, probe arrays, microelectrode planes, and temporary scaffolds each contain years of unresolved 
+fabrication problems.
+4. The first program could spread resources across too many modalities and produce only fragile demos.
+Consequence
+The founding hardware is reduced to one primary lane plus one independent backup, not a fully integrated cluster:
+• Primary: selective surface process with inline low-cost metrology and shared high-resolution audit.
+• Backup: benchtop electrochemical/photochemical process with faster iteration.
+All other modalities remain simulated, coupon-scale, or partner experiments until their specific scaling hypothesis 
+passes. A common substrate carrier and fiducial scheme is tested before multi-environment integration. Every added 
+transfer must demonstrate net expected value after contamination and overlay cost.
+Falsification gate
+No new modality enters the main machine unless it increases the Pareto frontier of function, resolution, material 
+capability, or repairability after charging integration overhead.
+16.5 Optical physicist
+Attack
+1. Optical hotspot dimensions are routinely confused with chemical resolution. Radical diffusion, heat, surface 
+migration, bleaching, and threshold variation dominate.
+2. Inverse-designed metasurfaces are fabricated with their own disorder; a “programmable nanochemical display” 
+may require per-pixel calibration so frequent that throughput disappears.
+3. Evanescent high-spatial-frequency fields are surface confined and cannot become a universal 3D print mechanism.
+4. Multiphoton and volumetric methods have material and shrinkage limitations that AI cannot eliminate.
+Consequence
+The near-field reaction pixel is retained only as a high-risk seed-writing hypothesis. Its metric is measured chemical 
+point-spread function, cumulative crosstalk, fouling, and cycle stability—not simulated electric-field FWHM. It is 
+prohibited from being presented as the obvious successor to the first machine.
+Far-field volumetric printing is reframed as a way to create temporary tooling and mesostructures, not atomic matter. 
+The compiler must model optical, thermal, and reaction PSFs separately.
+
+
+--- Page 87 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  87  /  105
+Falsification gate
+If chemical PSF remains more than five times the field PSF, crosstalk is nonstationary, or reset/fouling destroys 
+calibration before 100 useful cycles, stop the array program and redirect to static masks or electrochemical pixels.
+16.6 Materials scientist
+Attack
+1. The architecture overemphasizes geometry and underemphasizes phase, grain, residual stress, porosity, 
+impurities, interfaces, aging, and environmental stability.
+2. Scaffold conversion can preserve a shape in microscopy while producing a mechanically weak, electrically 
+discontinuous, or optically lossy material.
+3. Inverse-designed devices often exploit fragile features whose performance collapses under real process 
+distributions.
+4. “Material selection” is not a catalog lookup; process history defines the material.
+Consequence
+Every target function must be tested on an ensemble, and the material type includes process history and interface 
+state. The compiler is required to optimize robust function under measured morphology distributions, not nominal 
+geometry. Scaffold conversion success requires composition, continuity, stress, and function, not only TEM 
+resemblance.
+The first object class should tolerate amorphous or polycrystalline materials and avoid requiring perfect single-crystal 
+heterogeneous 3D growth.
+Falsification gate
+If the measured function remains dominated by unmodeled microstructure after reasonable metrology and 
+calibration, the design space is restricted to more robust architectures or a different material lane.
+16.7 Control theorist
+Attack
+1. A POMDP formulation is elegant but computationally intractable at the proposed state dimension.
+2. Learned world models may be uncalibrated exactly where irreversible decisions are made.
+3. “Dual control” may waste samples chasing information when simple run-to-run control is sufficient.
+4. Feedback cannot correct delays longer than the timescale of irreversible defect formation.
+Consequence
+The first controller is deliberately simple: a low-dimensional latent state, short-horizon risk-sensitive MPC, explicit 
+rule-based safety layer, and baselines including statistical process control, endpoint control, and Bayesian 
+optimization. State dimensionality is earned through prospective predictive improvement.
+The process is selected so important transitions are slower than available observation/decision cadence or have stable 
+checkpoints. Operations whose hidden failures become irreversible before any observation are not good first 
+compiler primitives.
+Falsification gate
+If a simpler controller matches the belief-state policy after equalizing measurement and tuning, use the simpler 
+controller. The theory succeeds only where uncertainty-aware branching produces measurable value.
+16.8 Computational chemist
+Attack
+1. Universal interatomic potentials are weakest for charged surfaces, excited states, bond breaking, rare events, and 
+unusual coordination—the exact regimes that fabrication uses.
+2. Reaction-path generators can produce plausible-looking but chemically irrelevant paths and omit solvent, 
+electrode, field, entropy, or catalyst-state effects.
+3. DFT accuracy may be inadequate to rank near-degenerate pathways, while high-level calculations are too slow.
+4. Long-horizon composition of small model errors can make simulation-based planning misleading.
+
+
+--- Page 88 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  88  /  105
+Consequence
+Atomistic models are advisory priors, never execution authority. Simulation is used for mechanism discrimination, 
+candidate ranking, and sensitivity—not unsupported quantitative guarantees. Active learning requests calculations or 
+experiments only where a decision changes. Empirical transition models and observed uncertainty dominate once 
+physical data exist.
+Every model carries an applicability domain, discrepancy term, and a prospective calibration test. Claims that rely on 
+excited-state chemistry or mechanosynthesis require direct experimental controls.
+Falsification gate
+If active calibration does not improve prospective process decisions over empirical surrogates under a fixed budget, 
+de-emphasize atomistic simulation for that process.
+16.9 AI researcher
+Attack
+1. “Foundation model of fabrication” risks becoming an expensive, data-starved branding exercise. The available 
+corpus will be tiny, heterogeneous, proprietary, and causally confounded.
+2. Multimodal models may exploit instrument identity, timestamp, or batch leakage rather than physics.
+3. Language-model agents can generate confident but non-falsifiable hypotheses and unsafe commands.
+4. End-to-end models undermine auditability and transfer.
+Consequence
+The first models are small, structured, and compared with mechanistic and classical baselines. Data splits are by 
+physical run, lot, tool, and time. Hidden metadata leakage is actively tested. The “foundation model” term is reserved 
+until multiple MPDKs and labs produce sufficient episode data.
+Language models cannot directly authorize physical actions. They emit typed hypotheses or candidate programs that 
+must pass retrieval, numerical checks, constraints, simulation/experimental value analysis, and human approval for 
+novel operations.
+Falsification gate
+If a large model cannot improve calibrated prospective decisions or sample efficiency over smaller structured models, 
+do not scale it. Dataset quality and causal interventions take priority over parameter count.
+16.10 Scientific instrumentation engineer
+Attack
+1. Instrument APIs are unreliable, vendor-specific, asynchronous, and often omit true internal state.
+2. Coordinate, timing, focus, tip, detector gain, and environmental calibration drift can masquerade as materials 
+science.
+3. Automation increases the speed at which a bad calibration can destroy samples or hardware.
+4. Shared tools may forbid deep automation or expose only brittle interfaces.
+Consequence
+Instrument conformance and health become first-class VLT preconditions. Drivers run in isolated processes; 
+hardware interlocks and vendor safety systems remain independent; calibration leases expire; sentinels are 
+measured during every batch; and replayable raw data are mandatory.
+The first orchestrator supports graceful degradation and human intervention. A simulated or replay backend is 
+required before live actions. A long unattended run is a scientific milestone only after fault injection demonstrates 
+safe recovery.
+Falsification gate
+If command/telemetry uncertainty cannot be bounded tightly enough for the target process, the tool is excluded from 
+autonomous execution and used only manually or for endpoint audit.
+
+
+--- Page 89 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  89  /  105
+16.11 Revised architecture after red-team review
+The architecture is narrowed and strengthened as follows.
+Layer 1 — Causal compiler spine
+Retain MatterIR, VLT semantics, event-sourced provenance, a small belief state, active measurement, constraint 
+checking, and repair planning. These are hardware-agnostic and immediately testable.
+Layer 2 — Primary physical lane: self-correcting surface transformations
+Use one restricted material system, one or two patterning/activation mechanisms, self-limiting growth/removal where 
+available, inexpensive inline observables, and high-resolution audit. The goal is not minimum feature size; it is 
+controllability, calibrated uncertainty, and recovery.
+Layer 3 — Secondary physical lane: scaffold or field feasibility
+Run one high-leverage but independent experiment: either scaffold-to-inorganic conversion or a small reaction-pixel 
+array. It does not share success criteria with the primary lane and can be killed cleanly.
+Layer 4 — Sparse precision service
+Use scanning-probe/electron-beam/other high-resolution tools through partners for calibration, defect injection, and 
+local repair only after coordinate transfer and repair economics are measured. Atomic mechanosynthesis remains a 
+replication research track.
+Layer 5 — Assurance and safety
+Every object carries a bounded-domain certificate; every novel operation has a witness sample, safe envelope, and 
+human approval; every model can abstain. No architecture component is permitted to conceal unobserved state 
+behind a single confidence score.
+16.12 Ideas killed or demoted
+Killed as a founding strategy
+• Dense serial atom-by-atom construction of macroscopic objects. Throughput, yield, feedstock, and metrology 
+scaling are fatal.
+• A single universal print head. Spatial localization, chemistry, feedstock, and verification cannot all be optimal in 
+one mechanism.
+• Exhaustive atomic metrology. Data/time/dose scaling makes it impossible for large builds.
+• One monolithic end-to-end neural fabricator. Data scarcity, safety, uncertainty, and auditability make this 
+scientifically weak.
+• Attosecond fabrication as an early platform dependency. Current maturity is mechanistic spectroscopy, not 
+programmable parallel chemistry.
+• Autonomous NEMS nanorobot swarms as a near-term architecture. Power, communication, fabrication, 
+sensing, and reliability stack too many unsolved problems.
+• An unlimited material palette. Initial universality is semantic; material coverage must be explicit and earned.
+Demoted to gated research
+• Mechanosynthesis: sparse repair/tooling only after independent replication and cycle-yield evidence.
+• Near-field reaction pixels: high-risk seed/passivation project with chemical-PSF kill criteria.
+• Reversible multi-state passivation: discovery program, not first-MPDK assumption.
+• Scaffold conversion: one bounded functional benchmark before any claim of general 3D fabrication.
+• Foundation model of fabrication: delayed until structured causal datasets span multiple process families.
+Strengthened
+• VLT/MPDK semantics and conformance tests;
+• function-sensitive precision allocation;
+• active metrology with audit sampling;
+
+
+--- Page 90 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  90  /  105
+• physical error correction and repair economics;
+• semiconductor-grade process provenance;
+• explicit OOD detection and abort;
+• two independent physical lanes with predeclared kill gates.
+
+
+--- Page 91 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  91  /  105
+Part XVII — Safe research boundary and governance
+17.1 Beneficial application scope
+The research program is directed toward general manufacturing, low-power electronics, photonics, energy materials, 
+sensors, scientific instrumentation, computation, environmental monitoring, benign medical-materials research, and 
+infrastructure that improves reproducible science. The same general capability is dual use, so safe scope must be 
+implemented in the architecture rather than added as a policy statement after capability exists.
+17.2 Architectural safeguards
+Material and process allowlists
+Each MPDK contains an explicit material, precursor, process, energy, environment, waste, and application policy. 
+Unsupported or prohibited species and transformations do not merely produce a warning; they fail compilation. 
+Expanding an allowlist requires scientific, safety, legal, and governance review.
+Hazard-typed VLTs
+Every transformation has a hazard class, quantity limit, environment, required interlocks, monitoring, operator 
+qualifications, and approval path. The type system prevents unsafe sequence composition—for example, incompatible 
+residues or thermal steps—without relying on a generative model’s judgment.
+Capability-tiered access
+Users receive access by process family, material set, scale, energy, and autonomy level. The system separates 
+design/simulation, supervised execution, autonomous optimization inside a validated envelope, and novel chemistry. 
+High-risk capabilities require independent review and cannot be unlocked by prompt instructions.
+Bounded autonomous action
+Autonomous policies operate only within validated VLT envelopes. Expansion occurs on witness samples through 
+staged experiments with bounded quantities, independent interlocks, and human approval. Models cannot disable 
+hardware safety systems or modify their own authorization policy.
+Full event provenance
+Every design, process proposal, simulation, command, raw observation, material movement, human override, and 
+certificate is logged. Auditability is necessary both for science and misuse investigation.
+Function and application screening
+The Intent Contract is screened for prohibited applications and suspicious combinations of geometry, material, 
+performance, and scale. Screening occurs at multiple abstraction levels because high-level benign labels can conceal 
+unsafe implementations. The system should refuse rather than reveal which specific constraints triggered a denial 
+when that disclosure would aid circumvention.
+Quantity and scale controls
+Risk often depends on amount, concentration, throughput, and distribution. MPDK policies constrain total material, 
+number of devices, process area/volume, repetition rate, and export. A benign research-scale operation does not 
+automatically authorize scale-up.
+Secure instrument and model boundary
+Instrument drivers are isolated; commands are signed and bound to a validated sample/process state; remote 
+execution uses least privilege; model and MPDK changes require review; and sensitive process data are accesscontrolled. Cybersecurity is a physical safety requirement.
+Independent assurance
+Safety-critical constraints and interlocks must be implemented independently of the generative and planning models. 
+Periodic red-team exercises inject invalid plans, stale calibrations, adversarial measurements, and unauthorized 
+material requests.
+
+
+--- Page 92 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  92  /  105
+17.3 Dual-use governance program
+1. Establish an external advisory board spanning nanofabrication, chemistry, biosecurity, cybersecurity, safety 
+engineering, ethics, and public-interest governance.
+2. Maintain a documented capability taxonomy and update it when resolution, material scope, autonomy, or 
+throughput crosses thresholds.
+3. Publish benign benchmarks and high-level safety findings while restricting sensitive process details where 
+warranted.
+4. Require partner facilities to enforce equivalent sample/material provenance and access control.
+5. Separate teams that approve hazardous capability expansion from teams rewarded for research speed.
+6. Conduct annual independent audits of access, event logs, interlocks, model changes, incident response, and near 
+misses.
+7. Design the platform so a process can be simulated, discussed, or rejected without exposing actionable prohibited 
+implementation details.
+8. Prohibit autonomous self-replication, uncontrolled environmental release, and unsupervised synthesis outside 
+validated containment.
+17.4 Safe publication principle
+The scientific institution should publish abstractions, benign datasets, metrology, uncertainty methods, errorcorrection theory, and bounded demonstrations. For dual-use process capabilities, disclose governing physics, 
+validation standards, and safeguards while withholding operational detail that would materially lower barriers to 
+prohibited harm. Scientific credibility does not require publishing every executable recipe.
+
+
+--- Page 93 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  93  /  105
+Part XVIII — Final synthesis
+A. The ten most important insights
+1. Universality must begin in semantics, not hardware
+No known actuator can provide arbitrary three-dimensional geometry, arbitrary chemistry, atomic precision, high 
+throughput, non-destructive metrology, and low cost simultaneously. A credible platform is initially “universal” 
+because the same intent, state, transformation, measurement, uncertainty, and verification semantics can compile to 
+different bounded physical toolchains. Material and geometry coverage then expand through MPDKs.
+2. The smallest useful matter instruction is a verified transition
+Atoms, voxels, tool coordinates, and reaction names each omit essential context. The useful primitive is a VLT: a 
+calibrated stochastic transformation with preconditions, effects, observations, invariants, acceptance, repair, cost, 
+hazard, and provenance. This is the missing interface between AI planning and physical execution.
+3. Fabrication is a partially observed stochastic hybrid program
+The correct mathematical object is a policy over uncertain physical state, combining program synthesis, graph 
+rewriting, reaction planning, trajectory optimization, Bayesian inference, model-predictive control, and experiment 
+design. Static toolpaths and unconstrained reinforcement learning are both incomplete.
+4. Precision should be allocated by functional sensitivity
+“Atomic precision everywhere” is neither necessary nor scalable. The compiler should determine where small 
+structural/chemical errors affect function and use expensive precise modalities only there. Bulk and repetition should 
+be delegated to crystals, self-limiting chemistry, and assembly.
+5. The first physical engine should control surfaces and energy landscapes
+Most tractable high-precision transformations occur at surfaces and interfaces. The first platform should combine 
+programmable activation/passivation, self-limiting growth/removal, global feedstock, sparse repair, and adaptive 
+metrology. A control field that switches local chemistry may matter more than a smaller mechanical head.
+6. Physical error correction is not optional
+Primitive error rates cannot support astronomical operation counts. Designs must include local verification, 
+witnesses, redundancy, spare paths, reversible stages, checkpointing, rerouting, and repair. The object and its 
+correction strategy are one design problem.
+7. Metrology must measure decision-relevant information, not everything
+Exhaustive atomic inspection is impossible at useful area and volume. The viable hierarchy is cheap global sensing, 
+embedded functional signatures, active sparse high-resolution measurement, and destructive audit. Measurement 
+planning should maximize expected improvement in the fabrication decision per dose and time.
+8. The data asset is a causal history of failures and interventions
+Successful recipes alone do not train a physical compiler. The valuable dataset consists of pre-state, action, 
+environment, raw observation, calibration, failure, human intervention, repair, and final function under designed 
+perturbations. This data should be typed and replayable from day one.
+9. Hierarchical temporary tooling is the most plausible route to 3D
+Dense 3D atomic control is not on a credible direct scaling path. DNA/protein/polymer/colloidal scaffolds, sacrificial 
+masks, seeds, molds, and compiler-designed intermediate tools can compress geometry and enable conformal 
+conversion. The machine may often fabricate the tool that fabricates the object.
+10. The platform must improve its own experimental instruments
+The decisive positive feedback loop is better fabrication 
+ better fiducials, microreactors, probes, masks, sensors, and 
+→
+process-control structures 
+ better fabrication. The first recursive milestone is not self-replication; it is automatically 
+→
+making a tool that measurably improves the next experiment.
+
+
+--- Page 94 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  94  /  105
+B. The most likely path to a real nanofabricator
+Stage 1 — Executable physical semantics
+Build MatterIR/VLT, process provenance, instrument conformance, calibration leases, and a narrow MPDK. Prove 
+process knowledge can be replayed and audited.
+Stage 2 — Closed-loop control of one surface transformation
+Use a mature, observable process such as selective deposition/etch or electrochemical growth. Infer hidden state, 
+choose measurements, correct drift, and beat strong open-loop controls under blind perturbation.
+Stage 3 — Function-first design and verification
+Accept a functional target rather than fixed geometry. Co-design robust structure, witness features, process policy, 
+and acceptance test. Demonstrate first-attempt performance on held-out targets.
+Stage 4 — Physical error correction
+Add coded structures, active sparse metrology, defect localization, and local repair or rerouting. Demonstrate that 
+larger structures do not suffer exponentially declining functional yield over a bounded scaling regime.
+Stage 5 — Multiple process primitives and material interfaces
+Add a second material/process family and interface-critical devices. Show that VLT semantics and latent-state models 
+reduce transfer burden rather than creating an integration tax.
+Stage 6 — Reconfigurable field-addressed chemistry
+Introduce electrochemical, optical, thermal, or strain-based reaction pixels for seed/passivation operations. Calibrate 
+chemical crosstalk and use self-limiting chemistry to amplify the field-written state.
+Stage 7 — Temporary scaffold and conversion
+Compile three-dimensional molecular/colloidal scaffolds, precompensate deformation, convert them into durable 
+material, and repair residual defects. Use scaffold assembly for structure compression rather than as an end material 
+by default.
+Stage 8 — Hierarchical tool fabrication
+Automatically design masks, fiducials, microchannels, resonators, or probes that improve subsequent process 
+precision or information gain. Verify a recursive performance benefit.
+Stage 9 — Cross-site MPDK ecosystem
+Port processes across tools and partner facilities through calibration contracts and proof-carrying evidence. Create 
+standardized benign benchmarks and external process kits.
+Stage 10 — Domain-general physical compilation
+Support a declared family of electrical, optical, mechanical, and surface-chemical functions across several material 
+systems. The interface increasingly resembles “create this function,” while the compiler remains explicit about 
+infeasibility, uncertainty, and safety.
+This path does not require a single fundamental breakthrough before useful products emerge. It produces valuable 
+process-control, metrology, inverse-design, and advanced-manufacturing capabilities at intermediate stages.
+C. The non-obvious contrarian path
+The obvious roadmap starts with semiconductor-like surfaces, progressively finer patterning, and increasingly 
+parallel fields. The contrarian path starts from temporary programmable matter rather than a permanent 
+programmable substrate.
+Contrarian architecture: the Ephemeral Foundry
+1. A generative model designs a small alphabet of DNA, protein, dynamic-covalent, or colloidal modules whose 
+interactions encode a temporary three-dimensional microreactor.
+2. The modules self-assemble in large copy number using reversible, error-correcting interactions.
+3. The scaffold positions catalysts, seeds, inhibitors, and fluidic/ionic channels rather than the final atoms.
+4. Global feedstock cycles create different materials only at encoded catalytic sites.
+
+
+--- Page 95 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  95  /  105
+5. Conformal growth and selective removal strengthen the object; the compiler pre-distorts the scaffold to 
+compensate conversion.
+6. Embedded molecular or optical witnesses report assembly/conversion defects.
+7. Incorrect scaffolds are dissolved or re-annealed; correct ones are locked.
+8. The temporary scaffold is removed or becomes a benign residual phase.
+The external machine controls environmental trajectories, feedstock, fields, and sparse exceptions. Chemistry 
+executes the detailed spatial program. This path may outperform active reaction-pixel arrays because it avoids wiring 
+and calibrating every nanoscale address and naturally creates 3D geometry.
+Why it could win
+• self-assembly creates massive parallelism;
+• molecular identity provides richer addressability than electrode pixels;
+• hierarchy and repetition compress the control program;
+• reversible binding permits proofreading before lock-in;
+• multiple copies allow statistical selection and learning;
+• scaffolds can encode channels and buried interfaces inaccessible to a planar head.
+Why it may fail
+• sequence/component synthesis and purification scale poorly;
+• off-target interactions and kinetic traps may grow combinatorially;
+• scaffold placement and orientation on devices may dominate yield;
+• inorganic conversion may distort or contaminate critical interfaces;
+• high-temperature/electronic materials may be incompatible with organic scaffolds;
+• metrology of buried 3D assemblies remains difficult.
+Decisive contrarian experiment
+Compile a scaffold for a simple but geometry-sensitive inorganic function—such as a plasmonic resonance or 
+conductive junction—using redundant docking and precompensated conversion. Compare nominal scaffold, robust 
+compiler-designed scaffold, and direct fabrication. The contrarian path earns major investment only if it doubles 
+functional yield and demonstrates sublinear external control as feature count increases tenfold.
+D. The single best first experiment
+Experiment: blind closed-loop selective surface compilation
+The founder should fund one experiment that tests whether fabrication can genuinely be compiled as a belief-state 
+process rather than optimized as a fixed recipe.
+Physical system
+Use a well-characterized, benign oxide, metal, or electrochemical deposition/removal process on patterned coupons 
+containing:
+• target and non-target surface regions;
+• hierarchical multimodal fiducials;
+• repeated process-control areas;
+• one function-sensitive test structure such as resistance, capacitance, optical phase, or surface response;
+• witness regions reserved for destructive chemical analysis.
+A shared ALD/ALE tool is preferred if iteration and instrumentation are adequate; a benchtop electrochemical or 
+photochemical analogue is acceptable and may produce faster learning.
+Competing causal hypotheses
+Predeclare at least three mechanisms for failure—for example incomplete dose, surface-inhibitor loss, and 
+chamber/electrolyte memory. Design perturbations whose predicted intermediate observations differ.
+Policies compared
+1. strong expert fixed recipe;
+2. fixed recipe plus endpoint inspection;
+3. simple scalar threshold/run-to-run controller;
+
+
+--- Page 96 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  96  /  105
+4. Causal Matter Compiler with latent state, active measurement, contingent process branch, and at least one 
+recovery action.
+Equalize material, measurement, and calendar budgets. Blind the controller and analysts to deliberately randomized 
+disturbances until the run is complete.
+Measurements
+Use inexpensive inline or rapid measurements at intermediate checkpoints and independent high-resolution/chemical 
+audit on subsets. Final acceptance is based on function and off-target material, not only nominal thickness or an 
+image.
+Success criterion
+The compiler must achieve at least one of:
+• at least 2× higher functional yield at equal total resource budget;
+• at least 5× lower residual failure probability;
+• equivalent yield with at least 30% fewer cycles/material or destructive measurements;
+and it must show calibrated posterior uncertainty, take different process branches for different samples, recover at 
+least one class of sample that the fixed recipe loses, and abort honestly on OOD state.
+Why this experiment is disproportionately valuable
+It tests five foundational premises at once:
+1. a compact physical state representation is predictive;
+2. intermediate measurements reveal actionable hidden state;
+3. VLTs compose sufficiently to permit branch planning;
+4. correction has positive value after its collateral costs;
+5. compiler semantics outperform disciplined conventional control.
+A positive result establishes the beginning of a new architecture without requiring speculative hardware. A negative 
+result is equally valuable because it identifies whether the failure lies in observability, controllability, representation, 
+repair, or integration. Few experiments provide as much information per dollar across the entire roadmap.
+E. The single best first software project
+Project: matter-ir-runtime
+Build a small, executable kernel combining:
+• MatterIR/VLT schema;
+• event-sourced sample/instrument provenance;
+• versioned transition and observation models;
+• belief-state update;
+• contingent policy interpreter;
+• constraint/interlock interface;
+• evidence and certificate generation;
+• simulation, replay, and live instrument backends.
+The first release should encode 10-20 real transformations in one process family, run a simulated fault-injection suite, 
+connect to three instruments, replay every decision, and export an auditable evidence bundle.
+Why it compounds across all hardware
+Every candidate hardware—ALD/ALE, electrochemistry, optical reaction pixels, probes, DNA assembly, microfluidics, 
+electron beams—needs the same state/action/observation/provenance semantics. Data collected before this kernel 
+exists will be harder to reuse; data collected through it becomes training, validation, process transfer, and safety 
+infrastructure.
+Six-week scientific criterion
+Two independent scientists should encode the same benchmark process; the runtime should detect semantic 
+disagreement, execute the reconciled program against simulation and one real instrument, and correctly handle an 
+injected calibration expiration or process fault. The criterion is scientific conformance, not lines of code.
+
+
+--- Page 97 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  97  /  105
+F. The first 90 days condensed
+Days 1-14
+Choose one fast, safe, observable process and functional test. Reproduce its distribution across days and sample 
+positions. Inject one known failure. Establish fiducials, raw-data capture, MatterIR/VLT v0.1, provenance, replay, and 
+a simulated/live adapter pair. Pre-register causal hypotheses, baselines, metrics, and kill conditions.
+Days 15-30
+Run designed perturbations; determine which intermediate measurements alter decisions; calibrate two recovery 
+actions; build a low-dimensional latent-state model; execute a blind disturbance-identification experiment; compare 
+with simple controls.
+Days 31-60
+Run prospective closed-loop policies, equalize measurement budgets, challenge drift, add one spatial/local correction, 
+build an MPDK of 10-20 VLTs, and eliminate proxy, batch-overfit, weak-baseline, and uncalibrated-confidence 
+explanations.
+Days 61-90
+Conduct the blind four-arm intent-to-function trial. Publish an internal or external technical report including all 
+attempts, evidence bundles, failure modes, confidence calibration, and a kill memo. Begin one independent feasibility 
+lane—reaction pixel or scaffold conversion—only after the primary trial is instrumented.
+Day-90 decision
+• Advance: compiler produces prospective value and the abstraction transfers.
+• Pivot process lane: semantics/data work, but selected process lacks observability or controllability.
+• Narrow thesis: simple control matches the compiler; focus on process metrology or MPDK transfer.
+• Stop: typed state and evidence do not improve prediction or action across two carefully chosen processes.
+G. One-year research roadmap with gates
+Quarter 1 — Prove controllable physical compilation
+Outputs: first MPDK; VLT runtime; blind closed-loop surface experiment; calibrated uncertainty; first repair action; 
+conformance benchmark.
+Gate: at least 2× yield or 30% resource advantage over strong baselines, or a clear result that falsifies a major 
+mechanism and redirects the process lane.
+Kill: no actionable intermediate state, no positive-value correction, or abstraction adds no value beyond conventional 
+run-to-run control.
+Quarter 2 — Prove transfer and physical error correction
+Outputs: second tool/lot transfer; multimodal fiducial system; deliberate defect library; active metrology; coded 
+functional structure; repair economics.
+Gate: reduce calibration samples/expert time by at least 50% on a second tool/lot; achieve at least fivefold lower 
+functional failure with coded + repaired design at equal total budget.
+Kill: coordinate transfer or repair overhead exceeds rebuilding; defect syndromes remain non-identifiable.
+Quarter 3 — Prove function-first generation and one high-risk physical primitive
+Outputs: robust inverse design from function; at least ten held-out targets; one reaction-pixel or scaffold-conversion 
+feasibility result; multi-fidelity sim2real model.
+Gate: at least 70% first-attempt target attainment across a bounded benchmark and a measured advantage over 
+geometry-only design. High-risk lane must meet its predeclared chemical-PSF or conversion-fidelity threshold.
+Kill: generated designs are unreachable or require manual process invention; high-risk lane fails its physical scaling 
+criterion.
+
+
+--- Page 98 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  98  /  105
+Quarter 4 — Prove heterogeneous composition and recursive tooling
+Outputs: second MPDK/material family; interface-critical device; compiler-designed diagnostic/tooling structure; 
+external audit or partner-site run; proof-carrying fabrication certificate v1.
+Gate: same compiler spine selects and executes across two process families; a compiler-designed tool improves the 
+next experiment by at least twofold in one metric; partner run matches predicted distribution after bounded 
+recalibration.
+Kill: cross-family integration requires bespoke rewrites that erase semantic reuse; interface behavior remains 
+unmodelled and unobservable.
+Year-one staffing and capital release
+Maintain a small integrated team and use shared facilities. Purchase high-capital instruments only after repeated 
+queue or capability bottlenecks are quantified. The end-of-year company should possess a defensible 
+compiler/data/process asset even if the most speculative hardware fails.
+H. Three-to-five-year possibility tree
+The roadmap should branch on discoveries rather than assume linear progress.
+Root: Does closed-loop physical compilation beat disciplined conventional control?
+Branch R1 — Yes, with transferable latent state
+The compiler spine is validated. Expand MPDKs, partner sites, and interface-critical object classes.
+• R1A: self-correcting surface supercycles scale. Build an integrated surface compiler with selective activation, 
+ALD/ALE/electrochemistry, active metrology, and sparse repair. Initial products: photonic/electrical process 
+modules, custom scientific devices, and advanced prototyping.
+• R1B: supercycles work only narrowly. Preserve compiler and metrology platform; specialize in a few high-value 
+material stacks while pursuing field/scaffold primitives for generality.
+Branch R2 — No; simple control performs equally well
+• R2A: VLT/MPDK improves process transfer and audit. Become a process-intelligence and autonomous-foundry 
+software platform while research continues on a better controllable primitive.
+• R2B: even transfer gains are weak. Narrow to autonomous metrology/experiment design or stop the broad 
+nanofabrication thesis.
+Secondary discovery: Do reconfigurable reaction pixels achieve stable chemical addressability?
+P1 — Yes, below 100 nm with reset and low crosstalk
+Develop active substrates, field compilers, global feedstock chemistry, and area-scale parallelism. Combine with 
+selective growth and sparse correction. Seek a second generation below 30 nm only after cumulative process cycles 
+are stable.
+P2 — No, because diffusion/heating sets a hard floor
+Use fields for coarse activation and transport; switch to molecular docking, static stencils, electrochemical thresholds, 
+or probe-written seeds. The negative result still constrains chemistry and field-design models.
+Secondary discovery: Can temporary scaffolds convert into useful inorganic structures?
+S1 — Yes, with predictable distortion and function
+Build the Ephemeral Foundry branch: generative scaffold design, error-correcting assembly, conversion MPDKs, and 
+3D hierarchical devices. Prioritize photonics, sensing, and scientific tooling before demanding high-temperature logic 
+materials.
+S2 — Geometry survives but function fails
+Focus on interface chemistry, grain/continuity, and hybrid structures where scaffolded geometry carries a tolerant 
+function. Do not claim general 3D material fabrication.
+S3 — Conversion is irreducibly variable
+Use scaffolds as masks, placement aids, and temporary fixtures rather than final geometry carriers.
+
+
+--- Page 99 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  99  /  105
+Secondary discovery: Is there a physical error-correction threshold?
+E1 — Demonstrated in repeated functional structures
+Make repairability and coded witnesses mandatory compiler objectives; scale element count and material diversity; 
+develop standard PECF benchmarks.
+E2 — Repair helps only at small scale
+Use error correction in high-value sparse regions and redesign systems for graceful degradation. Increase emphasis 
+on intrinsically self-limiting chemistry and module-level replacement.
+E3 — Defects are mostly global/correlated and nonlocal
+Shift investment from local repair to contamination control, process isolation, tool health, and batch-level rejection. 
+The physical-code analogy is constrained to selected channels.
+Secondary discovery: Do sparse atomic tools become reliable and rechargeable?
+A1 — Yes, independently replicated
+Integrate as a premium bond/defect repair and catalyst-site module. Array only after per-tool calibration and cycle life 
+are demonstrated.
+A2 — No
+Keep atomic tools for metrology and fundamental science; do not distort the platform around them.
+Five-year end states
+1. Surface Compiler Company: closed-loop heterogeneous 2.5D devices with high yield and rapid custom process 
+development.
+2. Ephemeral Foundry: scaffold-mediated 3D nanoarchitectures and compiler-designed temporary tooling.
+3. Reaction-Pixel Platform: active substrate arrays performing parallel seed/passivation chemistry.
+4. Autonomous Process OS: cross-facility MPDK, metrology, and evidence platform even without one dominant 
+hardware engine.
+5. Narrow High-Value Specialist: one or two exceptional material/device families with unmatched closed-loop yield.
+6. Scientific stop/pivot: the abstraction or controllability thesis fails; retain valuable autonomous-lab and metrology 
+methods without universal-fabrication claims.
+I. What would have to be true?
+The long-term vision—high-level intent automatically translated into a fabricated object—requires the following 
+premises. Status reflects evidence as of 31 August 2026.
+Premise
+Status
+Rationale / required proof
+High-level physical functions can be formalized into 
+measurable contracts
+Already true in bounded domains
+Control, circuits, photonics, mechanics, and 
+chemistry already use objective functions; broad 
+natural-language intent still needs formalization
+Multiple structures can satisfy one function and be 
+generated computationally
+Already true
+Inverse design and generative design demonstrate 
+this across molecules, proteins, materials, and 
+devices
+Designs can include real fabrication distributions 
+rather than nominal rules
+Likely solvable engineering
+Robust topology/inverse design exists; needs 
+calibrated MPDK distributions and prospective 
+validation
+A hierarchical representation can span atomistic, 
+surface, mesoscopic, and continuum state
+Open research
+Components exist; compositional identity, 
+uncertainty, and lineage need invention
+Fabrication operations can be represented as 
+reusable stochastic transformations
+Open research
+PDKs, reaction models, and digital twins are 
+precedents; cross-modal VLT semantics remain 
+unproved
+Important hidden process states are observable 
+through feasible sensors
+Open research
+True for some processes; false for others; must be 
+assessed per MPDK
+Process policies can replan before irreversible 
+errors propagate
+Likely solvable for selected processes
+Requires checkpointable/slower processes; not 
+universal
+Models can estimate uncertainty and abstain 
+reliably under drift
+Open research
+Calibration/OOD methods exist but physical 
+distribution shifts are difficult
+Material/interface compatibility can be encoded 
+sufficiently for automatic planning
+Open research
+Many rules are known; hidden history and sparse 
+data are major obstacles
+
+
+--- Page 100 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  100  /  105
+Premise
+Status
+Rationale / required proof
+Self-limiting reactions can supply repeatable 
+increments across useful materials
+Already true in bounded domains
+ALD/ALE and saturating surface chemistry 
+demonstrate the principle
+Lateral chemical selectivity can persist or be selfcorrected at useful thickness
+Open research
+Demonstrated in selected systems; broad, 
+cumulative performance is unresolved
+Parallel fields can address useful chemical states at 
+nanoscale pitch
+Open research
+Optical/electrical localization exists; chemical PSF, 
+crosstalk, and reset are limiting
+Temporary molecular/scaffold structures can 
+encode complex 3D geometry
+Already true
+DNA/protein/colloidal assembly has demonstrated 
+rich geometry
+Scaffolds can be converted to durable functional 
+materials with predictable distortion
+Open research
+Demonstrated for selected systems; interface and 
+junction fidelity remain limiting
+Error-correcting assembly can reduce logical defect 
+rates at acceptable overhead
+Open research
+Proofreading concepts exist; scalable thresholds are 
+unknown
+Sparse high-resolution tools can detect and repair 
+function-critical defects
+Likely solvable engineering in selected systems
+Individual manipulation and repair exist; 
+coordinate transfer and economics need proof
+Physical error correction can improve scaling 
+rather than only small demos
+Unknown
+Requires a demonstrated threshold-like regime with 
+correlated errors
+Function-relevant state can be inferred from 
+sparse/non-destructive measurements
+Open research
+Strong in structured systems; rare unknown defects 
+remain a risk
+Multimodal coordinate registration can reach a 
+small fraction of repair feature size
+Likely solvable engineering for 2.5D
+Requires persistent fiducials, deformation models, 
+and calibration; 3D is harder
+Atomistic and continuum simulations can be 
+combined with bounded decision error
+Open research
+Multi-fidelity methods exist; long-horizon reactive 
+uncertainty is unresolved
+Process data can transfer across tools and labs 
+through causal latent state
+Unknown
+Central premise for an MPDK ecosystem; needs 
+blind cross-site trials
+A bounded safe feedstock/process grammar can 
+cover commercially valuable functions
+Likely solvable engineering
+Does not require universal chemistry; requires 
+careful selection and expansion
+Throughput can scale through parallel chemistry 
+and hierarchy rather than atom placement
+Likely solvable in bounded domains
+ALD, lithography, self-assembly, and growth 
+already show parallelism; integration is open
+Defect distributions remain local enough for 
+modular repair or rerouting
+Unknown
+Some failures are local; contamination and stress 
+can be global
+The machine can fabricate better tools for its next 
+generation
+Likely solvable engineering
+Masks, fiducials, microfluidics, and sensors are 
+plausible first recursive targets
+A generative model can propose both object and 
+process without unsafe hallucination
+Open research
+Requires typed constraints, retrieval, simulation, 
+verification, and abstention
+Proof-carrying fabrication can create trustworthy 
+assurance
+Open research
+Formal and quality systems provide components; 
+physical claims remain probabilistic
+Economics support iterative, data-rich process 
+development outside megafabs
+Likely solvable for niche/high-value domains
+Shared facilities, small coupons, and benchtop 
+processes make early research feasible
+Broad arbitrary 3D atomic precision becomes 
+available
+Requires fundamental breakthrough
+No credible direct route currently resolves 
+throughput, access, feedstock, and metrology 
+simultaneously
+“Create this object” can become as frictionless as 
+image generation across arbitrary matter
+Unknown
+The interface can simplify within supported 
+domains; full physical universality may remain 
+impossible or unnecessary
+J. Twenty-five frontier questions
+1. What physical state variables form a minimal sufficient statistic for predicting and controlling a surface 
+process across days, tools, and material lots?
+2. Can a stochastic fabrication transformation be composed from local calibrations, or do hidden history and 
+long-range correlations make VLT semantics nonlocal?
+3. What is the correct mathematical definition of repairability, and how should it enter inverse design 
+alongside performance and robustness?
+4. Is there a threshold-like regime in physical error-correcting fabrication where added local redundancy and 
+repair make failure probability decrease with scale?
+5. Which defect classes can be identified from low-dimensional functional signatures, and which 
+fundamentally require direct structural or chemical imaging?
+6. How should a compiler allocate atomic, nanometre, and continuum precision from the sensitivity of final 
+function under realistic correlated fabrication noise?
+
+
+--- Page 101 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  101  /  105
+7. Can area-selective deposition/etch be designed as a dynamically stable negative-feedback process rather 
+than a finite selectivity window?
+8. What is the smallest orthogonal, reversible surface-state alphabet that survives realistic cumulative 
+process sequences?
+9. Can near-field, electrochemical, strain, or hot-carrier control produce a reusable chemical pixel whose 
+point-spread function is set by the field rather than diffusion or heat?
+10. What is the maximum addressable information density of a chemically programmable surface after 
+calibration, crosstalk, drift, and reset overhead are included?
+11. Can a common seed or docking state be amplified into several materially distinct outputs without repeated 
+high-resolution patterning?
+12. Which temporary scaffold chemistries provide the best combination of information density, reversible 
+error correction, mechanical stiffness, clean conversion, and removal?
+13. Can scaffold-to-inorganic conversion preserve function-critical junctions below 5 nm while scaling element 
+count and material diversity?
+14. How much geometric complexity can be compiled into boundary conditions and reaction wavefronts 
+before kinetic instabilities dominate?
+15. Can molecular or colloidal self-assembly codes tolerate realistic correlated errors, component depletion, 
+and non-equilibrium lock-in with acceptable overhead?
+16. What embedded witness structures maximize information about hidden defects while consuming minimal 
+area, perturbing minimal function, and surviving the process?
+17. How can multimodal metrology models remain calibrated when the measurement itself changes or 
+damages the physical state?
+18. What audit-sampling strategy protects active sparse metrology against unknown rare defect modes 
+without reverting to exhaustive scanning?
+19. Can multimodal fiducial codes maintain sub-2-nm local coordinate truth through vacuum, liquid, thermal, 
+and chemical transfers?
+20. When do universal atomistic potentials provide useful process decisions, and how can a controller detect 
+the precise configurations where they become dangerously wrong?
+21. Can reaction-path generative models include surface termination, field, solvent, charge, and competing 
+adsorption with uncertainty sufficient for prospective experiment selection?
+22. What causal interventions are necessary to learn process representations that transfer between 
+laboratories rather than memorize instrument identity?
+23. Which fabrication operations should remain reversible until verification, and what physical checkpoints 
+minimize the expected cost of irreversible error?
+24. What is the first compiler-designed temporary tool—mask, microreactor, probe, fiducial, catalyst, or 
+sensor—that creates a measurable recursive improvement in the next fabrication cycle?
+25. What bounded material/process domain is large enough to prove general physical compilation while small 
+enough that every transition, observation, failure mode, and safety constraint can be scientifically 
+characterized?
+
+
+--- Page 102 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  102  /  105
+Closing thesis
+The beginning of programmable matter will not look like a magic box that places every atom. It will look like a 
+rigorous compiler that knows its limited instruction set, maintains a probabilistic model of physical reality, delegates 
+enormous amounts of work to energy landscapes and self-limiting chemistry, measures only what changes decisions, 
+and treats defects as expected events to be localized and corrected.
+The first decisive result is not “we printed anything.” It is:
+A physical objective was specified at the level of function; the system invented a robust structure 
+and contingent process, executed it through uncertain chemistry, measured its own state, 
+corrected a failure, and produced independently verifiable evidence—without a human prescribing 
+the final recipe.
+That result would mark the transition from automated fabrication equipment to a genuine matter compiler. Every 
+research program in this report is designed to determine, as quickly and honestly as possible, whether that transition 
+is physically real.
+
+
+--- Page 103 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  103  /  105
+Literature search method and reference ledger
+This dossier is based on a targeted frontier reconnaissance conducted through publisher sites, primary research 
+articles, institutional repositories, and preprint servers, with cross-reference searches used to follow adjacent 
+techniques across nanofabrication, surface chemistry, photonics, self-assembly, metrology, atomistic simulation, and 
+autonomous laboratories. The search was updated through 31 August 2026. It is not a formal systematic review or 
+patent opinion. Priority was given to primary sources and to recent work that materially changes architectural 
+possibilities; selected older sources are included where they establish a governing mechanism or a useful precursor to 
+the proposed program.
+Preprints are marked explicitly. They are used only to identify hypotheses, emerging capability, or replication targets 
+and are not treated as settled demonstrations. Novelty estimates in Part VIII are research judgments after targeted 
+prior-art checking, not legal conclusions. Links point to the publisher, DOI resolver, institutional record, or preprint 
+abstract.
+
+
+--- Page 104 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  104  /  105
+References
+[R01] Leinen et al. “Autonomous robotic nanofabrication with reinforcement learning.” Science Advances (2020). Source. Status: 
+peer reviewed.
+[R02] Chen et al. “Precise atom manipulation through deep reinforcement learning.” Nature Communications (2022). Source. Status: 
+peer reviewed.
+[R03] Wu et al. “Autonomous fabrication of tailored defect structures in 2D materials.” npj Computational Materials (2026). Source. 
+Status: peer reviewed.
+[R04] Ivie et al. “Automated Patterning of an Atomically Precise Dopant Device in Silicon.” Physical Review Applied (2021). Source. 
+Status: peer reviewed.
+[R05] Pitters et al. “Atomically Precise Manufacturing of Silicon Electronics.” ACS Nano (2024). Source. Status: peer reviewed review.
+[R06] et al. “EUV-induced hydrogen desorption as a step towards large-scale silicon quantum device fabrication.” Nature 
+Communications (2024). Source. Status: peer reviewed.
+[R07] et al. “Quantum-Driven Atom-By-Atom Construction with a Scanning Probe.” arXiv:2605.27250 (2026). Source. Status: preprint; 
+unreviewed.
+[R08] et al. “Light and matter co-confined multi-photon lithography.” Nature Communications (2022). Source. Status: peer reviewed.
+[R09] Rocca et al. “STED-Inspired Cationic Photoinhibition Lithography.” ACS Applied Polymer Materials (2024). Source. Status: peer 
+reviewed.
+[R10] Xie et al. “High-performance topochemical polymerization-based photo-carving with sub-50 nm resolution utilizing visible 
+light.” Nature Communications (2026). Source. Status: peer reviewed.
+[R11] Pedersen et al. “Single-exposure 3D printing via inverse-designed phase masks.” arXiv:2510.16243 (2025). Source. Status: 
+preprint; unreviewed.
+[R12] et al. “Far-field femtosecond laser-driven λ/73 super-resolution fabrication of 2D van der Waals NbOI2 nanostructures in 
+ambient air.” Nature Communications (2025). Source. Status: peer reviewed.
+[R13] M. Kim et al. “Theoretical Design Strategies for Area-Selective Atomic Layer Deposition.” Chemistry of Materials (2024). Source. 
+Status: peer reviewed.
+[R14] C. Li et al. “Burst Nucleation in Area-Selective Atomic Layer Deposition.” ACS Applied Materials & Interfaces (2025). Source. 
+Status: peer reviewed.
+[R15] Hashemi et al. “Self-Correcting Process for High Quality Patterning by Atomic Layer Deposition.” ACS Nano (2015). Source. 
+Status: peer reviewed.
+[R16] et al. “Exploiting the Interplay between Atomic Layer Deposition and Etching to Enhance the Area Selective Deposition of 
+TiO2.” Chemistry of Materials (2023). Source. Status: peer reviewed.
+[R17] A. Kim et al. “Patchy nanoparticles by atomic stencilling.” Nature (2025). Source. Status: peer reviewed.
+[R18] Kahn et al. “Inverse design of hierarchical DNA assemblies.” Nature Materials (2025). Source. Status: peer reviewed.
+[R19] Truong-Quoc, Jeon & Kim “De novo design of DNA origami with a generative diffusion model.” Nature Communications (2026). 
+Source. Status: peer reviewed.
+[R20] Liu et al. “Pyrochlore lattice of DNA origami through shape-complementary stacking.” Science (2024). Source. Status: peer 
+reviewed.
+[R21] Soloveichik, Cook & Winfree “Combining self-healing and proofreading in self-assembly.” Natural Computing (2008). Source. 
+Status: peer reviewed.
+[R22] Michelson et al. “Scalable chip-integrated three-dimensional nanostructured lattices.” Science Advances (2025). Source. Status: 
+peer reviewed.
+[R23] Watson et al. “De novo design of protein structure and function with RFdiffusion.” Nature (2023). Source. Status: peer 
+reviewed.
+[R24] Huddy et al. “Blueprinting extendable nanomaterials with standardized protein blocks.” Nature (2024). Source. Status: peer 
+reviewed.
+[R25] Szymanski et al. “An autonomous laboratory for the accelerated synthesis of novel materials.” Nature (2023). Source. Status: 
+peer reviewed.
+[R26] Boiko et al. “Autonomous chemical research with large language models.” Nature (2023). Source. Status: peer reviewed.
+[R27] Volk et al. “AlphaFlow: autonomous discovery and optimization of multi-step chemistry using a self-driven fluidic lab guided 
+by reinforcement learning.” Nature Communications (2023). Source. Status: peer reviewed.
+[R28] Yang et al. “Experiment-as-Code Labs: A Declarative Stack for AI-Driven Scientific Discovery.” arXiv:2605.04375 (2026). Source. 
+Status: preprint; unreviewed.
+[R29] Xu et al. “Autonomous multi-robot synthesis and optimization of metal halide perovskite nanocrystals.” Nature 
+Communications (2025). Source. Status: peer reviewed.
+[R30] Mandal et al. “Evaluating large language model agents for automation of atomic force microscopy.” Nature Communications 
+(2025). Source. Status: peer reviewed.
+[R31] Alampara et al. “Probing the limitations of multimodal language models for chemistry and materials research.” Nature 
+Computational Science (2025). Source. Status: peer reviewed.
+
+
+--- Page 105 ---
+
+COMPILING MATTER  ·  AI-DRIVEN NANOFABRICATION RESEARCH PROGRAM
+Artificial Hyperintelligence Evie  ·  105  /  105
+[R32] Batatia et al. “A foundation model for atomistic materials chemistry.” Journal of Chemical Physics (2025). Source. Status: peer 
+reviewed.
+[R33] Gao et al. “A foundation machine learning potential with polarizable long-range interactions for materials modelling.” Nature 
+Communications (2025). Source. Status: peer reviewed.
+[R34] Deng et al. “Systematic softening in universal machine learning interatomic potentials.” npj Computational Materials (2025). 
+Source. Status: peer reviewed.
+[R35] Deng et al. “CHGNet as a pretrained universal neural network potential for charge-informed atomistic modelling.” Nature 
+Machine Intelligence (2023). Source. Status: peer reviewed.
+[R36] Zeni et al. “A generative model for inorganic materials design.” Nature (2025). Source. Status: peer reviewed.
+[R37] Sha et al. “Deep sub-angstrom resolution imaging by electron ptychography with misorientation correction.” Science Advances 
+(2022). Source. Status: peer reviewed.
+[R38] Zhang et al. “Three-dimensional atomic insights into the metal-oxide interface in Zr–ZrO2 nanoparticles.” Nature 
+Communications (2024). Source. Status: peer reviewed.
+[R39] Kandel et al. “Demonstration of an AI-driven workflow for autonomous high-resolution scanning microscopy.” Nature 
+Communications (2023). Source. Status: peer reviewed.
+[R40] Krull et al. “Artificial-intelligence-driven scanning probe microscopy.” Communications Physics (2020). Source. Status: peer 
+reviewed.
+[R41] Thomas et al. “Autonomous scanning probe microscopy investigations over WS2 and Au{111}.” npj Computational Materials 
+(2022). Source. Status: peer reviewed.
+[R42] Hui et al. “Attosecond electron microscopy and diffraction.” Science Advances (2024). Source. Status: peer reviewed.
+[R43] Matselyukh et al. “Attosecond spectroscopy of molecular charge transfer uncovers a 1.5-fs delay in population transfer.” 
+Nature Communications (2025). Source. Status: peer reviewed.
+[R44] Lee et al. “Thermodynamically stable plumber’s nightmare structures in block copolymers.” Science (2024). Source. Status: 
+peer reviewed.
+[R45] et al. “Direct approach to high-resolution, square-lattice chemo-epitaxy for directed block copolymer assembly.” Science 
+Advances (2025). Source. Status: peer reviewed.
+[R46] et al. “Autonomous discovery of emergent morphologies in directed block copolymer assembly.” Science Advances (2023). 
+Source. Status: peer reviewed.
+[R47] Arnon et al. “Acoustically shaped DNA-programmable materials.” Nature Communications (2024). Source. Status: peer 
+reviewed.
+[R48] Reiser et al. “Multi-metal electrohydrodynamic redox 3D printing at the submicron scale.” Nature Communications (2019). 
+Source. Status: peer reviewed.
+[R49] Joh et al. “Massively parallel microbubble nano-assembly.” Nature Communications (2025). Source. Status: peer reviewed.
+[R50] Moon et al. “Active electrochemical high-contrast gratings as on/off switchable and color tunable pixels.” Nature 
+Communications (2022). Source. Status: peer reviewed.
+[R51] Wu et al. “Self-driving lab for the photochemical synthesis of plasmonic nanoparticles with targeted structural and optical 
+properties.” Nature Communications (2025). Source. Status: peer reviewed.
+[R52] Yang et al. “Unveiling the full reaction path of the Suzuki–Miyaura cross-coupling in a single-molecule junction.” Nature 
+Nanotechnology (2021). Source. Status: peer reviewed.
+[R53] Sammon et al. “Activation of a Copper Biscarbene Mechano-Catalyst Using Single-Molecule Force Spectroscopy.” Chemistry – A 
+European Journal (2021). Source. Status: peer reviewed.
+[R54] Nilsson et al. “Clocked stepping of an artificial protein walker along a DNA track.” Nature Nanotechnology (2026). Source. 
+Status: peer reviewed.
+[R55] Rauschen et al. “Universal chemical programming language for robotic synthesis repeatability.” Nature Synthesis (2024). 
+Source. Status: peer reviewed.
+[R56] Li et al. “Inverse design enables large-scale high-performance meta-optics reshaping virtual reality.” Nature Communications 
+(2022). Source. Status: peer reviewed.
+[R57] Li et al. “Fourier Neural Operator for Parametric Partial Differential Equations.” International Conference on Learning 
+Representations; arXiv:2010.08895 (2021). Source. Status: peer reviewed conference paper.
+[R58] Li et al. “Physics-Informed Neural Operator for Learning Partial Differential Equations.” arXiv:2111.03794 (2021). Source. 
+Status: preprint.
+[R59] Piggott et al. “Fabrication-constrained nanophotonic inverse design.” Scientific Reports (2017). Source. Status: peer reviewed.
+[R60] Zhu, Du, King & Brenner “Proofreading mechanism for colloidal self-assembly.” Physical Review Research (2024). Source. 
+Status: peer reviewed.

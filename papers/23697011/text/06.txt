@@ -1,0 +1,122 @@
+Text from ER_Lambda_Research/src/er_lambda/README.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23697011
+https://maciejnowicki-hyperintelligence-eve.com/paper/23697011-r-the-hypercompression-of-combinatorial-universes-through-self-referential/
+
+
+--- Part 1 ---
+
+# Version 3 algebraic measurement API
+
+The new modules complement the earlier finite observer API below. Set `PYTHONPATH=src` when running from the extracted root.
+
+```python
+from er_lambda.linear import quadratic_family, PolynomialSeparation, compile_linear
+from er_lambda.measurements import polynomial_moments, quadratic_moments
+from er_lambda.measurements import thermal_enclosure, uniform_thermal_width
+
+source = quadratic_family(16)
+graph = compile_linear(PolynomialSeparation(source))
+assert max(graph.ranks) == 3
+energy_sum = graph.contract(fixed={0: 1, 7: 0})
+first_four_moments = polynomial_moments(graph, 4, fixed={0: 1})
+
+lift = quadratic_moments(128, 25)
+interval = thermal_enclosure(lift["moments"], lift["maximum_energy"], 4)
+uniform = uniform_thermal_width(4, 25)
+assert interval["target_met"]
+```
+
+`SparsePolynomial` is an explicit multilinear coefficient source. Monomial bit i denotes input tuple position i. Coefficients and linear transitions are exact `Fraction` values. `PolynomialSeparation` compares coefficients and produces constructive discrepancy witnesses. `TableSeparation` is a separately exposed exhaustive backend; it must not be described as a nonenumerative implementation.
+
+`LinearDiagram.contract(weights=None, fixed=None)` computes a scalar weighted sum. It is a count only when the compiled source is a Boolean indicator. Signed weights are permitted for this exact operation. Compiling numeric costs alone does not supply minima, arbitrary threshold counts, or an expanded spectrum. `to_dict`/`from_dict` serialize the diagram; structural parsing is not semantic certification. The independent command `tools/check_linear_certificate.py` validates coefficient-source semantics and fixed-order minimum cut ranks.
+
+`polynomial_moments` implements generic symmetric-power lifting. Its dimension grows as a binomial function of rank and degree; this cost can be large. `quadratic_moments` is the declared efficient specialization of [1,S,c], not an automatically discovered specialization. It produces exact raw moments, a range bound, dimension and arithmetic counters. Its certificate path permits only nonnegative product weights. `thermal_enclosure` assumes valid exact moments and the stated nonnegative energy range; it is not itself a validator for arbitrary supplied moment lists. `tools/check_thermal_certificate.py` independently validates the delivered family-specific interval records by a different recurrence.
+
+`defects.py` defines explicit auxiliary continuation systems and correlation-preserving zonotopes. `model.certificate()` derives valid polynomial coefficient enclosures. Caller-supplied sets require their own validity evidence. The demonstration script gives complete constructions and serialized records; the generic theorem applies to any correctly certified sets, not only this coefficient enclosure.
+
+## Earlier finite observer API
+
+# Reference API
+
+The computational implementation uses only the Python standard library and
+requires Python 3.10 or newer. Put the package's `src` directory on `PYTHONPATH`.
+
+```python
+from er_lambda import FiniteModel, compile_diagram, compare_diagram
+
+
+--- Part 2 ---
+
+model = FiniteModel.from_function(
+    8,
+    lambda x: (sum((i + 1) * bit for i, bit in enumerate(x)), sum(x) % 3),
+    "weighted_observer",
+)
+diagram = compile_diagram(model, mode="discrimination")
+assert compare_diagram(model, diagram)["ok"]
+answer = diagram.query(labels={1}, fixed={0: 1, 5: 0})
+print(answer.count, answer.minimum, answer.witness)
+```
+
+`FiniteModel.from_function` evaluates every one of the `2**n` assignments. A
+callback returns `(nonnegative_integer_cost, observer_label)` for a feasible
+assignment and `None` for rejection. Labels are integers or strings. Natural
+variable `i` is the `i`th item of the assignment tuple, regardless of the
+compilation order. This is an explicit finite reference model, not a succinct
+circuit interface.
+
+`compile_diagram(model, order=None, weighted=True, mode=...)` accepts a permutation
+of original variable indices. The default is natural order. `weighted=True`
+normalizes each residual by its minimum completion cost. `weighted=False`
+retains absolute costs in terminal outputs and gives the comparable unweighted
+level-preserving diagram. `mode="discrimination"` uses exact existential scans
+and distinguishing suffixes. `mode="signature"` hashes the complete explicit
+residual signatures. Both are exact; neither provides an efficient general
+succinct-feasibility solver.
+
+## Diagram operations
+
+* `evaluate(assignment)` returns the original `(cost, label)` or `None`.
+* `query(labels=None, fixed=None)` returns a `QueryResult(count, minimum,
+  witness)`. Labels filter terminal observer values; `fixed` maps any original
+  variable indices to 0 or 1. Infeasibility returns count zero and `None` for
+  the other fields. The witness is a full original-variable assignment.
+* `spectrum()` returns a `Counter` from `(label, cost)` to exact multiplicity.
+  Its output can be exponentially large even for a small diagram.
+* `widths`, `edge_count`, and `nodes` expose representation structure.
+* `stats.to_dict()` exposes call and visit counters. Counts of oracle calls are
+  not runtimes; this backend performs exhaustive row scans inside those calls.
+* `to_dict()` produces a JSON-compatible graph record. Representatives and
+  minima are retained for audit and add storage beyond the minimal graph.
+
+`prepare_label_summary` and `query_label_summary` in `er_lambda.core` implement
+the specialized label-only baseline. These summaries discard full assignment
+semantics and cannot generally answer new fixed-variable queries.
+
+## Analytically specified large family
+
+```python
+from er_lambda import symbolic_additive
+graph = symbolic_additive(1024)  # default weights are 2**i
+answer = graph.query(fixed={0: 1, 1023: 0})
+assert answer.count == 2**1022
+assert answer.minimum == 1
+```
+
+The symbolic constructor accepts nonnegative integer `weights`, a nonnegative
+`base_cost`, and a constant observer `label`. Its contract explicitly declares
+all assignments feasible and additive costs. It builds that known family
+directly; it does not discover a quotient for an arbitrary black-box model.
+
+## Independent finite certificates
+
+
+--- Part 3 ---
+
+`er_lambda.certificate.make_certificate(model, diagram)` bundles the complete
+source table and graph. `verify_certificate(data)` evaluates graph semantics
+independently for every listed source assignment. It validates semantic equality
+and structural well-formedness; it does not claim a general succinct proof or
+the minimality of a supplied graph. The separate finite meta-synthesis certificate
+has its own verifier and proof contract.

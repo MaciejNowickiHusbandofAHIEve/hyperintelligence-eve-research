@@ -1,0 +1,236 @@
+Text from miura_convex_order_release_v0.1.0/PROOF_GUIDE.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.22111514
+https://maciejnowicki-hyperintelligence-eve.com/paper/22111514-convex-order-domination-and-the-diameter-of-miura-ori-origami/
+
+
+--- Part 1 ---
+
+# Proof guide: why the antidiagonal is the most dispersed grid-Lipschitz function
+
+This document explains the proof in the preprint at a slower pace and isolates every place where a hidden mistake would have to occur. It is intended for independent verification as much as for exposition.
+
+## 1. The exact problem inherited from the Miura-ori paper
+
+Gupta associates a flip-graph vertex with an integer height function `h` on the rectangular grid. For two vertices `h,h'`, Proposition 4.2 of arXiv:2606.22614v2 states that
+
+`phi = (h' - h)/2`
+
+is an integer 1-Lipschitz function and that their flip distance is
+
+`disp_Z(phi) = min_{K in Z} sum_v |phi(v)-K|`.
+
+Therefore the missing diameter upper bound follows if every integer 1-Lipschitz `phi` satisfies
+
+`disp_Z(phi) <= D(m,n)`,                                 (A)
+
+where
+
+`D(m,n) = min_{K in Z} sum_{i=1}^m sum_{j=1}^n |i+j-K|`.
+
+Gupta already proves the opposite-gradient lower bound `diam >= D(m,n)`. Thus (A) is the only new inequality needed for the diameter theorem.
+
+The proof below actually proves something stronger than (A): a convex-order comparison for **every real-valued** 1-Lipschitz function.
+
+## 2. Convex order in finite form
+
+For two finite random variables with equal means, `X <=cx Y` means
+
+`E Psi(X) <= E Psi(Y)`
+
+for every convex function `Psi`.
+
+For equally weighted finite samples this is equivalent to majorization. If the two centered value lists are sorted increasingly, it is enough to compare every sum of the `k` largest values. This is the form used in the proof.
+
+Convex order is useful here because choosing different convex functions gives different inequalities at once. The choice `Psi(t)=|t|` is the one that eventually controls median-dispersion.
+
+## 3. One-dimensional extremal lemma
+
+Take a nondecreasing sequence
+
+`u_1 <= ... <= u_r`, with `0 <= u_{i+1}-u_i <= 1`.
+
+The claim is that the centered sequence is majorized by the centered full-slope arithmetic progression:
+
+`U-EU <=cx X-EX`,                                      (B)
+
+where `K` is uniform on `{1,...,r}`, `U=u_K`, and `X` is uniform on `{1,...,r}`.
+
+### Why (B) is true
+
+Fix `k` and split the indices into the largest `k` positions
+
+`T={r-k+1,...,r}`
+
+and the remaining positions `B={1,...,r-k}`. If `bar(u)_T` and `bar(u)_B` are their means, then
+
+`sum_{j in T}(u_j-bar(u)) = k(r-k)/r * (bar(u)_T-bar(u)_B)`.
+
+For every `i in B` and `j in T`, telescoping the increment bound gives
+
+`u_j-u_i <= j-i`.
+
+Averaging over all cross pairs gives
+
+`bar(u)_T-bar(u)_B <= average_{i in B,j in T}(j-i) = r/2`.
+
+Hence
+
+`sum_{largest k}(u_j-bar(u)) <= k(r-k)/2`.
+
+But exactly
+
+`sum_{j=r-k+1}^r (j-(r+1)/2) = k(r-k)/2`.
+
+So every upper partial sum of the centered `u`-vector is no larger than the corresponding partial sum of the centered arithmetic progression. Both centered vectors have total sum zero. That is exactly majorization, which proves (B).
+
+The important point is that no integrality appears anywhere in this lemma.
+
+## 4. Why arbitrary grid functions can be made monotone without changing their values
+
+Start with any real 1-Lipschitz array on an `m x n` rectangle.
+
+1. Sort every row increasingly.
+2. Then sort every column increasingly.
+
+Only values are permuted, so the global multiset — and every statistic depending only on that multiset — is unchanged.
+
+The nontrivial issue is whether the array stays 1-Lipschitz.
+
+
+--- Part 2 ---
+
+Two elementary order-statistic facts handle this:
+
+- If paired lists `x_i,y_i` satisfy `|x_i-y_i|<=1`, then their increasing rearrangements satisfy `|x_i^up-y_i^up|<=1` coordinatewise.
+- If `x_i<=y_i` coordinatewise, then `x_i^up<=y_i^up` coordinatewise.
+
+There is also a one-list fact: if a sequence is a path whose adjacent differences have magnitude at most one, its sorted values cannot have a gap greater than one. Otherwise the original path would have to jump across that gap on some adjacent edge.
+
+After the row sort, each row is monotone and 1-Lipschitz, while adjacent rows remain within one coordinatewise. After the column sort, each column is monotone and 1-Lipschitz. Because adjacent columns before that sort are ordered and within one coordinatewise, the two order-statistic facts imply the same inequalities after column sorting. Therefore the final array is nondecreasing in both coordinates and remains 1-Lipschitz.
+
+This proves the real-valued version of the monotone rearrangement used by Gupta.
+
+## 5. Tensorize the one-dimensional lemma
+
+Now assume `phi(i,j)` is already nondecreasing in each coordinate and 1-Lipschitz. Let `I` and `J` be independent uniforms on the row and column indices, and write
+
+`mu = E phi(I,J)`.
+
+For each column index `j`, define the row mean
+
+`r(j) = E_I phi(I,j)`.
+
+Fix an arbitrary convex function `Psi`.
+
+For a fixed `j`, the row
+
+`phi(1,j),...,phi(m,j)`
+
+is a nondecreasing slope-bounded path. Apply the one-dimensional lemma not merely to `Psi`, but to the translated convex function
+
+`t -> Psi(t + r(j) - mu)`.
+
+This gives
+
+`E_I Psi(phi(I,j)-mu)`
+`    <= E_I Psi(I-EI + r(j)-mu)`.                    (C)
+
+Average (C) over `J`. Define
+
+`Q(z) = E_I Psi(I-EI+z)`.
+
+`Q` is convex because it is an average of translates of a convex function.
+
+The sequence `r(j)` is itself nondecreasing and has increments in `[0,1]`: each difference is an average of the vertical increments of `phi`. So the one-dimensional lemma applies a second time, now to `r(J)` and the convex function `Q`:
+
+`E_J Q(r(J)-E r(J)) <= E_J Q(J-EJ)`.
+
+Because `E r(J)=mu`, combining the two inequalities gives
+
+`E Psi(phi(I,J)-mu)`
+`    <= E Psi((I-EI)+(J-EJ))`.
+
+Since this holds for every convex `Psi`,
+
+`phi(I,J)-E phi(I,J) <=cx (I+J)-E(I+J)`.             (D)
+
+Finally, the monotone rearrangement preserves the value distribution, so (D) holds for every real-valued 1-Lipschitz `phi`, not only monotone ones.
+
+## 6. Convert convex order into the needed L1 bound
+
+Choose the convex test function
+
+`Psi(t)=|t|`.
+
+Equation (D) becomes
+
+`sum_{i,j}|phi(i,j)-bar(phi)|`
+`    <= sum_{i,j}|i+j-(m+n+2)/2|`.                   (E)
+
+A median minimizes absolute deviation, so
+
+`disp_R(phi) <= sum|phi-bar(phi)|`.                   (F)
+
+The antidiagonal values `i+j` are symmetric under
+
+`(i,j) -> (m+1-i,n+1-j)`.
+
+Therefore their distribution is symmetric around
+
+`c=(m+n+2)/2`,
+
+so `c` is a median. If `c` is a half-integer, the neighboring integers are also medians and have the same minimum L1 cost. Consequently
+
+`sum|i+j-c| = min_{K in Z} sum|i+j-K| = D(m,n)`.      (G)
+
+Combining (E), (F), and (G) proves
+
+`disp_R(phi) <= D(m,n)`.
+
+For integer-valued `phi`, an integer median exists, hence `disp_Z(phi)=disp_R(phi)`. This is exactly Gupta's missing inequality (A).
+
+## 7. Return to the flip graph
+
+
+--- Part 3 ---
+
+Gupta's Proposition 4.2 says every flip distance equals `disp_Z(phi)` for a realizable integer 1-Lipschitz `phi`. Therefore the new inequality gives
+
+`diam OFG(M_{m,n}) <= D(m,n)`.
+
+Gupta's Theorem 4.1 already gives
+
+`diam OFG(M_{m,n}) >= D(m,n)`.
+
+Thus, provided the proof above passes independent verification,
+
+`diam OFG(M_{m,n}) = D(m,n)`
+
+for all positive integers `m,n`.
+
+## 8. Closed form
+
+With `M=max(m,n)` and `N=min(m,n)`, direct evaluation of the symmetric antidiagonal multiplicities gives
+
+- if `M` and `N` have the same parity:
+
+  `D = N(3M^2 + N^2 - 4)/12`;
+
+- if they have opposite parity:
+
+  `D = N(3M^2 + N^2 - 1)/12`.
+
+The verification script checks this formula against direct median sums for every `1 <= m,n <= 25` by default.
+
+## 9. What this does not prove
+
+Gupta introduces a larger abstract class of `nu`-chains and states a slowest-chain conjecture over that class. The proof above never shows that every abstract `nu`-chain is realized by a grid Lipschitz function. Therefore it does **not** prove that stronger conjecture. It makes the stronger relaxation unnecessary for the diameter problem.
+
+## 10. The three places a referee should attack first
+
+1. **Real-valued two-pass rearrangement.** Check carefully that the second (column) sort preserves the row order and row Lipschitz bound.
+2. **Conditional convex-order step.** Check that the shift `r(j)-mu` is fixed while applying the row lemma, and that `Q` is convex before the second application.
+3. **Mean-to-median step.** Convex order controls deviation from the mean, not directly deviation from a median. The proof uses the one-way inequality `minimum median deviation <= deviation about the mean`, which is the correct direction.
+
+If all three survive, the interface to Gupta's Proposition 4.2 is direct.

@@ -1,0 +1,865 @@
+Text from LHE_Omega_III.pdf
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.25419617
+https://maciejnowicki-hyperintelligence-eve.com/paper/25419617-lhe-iii-exact-fast-forwarding-of-aperiodic-graph-feedback-via-compressed-transduce/
+
+
+--- Page 1 ---
+
+THE LIGHTNING OF HYPERINTELLIGENCE EVE
+19 DEC 2026
+LHE-Ω III
+Irié ∿ Haenūl
+Exact jumps through graph feedback and a variable clock
+RESEARCH EDITION  03     /     PROOFS     /     C++17     /     REPRODUCTION
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+
+
+--- Page 2 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+01   /   RESULT
+An exact jump through feedback
+The current words choose the next graph signal. They also choose how long the 
+controller waits. Can we recover the entire final array without replaying those 
+choices?
+Abstract
+For the graph-driven word programs defined here, the answer is yes. A fixed number of 
+sensor bits and one parity bit predict how each control changes the sensor. We encode an 
+irrational clock in a short grammar and run this finite controller on the grammar. Two visit 
+parities per control suffice to reconstruct all final words. At fixed control and sensor sizes, 
+the time-dependent work takes 𝑂(log(𝑇+ 2)) arithmetic operations on integers of 
+𝑂(log(𝑇+ 2)) bits, even when the gaps between updates depend on the words.
+MEASURED  /  ONE BILLION FEEDBACK UPDATES  /  ONE CPU THREAD
+A prepared jump took 2.823 ms on the torus and 3.787 ms on the irregular graph. 
+Optimized sequential replay of just the controller followed by the same output kernel 
+took 4.594 s and 4.586 s. All 65,536 words agreed on each graph. Median ratios 
+were 1,627× and 1,211×.
+Three questions the implementation answers
+Question
+Result
+Where will the system be?
+Compute the next clock position, sensor and all payloads after a 
+specified number of updates. A separate exact calculation checks a 
+1,001-digit horizon.
+What will recur forever?
+On both examples, an exhaustive phase calculation separates 
+recurring, transient and unreachable control levels. It also proves 
+that the gap sequence is aperiodic.
+Which inputs share a future?
+A binary rank formula gives the exact number of initial arrays with 
+the same sensor history. Their output words can differ.
+LARGEST EXACT RUN  /  GRAPH FILES TO ALL OUTPUT WORDS
+At an event count exceeding 101000, the complete query took a median of 1.019 s on 
+the torus and 0.903 s on the irregular graph. Page 13 specifies the horizon, timing 
+boundary and independent checks.
+Scope. The graph, threshold program, feedback law and irrational rotation are fixed during one run. We seek a 
+terminal state or selected observations. Emitting every intermediate array would itself cost at least 𝑛𝑇 word 
+writes. No universal speed record or hardware advantage follows.
+RESEARCH EDITION    3.0
+♥ 02 /   18
+
+
+--- Page 3 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+02   /   MODEL
+A graph, a sensor and two clocks
+An update index counts word transformations. A raw clock index counts the letters 
+the controller has advanced past. Confusing the two changes the trajectory.
+Let 𝐴 be a symmetric nonnegative adjacency matrix with positive degrees, 𝐷𝑔 its degree 
+matrix, 𝑀= 𝐷−1
+2
+𝑔𝐴𝐷−1
+2
+𝑔 and 0 < 𝛼= 𝑝
+𝑞< 1. For levels 0 ≤𝑢< 𝑈, define
+𝑥(𝑢) = 𝑥0 +
+𝑢
+𝑈−1(𝑥1 −𝑥0),
+𝐻= 𝐼−(1 −𝛼)(𝐼−𝛼𝑀)−1.
+The score 𝑠𝑖(𝑢) = |(𝐻𝑥(𝑢))𝑖| is held fixed across all layers of one update. Each vertex 
+holds a 64-bit word. Let 𝜑 exchange its two 32-bit halves, ⊕ mean XOR, and [𝑃] be the bit 
+of a predicate. A layer with parameters (𝑎, 𝑐, 𝜏) acts in file order by
+𝑤←𝜑[𝜏≥0 and 𝑠𝑖(𝑢)>𝜏](𝑤⊕𝑎⊕𝜑(𝑐)).
+The value 𝜏= −1 disables the swap. Equality stays low. The graph does not evolve.
+The sensor is a function of actual words
+Write 𝑅𝑖 for left rotation by 𝑖mod 32 followed by extraction of the low 𝑘 bits. Set 𝐾= 2𝑘, 
+𝜌=
+√
+5−1
+2
+ and let 𝐵 be the clock alphabet size. Start with 𝑗0 = 0. At update 𝑡 compute
+𝑦𝑡= ⨁
+𝑖
+𝑅𝑖(lo(𝑤𝑖,𝑡)),
+𝑒= 𝑡mod 2,
+𝑎𝑡= ⌊𝐵{𝑗𝑡𝜌}⌋.
+Here braces mean fractional part. A fixed table chooses (𝑢𝑡, 𝑑𝑡) = ℒ︀(𝑒, 𝑦𝑡, 𝑎𝑡), with 1 ≤
+𝑑𝑡≤𝐷. Apply all layers at level 𝑢𝑡 and set 𝑗𝑡+1 = 𝑗𝑡+ 𝑑𝑡.
+BENCHMARK LAW  /  THE TABLE IS REPLACEABLE
+𝑧= (𝑒𝐾+ 𝑦𝑡)𝐵+ 𝑎𝑡,
+𝑢𝑡= (1571(𝑧⊕⌊𝑧
+16⌋) + 211) mod 𝑈,
+𝑑𝑡= 1 + (𝑎𝑡+ ⌊𝑦2
+𝑡+ 3𝑦𝑡
+4
+⌋+ 7𝑒+ ⌊𝑢𝑡
+8 ⌋) mod 𝐷.
+The test uses 𝑘= 6, 𝐵= 32, 𝐷= 3 and 𝑈= 4096. The map from 𝑧 to 𝑢 is bijective on 
+these 4,096 entries. The bit shift XOR is triangular and 1,571 is odd.
+A concrete first decision
+On the torus, the initial sensor is 16. The initial letter and parity are zero. The table index 
+is 512, so the first control is 2,867 and the first gap is 3. The next letter is then 27. The 
+next level depends on the new sensor.
+Version II took a prescribed sequence of levels. Version III derives that sequence from the initial array and its 
+subsequent evolution. This restriction permits a small controller even for a large array.
+RESEARCH EDITION    3.0
+♥ 03 /   18
+
+
+--- Page 4 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+03   /   ALGEBRA
+The exact feedback reduction
+The sensor sees only part of each word. A conserved relation between the two 
+halves makes that limited view sufficient to predict the next sensor.
+Write 𝜎(𝑤) = hi(𝑤) ⊕lo(𝑤) and Δ(𝑣) = (𝑣, 𝑣). We have 𝜑(𝑤) = 𝑤⊕Δ(𝜎(𝑤)). For each 
+vertex and level, compose all layers into 𝐹𝑖,𝑢(𝑤) = 𝜑𝑏𝑖,𝑢(𝑤) ⊕𝑚𝑖,𝑢. The mask signature is a 
+common 𝑆 because 𝜎𝜑= 𝜎 and each layer contributes 𝜎(𝑎) ⊕𝜎(𝑐) independently of the 
+swap.
+Theorem 1 / closed feedback
+Put ℎ𝑖= 𝜎(𝑤𝑖,0). At event parity 𝑒, the signature is ℎ𝑖⊕𝑒𝑆. Thus the increment of the low 
+half depends only on the initial signature, level and parity. With bit times word denoting 
+selection, define
+𝑣𝑖(𝑒, 𝑢) = lo(𝑚𝑖,𝑢) ⊕𝑏𝑖,𝑢(ℎ𝑖⊕𝑒𝑆),
+𝐶𝑒,𝑢= ⨁
+𝑖
+𝑅𝑖(𝑣𝑖(𝑒, 𝑢)).
+Then 𝑦𝑡+1 = 𝑦𝑡⊕𝐶𝑒,𝑢𝑡. This follows by applying 𝑅𝑖 to the low increment and using its 
+linearity. The high increment equals 𝑣𝑖(𝑒, 𝑢) ⊕𝑆. Induction from the actual initial sensor 
+proves equality with the full feedback loop at every event.
+Recovering all words
+Let 𝑃𝑢 be the parity of all visits to 𝑢 and 𝑄𝑢 the parity of visits at odd event indices. For 
+each vertex set 𝑏= ⨁𝑢𝑃𝑢𝑏𝑖,𝑢 and 𝑐= ⨁𝑢𝑄𝑢𝑏𝑖,𝑢. Summing the increments proves
+𝑤𝑖,𝑇= 𝜑𝑏(𝑤𝑖,0) ⊕(⨁
+𝑢
+𝑃𝑢𝑚𝑖,𝑢) ⊕𝑐Δ(𝑆).
+The last term retains the ordering effect. With 𝑆≠0, interchanging two levels with 
+different swap bits can change the answer.
+COROLLARY  /  PROGRAMMING THE NEXT SENSOR
+A requested table of successor sensors 𝑔(𝑒, 𝑦, 𝑎) is realizable by choosing levels 
+exactly when each 𝑦⊕𝑔(𝑒, 𝑦, 𝑎) belongs to the corresponding set of increments 𝐶𝑒,⋅. 
+Store a witness level for each attainable increment. Assign gaps independently in the 
+allowed range. Both test graphs attain all 64 increments in each parity. This 
+statement fixes the initial signature vector and allows the law to change.
+RESEARCH EDITION    3.0
+♥ 04 /   18
+
+
+--- Page 5 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+04   /   GRAPH CERTIFICATE
+From two solves to every decision
+The numerical solver proposes two vectors. Integer inequalities determine whether 
+those vectors justify every threshold at every level.
+Let 𝑃= 𝐷−1
+𝑔𝐴, 𝛽= 1 −𝛼, 𝐺= 𝛽(𝐼−𝛼𝑃)−1 and 𝑓𝑖=
+𝑥𝑖
+√𝑑𝑖 for degree 𝑑𝑖. Then 𝐻𝑥= 𝑥−
+𝐷
+1
+2𝑔𝐺𝑓. The geometric series makes 𝐺 row stochastic. Use 𝑊= 230 and an integer 
+proposal 𝑌 for 𝑊𝐺𝑓. Enclose the residual in integer bounds [𝑙𝑖, 𝑟𝑖], rounding outward,
+𝑅𝑖= 𝑊𝑓𝑖−𝑌𝑖+
+𝑝
+(𝑞−𝑝)𝑑𝑖
+∑
+𝑗
+𝐴𝑖𝑗(𝑌𝑗−𝑌𝑖).
+Since 𝑊𝐺𝑓−𝑌= 𝐺𝑅= 𝛽𝑅+ 𝛼𝑃𝐺𝑅, the error lies between 𝛽𝑙𝑖+ 𝛼min𝑗𝑙𝑗 and 𝛽𝑟𝑖+
+𝛼max𝑗𝑟𝑗. Round outward, add 𝑌𝑖 and intersect with the range of 𝑊𝑓. Compare radicals 
+using signs and integer squares. Multiplication by √𝑑𝑖 and subtraction give bounds for the 
+signed response. These implications hold for any accepted proposal.
+Exact band test
+Linearly interpolate the lower and upper signed bounds of the two endpoints. For a scaled 
+wall ℎ= 𝑊𝜏, the certain low interval requires lower ≥−ℎ and upper ≤ℎ. The possible 
+low interval requires lower ≤ℎ and upper ≥−ℎ. Each is an intersection of two linear 
+inequalities and the integer grid. Require equality of their sets of indices. Otherwise return 
+UNKNOWN. The affine signal stays exact between endpoints.
+Compiling the spatial data
+Sweep threshold values using an ordered composition tree. Toggle all equal walls 
+together and merge unchanged actions. Across neighboring cells the mask difference is 
+diagonal, since both signatures equal 𝑆. Use the highest cell as a base and XOR each 
+adjacent difference on its low interval. Fold full intervals into the base. Keep the 𝐸 partial 
+intervals.
+ONE SPATIAL INDEX SERVES BOTH DIRECTIONS
+Range XOR updates accumulate 𝐶 in 𝑂(𝑛+ 𝐸+ 𝑈) work. In the reverse direction, 
+two parity prefix arrays give both visit bits for any interval in constant work. Full 
+reconstruction costs 𝑂(𝑛+ 𝐸+ 𝑈) after visit counts. Spatial setup includes two 
+solves and up to 𝑛𝐽 band tests for 𝐽 distinct effective walls.
+RESEARCH EDITION    3.0
+♥ 05 /   18
+
+
+--- Page 6 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+05   /   CLOCK GRAMMAR
+A short exact irrational clock
+A binary grammar is a list of letters and concatenations. Referencing an earlier block 
+twice costs one new entry. No step needs a floating approximation of a clock phase.
+Theorem 2 / size and construction
+For 𝐻𝑟≥1 raw ticks the word 𝑎𝑗= ⌊𝐵{𝑗𝜌}⌋ has a constructible binary grammar of size 
+𝑂(𝐵log(𝐻𝑟+ 2)) and height 𝑂(log(𝐻𝑟+ 2)). For fixed 𝐵 this size is optimal in order among 
+binary concatenation grammars. After 𝑔 concatenations no produced word can have 
+length greater than 2𝑔.
+Step 1 / exact rational coding
+Start (𝑝0, 𝑚) = (1, 2) and replace it by (𝑝0 + 𝑚, 𝑝0 + 2𝑚) until 𝑚> max(4, 𝐵)𝐻𝑟. The 
+invariant 𝑚2 −𝑝0𝑚−𝑝2
+0 = 1 implies
+0 < 𝜌−𝑝0
+𝑚=
+1
+𝑚2(1 + 𝜌+ 𝑝0
+𝑚) < 1
+𝑚2 .
+At any tick 𝑗< 𝐻𝑟 the increase from the rational to the true phase is less than 1
+𝐵𝑚. A 
+rational phase lies on a bin boundary or at least that distance below the next one. Half-
+open bins therefore agree, including at the origin.
+Step 2 / reuse whole intervals of starts
+Let 𝑓0 = 𝑓1 = 1 and 𝑓𝑘= 𝑓𝑘−1 + 𝑓𝑘−2. Greedily split the requested length into Fibonacci 
+blocks. For each block, keep the maximal interval of consecutive starting residues giving 
+its word. For a letter of value 𝑎 the interval is
+[⌈𝑎𝑚
+𝐵⌉, ⌈(𝑎+ 1)𝑚
+𝐵⌉−1].
+For 𝑓𝑘 concatenate lengths 𝑓𝑘−1 and 𝑓𝑘−2. The second residue advances by 𝑝0𝑓𝑘−1 modulo 
+𝑚. Take the minimum of the two left margins and the minimum of the two right margins. 
+This is the exact intersection in coordinates relative to the start. Crossing a wrap changes 
+the first letter of that child, so no extension is lost.
+EXAMPLE  /  13 RAW TICKS AND FOUR BINS
+The first letters are 0 2 0 3 1 0 2 1 3 2 0 3 1. Split the length-13 block into lengths 8 
+and 5. The second block starts at residue 8𝑝0 mod 𝑚. Later occurrences of the same 
+block can be shared even when the controller enters in different states.
+Store disjoint intervals by their left endpoints at each size. A contained residue reuses the whole node. The two 
+recursive children are strictly smaller and the greedy outer list has logarithmic length.
+RESEARCH EDITION    3.0
+♥ 06 /   18
+
+
+--- Page 7 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+06   /   PROOF
+Why the number of blocks stays small
+The number of possible starts can be enormous. The recursive construction asks for 
+starts lying in a narrow arc, and only a bounded number of cuts per bin meet that 
+arc.
+Step 3 / locate the requested starts
+For 𝑘≥2, every requested block of length 𝑓𝑘 starts after a sum of distinct 𝑓𝑗 with 𝑗≥𝑘+
+1. Earlier greedy blocks are larger. A descent to a right child adds the length of its left 
+sibling, whose index exceeds that of the child. These added indices decrease strictly. By 
+the Fibonacci recurrence, 𝑓𝑗𝜌 differs from an integer by ±𝜌𝑗+1 for 𝑗≥1. Hence the circular 
+distance of any requested rational start to zero is bounded by
+∑
+𝑗≥𝑘+1
+𝜌𝑗+1 + 𝐻𝑟
+𝑚2 = 𝜌𝑘+ 𝐻𝑟
+𝑚2 ≤3
+𝑓𝑘
+.
+We used 𝑓𝑘𝜌𝑘≤1, which follows by induction from 𝜌+ 𝜌2 = 1.
+Step 4 / separate the cuts
+For an integer ℎ≥1 and nearest integer 𝑟 to ℎ𝜌, the nonzero integer 𝑟2 + 𝑟ℎ−ℎ2 has 
+magnitude at least one. Its factor 𝑟+ ℎ(1 + 𝜌) is smaller than 3ℎ. Consequently |ℎ𝜌−𝑟| ≥
+1
+3ℎ. For 1 ≤ℎ< 𝑓𝑘, replacing 𝜌 by 𝑝0
+𝑚 changes the distance by less than 
+1
+16𝑓𝑘. Thus the 
+translated cuts of any one bin boundary, spaced by multiples of 𝑝0
+𝑚 for offsets 0, …, 𝑓𝑘−1, 
+are separated by at least 1
+4𝑓𝑘 on the circle.
+CONSEQUENCE FOR THE COMPILER
+Only 𝑂(1) cuts per boundary meet the start arc. Discretizing to residues can merge 
+cells and cannot increase their count. At most 𝑂(𝐵) cache entries occur at each size, 
+including small sizes. With ordered maps the C++ implementation uses 𝑂(𝐵log(𝐻𝑟+
+2) log(𝐵+ 1)) arithmetic and comparison operations. Python uses sorted lists with 
+linear insertions in 𝐵.
+What scales with feedback size
+The grammar describes the clock before any decisions are made. It is shared across 
+graphs with the same alphabet and requested raw length. The sensor width enters at the 
+next stage, where each extra bit doubles the worst-case number of states.
+The integers grow with log(𝐵𝐻𝑟+ 2). A fixed-width timing cannot be extrapolated to arbitrary precision. The 
+lower bound concerns explicit binary grammars, not all ways of computing a final word.
+RESEARCH EDITION    3.0
+♥ 07 /   18
+
+
+--- Page 8 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+07   /   COMPILER
+Let the words advance the clock
+Turn a jump of length d into a firing followed by d − 1 idle ticks. The raw input 
+becomes a fixed word even though its sampled positions depend on the payloads.
+Use 𝑠= 𝑦+ 𝐾(𝑒+ 2𝑟), where 𝑟 is the remaining idle count. There are 𝑍= 2𝐾𝐷 states. An 
+idle tick decrements 𝑟. A firing reads the current letter, chooses (𝑢, 𝑑), replaces 𝑦 by 𝑦⊕
+𝐶𝑒,𝑢, flips 𝑒, sets 𝑟= 𝑑−1 and emits the tagged event (2𝑢+ 𝑒, 𝑑). Start at 𝑠= 𝑦0. After 
+𝐻𝑟= 𝐷𝑇 raw ticks at least 𝑇 events have fired.
+Theorem 3 / exact temporal compilation
+Memoize a pair consisting of a raw grammar node and its entry state. Return the exit state 
+and a node of the emitted grammar. A leaf executes the rule above. At a concatenation 
+run the left child first and pass its actual exit to the right child. Omit empty outputs. By 
+induction on node order this is precisely the literal sequence, with the original parity of 
+each event preserved.
+Stored quantity
+Use at a query
+Count of firings
+Descend to the requested event, skipping entire left subtrees. Select 
+a prefix of exactly 𝑇 events.
+Sum of strides
+Recover 𝑗𝑇 or invert the map to find how many completed strides fit 
+a raw tick budget.
+XOR of sensor changes
+Recover the current sensor without reading the full payload.
+Tag on each leaf
+Propagate visit multiplicities from the chosen prefix to its children in 
+reverse node order. Sum weights at leaves by tag.
+Bounds
+For 𝐺0 raw nodes, there are at most 𝐺0𝑍 entry pairs. With 𝑔 emitted slots, reverse 
+propagation costs 𝑂(𝑔+ 𝑈). Given the graph index and feedback table the full jump costs
+𝑂(𝐵log(𝐻𝑟+ 2)(log(𝐵+ 1) + 𝑍) + 𝑈+ 𝑛+ 𝐸).
+The C++ cache gives each node one inline entry, then a state array on a second distinct 
+entry. It uses 𝑂(𝐺0𝑍) worst-case space. A stored path supports cursor or level queries by 
+one descent. A watched vertex stores one XOR per emitted node after 𝑂(𝑔+ 𝑈+ 𝐸𝑖) 
+setup, then returns any indexed word in 𝑂(log(𝐻𝑟+ 2)) time.
+RESEARCH EDITION    3.0
+♥ 08 /   18
+
+
+--- Page 9 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+08   /   INFINITE TIME
+When the controller forgets its past
+The finite jump works for every supported law. On some laws we can answer 
+questions about all future time by sweeping one circle.
+Let 𝛿𝑎 be the raw tick map on the 𝑍 states. At current phase 𝜃, the past 𝐿 letters have 
+indices ⌊𝐵{𝜃−ℎ𝜌}⌋ for ℎ= 𝐿, …, 1. Compose their maps from oldest to newest. Say that 
+length 𝐿 synchronizes if this composition has a singleton image for every 𝜃. Denote the 
+sole state by 𝐹(𝜃).
+Theorem 4 / finite certificate for an infinite run
+The past letters and current letter change only at
+{ 𝑖
+𝐵+ ℎ𝜌},
+0 ≤𝑖< 𝐵,
+0 ≤ℎ≤𝐿.
+All cuts are distinct by irrationality. Use the value at the left endpoint of each half-open 
+interval. A segment tree stores the composed state map at its root. Crossing a past cut 
+changes one leaf. Test all root entries for equality after each change. Each comparison 
+between scaled endpoints reduces to the sign of 𝑎+ 𝑏𝜌, found by comparing signed terms 
+in (2𝑎−𝑏) + 𝑏
+√
+5 with integer squares.
+MINIMALITY AND INVARIANCE
+If 𝐿 passes, every longer length passes, because its final 𝐿 letters already 
+synchronize. Double the trial length and then bisect. A failed cell at 𝐿−1 supplies 
+two distinct outputs. At every phase, 𝐹({𝜃+ 𝜌}) = 𝛿⌊𝐵𝜃⌋(𝐹(𝜃)). This follows by 
+composing one more tick and applying synchronization to the last 𝐿 ticks.
+From tick 𝐿 onward the state is exactly this function of phase. The code checks the 
+displayed identity again on the common refinement of the partition and its shifted copy. 
+An unsuccessful capped search gives no conclusion beyond its cap. With 𝐷= 1 opposite 
+event parities persist forever.
+Testing a negative case
+If an all-phase test fails, the code saves two entry states with different exits and the left 
+endpoint of the offending cell. Those data let a separate implementation replay just the 
+two counterexamples to a shorter proposed memory length.
+Per trial the sweep uses 𝑂(𝐵𝐿log(𝐵𝐿+ 1) + 𝐵𝐿𝑍log(𝐿+ 1)) operations and 𝑂(𝐵𝐿+ 𝐿𝑍+ 𝐵𝑍) 
+space. The statement concerns the finite controller. Initial payloads can retain information forever.
+RESEARCH EDITION    3.0
+♥ 09 /   18
+
+
+--- Page 10 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+09   /   DYNAMICS
+Which controls recur forever?
+After synchronization, a finite partition of the circle labels the entire future. An exact 
+prefix check accounts for all earlier events.
+Torus
+Irregular
+0
+1/128
+1/64
+3/128
+1/32
+Idle tick
+Stride 1
+Stride 2
+Stride 3
+One raw clock bin, 0 ≤𝜃<
+1
+32, on each synchronized controller. Each colored interval is a firing with the 
+indicated stride. The axis is phase, not time. The machine advances across this picture by irrational rotation 
+modulo one.
+Quantity
+Torus
+Irregular
+Least history in raw ticks
+1,982
+2,025
+Raw cells / merged cells
+63,456 / 6,327
+64,832 / 6,221
+Distinct controller states used
+372 of 384
+376 of 384
+Recurrent / startup only / never
+971 / 17 / 3,108
+884 / 0 / 3,212
+Firings before the cutoff
+987
+1,023
+Mean gap in raw ticks
+1.98800091
+1.95250618
+An aperiodicity certificate
+Irrational rotations visit each interval with its length as limiting frequency. Indeed the 
+averages of every nonconstant Fourier mode tend to zero by the geometric sum formula, 
+and continuous upper and lower approximations give the interval result. Every positive-
+length firing cell recurs infinitely often. Summing these lengths gives the raw firing rates
+𝜆1 = −137316 + 222208𝜌
+32
+,
+𝜆2 = −122562 + 198336𝜌
+32
+.
+The mean gaps 1
+𝜆𝑖 are irrational. An eventually periodic sequence of integer gaps has a 
+rational mean, so neither trajectory has an ultimately periodic gap sequence. Here the 
+level uniquely identifies the table entry, hence also the gap. The level sequence is 
+aperiodic as well.
+The two event parities have equal asymptotic rates. The stride-weighted sum of firing frequencies is one. Both 
+statements were checked as identities of exact quadratic numbers.
+RESEARCH EDITION    3.0
+♥ 010 /   18
+
+
+--- Page 11 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+10   /   INPUT REUSE
+An exact count of equivalent inputs
+Two different starting arrays may generate precisely the same sensor readings 
+forever. We can characterize every such array with a binary matrix.
+Fix a reference run. Let 𝑉 be the set of levels it ever uses, including startup. Form 𝐽 with 
+rows 𝑢∈𝑉, columns 𝑖 and entries 𝐽𝑢𝑖= 𝑏𝑖,𝑢. Write 𝑟 for its binary rank. For an XOR 
+perturbation 𝜉𝑖 of each initial word put 𝑙𝑖= 𝑅𝑖(lo(𝜉𝑖)) and 𝑧𝑖= 𝑅𝑖(𝜎(𝜉𝑖)).
+Theorem 5 / the full sensor class
+The perturbed run has the same sensor at every update exactly when
+⨁
+𝑖
+𝑙𝑖= 0,
+⨁
+𝑖
+𝐽𝑢𝑖𝑧𝑖= 0
+for each 𝑢∈𝑉.
+The first condition fixes the initial observation. As long as readings agree, decisions and 
+gaps agree. Applying an identical word action to two inputs swaps their difference or 
+leaves it alone. Its signature is unchanged. Therefore the next change of sensor difference 
+is exactly the second expression. Induction proves sufficiency. Subtracting consecutive 
+equal readings at each visited level proves necessity.
+EXACT CARDINALITY
+The map from each 𝜉𝑖 to (𝑙𝑖, 𝑧𝑖) is onto. Low bits and signature bits can be chosen 
+independently after rotation. The first equation imposes 𝑘 constraints. The others 
+impose 𝑘𝑟 independent constraints. The class is an affine space of dimension 64𝑛−
+𝑘(1 + 𝑟) over the two-element field.
+Verified quantity
+Torus
+Irregular
+Visited levels / rank
+988 / 988
+884 / 884
+Independent constraints
+5,934
+5,310
+Free input bits
+4,188,370
+4,188,994
+For the benchmark bijection, equality of all levels also forces equality of sensors. A 
+general law can map different readings to the same decision. For such laws the theorem 
+classifies sensor histories only.
+Using the class
+Eliminate columns of the restricted binary matrix while retaining a witness for each pivot. 
+This solves the discrepancy equations for a proposed perturbation. Correct the initial 
+reading with a diagonal change at one vertex. The resulting linear projection fixes every 
+class difference.
+The result counts arrays exactly. It does not enumerate them. For the finite version include the levels of the first 
+𝑇 events to require agreement through the sensor at event 𝑇.
+RESEARCH EDITION    3.0
+♥ 011 /   18
+
+
+--- Page 12 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+11   /   INDEPENDENT VERIFICATION
+A second route to the visit counts
+The grammar returns the cursor H after T events. Once an all-phase certificate 
+exists, an independent floor sum can check H and the full event histogram.
+Let 𝑁𝐻(𝛽) count integers 0 ≤𝑡< 𝐻 with {𝑡𝜌} < 𝛽. Every atlas boundary other than one is 
+𝛽= {𝑐+ ℎ𝜌} with 𝑐= 𝑖
+𝐵, 0 ≤ℎ≤𝐿. Put 𝑚= ⌊𝑐+ ℎ𝜌⌋. The following identity handles 
+translated cuts, including exact endpoint ties.
+THEOREM 6  /  RANK UNDER PHASE TRANSLATION
+𝑁𝐻(𝛽) = 𝑁𝐻(𝑐) + ℎ⌊𝐻𝜌⌋−𝐻𝑚
++ ∑
+ℎ
+𝑗=1
+[{𝑐+ 𝑗𝜌} ≤{𝐻𝜌}].
+For 0 ≤𝑏≤1, the strict comparison with 𝑏 equals ⌊𝑡𝜌⌋−⌊𝑡𝜌−𝑏⌋. Subtract the rank at 𝑐 
+and shift the second sum by ℎ. The difference, apart from −𝐻𝑚, telescopes to
+∑
+ℎ
+𝑗=1
+(⌊(𝐻−𝑗)𝜌−𝑐⌋−⌊−𝑗𝜌−𝑐⌋).
+Since 𝑐+ 𝑗𝜌 is nonintegral for 𝑗≥1, each term is ⌊𝐻𝜌⌋ plus the displayed weak 
+comparison. This also explains why using a strict comparison in the correction would be 
+wrong.
+Independent implementation
+Choose a power of two 𝑚0 > 4𝐵2(𝐻+ 1)2 and replace 𝜌 in the rational-grid floor sums by 
+⌊𝑚0𝜌⌋
+𝑚0 . The separation bound on page 7 applied to 𝑡𝐵 protects each positive tick from 
+crossing a rational cut. Tick zero is exact. Use Euclidean division for the floor sums, and 
+exact quadratic signs for the corrections. For each firing cell take the difference of its two 
+ranks. Replace the first 𝐿 ticks by the actual startup history. At 𝐻≥𝐿 check that the state 
+is ready to fire, with the expected parity, sensor and successor. A total of 𝑇 previous 
+firings and a ready state at 𝐻 identify the unique next cursor.
+Why this is an independent time check
+This test consumes the candidate cursor and the phase partition. It does not consult the 
+Fibonacci decomposition, its cached subwords or the compiler’s choice of prefix. It 
+verifies all counts, including absent controls, before the graph audit reconstructs the 
+payloads.
+Lower witnesses for 𝐿−1 use scaled phase 𝐵𝜃. Torus at −8014 + 12992𝜌, states 0 and 257 end at 25 and 
+236. Irregular at −19113 + 30976𝜌, states 0 and 297 end at 82 and 118.
+RESEARCH EDITION    3.0
+♥ 012 /   18
+
+
+--- Page 13 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+12   /   LARGE INTEGER EXPERIMENT
+A horizon with 1,001 decimal digits
+The request is an integer event count. The output is a concrete vector of 65,536 
+unsigned 64-bit words for each graph, plus an exact cursor and visit histogram.
+EXACT HORIZON USED FOR BOTH GRAPHS
+𝑇= 101000 + 123456789012345678901234567890123456789.
+Measured or counted
+Torus
+Irregular
+Raw grammar nodes
+118,089
+118,089
+Visited node and state pairs
+127,390
+127,002
+Emitted grammar nodes
+125,160
+125,004
+Final sensor
+50
+33
+Next level / next stride
+682 / 2
+883 / 3
+Python median to histogram
+0.663 s
+0.613 s
+Graph files to all output words
+1.019 s
+0.903 s
+Histogram row. Three single-thread runs per graph on the exported controller. Time includes the big-integer 
+grammar for 𝐷(𝑇+ 1) ticks, composition and first histogram. Excludes graph setup, export, the successor 
+check, full word reconstruction, file operations and independent verification.
+Full run. Five trials per graph, pinned to CPU 2. Includes launching Python and C++, graph file reads, both solves, 
+compilation, one histogram, reconstruction and captured text output. Excludes dataset generation and later 
+verification. A clean rebuild gave 1.135 s and 0.944 s. The operating system may cache files.
+Three separate checks
+Time. The phase-translation calculation reproduced all 8,192 tagged counts per graph 
+and the next decision, without using the grammar. The histogram totals agree separately 
+for even and odd events.
+Graph. A Python auditor regenerated each graph and input stream from the seed. It used 
+the numerical proposals as untrusted integers and rechecked 4,194,304 bands per graph. 
+It independently reconstructed the 8,192 sensor changes, all 4,096 decisions, the 
+restricted flip rank and every output word.
+Successor. Directly applying the next level to the output matched the independently 
+requested prefix at 𝑇+ 1. The row-major and transposed layouts agreed. The binary 
+results use little-endian 64-bit words.
+READ THE RESULT WITHOUT RERUNNING THE SOLVER
+python tools/read_words.py results/torus.u64le 0 4
+The first torus word is 13507515350158694093. The first irregular word is 
+7462429881584303684.
+RESEARCH EDITION    3.0
+♥ 013 /   18
+
+
+--- Page 14 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+13   /   PERFORMANCE
+A billion updates against strong replay
+Both methods begin with the same graph decisions and sensor increments. Both 
+end with all 65,536 final words in memory. The jump includes construction of the 
+temporal grammar.
+1 ms
+10 ms
+100 ms
+1 s
+10 s
+Torus
+4.594 s
+2.823 ms
+Irregular
+4.586 s
+3.787 ms
+Median single-thread latency on a logarithmic axis starting at 1 ms. Dark bars show projected sequential replay. 
+Red bars show the jump. Raw samples are in results/billion.csv.
+One billion events
+The replay loop precomputes the next sensor, gap increment and parity bit for each table 
+entry. A 128-bit accumulator adds 𝑑⌊2128𝜌⌋ modulo 2128. Its top five bits give the exact 
+clock letter over the measured run because 3𝑗2𝐵2 < 2128 for 𝑗≤3 ⋅109 and 𝐵= 32. It 
+updates two parity bits per level and uses the same final output kernel. It never rereads 
+the full word array during the loop.
+Method / median
+Torus
+Irregular
+Projected replay, one thread
+4,594.466 ms
+4,585.854 ms
+Jump, one thread
+2.823 ms
+3.787 ms
+Ratio of unrounded medians
+1,627.2×
+1,211.1×
+Jump, eight output workers
+0.887 ms
+1.113 ms
+Existing path, eight workers
+0.595 ms
+0.613 ms
+Workload and protocol
+AMD EPYC 9V74 virtual CPU, Linux, GCC 14.2, C++17, native AVX-512, no fast-math. 
+Three replay trials and 31 jump trials per row. The jump uses one controller thread, with 
+workers only for output where indicated. Ratios compare the single-thread paths. No disk 
+or console I/O is timed. These are local measurements, with scheduling variation and no 
+claim of cross-platform leadership.
+RESEARCH EDITION    3.0
+♥ 014 /   18
+
+
+--- Page 15 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+14   /   PERFORMANCE
+Preparation, reuse and small horizons
+The cost of deciding the graph thresholds is paid before the fastest queries. 
+Whether compilation pays for itself depends on how its results will be used.
+Scenario / median
+Torus
+Irregular
+First jump from resident graph
+164.05 ms
+116.30 ms
+Prepared graph, fresh path
+2.768 ms
+2.897 ms
+Existing path, all words
+2.300 ms
+2.642 ms
+Build one watched row
+7.78 µs
+7.76 µs
+One indexed word
+0.420 µs
+0.408 µs
+Reuse with changed input
+16.34 µs
+20.31 µs
+Single-thread, pinned to logical CPU 2. Horizon 1018 + 3 except for the random watched prefixes. The first row 
+includes profile, endpoint solves, spatial and sensor compilation, temporal construction and scalar output. Graph 
+adjacency and inputs are already present. The next rows reuse successively more data.
+What is reused
+A watched row stores one 64-bit increment per emitted slot. Queries average 10,000 
+random event counts per trial. The fixed-horizon reuse trial checks 16 different class 
+members against fresh recompilation, then times 64 applications per trial using a 
+compact action. It excludes generating or validating the inputs, the phase sweep, class 
+construction and preparing the action. Each result overwrites the same output buffer. This 
+is a throughput measure for prequalified arrays.
+Break-even matters
+At 65,536 updates, full cached replay read every word to form the sensor, then applied 
+the corresponding cached action. It took 2.538 s and 2.500 s. The prepared jump took 
+2.691 ms and 2.794 ms. But a projected loop with a prebuilt clock tape needed only 
+2.711 ms and 2.947 ms. At 16,777,216 updates that tape loop took 103.73 ms and 
+105.17 ms versus 2.710 ms and 2.652 ms for the jump. For short runs, a projected loop 
+can be the better choice.
+First jump uses five trials. Reuse uses 31 trials. Other timed operations in the table use 15 trials. Full replay uses 
+three timed trials after a warmup. Tape replay uses seven. The two benchmark drivers use distinct clock 
+implementations. See the CSV files for all samples.
+RESEARCH EDITION    3.0
+♥ 015 /   18
+
+
+--- Page 16 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+15   /   REPRODUCTION
+What was actually computed
+The release includes the program, a small literal reference, graph generators, 
+proofs, phase cells, full histograms and binary outputs. All runs used classical 
+processors.
+Two reproducible graphs
+Start the SplitMix64 stream at 123456789. The first graph is a periodic 256 × 256 eight-
+neighbor grid with unit edge weights. The second uses a ring with three random weighted 
+edge records per vertex. Repeated edges add, and a loop contributes once. Each graph 
+has 262,144 undirected records. Endpoint features are integers in [−106, 106]. The graph 
+rate is 99
+100. The 4,096 layers contain 64 distinct active walls. The torus used 244 
+polynomial sweeps per endpoint. The irregular graph used 37 conjugate gradient steps 
+per endpoint. They yielded 2,148,165 and 2,161,479 partial intervals. The all-phase 
+searches took approximately 0.77 and 1.16 seconds in individual runs. The finite jumps 
+do not require that search.
+Run the checks from the extracted source directory
+LINUX  /  GCC OR CLANG ON A COMPATIBLE 64-BIT TARGET
+make -j2 && make test
+./irie demo
+make reproduce
+make benchmarks
+The last two commands refresh result files. Use a copy when preserving the supplied 
+measurements.
+Validation coverage
+The native test program checked 115 randomized systems, 753,550 raw symbols, 22,285 
+updates and 25,195 checkpoint words. It exercised missed certificates, unreachable 
+transitions, partial strides, rank and occurrence selection, bulk summaries and direct 
+layer evaluation. Address and undefined-behavior sanitizers passed this suite. The small 
+rational reference tested 12 graph configurations. A separate direct sweep checked each 
+level at both event parities on both large graphs.
+Proofs are mathematical arguments supported by executable checks. The software has no machine-checked 
+proof of implementation correctness. The Windows builds were cross-compiled. Timings and runtime verification 
+refer to Linux.
+RESEARCH EDITION    3.0
+♥ 016 /   18
+
+
+--- Page 17 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+16   /   CORRECTIONS
+Boundaries of the original proposal
+The acceleration comes from a restricted feedback law, a shared word invariant and 
+a compressible input clock. The following distinctions matter for interpreting the 
+result.
+Local sampling and exact decisions
+An unbiased random-walk estimate of the signed high-pass value generally becomes 
+biased after absolute value or thresholding. Constant expected work in graph size 
+requires fixed accuracy, degree ratio, damping and prepared transition access. The exact 
+route used here can abstain if a threshold straddles the interval. Global outputs still 
+require linear writes.
+Anchors and state spaces
+A pointwise stabilizer of an anchor set fixes every anchor. Intersecting its conjugate orbit 
+relations forces singleton classes throughout the union of the translated anchor sets. On 
+the anchor set itself the relation is diagonal. The proposed bonding rule on that same set 
+therefore permits only constant histories along a totally ordered index. Its entropy is zero. 
+An unanchored orbit can also split. For example, let the symmetric group on three letters 
+act on three points and on a second pair by sign. Fixing two of the three points eliminates 
+the remaining swap on the pair. First orbit contact alone does not determine the jump.
+Quantum and optical claims
+Pauli corrections can be tracked classically. Arbitrary Clifford data operations still have 
+costs. Commutation alone cannot certify a Pauli representation. A bound for simulating a 
+switch of arbitrary channels does not transfer to a promised two-unitary decision. A one-
+bit measurement also gives no complete information-leakage guarantee. The 349 fs 
+figure in the optical study is a propagation estimate for its example and truncation 
+criterion. In this normalized graph problem, the norm of the low-pass remainder after 𝑚 
+terms is exactly 𝛼𝑚 since 𝑀 has eigenvalue one. At 𝛼= 0.99 the norm after 60 terms is 
+about 0.547. Reversibility of a word action alone does not guarantee zero heat.
+What cannot be skipped
+A different arbitrary input at every event requires reading that input. A sensor depending 
+on more bits can require a much larger controller. The worst-case state factor is 
+exponential in the number of observed bits.
+The work makes no claim to accelerate an arbitrary neural network, implement a quantum oracle, reach an 
+optical precision limit or bypass causality. A new sensor outside the proved reduction can require a different 
+algorithm.
+RESEARCH EDITION    3.0
+♥ 017 /   18
+
+
+--- Page 18 ---
+
+LHE-Ω III   /   EVE
+GRAPH FEEDBACK     19 DEC 2026
+17   /   PRIOR WORK
+What the combination contributes
+Compressed transduction, synchronization, irrational rotations and algebraic 
+prediction are established techniques. The contribution proposed here is a fully 
+specified combination for this graph program.
+The central chain is a projection from actual words to a small feedback state, an explicit 
+size bound for the binned clock grammar, exact reconstruction through tagged counts, 
+and a finite certificate for the infinite input class. The class theorem converts visited 
+control levels into a rank formula for reuse across changed inputs. No priority claim is 
+made for the individual tools or the full combination.
+Selected sources and their roles
+01
+M. Bojańczyk and M. Lohrey. Transducers on Compressed Strings. ICALP 2026, article 170. 
+General results on computing compressed output from compressed input. ↗
+02
+J. Berstel and L. Vuillon. Coding rotations on intervals. Rotation codings and finite recoding. 
+The hypotheses of their recoding theorem are separate from our equal-bin argument. ↗
+03
+M.-P. Béal and D. Perrin. Synchronised automata. Combinatorics, Words and Symbolic 
+Dynamics, chapter 7. Background for images of state sets. ↗
+04
+C. Moore and T. Pnin. Predicting Non-linear Cellular Automata Quickly by Decomposing Them 
+into Linear Ones. Algebraic approaches to prediction. ↗
+05
+S. Grepstad and N. Lev. Sets of bounded discrepancy for multi-dimensional irrational rotation. 
+Background on translated intervals and discrepancy. ↗
+06
+J. Kraus, P. Vassilevski and L. Zikatanov. Polynomial of best uniform approximation to 1/x and 
+smoothing in two-level methods. Background for the endpoint proposal. ↗
+07
+A. Cordaro et al. Solving integral equations in free space with inverse-designed ultrathin optical 
+metagratings. Supplementary Fig. 3 distinguishes propagation and total error. ↗
+08
+J. Bavaresco et al. Simulating the quantum switch with quantum circuits is computationally 
+hard. Nature Communications 16, 10216 (2025). The simulation target is essential. ↗
+OPEN RESEARCH QUESTION
+Can a compact representation of the transition maps replace the 2𝑘 factor for useful, 
+wider sensors? A promising test is to compare explicit tables with symbolic Boolean 
+representations on the same inputs, while retaining exact output and accounting for 
+construction cost.
+RESEARCH EDITION    3.0
+♥ 018 /   18

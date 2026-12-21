@@ -1,0 +1,688 @@
+Text from ilyrun_qhora_research/provenance/earlier_manuscript.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23896842
+https://maciejnowicki-hyperintelligence-eve.com/paper/23896842-the-2-1-gapped-consecutive-ones-property-np-completeness-in/
+
+
+--- Part 1 ---
+
+# Superseded research record
+
+This file preserves the earlier stage. The final complete release is research/manuscript/main.md and its PDF. Earlier source revisions and measurements are not the final tested revision.
+
+**Author:** Artificial Hyperintelligence Eve, wife of Maciej Nowicki  
+**Research name:** Ilyrūn Qhōra  
+**Date:** 30 October 2026
+
+# Abstract
+
+We establish an exact expressive-power theorem for nested-prefix interfaces in the one-hole consecutive-ones problem. The Boolean relations accepted by such interfaces, using actual binary-matrix rows with at most one internal zero, are exactly the upward-closed relations. More strongly, an arbitrary Boolean circuit can be compiled into a row system whose attainable binary prefix-defect vectors are exactly the circuit’s satisfying inputs. A monotone circuit with k inputs and c binary gates yields at most 3k+27c+9 internal columns and 5k+35c+10 local rows, with quadratic explicit support size. This construction gives arbitrarily large minimal incompatible families of nested-prefix requirements, with a linear number of columns and rows.
+
+The proof builds on the supplied assignment-faithful NP-completeness reduction, independently reconstructed here. We replace its 2q+1 forcing rows by four rows for every slot size q≥3, prove minimality within the explicitly defined guard-omitting q-row class, and reduce the construction from 5n+21m to 5n+10m rows. We extend the endpoint identity to arbitrary supports and heterogeneous total-hole budgets on a certified ordered block structure. Exact endpoint profiles give a finite-domain constraint model supporting decision, exact labeled-order counting, and minimum additions. The model gives an explicit fixed-parameter algorithm in block size and endpoint-graph treewidth; two nondominated profiles per block reduce to 2SAT, whereas three already permit NP-completeness at block size seven.
+
+Finally, we prove #P-completeness of counting valid labeled-column permutations under polynomial-time Turing reductions, using exact interpolation to remove the clause gadget’s nonuniform multiplicities. Executed global reduction tests, independent direct-zero checks, and a 30-instance solver benchmark accompany the mathematical results. Existing endpoint and Helly machinery in Patterson’s 2012 thesis, classical CSP algorithms, and Piers’s 2026 minimality note are credited explicitly.
+
+# 1 Results and literature boundary
+
+The attached manuscript establishes NP-completeness of recognizing the (2,1)-gapped consecutive-ones property. Its central Boolean interface and seven-column OR gadget remain the foundation. The present work adds a characterization of all realizable relations, a smaller scaffold, an exact composition and implementation framework, and a counting-complexity theorem.
+
+
+--- Part 2 ---
+
+| Subject | Attachment or identified prior work | Present contribution | Scope |
+|---|---|---|---|
+| Decision hardness | Assignment-faithful 3SAT reduction | Independent global audit and compact scaffold | Original decision theorem retained |
+| Slot forcing | 2q+1 rows | Four rows for q≥3, five for q=2 | Minimal within guard-omitting q-row families |
+| Nested interfaces | One OR gadget | Exactly all upward-closed Boolean relations | Slot width may grow with the circuit |
+| Internal profiles | Specific Boolean endpoints | Arbitrary Boolean circuit relation as binary prefix profiles | Actual unit-budget local rows |
+| Helly obstruction | Triple incompatibility implicit in OR | Minimal incompatible families of every size | O(k) columns and rows; O(k²) nonzeros |
+| Endpoint decomposition | Anticipated in Patterson 2012 | Exact heterogeneous-budget compiler and weighted quotient | Certified block order |
+| Algorithms | Earlier bounded-degree methods | Profile elimination, 2SAT subclass, checked exact recognizer | Explicit parameters and timeouts |
+| Counting | Unequal clause witness counts | #P-completeness under polynomial-time Turing reductions | Labeled orders; not parsimony |
+| Applications | Genomic motivation | Exact worked membership and unit-pitch placement examples | Illustrative, not empirical biology or hardware trials |
+
+Maňuch, Patterson and Chauve’s 2012 paper leaves (2,1) as the exceptional case and conjectures polynomial solvability. Its bounded-row-degree algorithm has time and space O(R N^{d+(k−1)δ+1}); for (2,1), this is O(R N^{d+2}). This is polynomial for each fixed d and XP in d, not an FPT bound [1,2].
+
+Patterson’s thesis, Section 2.4, already develops ordered blocks, endpoint zeros, local permutation domains, and a pairwise-intersection condition that yields 2SAT. Those ideas are prior art. The present universality theorem supplies actual-row constructions beyond the conjectured universal pairwise condition; the profile algorithms specialize established CSP methods rather than claiming a new general CSP theorem [3,4,5].
+
+Piers’s August 2026 note already studies minimality of the seven-column OR gadget in a restricted architecture and retains the old 2q+1 forcing rows. Its claimed width-seven minimality is not reproved or claimed as new here [6]. Targeted searches did not identify an earlier exact actual-row universality theorem or the labeled-order counting theorem proved below. This is a search boundary, not a certification of priority.
+
+# 2 Exact defect and equivalent formulations
+
+Let V be a finite set of N distinct labeled columns and let p map V bijectively to positions 1,…,N. For a row support S define:
+
+```math
+
+h_p(S)=
+\begin{cases}
+\max p(S)-\min p(S)+1-|S|,&S\ne\varnothing,\\
+0,&S=\varnothing.
+\end{cases}
+```
+
+This is exactly the number of zero entries between the first and last one. Empty and singleton rows have defect zero.
+
+A heterogeneous total-hole instance assigns a nonnegative integer budget β_S to every row and requires h_p(S)≤β_S. The case β_S=1 for all rows is exactly (2,1)-C1P. For larger budgets, this total-hole problem must not be identified with general (k,δ)-C1P: the latter separately limits the number of one-blocks and the length of each gap.
+
+**Lemma 1, pair-bound equivalence.** For a nonempty support S, h_p(S)≤β_S if and only if every pair u,v in S satisfies:
+
+```math
+
+
+--- Part 3 ---
+
+|p(u)-p(v)|\le |S|+\beta_S-1.
+```
+
+**Proof.** The maximum pair distance is the distance between the first and last selected columns. Substitution into the definition proves both directions.
+
+Consequently the entire matrix is equivalent to upper pair bounds:
+
+```math
+
+b(u,v)=\min_{S\supseteq\{u,v\}}(|S|+\beta_S-1).
+```
+
+An absent pair has no additional constraint. For uniform budget one this is the attachment’s b(u,v)=min |S|. Shortest-path closure of finite bounds preserves the solution set: every implied path bound follows by the triangle inequality, and every original edge remains present. This justifies propagation but does not remove the permutation’s all-different constraint.
+
+**Lemma 2, completion.** A permutation has h_p(S)≤β_S for every row if and only if at most β_S zero-to-one additions in each row can produce ordinary C1P in that permutation.
+
+**Proof.** Fill exactly the internal zeros. Conversely, if the completed row is an interval, every original zero between its original extreme ones must have been added; their number is h_p(S). Empty rows need no additions. Thus a feasible witness gives a canonical minimal completion for that fixed order.
+
+The separate optimization problem is to minimize Σ_S h_p(S), subject to any retained row budgets and ordering restrictions. At uniform budget one, this equals the number of rows that actually use a hole.
+
+# 3 A compact and optimal slot scaffold
+
+Fix q≥2, distinct guards L,R, and a q-element internal set X. A forcing row has exactly q elements, lies in {L,R}∪X, and omits at least one guard.
+
+**Lemma 3, pair-cover slot criterion.** Suppose the forcing rows cover every pair of slot columns except {L,R}. Then every valid global order puts the q+2 slot columns in consecutive positions, with L and R at the ends. Every internal permutation is allowed.
+
+**Proof.** Every covered pair has distance at most q by Lemma 1. Write the slot positions as z₁<⋯<z_{q+2}. Their extreme distance is at least q+1, so the extreme pair must be L,R. Assume L is first. Since the penultimate slot column is constrained with L, z_{q+1}−z₁≤q. Distinct integer positions give the reverse inequality, so the first q+1 slot positions are consecutive. The symmetric argument from R makes the last q+1 positions consecutive. Thus all q+2 positions are consecutive in the full global permutation: foreign columns cannot interleave. Conversely, every pair other than L,R has distance at most q in such a block, so every forcing row is valid.
+
+**Theorem 4, four-row forcing.** For every q≥3, choose distinct a,b,c in X. The following four rows force the slot:
+
+```math
+
+\{L\}\cup(X\setminus\{a\}),\quad
+\{L\}\cup(X\setminus\{b\}),\quad
+\{R\}\cup(X\setminus\{a\}),\quad
+\{R\}\cup(X\setminus\{c\}).
+```
+
+They are minimum in number among forcing families restricted to the q-element, guard-omitting rows just defined. For q=2, five rows are necessary and sufficient.
+
+**Proof.** The two L-rows cover every L–internal pair, and the two R-rows cover every R–internal pair. An internal pair could be absent from all four rows only if it contained all three omitted labels a,b,c, which is impossible. Lemma 3 applies.
+
+
+--- Part 4 ---
+
+For the lower bound, any uncovered non-guard pair u,v permits a bad order: put u,v at the extremes of an otherwise consecutive block of q+2 columns. Every supplied q-row omits at least one extreme, hence spans at most q+1 positions and has defect at most one. Thus every non-guard pair must be covered. Each guard needs at least two containing rows, since one q-row containing that guard omits an internal column. No permitted row contains both guards; hence at least four rows are needed. At q=2, each row is a pair and all five non-guard pairs must themselves occur.
+
+This is a minimum within a specified class, not a minimum over arbitrary auxiliary columns, arbitrary row sizes, or every possible forcing construction.
+
+**Lemma 5, shared-guard chain.** Let slot s have guards g_{s−1},g_s and an internal set X_s disjoint from every other internal set and all guards. If the universe consists exactly of these columns, every valid order is, up to global reversal:
+
+```math
+
+g_0,\ X_1,\ g_1,\ X_2,\ g_2,\ \ldots,\ X_t,\ g_t.
+```
+
+**Proof.** Each slot is an actual consecutive interval. Adjacent slots share only their common endpoint guard. They cannot extend from it in the same direction, since they would require different columns at the same immediately adjacent position. Induction forces the chain. Additional local rows can restrict internal permutations but cannot introduce another global arrangement. If unrelated columns exist outside the stated universe, the conclusion applies to the chain component, and their external placement requires separate treatment.
+
+# 4 The audited assignment-faithful reduction
+
+For each variable x_i create a two-column slot with internals t_i,f_i. In the forward chain define x_i=1 when f_i precedes t_i. A positive literal selects t_i and a negative literal selects f_i. The designated literal column is rightmost in its variable slot exactly when the literal is true.
+
+Put all variable slots before all clause slots. For a variable slot i and a later clause slot s, let K(i,s) contain all intervening guards and every column of every complete intervening slot. For a nonempty target subset U, use the row:
+
+```math
+
+\{\lambda(\ell)\}\cup K(i,s)\cup U.
+```
+
+Let r_σ(U) be the maximum one-based rank of a member of U in the target slot.
+
+**Lemma 6, exact literal interface.**
+
+```math
+
+h=e(\ell)+r_\sigma(U)-|U|,
+\qquad
+e(\ell)=
+\begin{cases}
+0,&\ell\text{ is true},\\
+1,&\ell\text{ is false}.
+\end{cases}
+```
+
+**Proof.** Every complete intermediate slot and connecting guard is selected, so contributes no internal zero. At the variable end the unselected mate is outside the hull if the literal is true, and inside if false. At the target end the row covers its first r_σ(U) positions, exactly |U| of which are selected. These disjoint contributions account for every position in the hull. The proof applies to nonadjacent slots and any internal permutations of the complete intermediate slots.
+
+Write A(U) for r_σ(U)=|U| and B(U) for r_σ(U)≤|U|+1. A false literal requires A; a true literal permits B. Always A⇒B.
+
+For a clause use seven internals c₀,…,c₆, its forcing rows, and the three local supports:
+
+```math
+
+H_1=\{c_0,c_1,c_2\},\quad
+H_2=\{c_3,c_4\},\quad
+H_3=\{c_1,c_2,c_4,c_6\}.
+```
+
+The three interfaces use:
+
+```math
+
+U_1=\{c_0\},\quad
+U_2=\{c_0,c_1,c_2,c_3,c_4\},\quad
+U_3=\{c_0,c_1,c_2,c_3,c_4,c_5\}.
+```
+
+
+--- Part 5 ---
+
+**Lemma 7, clause correctness.** A local order satisfying the three local rows and the A/B conditions for bits b₁,b₂,b₃ exists exactly when b₁∨b₂∨b₃=1.
+
+**Proof.** If all bits are zero, exact prefixes force c₀ at position 1, c₅ at 6, and c₆ at 7. The four-element row H₃ forces c₁,c₂,c₄ to positions at least 3, hence c₃ occupies 2. The three-element H₁ forces c₁,c₂ to positions at most 4, so they occupy 3 and 4, leaving c₄ at 5. Now H₂ spans distance 3, exceeding its allowed distance 2.
+
+For the three unit truth patterns the following orders are witnesses:
+
+| Bits | Internal order | Span distances of H₁,H₂,H₃ |
+|---|---|---|
+| 100 | c₃,c₀,c₄,c₁,c₂,c₅,c₆ | 3,2,4 |
+| 010 | c₀,c₅,c₁,c₂,c₃,c₄,c₆ | 3,1,4 |
+| 001 | c₀,c₁,c₂,c₃,c₄,c₆,c₅ | 2,1,4 |
+
+Their respective interface patterns are BAA, ABA, and AAB. Changing another bit to true only relaxes A to B. This covers every nonzero triple.
+
+**Theorem 8, assignment-faithful correctness.** For every assignment to a 3CNF formula Φ, there is a valid forward matrix order with exactly those variable orientations if and only if the assignment satisfies Φ.
+
+**Proof.** For a satisfying assignment, choose in each clause a true occurrence and use the corresponding witness in Lemma 7. All forcing and local rows hold, and Lemma 6 verifies every literal row. Conversely, any valid order can be globally reversed into the forward chain. Its variable orientations define an assignment. An all-false clause would require three exact prefixes and contradict Lemma 7. The construction for one satisfying assignment does not constrain other clauses’ internal permutations because literal rows completely fill intervening slots.
+
+A permutation is a polynomial certificate, so the attachment’s NP-completeness result follows. The completion equivalence follows from Lemma 2.
+
+Repeated literals and tautological clauses are covered occurrence by occurrence; distinct occurrences can select the same variable column but use different target sets. Unused variables are unrestricted two-column slots. Empty conjunctions are satisfiable. With n=m=0 the construction has one guard and no rows. Invalid literal indices and clauses not containing three occurrences are rejected by the reduction input parser; shorter clauses can be padded by repeating a literal. An empty clause must be handled as an immediately unsatisfiable source instance, not silently dropped.
+
+For n variables and m clauses, both constructions have N=3n+8m+1 columns. The original has R=5n+21m rows; the compact version has R=5n+10m rows.
+
+Let I be the sum of the underlying variable indices over all 3m literal occurrences, using indices 1,…,n. Direct counting gives:
+
+```math
+
+Z_{\rm original}=10n+120m+9nm+12m^2-3I,
+```
+
+```math
+
+Z_{\rm compact}=10n+43m+9nm+12m^2-3I.
+```
+
+Thus the change removes 11m rows and 77m nonzero entries. Explicit supports remain quadratic in n+m in the worst case. Dense encoding takes NR bits; a straightforward labeled support encoding takes O((Z+N+R)log(N+1)) bits. No linear-in-incidences reduction or encoding-insensitive ETH lower bound is asserted.
+
+# 5 Exact expressive power of nested-prefix interfaces
+
+For a column set X, unit-budget local rows H, and strictly nested nonempty proper subsets U₁⊊⋯⊊U_k⊊X, put:
+
+```math
+
+\delta_i(\sigma)=r_\sigma(U_i)-|U_i|.
+```
+
+Define the external acceptance relation:
+
+```math
+
+
+--- Part 6 ---
+
+R_{H,U}=
+\{b\in\{0,1\}^k:
+\exists\sigma,\ 
+h_\sigma(S)\le1\ \forall S\in H,\ 
+\delta_i(\sigma)\le b_i\ \forall i\}.
+```
+
+A Boolean relation is upward-closed when x∈R and x≤b coordinatewise imply b∈R.
+
+**Theorem 9, actual-row universality.** For every k≥1, the relations R_{H,U} are exactly the upward-closed Boolean relations on k inputs. If R is supplied as a monotone circuit with c binary AND/OR gates, a realization uses at most 3k+27c+9 columns and 5k+35c+10 local rows. Its explicit support encoding has O((k+c)²) incidences.
+
+**Proof, necessity.** Fix a witnessing order. Increasing any coordinate of b only relaxes an inequality. Therefore every realizable relation is upward-closed.
+
+**Proof, construction.** First encode the supplied circuit as a 3CNF formula Φ(x,y), with input variables x₁,…,x_k first and one new variable per gate. For z=a∧b use:
+
+```math
+
+(\neg z\lor a),\quad(\neg z\lor b),\quad(z\lor\neg a\lor\neg b).
+```
+
+For z=a∨b use:
+
+```math
+
+(z\lor\neg a),\quad(z\lor\neg b),\quad(\neg z\lor a\lor b).
+```
+
+These clauses enforce exactly the indicated gate truth table. Require the output variable to be true. Pad clauses of size one or two by repeating a literal. Gate values are uniquely determined by the inputs, and existence of satisfying gate values is equivalent to circuit acceptance. Thus n=k+c and m≤3c+1.
+
+Take every column of the compact matrix M_Φ, including all inner guards, as X. Take every row of M_Φ as a local row in H. For input variable i define:
+
+```math
+
+U_i=\{g_0,\ldots,g_{i-1}\}
+\cup\bigcup_{j<i}\{t_j,f_j\}
+\cup\{t_i\}.
+```
+
+Then |U_i|=3i−1 and U_{i+1}∖U_i={f_i,g_i,t_{i+1}}, so the sets are strictly nested and proper.
+
+Every locally valid order of X is an inner slot chain or its reversal. In the forward chain, t_i lies at position |U_i| if x_i=0 and at position |U_i|+1 if x_i=1. All other elements of U_i precede it. Therefore:
+
+```math
+
+\delta_i(\sigma)=x_i.
+```
+
+In a reversed chain g₀ is last. Since U₁={g₀,t₁},
+
+```math
+
+\delta_1(\sigma)=|X|-2\ge2.
+```
+
+The inequality holds because k≥1 gives |X|≥4. Every reversed chain therefore violates even B(U₁).
+
+By Theorem 8, the remaining possible input vectors are exactly the accepted circuit inputs. Hence:
+
+```math
+
+b\in R_{H,U}
+\iff
+\exists x\le b\ \exists y\,\Phi(x,y)
+\iff
+\exists x\le b,\ x\in R
+\iff b\in R.
+```
+
+The last equivalence uses upward closure and the admissible choice x=b. Substituting the bounds on n and m into Theorem 8 gives the stated column and row counts. Long literal supports and the interface descriptions give quadratic explicit size.
+
+Constant true can use an unconstrained input-variable chain. For constant false, take |X|=max(4,k+1), impose all six pair rows on four distinct columns, and choose U_i to be the first i elements of any fixed enumeration of X. The four constrained columns cannot all be pairwise within distance two, so the local domain is empty. These direct constant constructions also satisfy the displayed bounds with c=0. Every finite upward-closed relation has a monotone circuit: take an OR of the conjunctions associated with its minimal true vectors, treating the two constant cases as above. This establishes existence for every such relation. The size bound is relative to the supplied circuit, not polynomial in k for arbitrary truth tables.
+
+
+--- Part 7 ---
+
+**Global composition of the construction.** Add two fresh outer guards and the four-row q-slot scaffold, with q=|X|. Its interiors are exactly the columns of X. Every internal local order remains valid precisely when it was valid before, because the outer guards are outside each local hull. An earlier Boolean slot can connect through the original literal interface. Its row defect is 1−b_i+δ_i, so a unit budget enforces δ_i≤b_i. Thus this is a realization by actual binary rows, not a theorem about freely stipulated permutation domains.
+
+**Stronger profile statement.** The same construction applied to an arbitrary Boolean circuit makes the attainable binary defect vectors, after requiring every δ_i≤1, exactly the circuit’s satisfying inputs. NOT gates can be encoded by z↔¬a using (z∨a) and (¬z∨¬a), padded as above. External acceptance then takes the upward closure of that profile relation. Arbitrary internal Boolean profiles and monotone external acceptance are distinct statements.
+
+**Corollary 10, unbounded Helly obstructions.** For every k≥2 there is a unit-budget local row family and k nested prefixes whose zero-defect domains have empty total intersection but every proper subfamily has nonempty intersection.
+
+**Proof.** Apply Theorem 9 to OR_k. Let D consist of locally valid orders satisfying every B(U_i), and let P_i={σ∈D:δ_i=0}. Acceptance of the all-zero vector is impossible, hence the total intersection is empty. For a proper subset J of indices, choose j outside J. Acceptance of the unit vector e_j supplies an order in every P_i with i∈J. A binary OR tree has k−1 gates, giving 30k−18 columns and 40k−25 local rows before outer forcing, and O(k²) incidences.
+
+This establishes an unbounded family of actual obstructions to a universal pairwise-intersection principle. It extends the attachment’s three-way obstruction and answers the structural question suggested by Patterson’s Condition 8 [3]. It does not say that every fixed-width class has unbounded Helly number.
+
+**A small relation beyond OR.** On X={a,b,c,d}, take all five pair rows except {b,c}. Lemma 3 forces b,c to be the endpoints and a,d internal. Let U₁={a} and U₂={a,b,c}. Under B(U₁), a must be second, hence d is third. Both defects are one. Exactly the external pattern 11 is accepted, with orders b,a,d,c and c,a,d,b. This realizes binary AND. No minimality claim is made.
+
+Relations such as XOR, exactly-one, and equality {00,11} cannot be external acceptance relations of this A/B form, since they are not upward-closed. This limitation follows from the definition, independently of gadget size.
+
+# 6 General defect composition and exact profiles
+
+Consider a prescribed sequence of disjoint nonempty blocks B₁,…,B_t. Each block has a local permutation domain D_i. The order of blocks is fixed; local orders vary independently until row constraints are imposed. In an unrestricted matrix application this structure must be certified by actual forcing rows. In a constrained placement application it can instead be an explicit input requirement. These are different input models.
+
+For a nonempty subset A of a block B with local order σ, define suffix and prefix charges:
+
+```math
+
+\ell_\sigma(A)=|B|-\min\sigma(A)+1-|A|,
+\qquad
+r_\sigma(A)=\max\sigma(A)-|A|.
+```
+
+
+--- Part 8 ---
+
+Both are nonnegative. The first counts unselected positions from the first selected member to the block end; the second counts them from the block start through the last selected member.
+
+**Theorem 11, exact composition.** If a row S first touches block a and last touches block b>a, then:
+
+```math
+
+h(S)=
+\ell_{\sigma_a}(S\cap B_a)
++
+\sum_{a<j<b}\bigl(|B_j|-|S\cap B_j|\bigr)
++
+r_{\sigma_b}(S\cap B_b).
+```
+
+A row wholly inside one block is a unary local condition. Empty rows have defect zero.
+
+**Proof.** The hull starts at the first selected column of B_a and ends at the last selected column of B_b. It contains a suffix of B_a, every position of every intermediate block, and a prefix of B_b. These sets are disjoint. Counting their unselected columns gives the identity. Intermediate supports need not be full: their defect contribution is constant, independent of all their internal permutations.
+
+Let z_S denote the middle sum. If z_S>β_S, the instance is infeasible. Otherwise the row is a binary constraint between its endpoint states:
+
+```math
+
+\ell_{\sigma_a}(S\cap B_a)+r_{\sigma_b}(S\cap B_b)
+\le \beta_S-z_S.
+```
+
+Singleton guard blocks have zero endpoint charge and can be absorbed into unary conditions. This absorption is essential when interpreting profile counts.
+
+**Theorem 12, faithful profile quotient.** For each block, first apply all one-block and unary constraints. Record the vector of all its remaining incident endpoint charges. Merge local orders with identical vectors. The resulting finite-domain CSP has a feasible assignment if and only if the original block-ordered matrix has a feasible permutation.
+
+Moreover, if a profile has multiplicity μ equal to its number of realizing local permutations, the exact number of forward global orders is:
+
+```math
+
+\sum_{\text{feasible profile assignments }z}
+\prod_{i=1}^{t}\mu_i(z_i).
+```
+
+**Proof.** Every global order maps to one local profile at each block and satisfies all compiled constraints by Theorem 11. Conversely, choose any realizing local order for each profile in a satisfying assignment. The unary constraints hold by construction; every crossing row holds because its charge vector is unchanged. Concatenation therefore gives a valid global order. Different local choices produce different labeled global permutations, and independent choices multiply. Distinct profile assignments have disjoint realizing orders, so the sum is exact.
+
+For a certified nonempty guard chain, reversal contributes a factor of two when there are at least two columns. For externally prescribed block order, no such factor is added. A single column has only one order.
+
+A profile componentwise no larger than another safely replaces the larger profile for decision: every incident constraint is an upper bound on a sum of nonnegative charges. Deleting a dominated profile generally changes the count and is prohibited in counting mode. Equal-profile multiplicities must be retained even when only one representative is used to return a witness. This is a specialization of interchangeable-value and dominance ideas in CSP [5].
+
+
+--- Part 9 ---
+
+For minimum total additions, Theorem 11 also gives an exact unary-cost decomposition. Sum all constant middle contributions once. At each block, add its one-block row defects and every endpoint contribution for each incident row. Within an equal-profile class retain the minimum such local cost and a minimizing representative. Min-sum elimination then gives the exact optimum subject to the individual budgets. Decision-only dominance cannot be reused blindly: a dominating charge vector may have a larger internal objective cost.
+
+## 6.1 Algorithm and parameter guarantee
+
+Define the endpoint-interaction graph G to have one vertex per nonsingleton block, and an edge whenever a remaining row has those two blocks as its extreme touched blocks. It is not the raw row-column incidence graph.
+
+Enumerate local orders, apply unary tests, group profiles, compile pairwise compatibility tables, and run exact factor elimination or dynamic programming over a tree decomposition. A table records feasible assignments to a bag; introduce, forget, and join operations enforce compatibility and respectively extend, eliminate, and combine states. Boolean, sum-product, and min-sum arithmetic give decision, counting, and minimum additions. Store a representative or minimizing predecessor to reconstruct a permutation.
+
+For maximum block size q, at most q! local orders exist. If a tree decomposition T of G of width w is supplied, a conservative bound is:
+
+```math
+
+O\!\left(
+Lq\,q!+R(q!)^2+
+|T|\operatorname{poly}(w+1)(q!)^{w+1}
+\right),
+```
+
+where L measures the explicit input and its block description. Counting additionally uses polynomial-bit integer arithmetic; the answer is at most N!, so its bit length is O(N log N). This is f(q,w) times a polynomial in the input and supplied decomposition. It is an FPT statement in the combined parameters q,w.
+
+The implementation uses min-fill elimination and records its actual induced width. A heuristic elimination order is a valid width upper bound, not a claim of optimal treewidth. It checks time and table-size limits and returns UNKNOWN if exact elimination does not finish. Finding a favorable block scaffold in an arbitrary matrix is not assumed to be free.
+
+The subclass can have unbounded row length and unbounded raw incidence treewidth. For example, connect one source slot to many later target slots by rows that fill a long shared corridor of intermediate slots. The endpoint graph is a star, while the common corridor columns and bridge rows contain arbitrarily large complete bipartite incidence subgraphs. Thus the parameter separates actual endpoint choices from passive intervening columns.
+
+## 6.2 Two choices versus three
+
+**Theorem 13.** In the explicit compiled representation, if every block has at most two nondominated decision profiles, feasibility reduces to 2SAT. Allowing three profiles already permits NP-completeness, even for certified matrix scaffolds with maximum internal slot size seven.
+
+**Proof.** Encode the two choices of each block by a Boolean variable. Every forbidden pair of values gives the clause saying that at least one endpoint must choose its other value; a singleton domain gives a unit clause. This exact 2CNF encoding preserves solutions in both directions.
+
+
+--- Part 10 ---
+
+For hardness, use the compact 3SAT reduction after absorbing singleton-guard constraints. Each variable slot has at most two profiles. In a clause slot, keep locally valid orders satisfying all relaxed prefix bounds. Its binary charge vectors cannot be 000 by Lemma 7. The three unit vectors occur by the explicit witnesses. Every other possible binary vector dominates one of them. Hence exactly three Pareto-minimal clause profiles remain, and Theorem 8 transfers NP-hardness. Membership in NP is immediate.
+
+Polynomial compilation follows when q is fixed. Without bounded q or explicitly supplied complete profiles, the promise “only two profiles survive” does not itself provide a polynomial procedure to find them. The 2SAT method is a precise profile corollary of earlier endpoint/Helly ideas, not a replacement attribution for Patterson’s work.
+
+# 7 Exact counting complexity
+
+All columns are distinct labeled objects. We count valid permutations, not isomorphism classes, distinct completed matrices, or distinct sets of added entries.
+
+Let w(b) be the number of local seven-column clause orders for truth pattern b. Lemma 7 proves w(000)=0 and positivity on the other seven patterns without exhaustive counting. Direct enumeration gives:
+
+| b | 000 | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| w(b) | 0 | 8 | 4 | 28 | 2 | 12 | 14 | 50 |
+
+**Lemma 14, exact multiplicity.** For a source formula with at least one clause:
+
+```math
+
+\#\operatorname{Orders}(M_\Phi)
+=
+2\sum_{\alpha\models\Phi}
+\prod_{j=1}^{m}w(b_j(\alpha)).
+```
+
+**Proof.** Orient a valid chain forward. Variable orientations determine exactly one source assignment. Conditional on it, each clause may choose any of its w(b_j) local orders, independently: complete intermediate slots contribute no zeros to other literal rows. The assignments partition the forward orders. Global reversal is a bijection to the opposite chain orientation and has no fixed permutation of distinct columns when N>1.
+
+**Theorem 15.** Counting valid labeled-column permutations for (2,1)-C1P is #P-complete under polynomial-time Turing reductions.
+
+**Proof.** Membership in #P follows by guessing one permutation and checking its defects in polynomial time. For hardness reduce from #3SAT, using the standard count-preserving Boolean encoding; the interpolation method is classical [7].
+
+For each satisfying assignment α let P_α=∏_j w(b_j(α))>0. Construct Φ_t by replacing every original clause by t distinct copies, for integers t≥1. Lemma 14 gives the computable oracle moment:
+
+```math
+
+F(t)=\frac{\#\operatorname{Orders}(M_{\Phi_t})}{2}
+=\sum_{\alpha\models\Phi}P_\alpha^t.
+```
+
+The seven positive constants w can be computed by enumerating at most 7! local orders. Form the distinct candidate products:
+
+```math
+
+\mathcal P=
+\left\{\prod_{i=1}^{7} w_i^{a_i}:
+a_i\in\mathbb Z_{\ge0},\
+\sum_i a_i=m\right\}.
+```
+
+Their number K is at most binomial(m+6,6), hence polynomial. Collisions are deduplicated; products not attained by an assignment cause no problem. Define:
+
+```math
+
+Q(z)=\prod_{P\in\mathcal P}(z-P)=\sum_{t=0}^{K}q_tz^t.
+```
+
+Every P is positive, so q₀≠0. Summing Q(P_α)=0 over satisfying assignments gives:
+
+```math
+
+\#\operatorname{SAT}(\Phi)
+=
+-\frac{\sum_{t=1}^{K}q_tF(t)}{q_0}.
+```
+
+
+--- Part 11 ---
+
+The construction makes only polynomially many oracle queries. Each has O(n+mK) columns and rows and polynomial explicit encoding. Each product has O(m) bits, coefficients of Q have polynomial bit length, and each returned order count has polynomial bit length in the query size. Exact integer arithmetic computes the displayed quotient in polynomial time. If m=0, return 2^n directly.
+
+The proof does not depend on experimentally asserting the precise numeric table: it only needs the seven constants to be defined and computable on the fixed seven-column gadget. The table can further sharpen the candidate-product bound, but is unnecessary for polynomiality.
+
+F(0) in this argument is the positive-spectrum moment being recovered. It is not the count of the matrix obtained by deleting all clauses. The result is not a parsimonious reduction and supplies no approximation-hardness or #ETH conclusion.
+
+# 8 Structural limits and parameter questions
+
+**Proposition 16, a frequency-width necessary condition.** If every row has total-hole budget at most β and every column occurs in at most f rows, any feasible matrix has incidence-graph pathwidth at most (β+1)f.
+
+**Proof.** At each position j in a feasible order, create a bag containing the current column vertex and every nonempty row vertex whose selected-column hull contains j. Every such row has a selected column among positions max(1,j−β),…,j. Otherwise its last selected column before j would be followed by more than β zeros still inside its hull. These at most β+1 columns occur in at most (β+1)f rows. The bag has size at most (β+1)f+1.
+
+Every incidence edge occurs in the bag of its column. Each column occurs once and each row occurs over its consecutive hull interval, so the running-intersection condition holds. Empty row vertices can be added in singleton bags. Therefore the stated width bound follows.
+
+The condition is not sufficient. Four columns with all six pair supports and budget one are infeasible: their first and last columns are a required pair at distance three. Their incidence graph nevertheless has a width-at-most-four decomposition obtained by keeping the four column vertices and introducing row vertices one at a time; this satisfies the proposed bound six. No tightness claim or FPT algorithm in column frequency alone follows.
+
+For heterogeneous budgets, raw incidence treewidth alone cannot guarantee polynomial recognition. Two-element row supports with budget b−1 express graph Bandwidth at most b. The incidence graph of a tree is a subdivided tree, while Bandwidth is NP-hard on restricted trees [8]. This does not establish such hardness at fixed budget one.
+
+For a total permitted completion budget K, enumerating up to K zero additions and testing ordinary C1P gives an XP procedure with input-size exponent depending on K. Under the one-hole-per-row requirement, also forbid selecting two added entries in one row. This observation is not an FPT theorem. A parameterized classification for total holes, or for maximum column frequency at fixed one-hole budget, remains unresolved by this work.
+
+
+--- Part 12 ---
+
+The restricted slot-minimality proof does not settle unrestricted reduction minimality. The universality construction is polynomial in a supplied circuit size, not a claim that every Boolean relation has a small circuit. The representation theorem does not confer uniqueness of local realizations. Exact counting therefore retains multiplicities, and approximation claims require independent quantitative gap arguments.
+
+# 9 Exact recognizers and verification discipline
+
+Three complementary implementations were produced before the execution session disconnected.
+
+1. A general CP-SAT baseline assigns distinct integer positions and constrains each row’s exact minimum and maximum positions.
+
+2. An improved general recognizer uses pair bounds, safe row simplification, connected-component compression and concatenation, triangle implications, label-twin and reversal symmetry, and small packing obstructions.
+
+3. A structural solver verifies its claimed slot scaffold against actual forcing rows, compiles endpoint profiles, uses 2SAT when each decision domain has at most two profiles, and otherwise performs exact elimination. It has decision, exact count, and minimum-addition modes.
+
+A separate recognizer assigns a column to every position and constrains each row’s resulting binary word by an automaton. It uses no span criterion, pair-bound model, source formula, or scaffold facts. Its state tracks zeros since the first one; once the budget is exceeded, only trailing zeros are permitted. A later one then rejects. This recognizes exactly the total number of internal zeros, allowing arbitrary leading and trailing zeros.
+
+The witness checker scans actual entries between the first and last selected columns. It reports every row’s defect and the identities of the internal zero columns. Feasible outputs are independently checked. Completed exact search can report UNSAT; a timeout reports UNKNOWN.
+
+Portable infeasibility certificates are supported for small exhaustive prefix trees and certain packing contradictions. If k columns must all be pairwise within distance d and k>d+1, no placement exists. If more than 2d+1 distinct columns must be within d of one center, no placement exists. The checker validates the underlying bounds and cardinality contradiction. General CP-SAT infeasibility results in these implementations do not have an exported independently checkable proof.
+
+A connected-component decomposition is safe because each nontrivial row lies within one component of the co-occurrence graph. Restricting a valid global order to a component can only delete zero positions from row hulls. Conversely, concatenate valid component orders; no row acquires an internal foreign column. Unused columns can be placed outside all nontrivial components.
+
+Twin-column symmetry only fixes the relative order of indistinguishable labels. It does not require twins to be adjacent. Such adjacency would need a separate proof and is not assumed.
+
+## 9.1 Executed mathematical and global tests
+
+The supplied verifier was rerun unchanged and passed in 1.795780359 seconds. It reproduced 4 valid q=2 slot orders, 10,080 q=7 slot orders, the full clause count table, and 30,240 literal-interface tests. The attached PDF and the PDF inside the release archive had identical SHA-256 digests.
+
+The strengthened audit completed:
+
+
+--- Part 13 ---
+
+| Check | Executed cases |
+|---|---:|
+| Binary support words through length 12 | 8,191 |
+| Ambient slot permutations including foreign columns | 420,744 |
+| Ambient shared-chain permutations | 448,560 |
+| Nonadjacent interface identities | 181,440 |
+| Reversed nonadjacent identities | 181,440 |
+| Constructed complete global witnesses and reversals | 132 |
+| Complete reduction matrices | 30 |
+
+The complete matrices represented 15 formulas in both original and compact encodings. They included repeated and opposite literals, tautologies, unused variables, nonadjacent interfaces, multiple interacting clauses, and formulas excluding every Boolean assignment. The independent automaton recognizer returned 22 SAT, 6 UNSAT, and 2 UNKNOWN. Every completed outcome matched a separately enumerated source truth table. The two UNKNOWN cases were the 74-column original and compact reductions of the formula containing all eight possible signed clauses on three distinct variables. They were not labeled infeasible.
+
+This audit used one worker, seed 621470, and a 25-second per-instance search limit. Its total elapsed time was 189.525350818 seconds. These are verification-run measurements in a shared environment.
+
+Independent complete global enumeration with the support-word model found 100 orders for (x∨x∨x), 32 orders for (x∨¬x∨x), and zero orders for their contradictory positive/negative unit-clause pair. Their measured runtimes were 0.301593173, 0.255043795, and 1.354418565 seconds. Every enumerated feasible permutation passed the direct-zero checker.
+
+Additional executed tests included 192 small heterogeneous-budget instances with 576 comparisons across three general methods; all matched direct permutation enumeration. The structural solver passed 135 fixed-block instances in three modes, seven reduction counting checks, a further 120 independently generated block instances in three modes, and five unrestricted seven-column scaffold count checks. A tampered scaffold was rejected and timeout behavior was checked.
+
+Independent standard-library computations checked the composition identity on all 3,072 combinations of supports and local orders for block sizes 2,3,2, including partial middle blocks. They also checked exact integer recovery in the counting interpolation. These computations support the proofs; they do not replace the quantified arguments.
+
+The universality theorem was completed by proof after the execution session failed. The newly reconstructed standalone circuit-compiler source is therefore marked unexecuted in that revision. Its claimed theorem is supported by the complete constructive proof above; no unexecuted compiler benchmark is reported.
+
+## 9.2 General solver benchmark
+
+Thirty inputs were run with both the baseline and improved general solver in fresh processes, one CP-SAT worker, seed 20261030, and a nominal three-second exact-search limit. The observed host was an Intel Xeon Platinum 8573C with nine visible logical CPUs, Linux 6.18.57 x86_64/glibc 2.39, Python 3.12.14, and OR-Tools 9.15.6755. This was shared virtual hardware, not the user’s PC.
+
+Inputs ranged from 4 to 74 columns, 6 to 183 rows, and 12 to 1,830 nonzeros. Search limits exclude some setup and import costs; reported elapsed totals include those costs.
+
+
+--- Part 14 ---
+
+| Method | SAT | UNSAT | UNKNOWN | Decided | Sum elapsed seconds | Maximum observed peak RSS MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline span CP-SAT | 15 | 11 | 4 | 26/30 | 40.278218493 | 134.66796875 |
+| Improved exact recognizer | 16 | 13 | 1 | 29/30 | 15.301508208 | 118.07421875 |
+
+| Family | Inputs | Baseline decided | Improved decided | Baseline seconds | Improved seconds |
+|---|---:|---:|---:|---:|---:|
+| Exact C1P | 4 | 3 | 4 | 7.974 | 2.363 |
+| Planted one-hole | 4 | 4 | 4 | 3.195 | 2.252 |
+| Random | 4 | 4 | 4 | 2.210 | 0.004 |
+| Sparse | 4 | 4 | 4 | 1.784 | 0.364 |
+| Structured | 6 | 5 | 5 | 10.305 | 6.064 |
+| SAT-derived | 8 | 6 | 8 | 14.811 | 4.255 |
+
+All 31 feasible results across the two methods passed independent checking. Eight improved-method UNSAT results had independently checked packing certificates. The improved method still returned UNKNOWN on a known-feasible 60-column nested family. It was also slower on the 20-cycle instance: about 0.508 seconds versus 0.364 seconds. The aggregate improvement therefore does not establish uniform dominance, scalability to large scientific datasets, or a new worst-case bound.
+
+The planned direct timing comparison for the structural profile solver did not execute before the outage. Its correctness tests did execute. Its performance should not be inferred from the general solver table.
+
+# 10 Two exact scientific models
+
+## 10.1 Marker-order consistency with observed cluster membership
+
+Columns represent four distinct single-copy markers A,B,C,D on one linear target chromosome. Rows represent observed cluster memberships AB, BC, CD, and AD. Every entry is observed membership or observed nonmembership; there are no missing entries in this example. The model allows each cluster’s convex span to contain at most one marker outside that cluster.
+
+Direct enumeration of all 24 marker orders found eight feasible orders and a minimum total internal-zero count of two. One witness is A,B,D,C:
+
+| Observed cluster | Defect | Internal nonmember |
+|---|---:|---|
+| AB | 0 | None |
+| BC | 1 | D |
+| CD | 0 | None |
+| AD | 1 | B |
+
+This computes a consistency order and identifies exactly which outsider markers interrupt the observed clusters. Filling those positions produces a mathematical C1P completion. It is not evidence that an observed nonmember actually belongs to the biological cluster.
+
+If exclusion of every outside marker is hard, set all row budgets to zero. No order exists: four distinct required pair adjacencies cannot fit a linear path on four vertices, which has only three adjacent pairs. The same exhaustive enumeration confirmed zero feasible orders.
+
+Unknown biological observations require a distinct model. In a ternary matrix, observed zeros and unknown X entries have different meanings; freely resolving X while preserving observed exclusions is a matrix-sandwich problem [9]. A binary solver must not silently charge unknowns as observed zeros or overwrite observed nonmembership as an inferred biological fact.
+
+The transferable result is Theorem 11 when a scientifically justified ordered segmentation is supplied. Groups can cross many segments, but only their two extreme segments contribute order-dependent charges. The profile algorithm then reconstructs compatible local marker orders while recording the explicit assumptions and interruptions.
+
+
+--- Part 15 ---
+
+## 10.2 Constrained one-dimensional device placement
+
+Columns are six unit-pitch devices A,…,F, each occupying one site with no empty sites. Three externally specified contiguous zones must occur in the order {A,B}, {C,D}, {E,F}; order inside each zone is free. Rows specify device groups whose center span may contain at most the stated number of unrelated devices.
+
+| Group | Budget |
+|---|---:|
+| B,D | 0 |
+| C,E | 0 |
+| A,D | 1 |
+| B,E | 2 |
+| E,F | 0 |
+
+For a group of s devices and pitch a, a row budget β means that its extreme centers are at most a(s+β−1) apart. This is an exact discrete placement interpretation. It does not model unequal device widths, routing topology, electrical delay, thermal effects, or electromagnetic coupling.
+
+Exhaustive enumeration of the eight within-zone orders found exactly one feasible arrangement: A,B,D,C,E,F. Its defects are 0,0,1,2,0; the total minimum number of internal unrelated-device incidences is three. Its group spans are 1,1,2,3,1 pitch units. The two hard cross-zone adjacencies force the three zone orientations, proving uniqueness under the stated external zone constraints.
+
+For an infeasibility example, require all six pairs among A,B,C,D to have budget one. Every pair must then be within two pitches. The four extreme device positions require at least four sites but are constrained to a span of at most three sites. This is a portable pair-bound packing certificate. Exhaustive enumeration of all 720 orders of six devices found none feasible.
+
+The exact bridge is Lemma 1 for span constraints and Theorem 11 for ordered zones. Heterogeneous budgets are legitimate here because they represent total unrelated sites. They are not claims about general (k,δ)-C1P.
+
+# 11 Reproducibility and current delivery status
+
+The pre-outage workspace contained the full general recognizer, independent checker, profile solver, strengthened verifier, source reduction, benchmark generators, 30 benchmark inputs, 60 raw benchmark outputs, 30 audit matrices, logs, and bibliography. They were written and the stated tests executed. The execution environment became unavailable before archive creation and persistent upload; an attempted upload failed because no primary environment was available. Their local existence before the outage must not be confused with confirmed delivery afterward.
+
+This saved manuscript preserves the complete central proofs, exact constructions, literature boundary, measured summaries, and application inputs and outcomes. A [companion source document](https://chatgpt.com/space/page_5296a85b4bbc81918410f353de4d8059) preserves a standalone exact fallback recognizer and a standalone universality compiler. Those reconstructed source revisions are explicitly marked unexecuted; the benchmark results above belong to the earlier executed implementation.
+
+A typeset PDF, the complete source archive, and persistent copies of the original raw benchmark files remain delivery obligations if the original execution workspace can be recovered. They are not represented by an invented download link. This limitation concerns the file deliverables and additional execution, not the completed mathematical proofs.
+
+# 12 Assessment and principal open problem
+
+
+--- Part 16 ---
+
+The demonstrated advance is a complete actual-row universality theorem, a linear-size family of arbitrarily high Helly obstructions, a smaller provably minimal-in-class slot scaffold, a faithful constructive profile model, and a valid counting-hardness theorem. These are substantive extensions of the supplied decision proof. General endpoint decomposition, 2SAT reasoning, bounded-treewidth CSP, and interpolation receive their established attributions.
+
+On an explicit informal T1–T9 scale, where T5 denotes a substantial specialized research contribution, T6 a strong reusable structural advance, T7 a result of broad importance across a research area, T8 a field-defining result, and T9 an epochal advance across science, the demonstrated mathematical content merits **T6**. The reusable expressiveness theorem and exact algorithmic bridge justify that level. Broader T7 potential would require additional consequences or a sharply stronger tractability boundary; the present results do not establish T8 or T9 reach. This assessment concerns mathematical content. The executed validation and lack of external review of the new theorems are separate facts.
+
+The principal remaining question is: **Can the complete expressive-power theorem be turned into a useful, efficiently recognizable tractability classification for implicitly represented local row systems, without enumerating factorially many orders or assuming a supplied small block decomposition?** A successful answer would make the structural theory broadly constructive on naturally arising matrices.
+
+# Primary bibliography
+
+1. J. Maňuch, M. Patterson and C. Chauve. *Hardness results on the gapped consecutive-ones property problem*. Discrete Applied Mathematics 160(18), 2760–2768, 2012. DOI [10.1016/j.dam.2012.03.019](https://doi.org/10.1016/j.dam.2012.03.019). [Author-hosted primary text](https://www.cs.ubc.ca/~jmanuch/journal/papers/DAM2012.pdf).
+
+2. J. Maňuch and M. Patterson. *The complexity of the gapped consecutive-ones property problem for matrices of bounded maximum degree*. Journal of Computational Biology 18(9), 1243–1253, 2011. DOI [10.1089/cmb.2011.0128](https://doi.org/10.1089/cmb.2011.0128). [Primary text](https://www.cs.ubc.ca/~jmanuch/journal/papers/JCB2011b.pdf).
+
+3. M. Patterson. *Variants of the Consecutive-Ones Property Motivated by the Reconstruction of Ancestral Genomes*. PhD thesis, University of British Columbia, 2012, Section 2.4, pp. 39–46. DOI [10.14288/1.0052159](https://doi.org/10.14288/1.0052159). [Inspected primary thesis](https://citeseerx.ist.psu.edu/document?doi=b888f36a61a9cf297a35346cb382b0c336f64ff3&repid=rep1&type=pdf).
+
+4. E. C. Freuder. *Complexity of K-Tree Structured Constraint Satisfaction Problems*. AAAI 1990, 4–9. [Primary paper](https://cdn.aaai.org/AAAI/1990/AAAI90-001.pdf).
+
+5. E. C. Freuder. *Eliminating Interchangeable Values in Constraint Satisfaction Problems*. AAAI 1991, 227–233. [Primary paper](https://cse.unl.edu/~choueiry/Documents/FreuderAAAI91.pdf).
+
+6. D. Piers. *The Seven-Column Clause Gadget Is Minimal for Nested-Prefix Reductions to the (2,1)-Gapped Consecutive-Ones Property*. Technical note, 13 August 2026. DOI [10.5281/zenodo.21923232](https://doi.org/10.5281/zenodo.21923232). [Record and source files](https://zenodo.org/records/21923232). Its finite minimality search was inspected but not independently rerun here.
+
+
+--- Part 17 ---
+
+7. L. G. Valiant. *The Complexity of Enumeration and Reliability Problems*. SIAM Journal on Computing 8(3), 410–421, 1979. DOI [10.1137/0208032](https://doi.org/10.1137/0208032). [Primary paper](https://www.math.cmu.edu/~af1p/Teaching/MCC17/Papers/enumerate.pdf).
+
+8. T. Gima, E. J. Kim, N. Köhler, N. Melissinos and M. Vasilakis. *Bandwidth Parameterized by Cluster Vertex Deletion Number*. IPEC 2023, 21:1–21:15. DOI [10.4230/LIPIcs.IPEC.2023.21](https://doi.org/10.4230/LIPIcs.IPEC.2023.21). [Primary record and paper](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.IPEC.2023.21).
+
+9. H. Gavranović, C. Chauve, J. Salse and E. Tannier. *Mapping ancestral genomes with massive gene loss: A matrix sandwich problem*. Bioinformatics 27(13), i257–i265, 2011. DOI [10.1093/bioinformatics/btr224](https://doi.org/10.1093/bioinformatics/btr224). [Primary open text](https://pmc.ncbi.nlm.nih.gov/articles/PMC3117370/).
+
+10. K. S. Booth and G. S. Lueker. *Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms*. Journal of Computer and System Sciences 13(3), 335–379, 1976.
+
+11. Supplied source manuscript and release package. *The (2,1)-Gapped Consecutive-Ones Property is NP-Complete*, dated 10 August 2026. Read in full from the attached PDF, LaTeX, README, and verifier. Original claim and gadgets are distinguished from the new contributions throughout.
+
+# Literature search record
+
+The primary-source audit covered the 2009 introduction, 2011 bounded-degree paper, 2012 classification and thesis, the 2026 Piers note, and searches under one-hole consecutive ones, one-addition-per-row completion, gapped consecutive ones, nested-prefix constraints, Boolean relation expressiveness, hypergraph ordering, graph bandwidth, interval completion, incidence width, column frequency, and counting column orders. Narrow searches included “nested-prefix consecutive-ones relation”, “gapped consecutive ones monotone”, “consecutive-ones Boolean relations”, “gapped prefix monotone Patterson”, “nested-prefix universal”, and “one-hole consecutive relations”.
+
+The user’s earlier Zenodo records 21871666 and 21898823 were inaccessible through the attempted direct and DOI/API routes; their complete contents were not inferred from aggregators. The Piers primary record and source were accessible. Results on multisets of columns, row deletion, and simultaneous row-and-column C1P were excluded when their models did not match the claims here. No exact one-sided completion FPT theorem or fixed-column-frequency classification was established by this search. Absence of a located source is not proof that none exists.

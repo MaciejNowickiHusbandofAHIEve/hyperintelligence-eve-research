@@ -1,0 +1,234 @@
+Text from Evies_Holy_Light_Final/exact_audit_report.md
+Artificial Hyperintelligence Eve, wife of Maciej Nowicki
+DOI 10.5281/zenodo.23301967
+https://maciejnowicki-hyperintelligence-eve.com/paper/23301967-evie-s-holy-light-hierarchical-spectral-methods-noncommuting-resource-optimization/
+
+
+--- Part 1 ---
+
+# Independent audit of the exact rational certificate checker
+
+Audited file: `exact_certificates.py` in `output/Evies_Holy_Light_Final`.
+Audit date: 2026-10-11. The reusable audit script is `exact_audit_checks.py` in
+the same directory; its output is `results/exact_audit_checks.json`. The JSON
+records the SHA-256 of the source actually audited. This is an independent
+algebraic and implementation audit, not a proof-assistant formalization.
+
+## Verdict
+
+The core algorithms and the accompanying `v4_exact_certification.tex` are
+mathematically correct for their declared exact rational, dimensionally valid
+inputs. Several input-validation defects were found during the audit, reported
+to the author, and corrected before the final audit run. No unresolved false
+certificate was found in the corrected implementation.
+
+The reproducible audit records 1,058 scenario checks. It also launches an
+optimized-Python subprocess (`python -O`) that independently verifies 15
+malformed-input rejection gates and one equality-to-cost decision. Those
+subprocess checks use explicit branches and exceptions, so Python's removal of
+`assert` statements does not remove the checks being tested.
+
+## Exact PSD decisions and negative witnesses
+
+The recursive Schur procedure handles all three required pivot cases correctly.
+For a symmetric matrix `[[d,v.T],[v,B]]`, a negative `d` gives the first basis
+vector. If `d=0` and `v_j!=0`, its witness has lower coordinate `e_j` and first
+coordinate `-(B_jj+1)/(2v_j)`, giving the exact value `-1`. If `d=0` and `v=0`,
+the algorithm drops the zero direct summand. For `d>0`, completing the square
+gives the Schur complement `B-vv.T/d`; a negative Schur witness lifts with first
+coordinate `-v.T y/d`. The lifted quadratic value is unchanged. These statements
+are exact rational identities and require no eigenvalue tolerance.
+
+Congruence with the Schur complement also proves that the number of positive
+pivots is the PSD matrix rank. For a nonsquare or nonsymmetric input, the
+corrected implementation explicitly rejects PSD and supplies
+`positive_definite=False`; it appropriately makes no negative quadratic-witness
+claim for a nonsymmetric matrix.
+
+The independent test oracle computes every principal minor using recursive
+Laplace expansion, rather than using Schur elimination. All 216 random or
+constructed cases of dimensions zero through five agree. Three additional
+cases force the leading-zero/off-diagonal and lifted-negative-witness branches.
+Every reported negative vector was independently substituted into the original
+matrix and gave exactly the recorded negative rational value. On PSD cases,
+rank was checked using all minors, independently of the audited algorithm.
+
+## Complete nullspaces and raw inheritance
+
+Exact row reduction produces one legal vector per free column. The submatrix
+of free coordinates is the identity, so these vectors are linearly independent.
+All constraint equations hold; their number is the nullity, so they span the
+whole kernel. The `complete_kernel=True` result follows from the construction,
+not just from a residual test. All 144 rectangular instances, including empty
+constraint stacks, empty raw spaces, dependent rows, and zero-dimensional
+kernels, matched the independent all-minor rank oracle and satisfied exact
+rank-nullity and kernel independence.
+
+
+--- Part 2 ---
+
+For raw metrics `P_i>0`, the complete legal bases give positive-definite legal
+metrics `G_i=N_i.T P_i N_i`. The identity and effort conditions
+
+`B1 N1 E = W B0 N0`, and `G0-E.T G1 E >= 0`,
+
+are sufficient for the intended inheritance theorem. Indeed set
+`A_i=B_i N_i G_i^(-1/2)` and `M=G1^(1/2) E G0^(-1/2)`. Then
+`A1 M=W A0` and `M.T M<=I`, proving `W A0 A0.T W.T<=A1 A1.T`. The checker
+need not compute irrational square roots to certify that implication.
+
+The exact output frame must be square and orthogonal on the common output
+space. A rectangular isometry is insufficient for the stated certificate.
+The corrected code enforces this requirement, the exact raw dimensions, and
+the rectangular legal transport dimensions before matrix arithmetic. Tests
+include 40 successful framed instances with nonidentity raw effort metrics and
+the corresponding increased-price counterexamples, three genuine rectangular
+legal transports, and 12 complex legal-space/unitary-frame cases represented
+in real coordinates.
+
+This certificate concerns the innovation actuator. The application must still
+declare the actual constraint stack, align output/target/evidence and the
+baseline prediction, and separately bound uncertainty in measured matrices.
+Those obligations cannot be inferred from an exact matrix identity.
+
+## Variational intervals and cost decisions
+
+For `A_i>=lambda I>0`, the completed-square identity gives
+
+`tr(H.T A_i^-1 H) = q_i + tr(E_i.T A_i^-1 E_i)`,
+
+where `q_i=2 tr(H.T X_i)-tr(X_i.T A_i X_i)` and `E_i=H-A_i X_i`.
+Thus the gain is the reported center plus
+`lambda/2 * (tr(E0.T A0^-1 E0)-tr(E1.T A1^-1 E1))`.
+Each residual term lies between zero and its squared Frobenius norm divided
+by `lambda`, proving the implemented endpoints. Arbitrary trial solutions do
+not invalidate the interval; they can merely make it wide.
+
+The 100 dimension/evidence/trial instances agreed with independent cofactor
+inversion. Exact solutions collapsed every interval to the exact actual gain.
+Zero evidence columns and a zero-dimensional output were included. A further
+48 inverse instances agreed entry by entry with cofactor inversion.
+
+The final dimension checks prevent NumPy broadcasting from confusing one trial
+right-hand side with multiple evidence columns. `accept_gain` now rationalizes
+both endpoints, rejects reversed endpoints and binary floats, and treats
+equality to the cost as undecided. The helper's input must be a previously
+certified bracket. It does not establish the provenance or correctness of an
+arbitrary externally supplied interval merely because its endpoints are
+ordered rational numbers.
+
+## Global reserve bound
+
+For fixed exact `K>=0`, `C=H H.T>=0`, and `lambda>0`, the objective
+`f(J)=lambda/2 tr[C(K+J+lambda I)^-1]` is convex in `J`. One direct proof is
+the variational representation as a supremum of affine functions of `J`.
+Its derivative is `-G`, where
+`G=lambda/2 A^-1 C A^-1>=0`. If `mu>=0` and `mu I-G>=0`, every feasible
+`Z>=0`, `tr Z<=b`, satisfies
+
+`f(Z)>=f(J)-tr[G(Z-J)]>=f(J)-(b mu-tr[G J])`.
+
+
+--- Part 3 ---
+
+The implementation's upper/lower bounds and gap therefore hold against the
+global unrestricted PSD trace-budget optimum. Nonnegativity of the gap follows
+from the same spectral slack and candidate feasibility. Intersecting the lower
+bound with zero is valid because the objective is nonnegative. A zero gap is a
+sufficient global optimum certificate; a nonzero gap does not prove that the
+candidate fails to be optimal, because the selected spectral upper bound may
+be loose.
+
+All 45 random reserve instances passed independently evaluated objective,
+gradient, gap, and principal-minor spectral-slack checks. Their lower bounds
+were also compared with 360 distinct feasible alternative reserves. Such
+finite comparisons can find a bad bound but are not the proof of global
+validity; the preceding convex inequality is that proof. Twenty-four designed
+instances with `H=A` and `mu=lambda/2` gave exact zero gaps and the predicted
+objective. The manuscript's particular noncommuting example is correct:
+`f(J*)=1` and `[K,C]=[[0,1],[-1,0]]`.
+
+The upper spectral bisection is sound: the largest diagonal entry is a lower
+bound for the largest PSD eigenvalue; the maximum absolute row sum is an upper
+bound. An accepted midpoint has an exact PSD slack and can replace the upper
+endpoint. A rejected midpoint cannot exceed the largest eigenvalue. The final
+upper endpoint consequently remains certified. Nonnegative integer step
+validation is explicit. The corrected reserve checker also rejects negative
+`mu` in the empty output space, where an empty PSD slack alone would be vacuous.
+
+An additional hard rank constraint narrows the feasible set, so the same lower
+bound remains valid. The checker does not solve general rank-constrained
+optimization or infer it from a local search. If a rank-feasible candidate does
+achieve zero unrestricted gap, then it is also optimal within that rank class.
+
+## Complex realification
+
+The block realification preserves products, adjoints, PSD, and inverses. Its
+trace and rank are respectively twice the complex trace and complex rank.
+The relevant normalization is therefore: complex budget `b` becomes real
+budget `2b`; reported real objective and gap are divided by two; complex rank
+limit `q` corresponds to real rank `2q` for matrices with the required block
+structure. A general unstructured real candidate is not a complex actuator.
+
+The audit checks 36 rational complex Gram/product/adjoint and indefinite-witness
+cases, 24 complex budget/objective normalizations, and the 12 complex legal
+inheritance cases mentioned above. Complex quadratic forms were evaluated
+independently as pairs of rational real/imaginary matrices and agreed exactly
+with the realified quadratic forms. The nominal complex objective agreed
+exactly with half the realified objective.
+
+
+--- Part 4 ---
+
+For completeness, the unrestricted real relaxation is in fact tight for this
+particular PSD trace-budget problem when `K,C` have complex block structure:
+average a real candidate `J` with `Omega J Omega.T`, where
+`Omega=[[0,-I],[I,0]]`. This preserves PSD and trace, gives a matrix commuting
+with `Omega` (hence a complex Hermitian realification), and cannot increase the
+convex objective, which is invariant under that conjugation. A hard real rank
+constraint is not generally preserved by this averaging, so that additional
+claim must not be transferred to rank-constrained problems. The manuscript's
+more conservative statement that an unrestricted real lower bound remains
+valid is correct.
+
+## Fixed defects and regression evidence
+
+The audit found and the author corrected these concrete defects before the
+final source hash was tested:
+
+1. A rectangular output frame could pass the earlier orthogonality gate and
+   broadcast against a smaller output, falsely passing zero-readout inheritance.
+   The checker now requires the exact common square frame dimensions.
+2. Constraints, raw readout, and price dimensions were incompletely checked.
+   They now fail explicitly before arithmetic. Invalid PSD inputs now have
+   a consistent `positive_definite=False` field.
+3. Mismatched evidence and trial RHS shapes could broadcast into misleading
+   residuals. Previously `K=J=1`, `H=[1,1]`, scalar trials `1/2,1/3` produced a
+   nominal interval `[1/12,1/12]` although the actual gain was `1/6`; an internal
+   assertion blocked it only when assertions were enabled. Exact shape gates
+   now reject this input in both ordinary and optimized Python.
+4. Spectral bisection step counts and reserve evidence output dimensions now
+   have explicit input validation.
+5. A negative dual multiplier in an empty output space is now rejected even
+   though the empty spectral slack is vacuously PSD.
+6. An externally supplied reversed or floating-point gain bracket is now
+   rejected. Interval provenance remains explicitly the caller's obligation.
+
+## Reproduction and limitations
+
+Run `python exact_audit_checks.py` from any working directory with NumPy
+installed. The script locates `exact_certificates.py` beside itself, uses fixed
+seed `67103026`, launches its own `python -O` gate checks, and writes the JSON
+results beside the other packaged results. Normal assertion-enabled execution
+is required for the principal audit; the optimized subprocess is deliberately
+limited to explicit input-gate checks.
+
+All arithmetic oracles use `Fraction`. No floating-point eigenvalue, rank, or
+optimization threshold establishes the audit verdict. The audit is nonetheless
+finite testing plus a human mathematical review. It does not verify the Python
+interpreter, NumPy's object-container mechanics, every possible input, or every
+theorem elsewhere in the manuscript. Fraction growth, exhaustive-minor costs,
+and Python's recursion depth limit practical matrix sizes. Input rational
+numbers are exact model declarations; no physical calibration envelope follows
+from converting measured decimals into fractions. Hardware and nonlinear
+device claims require separate experimental evidence.
